@@ -1,0 +1,202 @@
+.permission-panel {
+    min-height: 550px;
+}
+
+.permission-role-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 650px;
+    overflow-y: auto;
+}
+
+.permission-role {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    width: 100%;
+    padding: 12px 14px;
+    text-align: left;
+    background: #fff;
+    border: 1px solid #e1e7ef;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.permission-role:hover {
+    background: #f3f8fc;
+}
+
+.permission-role.active {
+    background: #edf6ff;
+    border-color: #4099ff;
+    box-shadow: inset 3px 0 0 #4099ff;
+}
+
+.permission-role-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #25364e;
+}
+
+.permission-role-code {
+    font-size: 11px;
+    color: #7d8da1;
+}
+
+.permission-role-status {
+    font-size: 11px;
+    color: #b04b4b;
+}
+
+.permission-role-status.is-active {
+    color: #16855b;
+}
+
+.permission-groups {
+    max-height: 650px;
+    overflow-y: auto;
+}
+
+.permission-group {
+    border: 1px solid #dfe7ef;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.permission-group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 15px;
+    background: #edf3f9;
+    border-bottom: 1px solid #dfe7ef;
+}
+
+.permission-module-label,
+.permission-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    cursor: pointer;
+}
+
+.permission-module-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #263b58;
+}
+
+.permission-group-count {
+    padding: 4px 9px;
+    border: 1px solid #dce6f0;
+    border-radius: 20px;
+    background: #fff;
+    font-size: 12px;
+    color: #64758c;
+}
+
+.permission-group-count strong {
+    color: #149b71;
+}
+
+.permission-items {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px 10px;
+    padding: 10px;
+}
+
+.permission-item {
+    padding: 10px;
+    border-radius: 6px;
+    transition: background 0.15s;
+}
+
+.permission-item:hover {
+    background: #f3f8fc;
+}
+
+.permission-item:has(input:checked) {
+    background: #edf9f3;
+}
+
+.permission-item-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.permission-item-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: #344563;
+}
+
+.permission-item-text small {
+    font-size: 11px;
+    color: #8595a8;
+    overflow-wrap: anywhere;
+}
+
+/* Checkbox HTML gốc; không dùng checkbox-fade của Pcoded. */
+#permissionGroups input[type="checkbox"] {
+    appearance: auto !important;
+    -webkit-appearance: checkbox !important;
+    position: static !important;
+    display: inline-block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    width: 17px !important;
+    height: 17px !important;
+    margin: 0 !important;
+    flex-shrink: 0;
+    accent-color: #149b71;
+    cursor: pointer;
+}
+
+#permissionGroups input[type="checkbox"]:disabled {
+    cursor: not-allowed;
+    opacity: 0.5 !important;
+}
+
+@media (max-width: 767px) {
+    .permission-items {
+        grid-template-columns: 1fr;
+    }
+}
+
+.permission-user-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #e8eef4;
+}
+
+.permission-user-item .permission-item-text {
+    flex: 1;
+}
+
+.permission-user-state {
+    width: 120px;
+    flex-shrink: 0;
+}
+
+@media (max-width: 767px) {
+    .permission-user-item {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .permission-user-state {
+        width: 100%;
+    }
+}

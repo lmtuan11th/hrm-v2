@@ -1,0 +1,24 @@
+.filter-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #495057;
+}
+
+#modalUser .modal-body {
+    padding: 20px;
+}
+
+#modalUser .form-control {
+    height: 34px;
+}
+
+#modalUser .field-error {
+    display: block;
+    margin-top: 4px;
+}
+
+#modalUser .modal-footer {
+    border-top: 1px solid #e9ecef;
+}
