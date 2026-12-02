@@ -2,6 +2,8 @@
 
 Mục tiêu là đưa phần nghiệp vụ đã xác minh lên Starter v1.0.0, giữ dữ liệu và kết quả chấm công, rồi đặc tả tiền lương. Các bước sau Phase 1 là đề xuất để duyệt. Trạng thái thực tế nằm ở [migration-progress.md](migration-progress.md).
 
+Lộ trình được giao ở Phase 4.4 dùng các mốc 5 Organization, 6 Employee Management, 7 Employee Documents, 8 Contract Management, 10 Attendance và 13 Duty. Bảng bên dưới giữ thứ tự đề xuất lịch sử của Phase 1. Phạm vi phase hiện hành theo tiến độ và hồ sơ bàn giao. [Review Phase 4.4](phase-04-04-master-data-review.md)
+
 ## Lộ trình và tiêu chí qua từng phase
 
 | Phase | Phạm vi và thứ tự | Tiêu chí hoàn thành |

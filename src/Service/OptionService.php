@@ -1,0 +1,161 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Service;
+
+use Cake\Database\Connection;
+use Cake\ORM\Query\SelectQuery;
+use Cake\ORM\Table;
+use InvalidArgumentException;
+
+final class OptionService
+{
+    private const REFERENCE_FIELDS = [
+        'countries' => ['name', null],
+        'provinces' => ['name', 'country_id'],
+        'districts' => ['name', 'province_id'],
+        'wards' => ['name', 'district_id'],
+        'nationalities' => ['nationality_name', null],
+        'banks' => ['bank_name', null],
+        'document_requests' => ['paper_type_name', null],
+        'salary_ranks' => ['salary_rank_name', null],
+        'salary_rank_details' => ['salary_rank_detail_name', 'salary_rank_id'],
+    ];
+
+    /**
+     * Read reference options after the consumer has authorized the use case.
+     * Provinces also support an unfiltered list for birthplace and similar fields.
+     * Code and name, when supplied, are exact filters and may match several rows.
+     *
+     * @return list<array{id: int, name: ?string, code: ?string, parent_id: ?int}>
+     */
+    public static function getReferenceList(
+        Connection $connection,
+        string $type,
+        ?int $parentId = null,
+        ?string $code = null,
+        ?string $name = null,
+    ): array {
+        [$labelField, $parentField] = self::referenceFields($type);
+        if ($parentId !== null) {
+            self::assertReferenceId($type, $parentId);
+            if ($parentField === null) {
+                throw new InvalidArgumentException('Danh mục không hỗ trợ lọc theo cha.');
+            }
+        } elseif ($parentField !== null && $type !== 'provinces') {
+            return [];
+        }
+
+        $table = new Table(['table' => $type, 'alias' => $type, 'connection' => $connection]);
+        $query = self::optionQuery($table, $labelField, $parentField, $parentId);
+        if ($code !== null) {
+            $query->where([$type . '.code' => $code]);
+        }
+        if ($name !== null) {
+            $query->where([$type . '.' . $labelField => $name]);
+        }
+
+        return $query->all()->map(self::normalizeOption(...))->toList();
+    }
+
+    /**
+     * The consumer may include a deleted option only for an ID already stored on
+     * an authorized record. The result is for display and does not validate a new selection.
+     *
+     * @return array{id: int, name: ?string, code: ?string, parent_id: ?int}|null
+     */
+    public static function findReferenceOption(
+        Connection $connection,
+        string $type,
+        ?int $id,
+        bool $includeDeleted = false,
+    ): ?array {
+        [$labelField, $parentField] = self::referenceFields($type);
+        if ($id === null) {
+            return null;
+        }
+        self::assertReferenceId($type, $id);
+
+        $table = new Table(['table' => $type, 'alias' => $type, 'connection' => $connection]);
+        $row = self::optionQuery($table, $labelField, $parentField, null, $includeDeleted)
+            ->where([$type . '.id' => $id])
+            ->first();
+
+        return $row === null ? null : self::normalizeOption($row);
+    }
+
+    /**
+     * The consumer supplies a verified table and projection after checking its own permission.
+     *
+     * @return list<array{id: int, name: ?string, code: ?string, parent_id: ?int}>
+     */
+    public static function getList(
+        Table $table,
+        string $labelField,
+        ?string $parentField = null,
+        ?int $parentId = null,
+    ): array {
+        return self::optionQuery($table, $labelField, $parentField, $parentId)
+            ->all()
+            ->map(self::normalizeOption(...))
+            ->toList();
+    }
+
+    private static function optionQuery(
+        Table $table,
+        string $labelField,
+        ?string $parentField,
+        ?int $parentId,
+        bool $includeDeleted = false,
+    ): SelectQuery {
+        $alias = $table->getAlias();
+        $label = $alias . '.' . $labelField;
+        $query = $table->find()
+            ->select(['id' => $alias . '.id', 'name' => $label, 'code' => $alias . '.code'])
+            ->orderBy([$label => 'ASC', $alias . '.id' => 'ASC'])
+            ->enableHydration(false);
+        if (!$includeDeleted) {
+            $query->where(['OR' => [$alias . '.is_deleted' => 0, $alias . '.is_deleted IS' => null]]);
+        }
+        if ($parentField !== null) {
+            $parent = $alias . '.' . $parentField;
+            $query->select(['parent_id' => $parent]);
+            if ($parentId !== null) {
+                $query->where([$parent => $parentId]);
+            }
+        }
+
+        return $query;
+    }
+
+    /** @return array{id: int, name: ?string, code: ?string, parent_id: ?int} */
+    private static function normalizeOption(array $row): array
+    {
+        return [
+            'id' => (int)$row['id'],
+            'name' => $row['name'],
+            'code' => $row['code'],
+            'parent_id' => isset($row['parent_id']) ? (int)$row['parent_id'] : null,
+        ];
+    }
+
+    /** @return array{string, ?string} */
+    private static function referenceFields(string $type): array
+    {
+        if (!isset(self::REFERENCE_FIELDS[$type])) {
+            throw new InvalidArgumentException('Danh mục tham chiếu chưa được hỗ trợ.');
+        }
+
+        return self::REFERENCE_FIELDS[$type];
+    }
+
+    private static function assertReferenceId(string $type, int $id): void
+    {
+        $max = in_array($type, ['countries', 'provinces', 'districts', 'wards'], true)
+            ? 2147483647
+            : 4294967295;
+        if ($id < 1 || $id > $max) {
+            throw new InvalidArgumentException('ID danh mục tham chiếu không hợp lệ.');
+        }
+    }
+}

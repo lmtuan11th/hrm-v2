@@ -2,7 +2,7 @@
 
 ## Hiện trạng
 
-Starter v1.0.0 và HRM V2 có PermissionService trong src/Service và lookup theo từng Controller, chưa có OptionService dùng chung. UsersController::getRoles lấy id/name của role active sau kiểm quyền quản lý tài khoản. Roles và Permissions có API quản trị theo quyền riêng. DemoCategories và Ethnics có CRUD theo module. [UsersController V2](../../src/Controller/UsersController.php#L525) · [Routes](../../config/routes.php) · [Policy](../../src/Policy/UsersTablePolicy.php)
+Starter v1.0.0 dùng lookup theo Controller. HRM V2 Phase 4.3 có OptionService đọc projection ID, tên, mã và ID cha trên Table đã xác minh, theo tên/ID và cờ xóa. JobTitles, Positions và ContractTypes dùng cho form theo quyền xem của consumer. LaborForms dùng chung truy vấn JobTitles và giữ hợp đồng HTTP chỉ ID/tên. UsersController::getRoles giữ lookup Core cho role active. [OptionService V2](../../src/Service/OptionService.php) · [API Batch 2](../migration/phase-04-03-master-data-review.md)
 
 V1 OptionService dùng allowlist type → Table/tên hiển thị, đọc schema hiện có, sắp tên/id, kiểm active và ẩn deleted nếu bảng có các cột tương ứng. Payload gồm id, name, code và parent_id. getLists gom nhiều type sau bỏ trùng. Bảng thiếu hoặc thiếu field có thể về danh sách rỗng/fallback name/code. OptionsController::index bỏ qua Authorization, trong khi các module có endpoint options riêng. Ghi nhận để đối chiếu consumer và quyền trước khi đưa lookup sang V2. [OptionService V1](../../../hrm/src/Service/OptionService.php#L172) · [OptionsController V1](../../../hrm/src/Controller/OptionsController.php) · [Phân tích Phase 1](../migration/source-analysis.md#optionservice-và-api-danh-mục)
 
@@ -28,3 +28,11 @@ V1 OptionService dùng allowlist type → Table/tên hiển thị, đọc schema
 3. Quy định cách nạp lần lượt theo quan hệ cha/con, lưu lỗi theo field, giữ dữ liệu nhập và xử lý race. Thử ID sai, cha ngoài scope, danh mục rỗng/đã xóa, ID lịch sử và tập dữ liệu lớn trước khi chọn cache hoặc tìm theo server.
 
 Phase 2 hoàn tất khảo sát và thiết kế này. Lookup mới sẽ đi cùng module đã nghiệm thu nguồn dữ liệu. [Phụ thuộc](../migration/module-dependencies.md) · [Chuẩn UI](hrm-ui-standard.md)
+
+## Hợp đồng đã bổ sung ở Phase 4.4
+
+- `getReferenceList($connection, $type, $parentId, $code, $name)` đọc các type cố định `countries`, `provinces`, `districts`, `wards`, `nationalities`, `banks`, `document_requests`, `salary_ranks` và `salary_rank_details`. ID cha, mã và tên là tham số tùy chọn. Mã và tên lọc bằng so sánh chính xác theo collation nguồn, có thể trả nhiều bản ghi. Tỉnh hỗ trợ danh sách độc lập cho nơi sinh/nơi cấp/nguyên quán. Huyện, xã và bậc lương cần cha. Khi thiếu cha kết quả rỗng. Dải ID theo signed INT địa chỉ hoặc unsigned INT của nhóm còn lại.
+- `findReferenceOption($connection, $type, $id, $includeDeleted)` trả đúng một option theo ID hoặc NULL. Mặc định chỉ lấy bản ghi còn hiệu lực. Consumer chỉ bật đọc đã xóa cho ID đang lưu trên hồ sơ đã authorize. Dùng projection để hiển thị lịch sử và xác thực lựa chọn mới theo nghiệp vụ consumer.
+- Hai phương thức sử dụng connection của caller và cùng projection `id/name/code/parent_id`; `getReferenceList` sắp theo tên rồi ID, lọc cờ 0 và nhận NULL ở bảng nullable. Tên/mã gốc giữ nguyên; consumer tạo nhãn hiển thị và escape bằng Common. Các API LaborForms, Educations, JobTitles, Positions và ContractTypes giữ contract hiện có.
+- `getList(Table,...)` giữ vai trò truy vấn projection cho Table đã xác minh và use case được phép. Tree consumer lấy `parent_id` sau khi áp scope nhánh ở action/query riêng. Companies, Locations, OrgStructures, Employees, Candidates và WorkHistories chờ quyền record/field theo phase.
+- Lượt này bổ sung PHP nội bộ. API lookup đi cùng consumer, theo HTTP GET, authorize và validate trước khi truy vấn. UI dùng JqxCommon/FormCommon với dữ liệu theo cha và kiểm request đến muộn. [Service](../../src/Service/OptionService.php) · [Địa chỉ](../business/address-management.md) · [Báo cáo 4.4](../migration/phase-04-04-master-data-review.md)

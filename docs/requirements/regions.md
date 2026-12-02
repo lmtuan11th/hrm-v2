@@ -1,79 +1,39 @@
 # Regions — Vùng
 
-## Phạm vi
+## Chức năng và phạm vi
 
-**VERIFIED_FROM_SOURCE**. Template V1 `add`, `edit`, `index`. 
+Trang riêng `/regions` trong **Danh mục nhân sự**, tìm mã/tên, làm mới, jqxGrid phân trang và cùng một popup cho thêm/sửa/xem. Dữ liệu danh mục dùng chung theo quyền module. Các nút và menu theo Policy. Danh sách mặc định ID giảm dần. Khi lưu lỗi, popup giữ dữ liệu và đánh dấu field. Khi lưu thành công, đóng popup và tải lại bộ lọc/trang đang dùng. [Mẫu CRUD](../development/hrm-crud-reference.md)
 
-Trang danh sách riêng, thêm/sửa cùng Modal theo DemoCategories. [Quy chuẩn giao diện](../development/hrm-ui-standard.md)
+Vùng lưu số thứ tự có dấu và quan hệ logic đến OrgStructures và Provinces. Snapshot không có `region_id` trực tiếp ở Employees, Companies hoặc Locations. Giữ ID/mã vùng hiện hữu và hành vi sắp danh sách ID giảm dần. Phân vùng theo bản ghi liên kết hiện có.
 
-## Action, URL và permission V1
+## Schema và vòng đời
 
-| Action | URL qua route V1 | HTTP | Authorization | Nguồn |
-| --- | --- | --- | --- | --- |
-| `index` | `/regions` | GET theo caller nếu là màn hình/lookup, action chưa khóa method | index | [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:69](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L69) |
-| `getList` | `/regions/get-list` | GET | index | [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:75](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L75) |
-| `view` | `/regions/view/{id}` | GET | view | [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:138](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L138) |
-| `add` | `/regions/add` | GET, POST | add | [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:148](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L148) |
-| `edit` | `/regions/edit/{id}` | GET, POST, PUT, PATCH | edit | [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:159](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L159) |
-| `getOptions` | `/regions/get-options` | GET | index | [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:171](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L171) |
-| `delete` | `/regions/delete/{id}` | DELETE | delete | [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:222](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L222) |
+Bảng `regions`, `id INT UNSIGNED AUTO_INCREMENT` là PK. Các field bên dưới nullable và mặc định NULL trong schema. Khi tạo, ứng dụng yêu cầu mã và tên. PUT chỉ thay đổi field gửi lên. [DDL tham chiếu](../migration/database-schema-evidence.md#regions)
 
-Mã quyền trong Policy hoặc Controller `regions.view`, `regions.create`, `regions.edit`, `regions.delete`. [Mapping quyền](../migration/permission-mapping.md)
+| Field | Kiểu | Quy tắc |
+| --- | --- | --- |
+| `code` | VARCHAR(32) | Cắt khoảng trắng đầu/cuối, giữ số 0 đầu |
+| `region_name` | VARCHAR(50) | Tên hiển thị |
+| `description` | VARCHAR(100) | Ghi chú, rỗng lưu NULL |
+| `order_number` | INT signed | Giữ dải hoặc giới hạn cột |
 
-## Danh sách và thao tác
+Audit `created_by/modified_by VARCHAR(32)` lấy ID tài khoản ở server và bind theo kiểu chuỗi. Timestamp quản lý `created/modified DATETIME`. `is_deleted` mặc định 0, nullable, 0 và NULL còn hiệu lực. Index mã là index thường. V1 kiểm trùng trên bản ghi còn hiệu lực, lỗi trùng trả 409 `DUPLICATE_CODE`. Ràng buộc đồng thời giữa các writer cần nghiệm thu. Các quan hệ là khóa logic trong DDL tham chiếu.
 
-- **Tìm kiếm** Tìm qua getList và form nhóm..
-- **Cột grid** `code`, `region_name`, `order_number`.
-- **Nút** Tìm/làm mới, thêm/sửa/xóa theo quyền.
-- **Trang con** `add`, `edit`. Thêm/sửa V1 Full-page, dự kiến V2 Modal.
+Xóa mềm giữ ID/mã, cập nhật audit và trả 422 nếu còn bản ghi hiệu lực tham chiếu qua `org_structures.region_id`, `provinces.region_id`. Các tham chiếu đã xóa vẫn giữ trong lịch sử.
 
-## Form và lookup
+## API và quyền
 
-Cấu hình khai báo từng nhóm control. Dấu — ở cột mặc định chỉ trạng thái chưa khai báo ở control. Default vật lý cần DDL. [src/Service/EmployeeMasterCatalogConfig.php](../../../hrm/src/Service/EmployeeMasterCatalogConfig.php)
-
-### Thông tin vùng
-
-| Field | Control | Options | Bắt buộc | Giới hạn | Mặc định UI |
-| --- | --- | --- | --- | --- | --- |
-| `code` | text | — | Có | 32 | — |
-| `region_name` | text | — | Có | 50 | — |
-| `order_number` | number | — | — | integer | — |
-| `description` | textarea | — | — | 100 | — |
-
-## Dữ liệu, validation và associations
-
-- **Bảng** [regions](../migration/database-schema-evidence.md#regions). NEEDS_DATABASE_SCHEMA cho kiểu vật lý, default, nullable, indexes và FK.
-- **Audit và cờ lưu trữ** —. Áp dụng điều kiện đọc/ghi tại action hoặc service nguồn.
-- **Associations ORM** —.
-
-| Field | Validator trong Table |
+| Method và route | Quyền |
 | --- | --- |
-| `code` | notEmptyString L23, maxLength L24 |
-| `region_name` | notEmptyString L27, maxLength L28 |
-| `description` | allowEmptyFor L31, maxLength L32 |
-| `order_number` | allowEmptyFor L35, integer L36 |
+| GET `/regions`, `/regions/get-regions`, `/regions/view/{id}` | `regions.view` |
+| POST `/regions/add` | `regions.create` |
+| PUT `/regions/edit/{id}` | `regions.edit` |
+| DELETE `/regions/delete/{id}` | `regions.delete` |
 
-Nguồn [src/Model/Table/RegionsTable.php](../../../hrm/src/Model/Table/RegionsTable.php).
+JSON dùng `success` và `data`/ `message`, lỗi bổ sung `error_code` và `errors` theo hợp đồng. ID sai hoặc PUT không có field nghiệp vụ trả 400. Bản ghi không hiện hữu trả 404, thiếu quyền trả 403, lỗi dữ liệu/tham chiếu trả 422. [Quyền và patch](../migration/permission-mapping.md#phase-43--master-data-batch-2)
 
-## Quy tắc ghi, transaction và lỗi
+## Ca nghiệm thu
 
-Input và validation dựa vào metadata và Service, sau đó qua ORM. Kiểm trường bắt buộc, kiểu, liên kết còn hiệu lực và trùng theo rule ở nguồn. Trait thực thi ghi/xóa theo cấu hình. Giữ các điều kiện chi tiết trong method được liệt kê và kiểm lại DDL nguồn.
+Kiểm menu/nút và API trực tiếp bằng tài khoản có hoặc thiếu quyền, keyword `0`, reset, popup và gửi lặp, audit giả mạo, bản ghi đã xóa và phép cập nhật partial. Thử thứ tự 0, NULL và giới hạn signed INT. Thử OrgStructures và Provinces đang tham chiếu riêng rẽ. Các kết quả theo môi trường và điều kiện nghiệm thu ở báo cáo Phase 4.3. [Báo cáo](../migration/phase-04-03-master-data-review.md)
 
-Điểm kiểm dữ liệu `saveCatalog` [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:258](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L258).
-
-Các điểm gọi transaction/khóa `delete` [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:229](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L229) · `delete` [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:234](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L234) · `delete` [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:242](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L242) · `delete` [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:250](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L250) · `delete` [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:252](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L252) · `saveCatalog` [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:285](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L285) · `saveCatalog` [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:296](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L296) · `saveCatalog` [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:304](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L304) · `saveCatalog` [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:306](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L306).
-
-Status ghi tại nguồn 422 [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:182](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L182) · 422 [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:189](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L189) · 500 [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:200](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L200) · 422 [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:235](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L235) · 422 [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:247](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L247) · 422 [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:269](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L269) · 422 [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:280](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L280) · 422 [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:301](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L301).
-
-Service liên quan [src/Service/EmployeeMasterCatalogService.php](../../../hrm/src/Service/EmployeeMasterCatalogService.php).
-
-## Ca kiểm thử và nghiệm thu
-
-1. Thử bắt buộc, độ dài, giá trị 0/null, tham chiếu và mã trùng theo rule nguồn.
-2. Thử quyền, lọc/reset, giữ dữ liệu khi lưu lỗi, chống gửi lặp và xóa theo trạng thái tham chiếu.
-
-Ca nghiệp vụ, DB và trình duyệt **NOT_TESTED** trong đợt phân tích này. Nghiệm thu theo action, dữ liệu và quyền trong tài liệu này, cùng checklist Starter. [Checklist](../development/starter-acceptance.md)
-
-## File tham chiếu
-
-[src/Controller/RegionsController.php](../../../hrm/src/Controller/RegionsController.php) · [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php) · [src/Policy/RegionsTablePolicy.php](../../../hrm/src/Policy/RegionsTablePolicy.php) · [templates/Regions/add.php](../../../hrm/templates/Regions/add.php) · [templates/Regions/edit.php](../../../hrm/templates/Regions/edit.php) · [templates/Regions/index.php](../../../hrm/templates/Regions/index.php) · [webroot/js/modules/employee-master-catalog.js](../../../hrm/webroot/js/modules/employee-master-catalog.js) · [src/Model/Table/RegionsTable.php](../../../hrm/src/Model/Table/RegionsTable.php) · [src/Model/Entity/Region.php](../../../hrm/src/Model/Entity/Region.php)
+[Table V1](../../../hrm/src/Model/Table/RegionsTable.php) · [Entity V1](../../../hrm/src/Model/Entity/Region.php) · [Controller V1](../../../hrm/src/Controller/RegionsController.php) · [Controller V2](../../src/Controller/RegionsController.php)

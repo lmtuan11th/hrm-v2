@@ -10,7 +10,7 @@ URL đích là đề xuất theo Router/DashedRoute bên dưới base path. Ethn
 | [Contracts](../requirements/contracts.md) | `Contracts::index` | `/contracts` | E | Full-page | Trang riêng, form Full-page theo quy chuẩn Starter. |
 | [Dashboard](../requirements/dashboard.md) | `Dashboard::index` | Dashboard Starter | H | — | Giữ Dashboard Starter. Nội dung báo cáo cần xác nhận. |
 | [Disciplines](../requirements/disciplines.md) | `Disciplines::index` | `/disciplines` | C | Full-page | Trang riêng, form Full-page theo quy chuẩn Starter. |
-| [DisciplineTypes](../requirements/discipline-types.md) | `DisciplineTypes::index` | `/discipline-types` | A | Modal | Trang danh sách riêng, thêm/sửa cùng Modal theo DemoCategories. |
+| [DisciplineTypes](../requirements/discipline-types.md) | `DisciplineTypes::index` | `/discipline-types` | A | Modal | V2 đã triển khai ở Batch 2. |
 | [DutyCreditRules](../requirements/duty-credit-rules.md) | `DutyCreditRules::index` | `/duty-credit-rules` | C | Modal | Trang riêng, form Modal theo quy chuẩn Starter. |
 | [DutyDailyAdjustments](../requirements/duty-daily-adjustments.md) | `DutyDailyAdjustments::index` | `/duty-daily-adjustments` | G | — | Màn hình đối soát chỉ đọc theo snapshot. |
 | [DutyPolicies](../requirements/duty-policies.md) | `DutyPolicies::index` | `/duty-policies` | C | Full-page | Trang riêng, form Full-page theo quy chuẩn Starter. |
@@ -27,9 +27,9 @@ URL đích là đề xuất theo Router/DashedRoute bên dưới base path. Ethn
 | [Employees](../requirements/employees.md) | `Employees::index` | `/employees` | D | Full-page | Trang riêng, form Full-page theo quy chuẩn Starter. |
 | [EmployeeTypes](../requirements/employee-types.md) | `EmployeeTypes::index` | `/employee-types` | A | Modal | Trang danh sách riêng, thêm/sửa cùng Modal theo DemoCategories. |
 | [Ethnics](../requirements/ethnics.md) | `Ethnics::index` | `/ethnics` | A | Modal | Trang danh sách riêng, thêm/sửa cùng Modal theo DemoCategories. |
-| [FaultTypes](../requirements/fault-types.md) | `FaultTypes::index` | `/fault-types` | A | Modal | Trang danh sách riêng, thêm/sửa cùng Modal theo DemoCategories. |
+| [FaultTypes](../requirements/fault-types.md) | `FaultTypes::index` | `/fault-types` | A | Modal | V2 đã triển khai ở Batch 2. |
 | [Graduations](../requirements/graduations.md) | `Graduations::index` | `/graduations` | A | Modal | Trang danh sách riêng, thêm/sửa cùng Modal theo DemoCategories. |
-| [JobTitles](../requirements/job-titles.md) | `JobTitles::index` | `/job-titles` | A | Modal | Trang danh sách riêng, thêm/sửa cùng Modal theo DemoCategories. |
+| [JobTitles](../requirements/job-titles.md) | `JobTitles::index` | `/job-titles` | A | Modal | V2 đã triển khai ở Batch 2. |
 | [LaborForms](../requirements/labor-forms.md) | `LaborForms::index` | `/labor-forms` | A | Modal | Trang danh sách riêng, thêm/sửa cùng Modal theo DemoCategories. |
 | [LaborTypes](../requirements/labor-types.md) | `LaborTypes::index` | `/labor-types` | A | Modal | Trang danh sách riêng, thêm/sửa cùng Modal theo DemoCategories. |
 | [LeaveDays](../requirements/leave-days.md) | `LeaveDays::index` | `/leave-days` | C | Modal | Trang riêng, form Modal theo quy chuẩn Starter. |
@@ -37,18 +37,22 @@ URL đích là đề xuất theo Router/DashedRoute bên dưới base path. Ethn
 | [OrgStructures](../requirements/org-structures.md) | `OrgStructures::index` | `/org-structures` | B | Modal | Trang cây riêng, Modal giữ quan hệ cha và cascade. |
 | [Overtimes](../requirements/overtimes.md) | `Overtimes::index` | `/overtimes` | C | Modal | Trang riêng, form Modal theo quy chuẩn Starter. |
 | [Permissions](../requirements/permissions.md) | `Permissions::index` | `/permissions` | I | — | Giữ màn hình quản trị quyền Starter với các ngữ cảnh role/user. |
-| [Positions](../requirements/positions.md) | `Positions::index` | `/positions` | A | Modal | Trang danh sách riêng, thêm/sửa cùng Modal theo DemoCategories. |
+| [Positions](../requirements/positions.md) | `Positions::index` | `/positions` | A | Modal | V2 đã triển khai ở Batch 2. |
 | [ReasonResigns](../requirements/reason-resigns.md) | `ReasonResigns::index` | `/reason-resigns` | A | Modal | Trang danh sách riêng, thêm/sửa cùng Modal theo DemoCategories. |
-| [Regions](../requirements/regions.md) | `Regions::index` | `/regions` | A | Modal | Trang danh sách riêng, thêm/sửa cùng Modal theo DemoCategories. |
+| [Regions](../requirements/regions.md) | `Regions::index` | `/regions` | A | Modal | V2 đã triển khai ở Batch 2. |
 | [Religions](../requirements/religions.md) | `Religions::index` | `/religions` | A | Modal | Trang danh sách riêng, thêm/sửa cùng Modal theo DemoCategories. |
 | [Rewards](../requirements/rewards.md) | `Rewards::index` | `/rewards` | C | Full-page | Trang riêng, form Full-page theo quy chuẩn Starter. |
-| [RewardTypes](../requirements/reward-types.md) | `RewardTypes::index` | `/reward-types` | A | Modal | Trang danh sách riêng, thêm/sửa cùng Modal theo DemoCategories. |
+| [RewardTypes](../requirements/reward-types.md) | `RewardTypes::index` | `/reward-types` | A | Modal | V2 đã triển khai ở Batch 2. |
+| [ContractTypes](../requirements/contract-types.md) | Lookup Contracts V1 | `/contract-types` | A | Modal | Trang quản lý độc lập V2 đã triển khai ở Batch 2. |
+| [AppContractTypes](../requirements/app-contract-types.md) | Lookup AppendixContracts V1 | `/app-contract-types` | A | Modal | Trang quản lý độc lập V2 đã triển khai ở Batch 2. |
 | [Roles](../requirements/roles.md) | `Roles::index` | `/roles` | C | Modal | Giữ Core Starter và quyền gán. |
 | [Rosters](../requirements/rosters.md) | `Rosters::index` | `/rosters` | C | Full-page | Trang riêng, form Full-page theo quy chuẩn Starter. |
 | [Shifts](../requirements/shifts.md) | `Shifts::index` | `/shifts` | C | Modal | Trang riêng, form Modal theo quy chuẩn Starter. |
 | [Users](../requirements/users.md) | `Users::index` | `/users` | C | Modal | Giữ Core Starter, liên kết nhân viên chờ DDL và chính sách. |
 
 ## Chức năng tách hoặc giữ điểm vào riêng
+
+Phase 4.4 giữ lookup nội bộ và dùng action theo consumer khi tích hợp. Địa chỉ, Nationalities, Banks, DocumentRequests và SalaryRanks/SalaryRankDetails không có route quản lý riêng từ lượt này. Form địa chỉ thuộc Organization Management và Employee Management ở Phase 5/6. [Nghiệp vụ địa chỉ](../business/address-management.md) · [Ma trận tiếp nhận](module-dependencies.md#cập-nhật-dependencies-phase-44)
 
 - **Danh mục nhân sự, chấm công và trực.** V1 đã có Controller, URL và trang riêng cho từng danh mục dù dùng chung renderer hoặc nhóm menu. Tiếp tục tách theo module, mỗi trang dùng Common Starter. Không phát hiện màn hình nghiệp vụ duy nhất gộp các danh mục này thành nhiều tab. [Kiểm kê màn hình](screen-inventory.md)
 - **Workdays.** V1 phân tích từ Attendances. Đề xuất điểm vào xử lý/preview riêng tại /workdays, có thể điều hướng từ bảng công. Giữ Attendances và AttendanceItems theo mô hình header/chi tiết. Chốt route chi tiết và quyền, xác minh cách ghi Manual trước khi thiết kế giao diện cho thao tác này. [Workdays](../requirements/workdays.md) · [Attendances](../requirements/attendances.md)

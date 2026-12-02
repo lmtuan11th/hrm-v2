@@ -8,6 +8,7 @@ Sidebar đọc config/menu.php, sinh URL qua Router và lọc từng mục bằn
 | --- | --- | --- | --- |
 | Tổng quan | Tổng quan | / | Đăng nhập. Route tên dashboard. |
 | Danh mục nhân sự | Dân tộc | /ethnics | ethnics.view. Module có từ lượt trước, nghiệm thu DB còn mở. |
+| Danh mục nhân sự | 9 mục Batch 1 và 8 mục Batch 2 | Từng route độc lập | Quyền `.view` theo mục. [Batch 1](../migration/screen-inventory.md#cập-nhật-màn-hình-batch-1) · [Batch 2](../migration/screen-inventory.md#cập-nhật-màn-hình-batch-2) |
 | Mẫu phát triển | Danh mục mẫu (DemoCategories) | /demo-categories | Quyền demo_categories.view có hiệu lực, mã đã đăng ký và bảng demo_categories tồn tại. |
 | Quản trị hệ thống | Người dùng | /users | users.view |
 | Quản trị hệ thống | Vai trò | /roles | roles.view |
@@ -27,7 +28,7 @@ Tên module trong bảng là mục hoặc ứng viên đã có bằng chứng �
 | Quản lý chấm công | LeaveDays, Overtimes, Workdays, Attendances | Workdays là điểm xử lý đề xuất từ nghiệp vụ hiện có. AttendanceItems theo header. AttendanceLogs và nguồn thiết bị cần xác nhận trước khi có lối vào quản trị. |
 | Quản lý trực | EmployeeDuties, lịch tháng EmployeeDuties, DutyRests, DutyDailyAdjustments | List và lịch có điểm vào riêng. Đối soát chỉ đọc. Duyệt scope và feature flags trước tích hợp công. |
 | Quản lý tiền lương | Chờ đặc tả phân hệ | Các bảng PayrollGroups/PayrollTables hiện chỉ được tham chiếu như nguồn dữ liệu. Mở menu báo cáo/xử lý khi có nghiệp vụ được duyệt sau nghiệm thu công. |
-| Danh mục nhân sự | Ethnics, Religions, Graduations, Educations, LaborTypes, LaborForms, ReasonResigns, EmployeeLevels, EmployeeGroups, EmployeeTypes, JobTitles, Positions, Regions, RewardTypes, DisciplineTypes, FaultTypes | Từng trang CRUD độc lập, Modal thêm/sửa theo DemoCategories. Địa giới, loại hợp đồng và ngân hàng hiện có consumer lookup. Chốt nguồn và use case trước khi tạo mục quản lý riêng. |
+| Danh mục nhân sự | Ethnics, Religions, Graduations, Educations, LaborTypes, LaborForms, ReasonResigns, EmployeeLevels, EmployeeGroups, EmployeeTypes, JobTitles, Positions, Regions, RewardTypes, DisciplineTypes, FaultTypes, ContractTypes, AppContractTypes | Có 18 trang CRUD độc lập, Modal thêm/sửa theo Ethnics. Địa giới và ngân hàng chờ nối lookup theo consumer và duyệt nguồn. |
 | Danh mục chấm công | Shifts, AttGradeTypes, AttGrades, Rosters, OrgRosters, DutyTypes, DutyPolicies, DutyCreditRules | Các mục trực cấu hình ở đây, luồng xử lý ở nhóm Quản lý trực. Holidays, LeaveTypes và OvertimeTypes cần xác minh writer/nhu cầu quản trị riêng. |
 | Quản trị hệ thống | Users, Roles, Permissions | Đã có. Liên kết Users với Employees chờ DDL và chính sách. |
 

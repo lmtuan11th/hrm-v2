@@ -20,6 +20,7 @@ use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
 use Cake\Utility\Inflector;
 use Closure;
+use PDOException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Http\Message\ServerRequestInterface;
 
@@ -59,13 +60,87 @@ final class MasterDataBatchOneTest extends TestCase
         yield 'EmployeeTypes' => ['EmployeeTypes', 'employee_types', 'employee_type_name', ['bonus_rate' => 'decimal']];
     }
 
+    public static function batchTwoCatalogs(): iterable
+    {
+        yield 'JobTitles' => [
+            'JobTitles', 'job_titles', 'job_title_name', [
+                'job_title_name_en' => 'string',
+                'job_title_name_ins' => 'string',
+                'position_id' => 'integer',
+                'employee_type_id' => 'integer',
+                'employee_group_id' => 'integer',
+                'employee_level_id' => 'integer',
+                'labor_form_id' => 'integer',
+                'labor_type_id' => 'integer',
+                'payroll_table_id' => 'integer',
+                'payroll_group_id' => 'integer',
+                'cost_center_id' => 'integer',
+                'att_grade_type_id' => 'integer',
+                'annual_leave_days' => 'decimal',
+                'bonus_rate' => 'decimal',
+                'max_ins_accident' => 'decimal',
+                'color_type' => 'string',
+                'style' => 'string',
+                'is_assign_uniform' => 'boolean',
+                'probation_days' => 'integer',
+                'headcount' => 'integer',
+            ], 'formOptions',
+        ];
+        yield 'Positions' => [
+            'Positions', 'positions', 'position_name', [
+                'position_name_en' => 'string',
+                'position_name_ins' => 'string',
+                'annual_leave_days' => 'decimal',
+                'is_sign_nda' => 'boolean',
+                'att_grade_type_id' => 'integer',
+                'payroll_group_id' => 'integer',
+                'salary_rank_id' => 'integer',
+                'salary_rank_detail_id' => 'integer',
+            ], 'formOptions',
+        ];
+        yield 'Regions' => [
+            'Regions', 'regions', 'region_name', [
+                'order_number' => 'integer',
+            ],
+        ];
+        yield 'RewardTypes' => [
+            'RewardTypes', 'reward_types', 'reward_type_name', [], null, true,
+        ];
+        yield 'DisciplineTypes' => [
+            'DisciplineTypes', 'discipline_types', 'discipline_type_name', [], null, true,
+        ];
+        yield 'FaultTypes' => [
+            'FaultTypes', 'fault_types', 'fault_type_name', [], null, true,
+        ];
+        yield 'ContractTypes' => [
+            'ContractTypes', 'contract_types', 'contract_type_name', [
+                'contract_type' => 'string',
+                'duration_month' => 'decimal',
+                'is_social_ins' => 'boolean',
+                'is_health_ins' => 'boolean',
+                'is_un_employ_ins' => 'boolean',
+                'next_contract_id' => 'integer',
+                'day_expire_warning' => 'integer',
+                'export_id' => 'integer',
+            ], 'formOptions', false, false,
+        ];
+        yield 'AppContractTypes' => [
+            'AppContractTypes', 'app_contract_types', 'app_contract_type_name', [
+                'export_id' => 'integer',
+            ], null, false, false,
+        ];
+    }
+
     #[DataProvider('catalogs')]
+    #[DataProvider('batchTwoCatalogs')]
     public function testIndependentRoutesProtectWritesAndPreserveFields(
         string $alias,
         string $prefix,
         string $name,
         array $extraFields,
         ?string $optionsMethod = null,
+        bool $signedAndUnique = false,
+        bool $hasDuplicateRule = true,
     ): void {
         $connection = $this->createMock(Connection::class);
         $connection->method('getWriteDriver')->willReturn(new Mysql());
@@ -78,15 +153,22 @@ final class MasterDataBatchOneTest extends TestCase
         if ($optionsMethod !== null) {
             $methods[] = $optionsMethod;
         }
+        if ($signedAndUnique) {
+            $methods[] = 'hasCodeCollision';
+        }
         $entityClass = 'App\\Model\\Entity\\' . Inflector::singularize($alias);
         $table = $this->getMockBuilder($tableClass)
             ->setConstructorArgs([['alias' => $alias, 'connection' => $connection, 'entityClass' => $entityClass]])
             ->onlyMethods($methods)
             ->getMock();
-        $table->setSchema($this->schema($name, $extraFields));
+        $schema = $this->schema($name, $extraFields);
+        $schema['id']['unsigned'] = !$signedAndUnique;
+        $schema['is_deleted']['null'] = !$signedAndUnique;
+        $table->setSchema($schema);
+        $undeleted = $signedAndUnique ? false : null;
         $active = new $entityClass([
             'id' => 7, 'code' => '01', $name => 'Tên cũ',
-            'description' => null, 'is_deleted' => null, 'created_by' => 'legacy',
+            'description' => null, 'is_deleted' => $undeleted, 'created_by' => 'legacy',
         ], ['guard' => false, 'markNew' => false, 'markClean' => true]);
         $query = $this->createMock(SelectQuery::class);
         $query->method('where')->willReturnSelf();
@@ -98,13 +180,25 @@ final class MasterDataBatchOneTest extends TestCase
         $query->method('first')->willReturn($active);
         $table->method('find')->willReturn($query);
         $table->method('isReferenced')->willReturnOnConsecutiveCalls(true, false);
-        if ($optionsMethod !== null) {
-            $table->method($optionsMethod)->willReturn([['id' => 11, 'name' => 'Lựa chọn mẫu']]);
+        if ($signedAndUnique) {
+            $table->expects(self::once())->method('hasCodeCollision')->with('duplicate', null)->willReturn(true);
         }
-        $table->expects(self::exactly(4))->method('save')->willReturnCallback(
-            static function (Entity $item) use ($name): Entity|false {
+        if ($optionsMethod !== null) {
+            $option = ['id' => 11, 'name' => 'Lựa chọn mẫu'];
+            $options = $optionsMethod === 'formOptions'
+                ? [array_key_first($extraFields) => [$option]]
+                : [$option];
+            $table->method($optionsMethod)->willReturn($options);
+        }
+        $table->expects(self::exactly($hasDuplicateRule ? 4 : 3))->method('save')->willReturnCallback(
+            static function (Entity $item) use ($name, $signedAndUnique): Entity|false {
                 self::assertSame(19, $item->get('modified_by'));
                 if ($item->get('code') === 'duplicate') {
+                    if ($signedAndUnique) {
+                        $duplicate = new PDOException('Duplicate entry');
+                        $duplicate->errorInfo = ['23000', 1062, 'Duplicate entry'];
+                        throw $duplicate;
+                    }
                     $item->setError('code', ['uniqueCode' => 'Trùng mã']);
 
                     return false;
@@ -113,6 +207,7 @@ final class MasterDataBatchOneTest extends TestCase
                     self::assertNull($item->get('id'));
                     self::assertSame(19, $item->get('created_by'));
                     self::assertFalse($item->get('is_deleted'));
+                    self::assertNull($item->get('export_id'));
 
                     return $item->set('id', 8);
                 }
@@ -133,6 +228,10 @@ final class MasterDataBatchOneTest extends TestCase
         $this->session(['Auth' => ['id' => 19]]);
         $this->get($list);
         $this->assertResponseCode(403);
+        if ($optionsMethod !== null) {
+            $this->get($root . '/get-options');
+            $this->assertResponseCode(403);
+        }
         $this->permissions = [$prefix . '.view'];
         $this->get($root);
         $this->assertResponseOk();
@@ -145,9 +244,9 @@ final class MasterDataBatchOneTest extends TestCase
         if ($optionsMethod !== null) {
             $this->get($root . '/get-options');
             $this->assertResponseOk();
-            self::assertSame(['id' => 11, 'name' => 'Lựa chọn mẫu'], $this->body()['data'][0]);
+            self::assertSame($options, $this->body()['data']);
         }
-        $this->get($root . '/view/4294967296');
+        $this->get($root . '/view/' . ($signedAndUnique ? '2147483648' : '4294967296'));
         $this->assertResponseCode(400);
         $this->get($root . '/view/7');
         $this->assertResponseOk();
@@ -155,17 +254,23 @@ final class MasterDataBatchOneTest extends TestCase
         $this->enableCsrfToken();
         $this->post($root . '/add', ['code' => '01', $name => 'Mẫu']);
         $this->assertResponseCode(403);
+        $this->put($root . '/edit/7', [$name => 'Mẫu']);
+        $this->assertResponseCode(403);
+        $this->delete($root . '/delete/7');
+        $this->assertResponseCode(403);
 
         $this->permissions = array_map(static fn(string $action): string => $prefix . '.' . $action, [
             'view', 'create', 'edit', 'delete',
         ]);
         $this->post($root . '/add', ['code' => '01']);
         $this->assertResponseCode(422);
-        $this->post($root . '/add', ['code' => 'duplicate', $name => 'Mẫu']);
-        $this->assertResponseCode(409);
-        self::assertSame('DUPLICATE_CODE', $this->body()['error_code']);
+        if ($hasDuplicateRule) {
+            $this->post($root . '/add', ['code' => 'duplicate', $name => 'Mẫu']);
+            $this->assertResponseCode(409);
+            self::assertSame('DUPLICATE_CODE', $this->body()['error_code']);
+        }
         $this->post($root . '/add', [
-            'code' => '0', $name => 'Mẫu', 'id' => 99, 'created_by' => 'forged', 'is_deleted' => 1,
+            'code' => '0', $name => 'Mẫu', 'id' => 99, 'created_by' => 'forged', 'is_deleted' => 1, 'export_id' => 99,
         ]);
         $this->assertResponseOk();
         self::assertSame(8, $this->body()['data']['id']);
@@ -173,7 +278,7 @@ final class MasterDataBatchOneTest extends TestCase
         $this->assertResponseOk();
         $this->delete($root . '/delete/7');
         $this->assertResponseCode(422);
-        self::assertNull($active->get('is_deleted'));
+        self::assertSame($undeleted, $active->get('is_deleted'));
         $this->delete($root . '/delete/7');
         $this->assertResponseOk();
         self::assertTrue($active->get('is_deleted'));

@@ -1,6 +1,6 @@
 # Tiến độ chuyển đổi HRM V2
 
-Cập nhật ngày 02/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a762abf`, Starter `v1.0.0` tại `92db10f` và baseline HRM V2 `6141418`. Đợt hiện tại hoàn thiện Ethnics trên kiến trúc tái sử dụng database `hrm` và chuẩn bị nghiệm thu thủ công.
+Cập nhật ngày 02/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a762abf`, Starter `v1.0.0` tại `92db10f` và baseline phân tích HRM V2 `6141418`. Phase 4.4 bàn giao lookup và dependencies trên kiến trúc tái sử dụng database `hrm`. Các phase tiếp theo dùng thứ tự được giao trong Phase 4.4.
 
 ## Trạng thái phase
 
@@ -12,13 +12,32 @@ Cập nhật ngày 02/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a76
 | 3 — Schema và dữ liệu | Đăng nhập được người dùng xác nhận. Kiểm runtime còn mở | Người dùng đã đăng nhập V2 với `hrm`. Host chưa được Codex xác nhận local nên metadata/quyền live vẫn BLOCKED. Phase 3 chưa COMPLETED. [Tổng kết](phase-03-acceptance-summary.md) |
 | 4.1 — Ethnics Reference CRUD | Giao diện và tổ chức màn hình đã được người dùng nghiệm thu | Dùng Ethnics làm mẫu chính thức. Kết quả ghi trên DB test ở mốc review vẫn giữ riêng. [Reference CRUD](../development/hrm-crud-reference.md) |
 | 4.2 — Master Data Batch 1 | READY_FOR_MANUAL_ACCEPTANCE | Chín màn hình, API, quyền, lookup và các ca test ngoại tuyến đã sẵn sàng. Catalog quyền và CRUD MySQL/MariaDB chờ kiểm trên môi trường đã xác nhận. [Review Phase 4.2](phase-04-02-master-data-review.md) |
-| 5 — Hồ sơ và hợp đồng | NOT TESTED | Phụ thuộc danh mục, lịch sử công tác và đặc tả quyền dữ liệu. |
-| 6 — Chấm công và trực/nghỉ bù | NOT TESTED | Cần fixtures/đầu ra chuẩn, cấu hình, nguồn đồng bộ và quy tắc duyệt/chốt. |
-| 7 — Hồi quy tổng thể | NOT TESTED | Sau các phase chuyển module, môi trường test và khối lượng dữ liệu được phép. |
-| 8 — Tiền lương | NOT TESTED | Chỉ bắt đầu khi chấm công được nghiệm thu và có đặc tả. |
-| 9 — Triển khai | NOT TESTED | Cần duyệt cutover, quyền vận hành và kế hoạch phục hồi. |
+| 4.3 — Master Data Batch 2 | READY_FOR_MANUAL_ACCEPTANCE | Tám màn hình, PHPUnit 143 test, 1.354 assertion và Chrome với API mô phỏng PASS. Quyền/schema live BLOCKED, ghi trên datasource độc lập NOT_TESTED. [Báo cáo Phase 4.3](phase-04-03-master-data-review.md) |
+| 4.4 — Additional Master Data & Dependency Completion | READY_FOR_MANUAL_ACCEPTANCE | 18 màn hình hiện có, 0 CRUD mới, lookup chỉ đọc và hồi quy 158 test, 1.411 assertion. Runtime và hai cấp còn mở. [Báo cáo 4.4](phase-04-04-master-data-review.md) |
+| 5 — Organization Management | NOT_STARTED | Companies, Locations, OrgStructures. [Readiness](phase-05-readiness-review.md) |
+| 6 — Employee Management | NOT_STARTED | Employees và lookup theo scope hồ sơ. [Checklist](phase-06-dependency-checklist.md) |
+| 7 — Employee Documents | NOT_STARTED | Danh mục, scope hồ sơ và tệp. [Dependencies](module-dependencies.md#dependencies-phase-7-và-8) |
+| 8 — Contract Management | NOT_STARTED | Lịch sử công tác, hợp đồng/phụ lục, lương và tiền tệ. [Dependencies](module-dependencies.md#dependencies-phase-7-và-8) |
+| 10 — Attendance | NOT_STARTED | Cấu hình chấm công, fixtures Workday → Attendance và nguồn đồng bộ. |
+| 13 — Duty | NOT_STARTED | Cấu hình trực, scope và dependencies tính công/nghỉ bù. |
 
 ## Phase 4 — Ethnics
+
+### Phase 4.4 — Additional Master Data & Dependency Completion
+
+- Checkpoint 1 PASS. Đối chiếu 18 module, diff hiện có và các consumer V1. Countries/Provinces/Districts/Wards phục vụ quan hệ địa chỉ, Nationalities/Banks/DocumentRequests có consumer đọc. Đã xác nhận schema và dependency cần chuẩn bị. PHPUnit baseline 143 test, 1.354 assertion.
+- Checkpoint 2 kết thúc với 0 màn hình CRUD bổ sung. V1 dùng những bảng trên qua lookup hoặc association. Companies, Locations và OrgStructures thuộc Phase 5. Cấu hình chấm công và trực thuộc Phase 10 và 13.
+- Checkpoint 3 PASS ngoại tuyến. Lookup địa chỉ lọc theo cha và đọc ID lịch sử có kiểm soát. Snapshot xác nhận tỉnh → huyện → xã. Binding hai cấp và mapping cũ/mới ở trạng thái BLOCKED vì thiếu nguồn và quan hệ được xác minh.
+- Checkpoint 4 PASS ngoại tuyến. Bổ sung projection chỉ đọc cho quốc tịch, ngân hàng, loại giấy tờ và ngạch/bậc lương. Các API hiện hữu giữ hợp đồng. Hồi quy Core và 18 module đạt 158 test, 1.411 assertion.
+- Checkpoint 5 bàn giao ở READY_FOR_MANUAL_ACCEPTANCE. Xác nhận 9 projection với snapshot và smoke JqxCommon trên hai chuỗi địa chỉ fixture. Schema/quyền thật chờ endpoint local và test độc lập. Chốt điều kiện Phase 5 và checklist Phase 6. [Tổng kết](phase-04-master-data-summary.md) · [Readiness 5](phase-05-readiness-review.md) · [Checklist 6](phase-06-dependency-checklist.md)
+
+### Phase 4.3 — Master Data Management Batch 2
+
+- Kiểm tra baseline 122 test, 923 assertion, giữ thay đổi đang có trong `users.js`. Đọc snapshot và đối chiếu CRUD tổ chức, hồ sơ và consumer hợp đồng. Các bước catalog quyền và ghi thật chờ môi trường xác minh.
+- Checkpoint 1 (JobTitles, Positions, Regions) đã có code, menu, Policy và lookup gồm bậc lương theo ngạch. PHP lint và parse 3 JS đạt. Hồi quy Core, Ethnics và Batch 1 cùng ca mới đạt 131 test, 1.085 assertion. Catalog quyền, Chrome và MySQL/MariaDB chờ kiểm.
+- Checkpoint 2 (RewardTypes, DisciplineTypes, FaultTypes) đã có code, menu và kiểm unique toàn bảng, signed INT và tham chiếu hồ sơ. PHP lint và parse 3 JS mới đạt. Hồi quy ngoại tuyến đạt 138 test, 1.220 assertion. Catalog quyền, Chrome và MySQL/MariaDB chờ kiểm.
+- Checkpoint 3 (ContractTypes, AppContractTypes) đã có code, menu, lookup loại kế tiếp, chặn xóa theo hợp đồng/phụ lục và giữ `export_id` chỉ đọc. PHP lint và parse 2 JS mới đạt. Hồi quy toàn bộ ở mốc này đạt 143 test, 1.315 assertion.
+- Kết thúc Phase 4.3 với 143 test, 1.354 assertion và Chrome PASS trên tám trang với API mô phỏng. Đã bổ sung đặc tả, mapping, patch quyền chờ duyệt và tổng kết 18 danh mục. Datasource test chưa xác minh. Nghiệm thu runtime và quyết định phạm vi 4.4/5 chờ người dùng. [Tổng kết Phase 4](phase-04-master-data-summary.md) · [Dependencies còn mở](remaining-master-data.md)
 
 ### Phase 4.2 — Master Data Management Batch 1
 

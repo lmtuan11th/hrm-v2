@@ -60,6 +60,8 @@ flowchart LR
 
 ## Phụ thuộc ứng dụng và thứ tự đơn giản hóa
 
+Phase 4.3 bổ sung JobTitles → Positions, Position → SalaryRanks → SalaryRankDetails ở form, Regions → OrgStructures/Provinces ở vòng đời, và giữ lookup JobTitles của LaborForms. RewardTypes được Rewards dùng, DisciplineTypes/FaultTypes được Disciplines dùng. ContractTypes được Contracts và loại hợp đồng kế tiếp dùng, AppContractTypes được AppendixContracts dùng. Danh mục tiếp tục giữ ID khi tham chiếu đã xóa hoặc lịch sử cần đọc. Consumer chưa được port sẽ nối OptionService theo quyền và scope của mình. [Chi tiết khóa](phase-04-03-master-data-review.md) · [Dependencies mở cho Phase 5/6](remaining-master-data.md)
+
 1. **Core ngữ cảnh và quyền.** Routes/AppController/Auth/Authorization có trước màn hình. Menu, permission seed và quyền từng action được đối chiếu cùng lúc. Thay đổi Users–Employees cần duyệt riêng vì ảnh hưởng đăng nhập/quản trị.
 2. **Danh mục có cha.** Countries → Provinces → Districts → Wards, Graduations → Educations, Positions → JobTitles, cây OrgStructures theo cha. Dựng Ethnics trước làm mẫu CRUD. Những danh mục chỉ có ORM có thể được nạp bằng nguồn đã duyệt ở phase schema và gắn lookup trước khi có yêu cầu xây CRUD.
 3. **Lõi hồ sơ và dữ liệu hiệu lực.** Danh mục/OrgStructures → Employees → WorkHistories/AttGrades. Ghép tài khoản sau khi map, rồi Contracts → AppendixContracts và hồ sơ mở rộng.
@@ -69,3 +71,32 @@ flowchart LR
 Mỗi module quản lý mở trang riêng, dù có liên kết lookup hoặc dùng chung Common. Phụ lục và items giữ context bản ghi cha, Workday Analysis có đề xuất điểm vào riêng và lịch trực tháng giữ route của EmployeeDuties. Đặc tả từng phụ thuộc có trong registry, với nhánh chỉ có bảng/alias giữ phạm vi consumer. [Module](module-inventory.md#kiểm-kê-chi-tiết-và-số-lượng) · [Mapping](screen-mapping.md) · [Quy chuẩn UI](../development/hrm-ui-standard.md)
 
 Nguồn [menu](../../../hrm/config/menu.php) · [routes](../../../hrm/config/routes.php) · [OptionService](../../../hrm/src/Service/OptionService.php) · [WorkdayAnalysisService](../../../hrm/src/Service/WorkdayAnalysisService.php) · [AttendanceCalculationService](../../../hrm/src/Service/AttendanceCalculationService.php) · [DutyCatalogService](../../../hrm/src/Service/DutyCatalogService.php) · [DutyAdjustmentService](../../../hrm/src/Service/DutyAdjustmentService.php).
+
+## Cập nhật dependencies Phase 4.4
+
+| Phase nhận | Consumer | Dependency |
+| --- | --- | --- |
+| 5 — Organization Management | Companies, Locations, OrgStructures | Địa chỉ ba cấp có lookup nội bộ. Cây, company/location và người quản lý cần scope, quyền và API theo consumer. [Ma trận Phase 5](phase-05-readiness-review.md) |
+| 6 — Employee Management | Employees và WorkHistories theo use case | Danh mục nhân sự hiện có, quốc tịch, địa chỉ, cây và địa điểm. Kiểm quyền hồ sơ, quan hệ cấp trên, ứng viên và hiệu lực lịch sử. [Ma trận Phase 6](phase-06-dependency-checklist.md) |
+| 7 — Employee Documents | Hồ sơ giấy tờ, bằng cấp, chứng chỉ và tài khoản | Xem nhóm Phase 7 bên dưới, gồm quyền bản ghi và tệp. |
+| 8 — Contract Management | Contracts, AppendixContracts | Xem nhóm Phase 8 bên dưới, gồm lương, điều khoản và lịch sử. |
+| 10 — Chấm công, 13 — Trực | Consumer cấu hình ngày công và trực | Đưa cấu hình vào phase tương ứng và đối chiếu fixture nghiệp vụ đã duyệt. |
+
+## Dependencies Phase 7 và 8
+
+Lookup danh mục chuẩn trả ID, tên, mã và ID cha khi có, lọc hiệu lực theo nguồn và sắp tên/ID. Các action phải authorize theo consumer. Các mục với dữ liệu nhân sự chỉ mở sau khi chốt quyền bản ghi và field.
+
+| Phase / consumer | Field và nguồn | Điều kiện, cha và trạng thái V2 |
+| --- | --- | --- |
+| 7 / EmployeeDocumentRequests | `document_request_id` → `document_requests.paper_type_name` | 0/NULL, tên/ID. `getReferenceList('document_requests')` đã kiểm. Nối từ action của hồ sơ. Cây `documents.parent_id` là nguồn riêng, cần xác minh use case và quyền. |
+| 7 / EmployeeQualifications | `graduation_id` → `graduations.graduation_name` | 0/NULL, tên/ID, dùng Table Batch 1. `subject/academy/grade` là thuộc tính văn bản của hồ sơ. |
+| 7 / EmployeeCertificates | `employee_id` → `employees.employee_name` | Kiểm quyền hồ sơ và hiệu lực nhân viên, tên/ID. `speciality` là text. Chờ Phase 6/7 cho dữ liệu nhân viên và thuộc tính chứng chỉ. |
+| 7 / EmployeeBankAccounts | `bank_id_1/bank_id_2` → `banks.bank_name` | 0/NULL, tên/ID. `getReferenceList('banks')` đã kiểm. Quyền số tài khoản và cập nhật thuộc hồ sơ. |
+| 7 / các hồ sơ theo người | `employee_id` → `employees.employee_name` | Scope hồ sơ và tổ chức, hiệu lực 0/NULL nếu đã duyệt, tên/ID. Chờ Phase 6 và kiểm quyền tệp. |
+| 8 / Contracts và AppendixContracts | `contract_type_id` → `contract_types.contract_type_name`, `appendix_contract_type_id` → `app_contract_types.app_contract_type_name` | Table Batch 2 đã có. Lookup V1 lấy 0/NULL, validator lưu lấy 0. Cần kiểm khác biệt khi mở lưu ở Phase 8. |
+| 8 / Contracts và AppendixContracts | `salary_rank_id` → `salary_ranks.salary_rank_name`; `salary_rank_detail_id` → `salary_rank_details.salary_rank_detail_name` | 0/NULL, tên/ID, lọc bậc theo ngạch. Hai reference types đã kiểm, chỉ trả nhãn và ID. Cần kiểm rule lưu và quyền lương. |
+| 8 / Contracts và AppendixContracts | `employee_id/employee_signed_id` → `employees.employee_name`, `work_history_id` → `work_histories.code` | Lịch sử theo `employee_id`, kiểm hiệu lực, code/ID. V1 chưa cấu hình parent work_histories trong OptionService chung. Chờ Phase 6/8 và kiểm người ký theo scope. |
+| 8 / AppendixContracts | `contract_id` → `contracts`, số hợp đồng `contract_no` | Lấy context hợp đồng cha đã authorize. Nghiệp vụ hợp đồng cha/con và khóa ghi chờ Phase 8. |
+| 8 / lương, bảo hiểm và phụ cấp | Các field currency trong form V1 | V1 có alias `currencies`. Snapshot chưa xác nhận bảng. Nguồn nhãn, ID và nghiệp vụ tiền tệ NEEDS_REVIEW. |
+
+Nguồn [Giấy tờ](../../../hrm/src/Service/EmployeeDocumentRequestService.php) · [Ngân hàng](../../../hrm/src/Service/EmployeeBankAccountService.php) · [Hợp đồng](../../../hrm/templates/element/Contracts/form.php) · [Phụ lục](../../../hrm/templates/element/Contracts/appendix_form.php).

@@ -97,7 +97,7 @@ Có 82 mục theo phạm vi phân tích gồm 77 module dữ liệu có Table, D
 
 | Module | Loại | Bằng chứng V1 | Trạng thái | Đích |
 | --- | --- | --- | --- | --- |
-| [AppContractTypes](../requirements/app-contract-types.md) | I | [src/Model/Table/AppContractTypesTable.php](../../../hrm/src/Model/Table/AppContractTypesTable.php) | NEEDS_BUSINESS_CONFIRMATION | Tích hợp theo consumer. Màn hình hoặc writer riêng cần nghiệp vụ đã duyệt. |
+| [AppContractTypes](../requirements/app-contract-types.md) | A | [src/Model/Table/AppContractTypesTable.php](../../../hrm/src/Model/Table/AppContractTypesTable.php) | READY_FOR_MANUAL_ACCEPTANCE (V2) | Trang riêng, Modal |
 | [AppendixContracts](../requirements/appendix-contracts.md) | E | [src/Controller/AppendixContractsController.php](../../../hrm/src/Controller/AppendixContractsController.php) | VERIFIED_FROM_SOURCE | Modal |
 | [AttendanceItems](../requirements/attendance-items.md) | I | [src/Model/Table/AttendanceItemsTable.php](../../../hrm/src/Model/Table/AttendanceItemsTable.php) | VERIFIED_FROM_SOURCE | Grid đọc theo header, thao tác ghi nằm trong engine. |
 | [AttendanceLogs](../requirements/attendance-logs.md) | I | [src/Model/Table/AttendanceLogsTable.php](../../../hrm/src/Model/Table/AttendanceLogsTable.php) | NEEDS_BUSINESS_CONFIRMATION | Nguồn đọc cho Workday Analysis, chờ xác minh tích hợp thiết bị. |
@@ -109,9 +109,9 @@ Có 82 mục theo phạm vi phân tích gồm 77 module dữ liệu có Table, D
 | [BusinessTripEmployees](../requirements/business-trip-employees.md) | I | [src/Model/Table/BusinessTripEmployeesTable.php](../../../hrm/src/Model/Table/BusinessTripEmployeesTable.php) | NEEDS_BUSINESS_CONFIRMATION | Tích hợp theo consumer. Màn hình hoặc writer riêng cần nghiệp vụ đã duyệt. |
 | [BusinessTrips](../requirements/business-trips.md) | C | [src/Model/Table/BusinessTripsTable.php](../../../hrm/src/Model/Table/BusinessTripsTable.php) | NEEDS_BUSINESS_CONFIRMATION | Tích hợp theo consumer. Màn hình hoặc writer riêng cần nghiệp vụ đã duyệt. |
 | [Candidates](../requirements/candidates.md) | C | [src/Model/Table/CandidatesTable.php](../../../hrm/src/Model/Table/CandidatesTable.php) | NOT_IMPLEMENTED | Tích hợp theo consumer. Màn hình hoặc writer riêng cần nghiệp vụ đã duyệt. |
-| [Companies](../requirements/companies.md) | I | [src/Service/OptionService.php](../../../hrm/src/Service/OptionService.php) | NEEDS_DATABASE_SCHEMA | Giữ phạm vi alias đến khi có schema và consumer. |
+| [Companies](../requirements/companies.md) | I | [src/Service/OptionService.php](../../../hrm/src/Service/OptionService.php) | VERIFIED_FROM_SNAPSHOT | Bảng `companies` và consumer OrgStructures đã xác nhận. Phase 5 chốt scope và giao diện. |
 | [Contracts](../requirements/contracts.md) | E | [src/Controller/ContractsController.php](../../../hrm/src/Controller/ContractsController.php) | PARTIALLY_IMPLEMENTED | Full-page |
-| [ContractTypes](../requirements/contract-types.md) | I | [src/Model/Table/ContractTypesTable.php](../../../hrm/src/Model/Table/ContractTypesTable.php) | NEEDS_BUSINESS_CONFIRMATION | Tích hợp theo consumer. Màn hình hoặc writer riêng cần nghiệp vụ đã duyệt. |
+| [ContractTypes](../requirements/contract-types.md) | A | [src/Model/Table/ContractTypesTable.php](../../../hrm/src/Model/Table/ContractTypesTable.php) | READY_FOR_MANUAL_ACCEPTANCE (V2) | Trang riêng, Modal |
 | [CostCenters](../requirements/cost-centers.md) | I | [src/Model/Table/CostCentersTable.php](../../../hrm/src/Model/Table/CostCentersTable.php) | NEEDS_BUSINESS_CONFIRMATION | Tích hợp theo consumer. Màn hình hoặc writer riêng cần nghiệp vụ đã duyệt. |
 | [Countries](../requirements/countries.md) | I | [src/Model/Table/CountriesTable.php](../../../hrm/src/Model/Table/CountriesTable.php) | NEEDS_BUSINESS_CONFIRMATION | Tích hợp theo consumer. Màn hình hoặc writer riêng cần nghiệp vụ đã duyệt. |
 | [Currencies](../requirements/currencies.md) | I | [src/Service/OptionService.php](../../../hrm/src/Service/OptionService.php) | NEEDS_DATABASE_SCHEMA | Giữ phạm vi alias đến khi có schema và consumer. |
@@ -197,3 +197,11 @@ Bằng chứng [Services](../../../hrm/src/Service/) · [Commands](../../../hrm/
 ## Cập nhật Phase 4.2
 
 Có Controller, Table, Entity, Policy, view, form và JS V2 cho `Religions`, `Educations`, `Graduations`, `LaborTypes`, `LaborForms`, `ReasonResigns`, `EmployeeLevels`, `EmployeeGroups`, `EmployeeTypes`. Mỗi module là một trang độc lập với modal dùng chung cho thêm/sửa. Cả chín ở READY_FOR_MANUAL_ACCEPTANCE. [Ma trận module và dependencies](phase-04-02-master-data-review.md#trạng-thái-từng-module)
+
+## Cập nhật Phase 4.3
+
+V2 có tám danh mục độc lập JobTitles, Positions, Regions, RewardTypes, DisciplineTypes, FaultTypes, ContractTypes và AppContractTypes. Có Controller, Table, Entity, Policy, view, popup, JS và quyền riêng cho từng danh mục. Tất cả ở READY_FOR_MANUAL_ACCEPTANCE. Các mục nguồn bên trên ghi hiện trạng phân tích V1. [Ma trận Phase 4.3](phase-04-03-master-data-review.md) · [Danh mục còn lại](remaining-master-data.md)
+
+## Cập nhật Phase 4.4
+
+V2 có 18 màn hình danh mục. Bốn bảng địa chỉ, Nationalities, Banks, DocumentRequests và SalaryRanks/SalaryRankDetails có lookup nội bộ chỉ đọc. V1 có bảng `companies` trong snapshot và sử dụng qua alias/association, phần triển khai cùng Locations và OrgStructures thuộc Phase 5. Hồ sơ chuyên môn/chứng chỉ là tính năng trên bản ghi nhân viên, với Graduations đã có cho bằng cấp. Các danh mục và luồng còn lại ghi theo phân loại, người dùng và phase. [Danh mục sau 4.4](remaining-master-data.md)

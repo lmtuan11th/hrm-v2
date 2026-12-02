@@ -110,6 +110,78 @@ return [
                 ],
                 'permission' => 'employee_types.view',
             ],
+            [
+                'title' => 'Chức danh công việc',
+                'icon' => 'feather icon-list',
+                'url' => [
+                    'controller' => 'JobTitles',
+                    'action' => 'index',
+                ],
+                'permission' => 'job_titles.view',
+            ],
+            [
+                'title' => 'Vị trí công việc',
+                'icon' => 'feather icon-list',
+                'url' => [
+                    'controller' => 'Positions',
+                    'action' => 'index',
+                ],
+                'permission' => 'positions.view',
+            ],
+            [
+                'title' => 'Vùng',
+                'icon' => 'feather icon-list',
+                'url' => [
+                    'controller' => 'Regions',
+                    'action' => 'index',
+                ],
+                'permission' => 'regions.view',
+            ],
+            [
+                'title' => 'Loại khen thưởng',
+                'icon' => 'feather icon-list',
+                'url' => [
+                    'controller' => 'RewardTypes',
+                    'action' => 'index',
+                ],
+                'permission' => 'reward_types.view',
+            ],
+            [
+                'title' => 'Loại kỷ luật',
+                'icon' => 'feather icon-list',
+                'url' => [
+                    'controller' => 'DisciplineTypes',
+                    'action' => 'index',
+                ],
+                'permission' => 'discipline_types.view',
+            ],
+            [
+                'title' => 'Loại vi phạm',
+                'icon' => 'feather icon-list',
+                'url' => [
+                    'controller' => 'FaultTypes',
+                    'action' => 'index',
+                ],
+                'permission' => 'fault_types.view',
+            ],
+            [
+                'title' => 'Loại hợp đồng',
+                'icon' => 'feather icon-list',
+                'url' => [
+                    'controller' => 'ContractTypes',
+                    'action' => 'index',
+                ],
+                'permission' => 'contract_types.view',
+            ],
+            [
+                'title' => 'Loại phụ lục hợp đồng',
+                'icon' => 'feather icon-list',
+                'url' => [
+                    'controller' => 'AppContractTypes',
+                    'action' => 'index',
+                ],
+                'permission' => 'app_contract_types.view',
+            ],
         ],
     ],
 

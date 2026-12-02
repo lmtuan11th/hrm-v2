@@ -14,4 +14,12 @@ return [
     'EmployeeLevels' => ['getEmployeeLevels', 'view', 'add', 'edit', 'delete'],
     'EmployeeGroups' => ['getEmployeeGroups', 'view', 'add', 'edit', 'delete'],
     'EmployeeTypes' => ['getEmployeeTypes', 'view', 'add', 'edit', 'delete'],
+    'JobTitles' => ['getJobTitles', 'view', 'add', 'edit', 'delete', 'getOptions'],
+    'Positions' => ['getPositions', 'view', 'add', 'edit', 'delete', 'getOptions'],
+    'Regions' => ['getRegions', 'view', 'add', 'edit', 'delete'],
+    'RewardTypes' => ['getRewardTypes', 'view', 'add', 'edit', 'delete'],
+    'DisciplineTypes' => ['getDisciplineTypes', 'view', 'add', 'edit', 'delete'],
+    'FaultTypes' => ['getFaultTypes', 'view', 'add', 'edit', 'delete'],
+    'ContractTypes' => ['getContractTypes', 'view', 'add', 'edit', 'delete', 'getOptions'],
+    'AppContractTypes' => ['getAppContractTypes', 'view', 'add', 'edit', 'delete'],
 ];

@@ -1,116 +1,59 @@
 # JobTitles — Chức danh công việc
 
-## Phạm vi
+## Chức năng và phạm vi
 
-**VERIFIED_FROM_SOURCE**. Template V1 `add`, `edit`, `index`. 
+Trang riêng `/job-titles` trong **Danh mục nhân sự**, tìm mã/tên, làm mới, jqxGrid phân trang và cùng một popup cho thêm/sửa/xem. Dữ liệu danh mục dùng chung theo quyền module. Các nút và menu theo Policy. Bộ lọc bổ sung `position_id`, `employee_type_id`, `employee_group_id`. Danh sách mặc định ID giảm dần. Khi lưu lỗi, popup giữ dữ liệu và đánh dấu field. Khi lưu thành công, đóng popup và tải lại bộ lọc/trang đang dùng. [Mẫu CRUD](../development/hrm-crud-reference.md)
 
-Trang danh sách riêng, thêm/sửa cùng Modal theo DemoCategories. [Quy chuẩn giao diện](../development/hrm-ui-standard.md)
+Chức danh gắn với một vị trí qua `position_id` và thiết lập phân loại nhân sự, lương, chấm công, phép, thử việc, biên chế và đồng phục riêng cho chức danh. Positions quản lý vị trí và ngạch/bậc. Employees và WorkHistories lưu cả hai ID. Contracts đọc lịch sử theo nhân viên. Snapshot của OrgStructures và Contracts không có `job_title_id` hoặc `position_id` trực tiếp. LaborForms tiếp tục lấy ID/tên qua `/labor-forms/get-options`. Khi port Employees, truyền `position_id` đã xác thực vào lookup JobTitles để lọc danh sách con.
 
-## Action, URL và permission V1
+## Schema và vòng đời
 
-| Action | URL qua route V1 | HTTP | Authorization | Nguồn |
-| --- | --- | --- | --- | --- |
-| `index` | `/job-titles` | GET theo caller nếu là màn hình/lookup, action chưa khóa method | index | [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:69](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L69) |
-| `getList` | `/job-titles/get-list` | GET | index | [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:75](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L75) |
-| `view` | `/job-titles/view/{id}` | GET | view | [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:138](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L138) |
-| `add` | `/job-titles/add` | GET, POST | add | [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:148](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L148) |
-| `edit` | `/job-titles/edit/{id}` | GET, POST, PUT, PATCH | edit | [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:159](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L159) |
-| `getOptions` | `/job-titles/get-options` | GET | index | [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:171](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L171) |
-| `delete` | `/job-titles/delete/{id}` | DELETE | delete | [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:222](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L222) |
+Bảng `job_titles`, `id INT UNSIGNED AUTO_INCREMENT` là PK. Các field bên dưới nullable và mặc định NULL trong schema. Khi tạo, ứng dụng yêu cầu mã và tên. PUT chỉ thay đổi field gửi lên. [DDL tham chiếu](../migration/database-schema-evidence.md#job_titles)
 
-Mã quyền trong Policy hoặc Controller `job_titles.view`, `job_titles.create`, `job_titles.edit`, `job_titles.delete`. [Mapping quyền](../migration/permission-mapping.md)
+| Field | Kiểu | Quy tắc |
+| --- | --- | --- |
+| `code` | VARCHAR(32) | Cắt khoảng trắng đầu/cuối, giữ số 0 đầu |
+| `job_title_name` | VARCHAR(100) | Tên hiển thị |
+| `description` | VARCHAR(100) | Ghi chú, rỗng lưu NULL |
+| `job_title_name_en` | VARCHAR(100) | Giữ dải hoặc giới hạn cột |
+| `job_title_name_ins` | VARCHAR(100) | Giữ dải hoặc giới hạn cột |
+| `position_id` | INT UNSIGNED | Lookup Positions |
+| `employee_type_id` | INT UNSIGNED | Lookup EmployeeTypes |
+| `employee_group_id` | INT UNSIGNED | Lookup EmployeeGroups |
+| `employee_level_id` | INT UNSIGNED | Lookup EmployeeLevels |
+| `labor_form_id` | INT UNSIGNED | Lookup LaborForms |
+| `labor_type_id` | INT UNSIGNED | Lookup LaborTypes |
+| `payroll_table_id` | INT UNSIGNED | Lookup PayrollTables |
+| `payroll_group_id` | INT UNSIGNED | Lookup PayrollGroups |
+| `cost_center_id` | INT UNSIGNED | Lookup CostCenters |
+| `att_grade_type_id` | INT UNSIGNED | Lookup AttGradeTypes |
+| `annual_leave_days` | DECIMAL(12,2) | Nhập và xuất dạng chuỗi |
+| `bonus_rate` | DECIMAL(12,4) | Nhập và xuất dạng chuỗi |
+| `max_ins_accident` | DECIMAL(12,2) | Nhập và xuất dạng chuỗi |
+| `color_type` | VARCHAR(32) | Giữ dải hoặc giới hạn cột |
+| `style` | VARCHAR(32) | Giữ dải hoặc giới hạn cột |
+| `is_assign_uniform` | TINYINT(1) | Ba trạng thái NULL/0/1 |
+| `probation_days` | INT signed | Giữ dải hoặc giới hạn cột |
+| `headcount` | INT signed | Giữ dải hoặc giới hạn cột |
 
-## Danh sách và thao tác
+Audit `created_by/modified_by VARCHAR(32)` lấy ID tài khoản ở server và bind theo kiểu chuỗi. Timestamp quản lý `created/modified DATETIME`. `is_deleted` mặc định 0, nullable, 0 và NULL còn hiệu lực. Index mã là index thường. V1 kiểm trùng trên bản ghi còn hiệu lực, lỗi trùng trả 409 `DUPLICATE_CODE`. Ràng buộc đồng thời giữa các writer cần nghiệm thu. Các quan hệ là khóa logic trong DDL tham chiếu.
 
-- **Tìm kiếm** `position_id`, `employee_type_id`, `employee_group_id`.
-- **Cột grid** `code`, `job_title_name`, `position_id`, `employee_type_id`, `employee_level_id`.
-- **Nút** Tìm/làm mới, thêm/sửa/xóa theo quyền.
-- **Trang con** `add`, `edit`. Thêm/sửa V1 Full-page, dự kiến V2 Modal.
+Xóa mềm giữ ID/mã, cập nhật audit và trả 422 nếu còn bản ghi hiệu lực tham chiếu qua `employees.job_title_id`, `work_histories.job_title_id`, `labor_forms.job_title_id`. Các tham chiếu đã xóa vẫn giữ trong lịch sử.
 
-## Form và lookup
+## API và quyền
 
-Cấu hình khai báo từng nhóm control. Dấu — ở cột mặc định chỉ trạng thái chưa khai báo ở control. Default vật lý cần DDL. [src/Service/EmployeeMasterCatalogConfig.php](../../../hrm/src/Service/EmployeeMasterCatalogConfig.php)
-
-### Thông tin chức danh
-
-| Field | Control | Options | Bắt buộc | Giới hạn | Mặc định UI |
-| --- | --- | --- | --- | --- | --- |
-| `code` | text | — | Có | 32 | — |
-| `job_title_name` | text | — | Có | 100 | — |
-| `job_title_name_en` | text | — | — | 100 | — |
-| `job_title_name_ins` | text | — | — | 100 | — |
-| `position_id` | dropdown | `positions` | — | — | — |
-
-### Phân loại nhân sự
-
-| Field | Control | Options | Bắt buộc | Giới hạn | Mặc định UI |
-| --- | --- | --- | --- | --- | --- |
-| `employee_type_id` | dropdown | `employee_types` | — | — | — |
-| `employee_group_id` | dropdown | `employee_groups` | — | — | — |
-| `employee_level_id` | dropdown | `employee_levels` | — | — | — |
-| `labor_form_id` | dropdown | `labor_forms` | — | — | — |
-| `labor_type_id` | dropdown | `labor_types` | — | — | — |
-
-### Lương và chấm công
-
-| Field | Control | Options | Bắt buộc | Giới hạn | Mặc định UI |
-| --- | --- | --- | --- | --- | --- |
-| `payroll_table_id` | dropdown | `payroll_tables` | — | — | — |
-| `payroll_group_id` | dropdown | `payroll_groups` | — | — | — |
-| `cost_center_id` | dropdown | `cost_centers` | — | — | — |
-| `att_grade_type_id` | dropdown | `att_grade_types` | — | — | — |
-| `annual_leave_days` | number | — | — | decimal | — |
-| `bonus_rate` | number | — | — | decimal | — |
-| `max_ins_accident` | number | — | — | decimal | — |
-
-### Hiển thị và chế độ
-
-| Field | Control | Options | Bắt buộc | Giới hạn | Mặc định UI |
-| --- | --- | --- | --- | --- | --- |
-| `color_type` | text | — | — | 32 | — |
-| `style` | text | — | — | 32 | — |
-| `is_assign_uniform` | checkbox | — | — | — | — |
-| `probation_days` | number | — | — | integer | — |
-| `headcount` | number | — | — | integer | — |
-| `description` | textarea | — | — | 100 | — |
-
-## Dữ liệu, validation và associations
-
-- **Bảng** [job_titles](../migration/database-schema-evidence.md#job_titles). NEEDS_DATABASE_SCHEMA cho kiểu vật lý, default, nullable, indexes và FK.
-- **Audit và cờ lưu trữ** —. Áp dụng điều kiện đọc/ghi tại action hoặc service nguồn.
-- **Associations ORM** belongsTo `RefPosition` className `Positions`, foreignKey `position_id`, joinType `LEFT` L17<br>belongsTo `RefEmployeeType` className `EmployeeTypes`, foreignKey `employee_type_id`, joinType `LEFT` L22<br>belongsTo `RefEmployeeGroup` className `EmployeeGroups`, foreignKey `employee_group_id`, joinType `LEFT` L27<br>belongsTo `RefEmployeeLevel` className `EmployeeLevels`, foreignKey `employee_level_id`, joinType `LEFT` L32<br>belongsTo `RefLaborForm` className `LaborForms`, foreignKey `labor_form_id`, joinType `LEFT` L37<br>belongsTo `RefLaborType` className `LaborTypes`, foreignKey `labor_type_id`, joinType `LEFT` L42<br>belongsTo `RefPayrollTable` className `PayrollTables`, foreignKey `payroll_table_id`, joinType `LEFT` L47<br>belongsTo `RefPayrollGroup` className `PayrollGroups`, foreignKey `payroll_group_id`, joinType `LEFT` L52<br>belongsTo `RefCostCenter` className `CostCenters`, foreignKey `cost_center_id`, joinType `LEFT` L57<br>belongsTo `RefAttGradeType` className `AttGradeTypes`, foreignKey `att_grade_type_id`, joinType `LEFT` L62.
-
-| Field | Validator trong Table |
+| Method và route | Quyền |
 | --- | --- |
-| `code` | notEmptyString L71, maxLength L73 |
-| `job_title_name` | notEmptyString L72, maxLength L74 |
-| `job_title_name_en` | maxLength L75 |
-| `job_title_name_ins` | maxLength L76 |
-| `color_type` | maxLength L77 |
-| `style` | maxLength L78 |
-| `description` | maxLength L79 |
+| GET `/job-titles`, `/job-titles/get-job-titles`, `/job-titles/view/{id}` | `job_titles.view` |
+| GET `/job-titles/get-options` | `job_titles.view` |
+| POST `/job-titles/add` | `job_titles.create` |
+| PUT `/job-titles/edit/{id}` | `job_titles.edit` |
+| DELETE `/job-titles/delete/{id}` | `job_titles.delete` |
 
-Nguồn [src/Model/Table/JobTitlesTable.php](../../../hrm/src/Model/Table/JobTitlesTable.php).
+JSON dùng `success` và `data`/ `message`, lỗi bổ sung `error_code` và `errors` theo hợp đồng. ID sai hoặc PUT không có field nghiệp vụ trả 400. Bản ghi không hiện hữu trả 404, thiếu quyền trả 403, lỗi dữ liệu/tham chiếu trả 422. [Quyền và patch](../migration/permission-mapping.md#phase-43--master-data-batch-2)
 
-## Quy tắc ghi, transaction và lỗi
+## Ca nghiệm thu
 
-Input và validation dựa vào metadata và Service, sau đó qua ORM. Kiểm trường bắt buộc, kiểu, liên kết còn hiệu lực và trùng theo rule ở nguồn. Trait thực thi ghi/xóa theo cấu hình. Giữ các điều kiện chi tiết trong method được liệt kê và kiểm lại DDL nguồn.
+Kiểm menu/nút và API trực tiếp bằng tài khoản có hoặc thiếu quyền, keyword `0`, reset, popup và gửi lặp, audit giả mạo, bản ghi đã xóa và phép cập nhật partial. Thử các bộ lọc vị trí/loại/nhóm nhân viên, tỷ lệ thưởng đến 4 số thập phân, phép/bảo hiểm đến 2 số thập phân, cờ đồng phục NULL/0/1 và tham chiếu vòng logic với LaborForms. Các kết quả theo môi trường và điều kiện nghiệm thu ở báo cáo Phase 4.3. [Báo cáo](../migration/phase-04-03-master-data-review.md)
 
-Điểm kiểm dữ liệu `saveCatalog` [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:258](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L258).
-
-Các điểm gọi transaction/khóa `delete` [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:229](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L229) · `delete` [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:234](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L234) · `delete` [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:242](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L242) · `delete` [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:250](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L250) · `delete` [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:252](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L252) · `saveCatalog` [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:285](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L285) · `saveCatalog` [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:296](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L296) · `saveCatalog` [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:304](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L304) · `saveCatalog` [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:306](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L306).
-
-Status ghi tại nguồn 422 [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:182](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L182) · 422 [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:189](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L189) · 500 [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:200](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L200) · 422 [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:235](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L235) · 422 [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:247](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L247) · 422 [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:269](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L269) · 422 [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:280](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L280) · 422 [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php:301](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php#L301).
-
-Service liên quan [src/Service/EmployeeMasterCatalogService.php](../../../hrm/src/Service/EmployeeMasterCatalogService.php).
-
-## Ca kiểm thử và nghiệm thu
-
-1. Thử bắt buộc, độ dài, giá trị 0/null, tham chiếu và mã trùng theo rule nguồn.
-2. Thử quyền, lọc/reset, giữ dữ liệu khi lưu lỗi, chống gửi lặp và xóa theo trạng thái tham chiếu.
-
-Ca nghiệp vụ, DB và trình duyệt **NOT_TESTED** trong đợt phân tích này. Nghiệm thu theo action, dữ liệu và quyền trong tài liệu này, cùng checklist Starter. [Checklist](../development/starter-acceptance.md)
-
-## File tham chiếu
-
-[src/Controller/JobTitlesController.php](../../../hrm/src/Controller/JobTitlesController.php) · [src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php](../../../hrm/src/Controller/Concern/EmployeeMasterCatalogCrudTrait.php) · [src/Policy/JobTitlesTablePolicy.php](../../../hrm/src/Policy/JobTitlesTablePolicy.php) · [templates/JobTitles/add.php](../../../hrm/templates/JobTitles/add.php) · [templates/JobTitles/edit.php](../../../hrm/templates/JobTitles/edit.php) · [templates/JobTitles/index.php](../../../hrm/templates/JobTitles/index.php) · [webroot/js/modules/employee-master-catalog.js](../../../hrm/webroot/js/modules/employee-master-catalog.js) · [src/Model/Table/JobTitlesTable.php](../../../hrm/src/Model/Table/JobTitlesTable.php) · [src/Model/Entity/JobTitle.php](../../../hrm/src/Model/Entity/JobTitle.php)
+[Table V1](../../../hrm/src/Model/Table/JobTitlesTable.php) · [Entity V1](../../../hrm/src/Model/Entity/JobTitle.php) · [Controller V1](../../../hrm/src/Controller/JobTitlesController.php) · [Controller V2](../../src/Controller/JobTitlesController.php)

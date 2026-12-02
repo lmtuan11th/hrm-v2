@@ -1,73 +1,38 @@
 # FaultTypes — Loại vi phạm
 
-## Phạm vi
+## Chức năng và phạm vi
 
-**VERIFIED_FROM_SOURCE**. Template V1 `index`. 
+Trang riêng `/fault-types` trong **Danh mục nhân sự**, tìm mã/tên, làm mới, jqxGrid phân trang và cùng một popup cho thêm/sửa/xem. Dữ liệu danh mục dùng chung theo quyền module. Các nút và menu theo Policy. Danh sách mặc định ID giảm dần. Khi lưu lỗi, popup giữ dữ liệu và đánh dấu field. Khi lưu thành công, đóng popup và tải lại bộ lọc/trang đang dùng. [Mẫu CRUD](../development/hrm-crud-reference.md)
 
-Trang danh sách riêng, thêm/sửa cùng Modal theo DemoCategories. [Quy chuẩn giao diện](../development/hrm-ui-standard.md)
+Loại vi phạm được Disciplines chọn theo `fault_type_id`, độc lập với loại kỷ luật. Tên giữ tối đa 150 ký tự. Dòng xóa mềm tiếp tục giữ mã đã cấp.
 
-## Action, URL và permission V1
+## Schema và vòng đời
 
-| Action | URL qua route V1 | HTTP | Authorization | Nguồn |
-| --- | --- | --- | --- | --- |
-| `index` | `/fault-types` | GET | view | [src/Controller/FaultTypesController.php:36](../../../hrm/src/Controller/FaultTypesController.php#L36) |
-| `getList` | `/fault-types/get-list` | GET | view | [src/Controller/FaultTypesController.php:47](../../../hrm/src/Controller/FaultTypesController.php#L47) |
-| `getDetail` | `/fault-types/get-detail/{id}` | GET | view | [src/Controller/FaultTypesController.php:78](../../../hrm/src/Controller/FaultTypesController.php#L78) |
-| `saveAjax` | `/fault-types/save-ajax` | POST | create/edit | [src/Controller/FaultTypesController.php:102](../../../hrm/src/Controller/FaultTypesController.php#L102) |
-| `deleteAjax` | `/fault-types/delete-ajax` | POST | delete | [src/Controller/FaultTypesController.php:182](../../../hrm/src/Controller/FaultTypesController.php#L182) |
+Bảng `fault_types`, `id INT signed AUTO_INCREMENT` là PK. Các field bên dưới nullable và mặc định NULL trong schema. Khi tạo, ứng dụng yêu cầu mã và tên. PUT chỉ thay đổi field gửi lên. [DDL tham chiếu](../migration/database-schema-evidence.md#fault_types)
 
-Mã quyền trong Policy hoặc Controller `fault_types.view`, `fault_types.create`, `fault_types.edit`, `fault_types.delete`. [Mapping quyền](../migration/permission-mapping.md)
+| Field | Kiểu | Quy tắc |
+| --- | --- | --- |
+| `code` | VARCHAR(32) | Cắt khoảng trắng đầu/cuối, giữ số 0 đầu |
+| `fault_type_name` | VARCHAR(150) | Tên hiển thị |
+| `description` | VARCHAR(100) | Ghi chú, rỗng lưu NULL |
 
-## Danh sách và thao tác
+Audit `created_by/modified_by VARCHAR(32)` lấy ID tài khoản ở server và bind theo kiểu chuỗi. Timestamp quản lý `created/modified DATETIME`. `is_deleted` mặc định 0, NOT NULL, 0 còn hiệu lực. Unique vật lý `uq_fault_types_code` giữ mã của dòng đã xóa, lỗi trùng trả 409 `DUPLICATE_CODE`. Các quan hệ là khóa logic trong DDL tham chiếu.
 
-- **Tìm kiếm** `code`, `name`.
-- **Cột grid** `actions`, `code`, `description`.
-- **Nút** Tìm/làm mới, thêm/sửa/xóa theo quyền.
-- **Trang con** —. Thêm/sửa V1 Modal, dự kiến V2 Modal.
+Xóa mềm giữ ID/mã, cập nhật audit và trả 422 nếu còn bản ghi hiệu lực tham chiếu qua `disciplines.fault_type_id`. Các tham chiếu đã xóa vẫn giữ trong lịch sử.
 
-## Form và lookup
+## API và quyền
 
-| Field | Control | Options | Bắt buộc UI | Maxlength | Mặc định UI | Nguồn |
-| --- | --- | --- | --- | --- | --- | --- |
-| `code` | native | `—` | Có | 32 | — | [templates/element/FaultTypes/form.php:3](../../../hrm/templates/element/FaultTypes/form.php#L3) |
-| `fault_type_name` | native | `—` | Có | 150 | — | [templates/element/FaultTypes/form.php:7](../../../hrm/templates/element/FaultTypes/form.php#L7) |
-| `description` | textarea | `—` | — | 100 | — | [templates/element/FaultTypes/form.php:11](../../../hrm/templates/element/FaultTypes/form.php#L11) |
-
-## Dữ liệu, validation và associations
-
-- **Bảng** [fault_types](../migration/database-schema-evidence.md#fault_types). NEEDS_DATABASE_SCHEMA cho kiểu vật lý, default, nullable, indexes và FK.
-- **Audit và cờ lưu trữ** `created_by`, `modified_by`, `created`, `modified`, `is_deleted`. Áp dụng điều kiện đọc/ghi tại action hoặc service nguồn.
-- **Associations ORM** —.
-
-| Field | Validator trong Table |
+| Method và route | Quyền |
 | --- | --- |
-| `code` | requirePresence L26, notEmptyString L27, maxLength L32 |
-| `fault_type_name` | requirePresence L29, notEmptyString L30, maxLength L34 |
-| `description` | maxLength L36 |
-| `created_by` | maxLength L38 |
-| `modified_by` | maxLength L40 |
+| GET `/fault-types`, `/fault-types/get-fault-types`, `/fault-types/view/{id}` | `fault_types.view` |
+| POST `/fault-types/add` | `fault_types.create` |
+| PUT `/fault-types/edit/{id}` | `fault_types.edit` |
+| DELETE `/fault-types/delete/{id}` | `fault_types.delete` |
 
-Nguồn [src/Model/Table/FaultTypesTable.php](../../../hrm/src/Model/Table/FaultTypesTable.php).
+JSON dùng `success` và `data`/ `message`, lỗi bổ sung `error_code` và `errors` theo hợp đồng. ID sai hoặc PUT không có field nghiệp vụ trả 400. Bản ghi không hiện hữu trả 404, thiếu quyền trả 403, lỗi dữ liệu/tham chiếu trả 422. [Quyền và patch](../migration/permission-mapping.md#phase-43--master-data-batch-2)
 
-## Quy tắc ghi, transaction và lỗi
+## Ca nghiệm thu
 
-Giữ các điều kiện chi tiết trong method được liệt kê và kiểm lại DDL nguồn.
+Kiểm menu/nút và API trực tiếp bằng tài khoản có hoặc thiếu quyền, keyword `0`, reset, popup và gửi lặp, audit giả mạo, bản ghi đã xóa và phép cập nhật partial. Thử giới hạn tên 150 ký tự, `fault_type_id` còn tham chiếu và mã trùng sau xóa mềm. Các kết quả theo môi trường và điều kiện nghiệm thu ở báo cáo Phase 4.3. [Báo cáo](../migration/phase-04-03-master-data-review.md)
 
-Điểm kiểm dữ liệu `requirePermission` [src/Controller/FaultTypesController.php:18](../../../hrm/src/Controller/FaultTypesController.php#L18).
-
-Các điểm gọi transaction/khóa `saveAjax` [src/Controller/FaultTypesController.php:151](../../../hrm/src/Controller/FaultTypesController.php#L151) · `saveAjax` [src/Controller/FaultTypesController.php:155](../../../hrm/src/Controller/FaultTypesController.php#L155) · `saveAjax` [src/Controller/FaultTypesController.php:164](../../../hrm/src/Controller/FaultTypesController.php#L164) · `saveAjax` [src/Controller/FaultTypesController.php:172](../../../hrm/src/Controller/FaultTypesController.php#L172) · `deleteAjax` [src/Controller/FaultTypesController.php:211](../../../hrm/src/Controller/FaultTypesController.php#L211) · `deleteAjax` [src/Controller/FaultTypesController.php:215](../../../hrm/src/Controller/FaultTypesController.php#L215) · `deleteAjax` [src/Controller/FaultTypesController.php:220](../../../hrm/src/Controller/FaultTypesController.php#L220) · `deleteAjax` [src/Controller/FaultTypesController.php:223](../../../hrm/src/Controller/FaultTypesController.php#L223).
-
-Status ghi tại nguồn 422 [src/Controller/FaultTypesController.php:129](../../../hrm/src/Controller/FaultTypesController.php#L129) · 422 [src/Controller/FaultTypesController.php:144](../../../hrm/src/Controller/FaultTypesController.php#L144) · 422 [src/Controller/FaultTypesController.php:160](../../../hrm/src/Controller/FaultTypesController.php#L160) · 500 [src/Controller/FaultTypesController.php:178](../../../hrm/src/Controller/FaultTypesController.php#L178) · 422 [src/Controller/FaultTypesController.php:204](../../../hrm/src/Controller/FaultTypesController.php#L204) · 422 [src/Controller/FaultTypesController.php:216](../../../hrm/src/Controller/FaultTypesController.php#L216) · 500 [src/Controller/FaultTypesController.php:225](../../../hrm/src/Controller/FaultTypesController.php#L225).
-
-Service liên quan [src/Service/PermissionService.php](../../../hrm/src/Service/PermissionService.php).
-
-## Ca kiểm thử và nghiệm thu
-
-1. Thử bắt buộc, độ dài, giá trị 0/null, tham chiếu và mã trùng theo rule nguồn.
-2. Thử quyền, lọc/reset, giữ dữ liệu khi lưu lỗi, chống gửi lặp và xóa theo trạng thái tham chiếu.
-
-Ca nghiệp vụ, DB và trình duyệt **NOT_TESTED** trong đợt phân tích này. Nghiệm thu theo action, dữ liệu và quyền trong tài liệu này, cùng checklist Starter. [Checklist](../development/starter-acceptance.md)
-
-## File tham chiếu
-
-[src/Controller/FaultTypesController.php](../../../hrm/src/Controller/FaultTypesController.php) · [templates/FaultTypes/index.php](../../../hrm/templates/FaultTypes/index.php) · [templates/element/FaultTypes/form.php](../../../hrm/templates/element/FaultTypes/form.php) · [templates/element/FaultTypes/search.php](../../../hrm/templates/element/FaultTypes/search.php) · [webroot/js/modules/reward-discipline-catalogs.js](../../../hrm/webroot/js/modules/reward-discipline-catalogs.js) · [src/Model/Table/FaultTypesTable.php](../../../hrm/src/Model/Table/FaultTypesTable.php) · [src/Model/Entity/FaultType.php](../../../hrm/src/Model/Entity/FaultType.php)
+[Table V1](../../../hrm/src/Model/Table/FaultTypesTable.php) · [Entity V1](../../../hrm/src/Model/Entity/FaultType.php) · [Controller V1](../../../hrm/src/Controller/FaultTypesController.php) · [Controller V2](../../src/Controller/FaultTypesController.php)

@@ -1,73 +1,38 @@
 # RewardTypes — Loại khen thưởng
 
-## Phạm vi
+## Chức năng và phạm vi
 
-**VERIFIED_FROM_SOURCE**. Template V1 `index`. 
+Trang riêng `/reward-types` trong **Danh mục nhân sự**, tìm mã/tên, làm mới, jqxGrid phân trang và cùng một popup cho thêm/sửa/xem. Dữ liệu danh mục dùng chung theo quyền module. Các nút và menu theo Policy. Danh sách mặc định ID giảm dần. Khi lưu lỗi, popup giữ dữ liệu và đánh dấu field. Khi lưu thành công, đóng popup và tải lại bộ lọc/trang đang dùng. [Mẫu CRUD](../development/hrm-crud-reference.md)
 
-Trang danh sách riêng, thêm/sửa cùng Modal theo DemoCategories. [Quy chuẩn giao diện](../development/hrm-ui-standard.md)
+Loại khen thưởng được Rewards chọn theo `reward_type_id`. Tiền thưởng và nhân viên nằm ở hồ sơ Rewards. Bảng danh mục có mã, tên, mô tả và cờ xóa mềm. Dòng xóa mềm tiếp tục giữ mã đã cấp.
 
-## Action, URL và permission V1
+## Schema và vòng đời
 
-| Action | URL qua route V1 | HTTP | Authorization | Nguồn |
-| --- | --- | --- | --- | --- |
-| `index` | `/reward-types` | GET | view | [src/Controller/RewardTypesController.php:36](../../../hrm/src/Controller/RewardTypesController.php#L36) |
-| `getList` | `/reward-types/get-list` | GET | view | [src/Controller/RewardTypesController.php:47](../../../hrm/src/Controller/RewardTypesController.php#L47) |
-| `getDetail` | `/reward-types/get-detail/{id}` | GET | view | [src/Controller/RewardTypesController.php:78](../../../hrm/src/Controller/RewardTypesController.php#L78) |
-| `saveAjax` | `/reward-types/save-ajax` | POST | create/edit | [src/Controller/RewardTypesController.php:102](../../../hrm/src/Controller/RewardTypesController.php#L102) |
-| `deleteAjax` | `/reward-types/delete-ajax` | POST | delete | [src/Controller/RewardTypesController.php:182](../../../hrm/src/Controller/RewardTypesController.php#L182) |
+Bảng `reward_types`, `id INT signed AUTO_INCREMENT` là PK. Các field bên dưới nullable và mặc định NULL trong schema. Khi tạo, ứng dụng yêu cầu mã và tên. PUT chỉ thay đổi field gửi lên. [DDL tham chiếu](../migration/database-schema-evidence.md#reward_types)
 
-Mã quyền trong Policy hoặc Controller `reward_types.view`, `reward_types.create`, `reward_types.edit`, `reward_types.delete`. [Mapping quyền](../migration/permission-mapping.md)
+| Field | Kiểu | Quy tắc |
+| --- | --- | --- |
+| `code` | VARCHAR(32) | Cắt khoảng trắng đầu/cuối, giữ số 0 đầu |
+| `reward_type_name` | VARCHAR(50) | Tên hiển thị |
+| `description` | VARCHAR(100) | Ghi chú, rỗng lưu NULL |
 
-## Danh sách và thao tác
+Audit `created_by/modified_by VARCHAR(32)` lấy ID tài khoản ở server và bind theo kiểu chuỗi. Timestamp quản lý `created/modified DATETIME`. `is_deleted` mặc định 0, NOT NULL, 0 còn hiệu lực. Unique vật lý `uq_reward_types_code` giữ mã của dòng đã xóa, lỗi trùng trả 409 `DUPLICATE_CODE`. Các quan hệ là khóa logic trong DDL tham chiếu.
 
-- **Tìm kiếm** `code`, `name`.
-- **Cột grid** `actions`, `code`, `description`.
-- **Nút** Tìm/làm mới, thêm/sửa/xóa theo quyền.
-- **Trang con** —. Thêm/sửa V1 Modal, dự kiến V2 Modal.
+Xóa mềm giữ ID/mã, cập nhật audit và trả 422 nếu còn bản ghi hiệu lực tham chiếu qua `rewards.reward_type_id`. Các tham chiếu đã xóa vẫn giữ trong lịch sử.
 
-## Form và lookup
+## API và quyền
 
-| Field | Control | Options | Bắt buộc UI | Maxlength | Mặc định UI | Nguồn |
-| --- | --- | --- | --- | --- | --- | --- |
-| `code` | native | `—` | Có | 32 | — | [templates/element/RewardTypes/form.php:3](../../../hrm/templates/element/RewardTypes/form.php#L3) |
-| `reward_type_name` | native | `—` | Có | 50 | — | [templates/element/RewardTypes/form.php:7](../../../hrm/templates/element/RewardTypes/form.php#L7) |
-| `description` | textarea | `—` | — | 100 | — | [templates/element/RewardTypes/form.php:11](../../../hrm/templates/element/RewardTypes/form.php#L11) |
-
-## Dữ liệu, validation và associations
-
-- **Bảng** [reward_types](../migration/database-schema-evidence.md#reward_types). NEEDS_DATABASE_SCHEMA cho kiểu vật lý, default, nullable, indexes và FK.
-- **Audit và cờ lưu trữ** `created_by`, `modified_by`, `created`, `modified`, `is_deleted`. Áp dụng điều kiện đọc/ghi tại action hoặc service nguồn.
-- **Associations ORM** —.
-
-| Field | Validator trong Table |
+| Method và route | Quyền |
 | --- | --- |
-| `code` | requirePresence L26, notEmptyString L27, maxLength L32 |
-| `reward_type_name` | requirePresence L29, notEmptyString L30, maxLength L34 |
-| `description` | maxLength L36 |
-| `created_by` | maxLength L38 |
-| `modified_by` | maxLength L40 |
+| GET `/reward-types`, `/reward-types/get-reward-types`, `/reward-types/view/{id}` | `reward_types.view` |
+| POST `/reward-types/add` | `reward_types.create` |
+| PUT `/reward-types/edit/{id}` | `reward_types.edit` |
+| DELETE `/reward-types/delete/{id}` | `reward_types.delete` |
 
-Nguồn [src/Model/Table/RewardTypesTable.php](../../../hrm/src/Model/Table/RewardTypesTable.php).
+JSON dùng `success` và `data`/ `message`, lỗi bổ sung `error_code` và `errors` theo hợp đồng. ID sai hoặc PUT không có field nghiệp vụ trả 400. Bản ghi không hiện hữu trả 404, thiếu quyền trả 403, lỗi dữ liệu/tham chiếu trả 422. [Quyền và patch](../migration/permission-mapping.md#phase-43--master-data-batch-2)
 
-## Quy tắc ghi, transaction và lỗi
+## Ca nghiệm thu
 
-Giữ các điều kiện chi tiết trong method được liệt kê và kiểm lại DDL nguồn.
+Kiểm menu/nút và API trực tiếp bằng tài khoản có hoặc thiếu quyền, keyword `0`, reset, popup và gửi lặp, audit giả mạo, bản ghi đã xóa và phép cập nhật partial. Thử `reward_type_id` ở hồ sơ Rewards còn hiệu lực và mã trùng với dòng đã xóa. Các kết quả theo môi trường và điều kiện nghiệm thu ở báo cáo Phase 4.3. [Báo cáo](../migration/phase-04-03-master-data-review.md)
 
-Điểm kiểm dữ liệu `requirePermission` [src/Controller/RewardTypesController.php:18](../../../hrm/src/Controller/RewardTypesController.php#L18).
-
-Các điểm gọi transaction/khóa `saveAjax` [src/Controller/RewardTypesController.php:151](../../../hrm/src/Controller/RewardTypesController.php#L151) · `saveAjax` [src/Controller/RewardTypesController.php:155](../../../hrm/src/Controller/RewardTypesController.php#L155) · `saveAjax` [src/Controller/RewardTypesController.php:164](../../../hrm/src/Controller/RewardTypesController.php#L164) · `saveAjax` [src/Controller/RewardTypesController.php:172](../../../hrm/src/Controller/RewardTypesController.php#L172) · `deleteAjax` [src/Controller/RewardTypesController.php:211](../../../hrm/src/Controller/RewardTypesController.php#L211) · `deleteAjax` [src/Controller/RewardTypesController.php:215](../../../hrm/src/Controller/RewardTypesController.php#L215) · `deleteAjax` [src/Controller/RewardTypesController.php:220](../../../hrm/src/Controller/RewardTypesController.php#L220) · `deleteAjax` [src/Controller/RewardTypesController.php:223](../../../hrm/src/Controller/RewardTypesController.php#L223).
-
-Status ghi tại nguồn 422 [src/Controller/RewardTypesController.php:129](../../../hrm/src/Controller/RewardTypesController.php#L129) · 422 [src/Controller/RewardTypesController.php:144](../../../hrm/src/Controller/RewardTypesController.php#L144) · 422 [src/Controller/RewardTypesController.php:160](../../../hrm/src/Controller/RewardTypesController.php#L160) · 500 [src/Controller/RewardTypesController.php:178](../../../hrm/src/Controller/RewardTypesController.php#L178) · 422 [src/Controller/RewardTypesController.php:204](../../../hrm/src/Controller/RewardTypesController.php#L204) · 422 [src/Controller/RewardTypesController.php:216](../../../hrm/src/Controller/RewardTypesController.php#L216) · 500 [src/Controller/RewardTypesController.php:225](../../../hrm/src/Controller/RewardTypesController.php#L225).
-
-Service liên quan [src/Service/PermissionService.php](../../../hrm/src/Service/PermissionService.php).
-
-## Ca kiểm thử và nghiệm thu
-
-1. Thử bắt buộc, độ dài, giá trị 0/null, tham chiếu và mã trùng theo rule nguồn.
-2. Thử quyền, lọc/reset, giữ dữ liệu khi lưu lỗi, chống gửi lặp và xóa theo trạng thái tham chiếu.
-
-Ca nghiệp vụ, DB và trình duyệt **NOT_TESTED** trong đợt phân tích này. Nghiệm thu theo action, dữ liệu và quyền trong tài liệu này, cùng checklist Starter. [Checklist](../development/starter-acceptance.md)
-
-## File tham chiếu
-
-[src/Controller/RewardTypesController.php](../../../hrm/src/Controller/RewardTypesController.php) · [templates/RewardTypes/index.php](../../../hrm/templates/RewardTypes/index.php) · [templates/element/RewardTypes/form.php](../../../hrm/templates/element/RewardTypes/form.php) · [templates/element/RewardTypes/search.php](../../../hrm/templates/element/RewardTypes/search.php) · [webroot/js/modules/reward-discipline-catalogs.js](../../../hrm/webroot/js/modules/reward-discipline-catalogs.js) · [src/Model/Table/RewardTypesTable.php](../../../hrm/src/Model/Table/RewardTypesTable.php) · [src/Model/Entity/RewardType.php](../../../hrm/src/Model/Entity/RewardType.php)
+[Table V1](../../../hrm/src/Model/Table/RewardTypesTable.php) · [Entity V1](../../../hrm/src/Model/Entity/RewardType.php) · [Controller V1](../../../hrm/src/Controller/RewardTypesController.php) · [Controller V2](../../src/Controller/RewardTypesController.php)

@@ -89,3 +89,22 @@ Menu Demo yêu cầu cả quyền hiệu lực, code `demo_categories.view` tron
 | EmployeeTypes | `employee_types` | `.view`, `.create`, `.edit`, `.delete` |
 
 Hai action lookup dùng `educations.view` và `labor_forms.view` theo module gọi. Policy và API đã kiểm ngoại tuyến. Catalog live NOT_TESTED. Chỉ đăng ký mã còn thiếu sau khi đối soát và duyệt. [Review quyền và query](phase-04-02-master-data-review.md#routes-common-và-quyền) · [Patch quyền](../../data/master_data_batch_1_permissions.sql)
+
+## Phase 4.3 — Master Data Batch 2
+
+| Policy V2 | Prefix | Nguồn mã |
+| --- | --- | --- |
+| [JobTitles](../../src/Policy/JobTitlesTablePolicy.php) | `job_titles` | Khớp mã V1 |
+| [Positions](../../src/Policy/PositionsTablePolicy.php) | `positions` | Khớp mã V1 |
+| [Regions](../../src/Policy/RegionsTablePolicy.php) | `regions` | Khớp mã V1 |
+| [RewardTypes](../../src/Policy/RewardTypesTablePolicy.php) | `reward_types` | Khớp mã V1 |
+| [DisciplineTypes](../../src/Policy/DisciplineTypesTablePolicy.php) | `discipline_types` | Khớp mã V1 |
+| [FaultTypes](../../src/Policy/FaultTypesTablePolicy.php) | `fault_types` | Khớp mã V1 |
+| [ContractTypes](../../src/Policy/ContractTypesTablePolicy.php) | `contract_types` | Quyền riêng đề xuất vì V1 chỉ dùng lookup |
+| [AppContractTypes](../../src/Policy/AppContractTypesTablePolicy.php) | `app_contract_types` | Quyền riêng đề xuất vì V1 chỉ dùng lookup |
+
+Mỗi prefix có `.view/.create/.edit/.delete`. JobTitles, Positions và ContractTypes kiểm `.view` của chính module khi cấp lookup cho form. Lookup LaborForms vẫn kiểm `labor_forms.view`. Kết quả đối chiếu catalog thật BLOCKED vì datasource chưa được xác minh local. Có 32 mã cần kiểm, patch chỉ đăng ký mã thiếu theo DDL hiện hành và giữ ID/quyền đã có. [Query quyền và hướng dẫn](phase-04-03-master-data-review.md#quyền-và-sql) · [Patch](../../data/master_data_batch_2_permissions.sql)
+
+## Phase 4.4 — Lookup và quyền consumer
+
+Phase 4.4 có 0 mã quyền và 0 patch SQL mới. `OptionService` là nội bộ. Khi consumer có action, kiểm quyền module và scope của hồ sơ/đơn vị trước khi truy vấn. Lần đọc ID lịch sử chỉ dùng ID thuộc bản ghi đã được cấp quyền. Chưa xác nhận catalog mã còn thiếu trên runtime. Giữ mapping và patch đã chuẩn bị cho các phase trước. [Quyền Organization](phase-05-readiness-review.md) · [Checklist Employees](phase-06-dependency-checklist.md)

@@ -109,7 +109,7 @@
         }
 
         if (permissions.reset_password) {
-            buttons.push(`<button type="button" class="btn btn-warning btn-mini btn-reset-user" data-id="${id}" title="Đặt lại mật khẩu"><i class="feather icon-key"></i></button>`);
+            buttons.push(`<button type="button" class="btn btn-warning btn-mini btn-reset-user" data-id="${id}" title="Đặt lại mật khẩu"><i class="icofont icofont-key"></i></button>`);
         }
 
         if (permissions.change_status && !self) {

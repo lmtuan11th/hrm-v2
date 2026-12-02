@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
+use App\Service\OptionService;
 use ArrayObject;
 use Cake\Datasource\EntityInterface;
 use Cake\Event\EventInterface;
@@ -23,8 +24,6 @@ class LaborFormsTable extends Table
         $this->setPrimaryKey('id');
         $this->addBehavior('Timestamp');
         $this->belongsTo('JobTitles', [
-            'className' => Table::class,
-            'table' => 'job_titles',
             'foreignKey' => 'job_title_id',
             'joinType' => 'LEFT',
         ]);
@@ -182,11 +181,11 @@ class LaborFormsTable extends Table
     /** @return list<array{id: int, name: ?string}> */
     public function jobTitleOptions(): array
     {
-        return $this->getAssociation('JobTitles')->getTarget()->find()
-            ->select(['id' => 'JobTitles.id', 'name' => 'JobTitles.job_title_name'])
-            ->where(['OR' => ['JobTitles.is_deleted' => 0, 'JobTitles.is_deleted IS' => null]])
-            ->orderBy(['JobTitles.job_title_name' => 'ASC', 'JobTitles.id' => 'ASC'])
-            ->enableHydration(false)
-            ->toArray();
+        $table = $this->getAssociation('JobTitles')->getTarget();
+
+        return array_map(
+            static fn(array $option): array => ['id' => $option['id'], 'name' => $option['name']],
+            OptionService::getList($table, 'job_title_name'),
+        );
     }
 }
