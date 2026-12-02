@@ -11,7 +11,7 @@
 ## Phạm vi
 - Starter dùng CakePHP 5, PHP, MySQL/MariaDB, jQuery, Axios, jqxWidgets và Pcoded. Xác minh phiên bản thực tế trong composer.json và layout trước khi thay đổi.
 - Đọc yêu cầu, source liên quan, schema/migration, routes, Table, Entity, Policy và AppController hiện có trước khi sửa. Không suy đoán cột, API hoặc quyền chưa xác minh.
-- DemoCategories là mẫu CRUD một bảng. Users là mẫu quản trị tài khoản. Nghiệp vụ nhiều bảng, quy trình và báo cáo cần đặc tả riêng.
+- Ethnics đã được người dùng nghiệm thu giao diện và là mẫu CRUD danh mục nhân sự. DemoCategories là mẫu Core để đối chiếu Starter. Users là mẫu quản trị tài khoản. Nghiệp vụ nhiều bảng, quy trình và báo cáo cần đặc tả riêng. [Reference CRUD](docs/development/hrm-crud-reference.md)
 - Khi tạo/sửa CRUD, đọc `.agents/skills/cakephp-crud/SKILL.md` và `docs/development/module-pattern.md`, `controller-standard.md`, `crud-ui-pattern.md`, `api-error-integration.md`, `starter-acceptance.md` trong docs/development. Nếu file mẫu hoặc Common chưa có, báo thiếu thay vì tự phát minh API thay thế.
 
 ## Cấu trúc và tái sử dụng

@@ -193,3 +193,7 @@ Có 82 mục theo phạm vi phân tích gồm 77 module dữ liệu có Table, D
 Trạng thái trên mô tả chức năng. DDL và runtime có trạng thái riêng tại [schema](database-schema-evidence.md) và [tiến độ](migration-progress.md).
 
 Bằng chứng [Services](../../../hrm/src/Service/) · [Commands](../../../hrm/src/Command/) · [Tables](../../../hrm/src/Model/Table/) · [Entities](../../../hrm/src/Model/Entity/) · [Templates](../../../hrm/templates/) · [JS modules](../../../hrm/webroot/js/modules/).
+
+## Cập nhật Phase 4.2
+
+Có Controller, Table, Entity, Policy, view, form và JS V2 cho `Religions`, `Educations`, `Graduations`, `LaborTypes`, `LaborForms`, `ReasonResigns`, `EmployeeLevels`, `EmployeeGroups`, `EmployeeTypes`. Mỗi module là một trang độc lập với modal dùng chung cho thêm/sửa. Cả chín ở READY_FOR_MANUAL_ACCEPTANCE. [Ma trận module và dependencies](phase-04-02-master-data-review.md#trạng-thái-từng-module)

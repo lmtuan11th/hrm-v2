@@ -1,5 +1,22 @@
 # Educations — Trình độ học vấn
 
+## Hợp đồng HRM V2 — Phase 4.2
+
+Trang độc lập `/educations` trong **Danh mục nhân sự**. Mở thêm/sửa/xem trong cùng Bootstrap Modal theo Ethnics. Form nhập `code`, `education_name`, `description`, `order_no`, `graduation_id`. [Mẫu Ethnics](../development/hrm-crud-reference.md)
+
+| Method | Route | Quyền |
+| --- | --- | --- |
+| GET | `/educations`, `/educations/get-educations`, `/educations/view/{id}` | `educations.view` |
+| POST | `/educations/add` | `educations.create` |
+| PUT | `/educations/edit/{id}` | `educations.edit` |
+| DELETE | `/educations/delete/{id}` | `educations.delete` |
+| GET | `/educations/get-options` | `educations.view` |
+
+- Bảng `hrm.educations` có PK `id INT UNSIGNED` tự tăng. DDL cho phép NULL ở mã/tên, ứng dụng yêu cầu mã và tên khi tạo, tối đa 32/50 ký tự. Mô tả tối đa 100 ký tự, chuỗi trống được lưu thành NULL. PUT bỏ qua field giữ dữ liệu cũ. Giữ kiểu nullable cho `order_no INT signed`, `graduation_id INT UNSIGNED`. [DDL đã đối chiếu](../migration/database-schema-evidence.md#educations)
+- Tìm keyword theo mã/tên, escape ký tự LIKE. Danh sách sắp mặc định theo ID giảm dần như V1. Grid phân trang client theo Ethnics, kiểm lại khối lượng dữ liệu khi nghiệm thu. Lọc và chọn liên kết từ `graduations` còn hiệu lực, sắp theo tên rồi ID. Endpoint trả `id/name`. Liên kết lịch sử được giữ khi sửa field khác.
+- Danh sách và kiểm trùng dùng `is_deleted=0` hoặc NULL. Trùng mã đang hiệu lực trả 409 `DUPLICATE_CODE`. Mã của dòng đã xóa được dùng lại theo rule V1. Chặn xóa nếu còn tham chiếu hiệu lực ở `employees`. Ghi audit bằng ID đăng nhập dạng chuỗi, giữ người tạo khi sửa/xóa.
+- Kiểm route/Policy, whitelist, validation, audit và xóa mềm bằng PHPUnit ngoại tuyến. CRUD MySQL/MariaDB, catalog quyền và số liệu thật chưa nghiệm thu. [Ca kiểm và trạng thái](../migration/phase-04-02-master-data-review.md)
+
 ## Phạm vi
 
 **VERIFIED_FROM_SOURCE**. Template V1 `add`, `edit`, `index`. Graduation là danh mục cha. Giữ lọc/nạp option theo graduation_id.
@@ -43,7 +60,7 @@ Cấu hình khai báo từng nhóm control. Dấu — ở cột mặc định ch
 
 ## Dữ liệu, validation và associations
 
-- **Bảng** [educations](../migration/database-schema-evidence.md#educations). NEEDS_DATABASE_SCHEMA cho kiểu vật lý, default, nullable, indexes và FK.
+- **Bảng** [educations](../migration/database-schema-evidence.md#educations). Đối chiếu kiểu vật lý, default, nullable, index và FK tại bằng chứng DDL.
 - **Audit và cờ lưu trữ** —. Áp dụng điều kiện đọc/ghi tại action hoặc service nguồn.
 - **Associations ORM** belongsTo `RefGraduation` className `Graduations`, foreignKey `graduation_id`, joinType `LEFT` L17.
 

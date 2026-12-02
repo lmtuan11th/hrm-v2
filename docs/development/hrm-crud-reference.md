@@ -1,6 +1,6 @@
 # Ethnics — Reference CRUD Module của HRM V2
 
-Ethnics là mẫu CRUD danh mục nhân sự được chọn cho HRM V2. Phần triển khai và kiểm ngoại tuyến ở trạng thái **READY_FOR_MANUAL_ACCEPTANCE**. Sau nghiệm thu, dùng cùng skill `cakephp-crud` và chuẩn Starter. DemoCategories vẫn là mẫu Core để đối chiếu API, Policy và Common. [Skill cakephp-crud](../../.agents/skills/cakephp-crud/SKILL.md) · [Review Phase 4.1](../migration/phase-04-01-ethnics-review.md)
+Người dùng đã nghiệm thu giao diện và tổ chức màn hình Ethnics. Ethnics là mẫu CRUD danh mục nhân sự chính thức cho HRM V2, dùng cùng skill `cakephp-crud` và chuẩn Starter. DemoCategories vẫn là mẫu Core để đối chiếu API, Policy và Common. [Skill cakephp-crud](../../.agents/skills/cakephp-crud/SKILL.md) · [Review Phase 4.1](../migration/phase-04-01-ethnics-review.md)
 
 ## Bản đồ triển khai
 
@@ -26,3 +26,5 @@ Ethnics là mẫu CRUD danh mục nhân sự được chọn cho HRM V2. Phần 
 - Audit lấy ID tài khoản, chỉ lấy từ server. Timestamp Behavior điền ngày. Sửa/xóa giữ người tạo và ngày tạo. Xóa đặt `is_deleted=1`, giữ liên kết lịch sử. Không áp đặt rule chặn xóa theo hồ sơ khi V1 chưa có quy tắc này.
 - Danh sách lọc theo mã, tên, ngày tạo và keyword. Mặc định `order_no ASC, id ASC`. Lookup cho Employees/Candidates khi port dùng lại finder `visible`, chọn `id/name/code` và sắp `name ASC, id ASC` theo OptionService V1. Duyệt quyền ở consumer trước khi cung cấp dropdown. Phase 4.1 chuẩn bị hợp đồng qua finder hiện có.
 - Đọc [bộ ca Phase 4.1](../migration/phase-04-01-ethnics-review.md#kiểm-thử) và [checklist Starter](starter-acceptance.md) khi dùng làm mẫu. Rà lại khác biệt schema, audit, unique, soft delete và scope của mỗi danh mục trước khi áp dụng pattern.
+
+Batch 1 dùng cùng bố cục và Modal lifecycle. Chín bảng Batch 1 giữ audit chuỗi, xem `0`/NULL là còn hiệu lực, kiểm mã trùng trên các bản ghi còn hiệu lực và chặn xóa theo tham chiếu của V1. [Review Batch 1](../migration/phase-04-02-master-data-review.md)

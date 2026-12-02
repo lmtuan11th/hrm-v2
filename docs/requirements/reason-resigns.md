@@ -1,5 +1,21 @@
 # ReasonResigns — Lý do nghỉ việc
 
+## Hợp đồng HRM V2 — Phase 4.2
+
+Trang độc lập `/reason-resigns` trong **Danh mục nhân sự**. Mở thêm/sửa/xem trong cùng Bootstrap Modal theo Ethnics. Form nhập `code`, `reason_resign_name`, `description`. [Mẫu Ethnics](../development/hrm-crud-reference.md)
+
+| Method | Route | Quyền |
+| --- | --- | --- |
+| GET | `/reason-resigns`, `/reason-resigns/get-reason-resigns`, `/reason-resigns/view/{id}` | `reason_resigns.view` |
+| POST | `/reason-resigns/add` | `reason_resigns.create` |
+| PUT | `/reason-resigns/edit/{id}` | `reason_resigns.edit` |
+| DELETE | `/reason-resigns/delete/{id}` | `reason_resigns.delete` |
+
+- Bảng `hrm.reason_resigns` có PK `id INT UNSIGNED` tự tăng. DDL cho phép NULL ở mã/tên, ứng dụng yêu cầu mã và tên khi tạo, tối đa 32/50 ký tự. Mô tả tối đa 100 ký tự, chuỗi trống được lưu thành NULL. PUT bỏ qua field giữ dữ liệu cũ. [DDL đã đối chiếu](../migration/database-schema-evidence.md#reason_resigns)
+- Tìm keyword theo mã/tên, escape ký tự LIKE. Danh sách sắp mặc định theo ID giảm dần như V1. Grid phân trang client theo Ethnics, kiểm lại khối lượng dữ liệu khi nghiệm thu.
+- Danh sách và kiểm trùng dùng `is_deleted=0` hoặc NULL. Trùng mã đang hiệu lực trả 409 `DUPLICATE_CODE`. Mã của dòng đã xóa được dùng lại theo rule V1. Chặn xóa nếu còn tham chiếu hiệu lực ở `employees`, `work_histories`. Ghi audit bằng ID đăng nhập dạng chuỗi, giữ người tạo khi sửa/xóa.
+- Kiểm route/Policy, whitelist, validation, audit và xóa mềm bằng PHPUnit ngoại tuyến. CRUD MySQL/MariaDB, catalog quyền và số liệu thật chưa nghiệm thu. [Ca kiểm và trạng thái](../migration/phase-04-02-master-data-review.md)
+
 ## Phạm vi
 
 **VERIFIED_FROM_SOURCE**. Template V1 `add`, `edit`, `index`. 
@@ -41,7 +57,7 @@ Cấu hình khai báo từng nhóm control. Dấu — ở cột mặc định ch
 
 ## Dữ liệu, validation và associations
 
-- **Bảng** [reason_resigns](../migration/database-schema-evidence.md#reason_resigns). NEEDS_DATABASE_SCHEMA cho kiểu vật lý, default, nullable, indexes và FK.
+- **Bảng** [reason_resigns](../migration/database-schema-evidence.md#reason_resigns). Đối chiếu kiểu vật lý, default, nullable, index và FK tại bằng chứng DDL.
 - **Audit và cờ lưu trữ** —. Áp dụng điều kiện đọc/ghi tại action hoặc service nguồn.
 - **Associations ORM** —.
 

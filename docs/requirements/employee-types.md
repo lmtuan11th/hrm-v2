@@ -1,5 +1,21 @@
 # EmployeeTypes — Loại nhân viên
 
+## Hợp đồng HRM V2 — Phase 4.2
+
+Trang độc lập `/employee-types` trong **Danh mục nhân sự**. Mở thêm/sửa/xem trong cùng Bootstrap Modal theo Ethnics. Form nhập `code`, `employee_type_name`, `description`, `bonus_rate`. [Mẫu Ethnics](../development/hrm-crud-reference.md)
+
+| Method | Route | Quyền |
+| --- | --- | --- |
+| GET | `/employee-types`, `/employee-types/get-employee-types`, `/employee-types/view/{id}` | `employee_types.view` |
+| POST | `/employee-types/add` | `employee_types.create` |
+| PUT | `/employee-types/edit/{id}` | `employee_types.edit` |
+| DELETE | `/employee-types/delete/{id}` | `employee_types.delete` |
+
+- Bảng `hrm.employee_types` có PK `id INT UNSIGNED` tự tăng. DDL cho phép NULL ở mã/tên, ứng dụng yêu cầu mã và tên khi tạo, tối đa 32/50 ký tự. Mô tả tối đa 100 ký tự, chuỗi trống được lưu thành NULL. PUT bỏ qua field giữ dữ liệu cũ. Giữ kiểu nullable cho `bonus_rate DECIMAL(18,6)`. [DDL đã đối chiếu](../migration/database-schema-evidence.md#employee_types)
+- Tìm keyword theo mã/tên, escape ký tự LIKE. Danh sách sắp mặc định theo ID giảm dần như V1. Grid phân trang client theo Ethnics, kiểm lại khối lượng dữ liệu khi nghiệm thu. Các giá trị DECIMAL gửi dưới dạng chuỗi hoặc số nguyên để bảo toàn precision và scale.
+- Danh sách và kiểm trùng dùng `is_deleted=0` hoặc NULL. Trùng mã đang hiệu lực trả 409 `DUPLICATE_CODE`. Mã của dòng đã xóa được dùng lại theo rule V1. Chặn xóa nếu còn tham chiếu hiệu lực ở `employees`, `work_histories`, `job_titles`. Ghi audit bằng ID đăng nhập dạng chuỗi, giữ người tạo khi sửa/xóa.
+- Kiểm route/Policy, whitelist, validation, audit và xóa mềm bằng PHPUnit ngoại tuyến. CRUD MySQL/MariaDB, catalog quyền và số liệu thật chưa nghiệm thu. [Ca kiểm và trạng thái](../migration/phase-04-02-master-data-review.md)
+
 ## Phạm vi
 
 **VERIFIED_FROM_SOURCE**. Template V1 `add`, `edit`, `index`. 
@@ -42,7 +58,7 @@ Cấu hình khai báo từng nhóm control. Dấu — ở cột mặc định ch
 
 ## Dữ liệu, validation và associations
 
-- **Bảng** [employee_types](../migration/database-schema-evidence.md#employee_types). NEEDS_DATABASE_SCHEMA cho kiểu vật lý, default, nullable, indexes và FK.
+- **Bảng** [employee_types](../migration/database-schema-evidence.md#employee_types). Đối chiếu kiểu vật lý, default, nullable, index và FK tại bằng chứng DDL.
 - **Audit và cờ lưu trữ** —. Áp dụng điều kiện đọc/ghi tại action hoặc service nguồn.
 - **Associations ORM** —.
 

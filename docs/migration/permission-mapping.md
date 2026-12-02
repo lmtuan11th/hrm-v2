@@ -73,3 +73,19 @@ Menu Demo yêu cầu cả quyền hiệu lực, code `demo_categories.view` tron
 - Rewards, Disciplines và ba danh mục liên quan kiểm quyền trực tiếp ở V1. Khi đưa về Policy V2, giữ quyền nhánh tạo/sửa khác nhau và kiểm từng luồng tải tệp/lookup.
 - Kiểm tài khoản active, admin active, override Allow/Deny, role active và mặc định từ chối. So quyền hữu hiệu sau mapping. Seed cũ chứa role ID cố định, dùng code và phê duyệt quyền môi trường trước khi cấp quyền.
 - Cần xác nhận quyền theo bản ghi, tổ chức và trường với hồ sơ, lương, ngân hàng, tệp, thiết bị, điều chỉnh trực và tính công toàn công ty. Thử truy cập trực tiếp, ID ngoài scope, override deny, role inactive, 403 và CSRF. [Nghiệm thu Starter](../development/starter-acceptance.md)
+
+## Phase 4.2 — Master Data Batch 1
+
+| Module | Prefix giữ theo V1 | View, add, edit, delete |
+| --- | --- | --- |
+| Religions | `religions` | `.view`, `.create`, `.edit`, `.delete` |
+| Educations | `educations` | `.view`, `.create`, `.edit`, `.delete` |
+| Graduations | `graduations` | `.view`, `.create`, `.edit`, `.delete` |
+| LaborTypes | `labor_types` | `.view`, `.create`, `.edit`, `.delete` |
+| LaborForms | `labor_forms` | `.view`, `.create`, `.edit`, `.delete` |
+| ReasonResigns | `reason_resigns` | `.view`, `.create`, `.edit`, `.delete` |
+| EmployeeLevels | `employee_levels` | `.view`, `.create`, `.edit`, `.delete` |
+| EmployeeGroups | `employee_groups` | `.view`, `.create`, `.edit`, `.delete` |
+| EmployeeTypes | `employee_types` | `.view`, `.create`, `.edit`, `.delete` |
+
+Hai action lookup dùng `educations.view` và `labor_forms.view` theo module gọi. Policy và API đã kiểm ngoại tuyến. Catalog live NOT_TESTED. Chỉ đăng ký mã còn thiếu sau khi đối soát và duyệt. [Review quyền và query](phase-04-02-master-data-review.md#routes-common-và-quyền) · [Patch quyền](../../data/master_data_batch_1_permissions.sql)

@@ -29,6 +29,87 @@ return [
                 ],
                 'permission' => 'ethnics.view',
             ],
+            [
+                'title' => 'Tôn giáo',
+                'icon' => 'feather icon-list',
+                'url' => [
+                    'controller' => 'Religions',
+                    'action' => 'index',
+                ],
+                'permission' => 'religions.view',
+            ],
+            [
+                'title' => 'Trình độ học vấn',
+                'icon' => 'feather icon-list',
+                'url' => [
+                    'controller' => 'Educations',
+                    'action' => 'index',
+                ],
+                'permission' => 'educations.view',
+            ],
+            [
+                'title' => 'Trình độ tốt nghiệp',
+                'icon' => 'feather icon-list',
+                'url' => [
+                    'controller' => 'Graduations',
+                    'action' => 'index',
+                ],
+                'permission' => 'graduations.view',
+            ],
+            [
+                'title' => 'Loại lao động',
+                'icon' => 'feather icon-list',
+                'url' => [
+                    'controller' => 'LaborTypes',
+                    'action' => 'index',
+                ],
+                'permission' => 'labor_types.view',
+            ],
+            [
+                'title' => 'Hình thức lao động',
+                'icon' => 'feather icon-list',
+                'url' => [
+                    'controller' => 'LaborForms',
+                    'action' => 'index',
+                ],
+                'permission' => 'labor_forms.view',
+            ],
+            [
+                'title' => 'Lý do nghỉ việc',
+                'icon' => 'feather icon-list',
+                'url' => [
+                    'controller' => 'ReasonResigns',
+                    'action' => 'index',
+                ],
+                'permission' => 'reason_resigns.view',
+            ],
+            [
+                'title' => 'Cấp bậc nhân viên',
+                'icon' => 'feather icon-list',
+                'url' => [
+                    'controller' => 'EmployeeLevels',
+                    'action' => 'index',
+                ],
+                'permission' => 'employee_levels.view',
+            ],
+            [
+                'title' => 'Nhóm nhân viên',
+                'icon' => 'feather icon-list',
+                'url' => [
+                    'controller' => 'EmployeeGroups',
+                    'action' => 'index',
+                ],
+                'permission' => 'employee_groups.view',
+            ],
+            [
+                'title' => 'Loại nhân viên',
+                'icon' => 'feather icon-list',
+                'url' => [
+                    'controller' => 'EmployeeTypes',
+                    'action' => 'index',
+                ],
+                'permission' => 'employee_types.view',
+            ],
         ],
     ],
 

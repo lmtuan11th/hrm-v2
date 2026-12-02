@@ -144,3 +144,19 @@ Trang con kế thừa module và phụ thuộc của trang quản lý. Chỉ hi�
 | [EmployeeDuties](../requirements/employee-duties.md) | Kết quả theo ngày trong lịch | EmployeeDuties::getCalendar | /employee-duties/get-calendar (GET JSON) | employee_duties.view | F | Grid lịch | [webroot/js/modules/duty-calendar.js](../../../hrm/webroot/js/modules/duty-calendar.js) | VERIFIED_FROM_SOURCE |
 
 Dashboard::view/add/edit/delete còn action scaffold thiếu template. Options là API; Workdays, AttendanceItems và UserPermissions có điểm vào từ module liên quan. Các mục chỉ có ORM hoặc alias được ghi trong [kiểm kê module](module-inventory.md).
+
+## Cập nhật màn hình Batch 1
+
+| Màn hình | URL V2 | Thêm/sửa V2 |
+| --- | --- | --- |
+| Tôn giáo | `/religions` | Một Bootstrap Modal theo Ethnics |
+| Trình độ học vấn | `/educations` | Một Bootstrap Modal theo Ethnics |
+| Trình độ tốt nghiệp | `/graduations` | Một Bootstrap Modal theo Ethnics |
+| Loại lao động | `/labor-types` | Một Bootstrap Modal theo Ethnics |
+| Hình thức lao động | `/labor-forms` | Một Bootstrap Modal theo Ethnics |
+| Lý do nghỉ việc | `/reason-resigns` | Một Bootstrap Modal theo Ethnics |
+| Cấp bậc nhân viên | `/employee-levels` | Một Bootstrap Modal theo Ethnics |
+| Nhóm nhân viên | `/employee-groups` | Một Bootstrap Modal theo Ethnics |
+| Loại nhân viên | `/employee-types` | Một Bootstrap Modal theo Ethnics |
+
+Các mục nằm trong **Danh mục nhân sự**, dùng menu theo quyền. [Quyền và API](phase-04-02-master-data-review.md#routes-common-và-quyền)

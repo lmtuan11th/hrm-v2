@@ -10,7 +10,8 @@ Cập nhật ngày 02/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a76
 | 1 — Phân tích source | Đã bàn giao tài liệu, chờ review | 82 mục module, 113 template màn hình, 77 Table, 27 Service và 3 Command. Có mapping UI/quyền, đặc tả theo module và ca hồi quy. Schema thật, runtime và thiết bị ở trạng thái NOT TESTED. |
 | 2 — HRM Foundation | Đã bàn giao, chờ review | Đã cập nhật nhận diện, Dev profile và tài liệu menu/lookup/config nghiệp vụ. PHPUnit ngoại tuyến và smoke HTTP trên cổng 8081 đạt. DB thật và walkthrough Apache/trình duyệt chưa nghiệm thu. [Review Phase 2](phase-02-foundation-review.md) |
 | 3 — Schema và dữ liệu | Đăng nhập được người dùng xác nhận. Kiểm runtime còn mở | Người dùng đã đăng nhập V2 với `hrm`. Host chưa được Codex xác nhận local nên metadata/quyền live vẫn BLOCKED. Phase 3 chưa COMPLETED. [Tổng kết](phase-03-acceptance-summary.md) |
-| 4.1 — Ethnics Reference CRUD | READY_FOR_MANUAL_ACCEPTANCE | Đã hoàn thiện giới hạn schema, hành vi popup và grid, kiểm ngoại tuyến và Chrome với API mock. CRUD trên DB test và nghiệm thu thật chưa chạy. [Review Phase 4.1](phase-04-01-ethnics-review.md) |
+| 4.1 — Ethnics Reference CRUD | Giao diện và tổ chức màn hình đã được người dùng nghiệm thu | Dùng Ethnics làm mẫu chính thức. Kết quả ghi trên DB test ở mốc review vẫn giữ riêng. [Reference CRUD](../development/hrm-crud-reference.md) |
+| 4.2 — Master Data Batch 1 | READY_FOR_MANUAL_ACCEPTANCE | Chín màn hình, API, quyền, lookup và các ca test ngoại tuyến đã sẵn sàng. Catalog quyền và CRUD MySQL/MariaDB chờ kiểm trên môi trường đã xác nhận. [Review Phase 4.2](phase-04-02-master-data-review.md) |
 | 5 — Hồ sơ và hợp đồng | NOT TESTED | Phụ thuộc danh mục, lịch sử công tác và đặc tả quyền dữ liệu. |
 | 6 — Chấm công và trực/nghỉ bù | NOT TESTED | Cần fixtures/đầu ra chuẩn, cấu hình, nguồn đồng bộ và quy tắc duyệt/chốt. |
 | 7 — Hồi quy tổng thể | NOT TESTED | Sau các phase chuyển module, môi trường test và khối lượng dữ liệu được phép. |
@@ -18,6 +19,12 @@ Cập nhật ngày 02/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a76
 | 9 — Triển khai | NOT TESTED | Cần duyệt cutover, quyền vận hành và kế hoạch phục hồi. |
 
 ## Phase 4 — Ethnics
+
+### Phase 4.2 — Master Data Management Batch 1
+
+- Khôi phục từ working tree đã có cả chín module và test. Hồi quy theo nhóm đạt 109 test/600 assertion, 115/755 và 122/923. Lần chạy lại sau khôi phục tiếp tục đạt 122/923.
+- Smoke Chrome headless đạt ở từng màn hình với Bootstrap/jqxWidgets thật và API mô phỏng, gồm hai lookup, bảo toàn liên kết cũ, lỗi popup, gửi lặp và tải lại grid. PHP lint và JS parse đạt.
+- Đã đối chiếu lại dependencies xóa của V1, hoàn thiện đặc tả từng module và chuẩn bị patch đăng ký 36 mã ứng viên còn thiếu. Permission catalog live và DDL/index runtime chưa kiểm. Dừng trước Phase 4.3. [Review](phase-04-02-master-data-review.md)
 
 ### Phase 4.1 — Reference CRUD Module
 
