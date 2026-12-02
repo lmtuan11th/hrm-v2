@@ -21,9 +21,9 @@ use Cake\Core\Configure;
 <head>
     <?= $this->Html->charset() ?>
     <title>
-        <?= h($this->fetch('title')) ?> | <?= h(Configure::read('App.name', 'CakePHP Application Starter')) ?>
+        <?= h($this->fetch('title')) ?> | <?= h(Configure::read('App.name', 'Human Resource Management')) ?>
     </title>
-    <?= $this->Html->meta('icon', Configure::read('App.favicon', '/img/starter-favicon.svg')) ?>
+    <?= $this->Html->meta('icon', Configure::read('App.favicon', '/img/hrm-favicon.svg')) ?>
 
     <?= $this->Html->css(['normalize.min', 'milligram.min', 'fonts', 'cake']) ?>
 

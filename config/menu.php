@@ -6,7 +6,7 @@ return [
         'label' => 'TỔNG QUAN',
         'items' => [
             [
-                'title' => 'Dashboard',
+                'title' => 'Tổng quan',
                 'icon' => 'feather icon-home',
                 'url' => [
                     'controller' => 'Dashboard',
@@ -18,10 +18,25 @@ return [
     ],
 
     [
-        'label' => 'DANH MỤC',
+        'label' => 'DANH MỤC NHÂN SỰ',
         'items' => [
             [
-                'title' => 'Danh mục mẫu',
+                'title' => 'Dân tộc',
+                'icon' => 'feather icon-list',
+                'url' => [
+                    'controller' => 'Ethnics',
+                    'action' => 'index',
+                ],
+                'permission' => 'ethnics.view',
+            ],
+        ],
+    ],
+
+    [
+        'label' => 'MẪU PHÁT TRIỂN',
+        'items' => [
+            [
+                'title' => 'Danh mục mẫu (DemoCategories)',
                 'icon' => 'feather icon-list',
                 'url' => [
                     'controller' => 'DemoCategories',
@@ -36,7 +51,7 @@ return [
         'label' => 'QUẢN TRỊ HỆ THỐNG',
         'items' => [
             [
-                'title' => 'Quản lý tài khoản',
+                'title' => 'Tài khoản và phân quyền',
                 'icon' => 'feather icon-settings',
                 'children' => [
                     [

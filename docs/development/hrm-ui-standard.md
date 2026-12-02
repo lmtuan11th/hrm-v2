@@ -1,0 +1,39 @@
+# Quy chuẩn kiến trúc module và giao diện HRM V2
+
+HRM V1 cung cấp nghiệp vụ, schema, validation, công thức, phụ thuộc và quy trình để đối chiếu. Application Starter v1.0.0 quy định kiến trúc, Authentication/Authorization, API, Common, coding conventions, Design System và layout. [Phân tích nguồn](../migration/source-analysis.md) · [Chuẩn module](module-pattern.md)
+
+## Màn hình quản lý độc lập
+
+Mỗi module quản lý độc lập có Controller, Table/Entity theo schema, Policy, routes, mã quyền, template, JS, menu, requirements và test cases riêng. Dùng Router và DashedRoute để sinh URL theo base path. Chỉ mở menu khi action đích đã có và quyền đã đối chiếu Policy. Lookup, command, bảng trung gian và dữ liệu chỉ được tham chiếu cần consumer hoặc use case đã duyệt trước khi có màn hình.
+
+Tab chỉ phân chia dữ liệu thuộc cùng một đối tượng. Hồ sơ Employees được giữ tám tab. Chi tiết và phụ lục của hợp đồng được hiển thị theo cha. Bốn module Employees, Contracts, Rewards, Disciplines có danh sách riêng. LeaveDays, Overtimes, Workdays và Attendances có luồng và đặc tả riêng. Các nhóm menu là điều hướng, mỗi danh mục trong nhóm mở trang riêng. [Mapping màn hình](../migration/screen-mapping.md)
+
+| Nhóm | Quy chuẩn V2 |
+| --- | --- |
+| A — Standard CRUD | Mỗi bảng danh mục đơn giản có trang riêng, thêm/sửa qua cùng Bootstrap Modal. Dùng DemoCategories và skill `cakephp-crud`. |
+| B — Tree CRUD | Trang cây riêng, form Modal khi phù hợp. Giữ parent, cascade, vòng lặp, quyền và kiểm tham chiếu. |
+| C — Business CRUD | Trang riêng, form Modal với luồng ngắn và Full-page với dữ liệu nhiều nhóm, tệp hoặc quy trình phức tạp. Giữ transaction, trạng thái và khóa nghiệp vụ. |
+| D — Full-page Profile | Trang danh sách, trang thêm và trang sửa riêng. Chia tab theo cùng hồ sơ, giữ lỗi theo trường và điều hướng tới tab có lỗi. |
+| E — Master–Detail | Trang Master riêng, form Full-page nếu phức tạp, Grid Detail trong ngữ cảnh bản ghi cha và Modal Detail khi phù hợp. Kiểm quyền và khóa/ID cha ở server. |
+| F — Calendar | Màn hình lịch riêng, thống nhất scope với danh sách. Dùng thư viện đã có; chỉ trình bày trạng thái và thao tác đã xác minh. |
+| G — Business Processing | Preview, xác nhận, chạy theo lô, báo kết quả từng đối tượng. Dùng Common cho phần form/grid phù hợp. Giữ thuật toán, trạng thái, giao dịch và khả năng chạy lại. |
+| H — Report | Màn hình độc lập theo từng báo cáo đã xác minh, có bộ lọc, phạm vi và chế độ đọc riêng. |
+| I — Integration / Command | Giữ giao diện CLI/API hoặc quan hệ dữ liệu tùy consumer. |
+
+Các bảng phân loại dùng G cho xử lý và H cho báo cáo theo yêu cầu UI bổ sung. [Danh mục module](../migration/module-inventory.md)
+
+## Danh mục đơn giản
+
+- Dùng `common/page_header`, `crud_toolbar`, `search_panel`, `grid_container`, `modal_form`, CrudUI và `crud-ui.css`. Trang có phân trang phù hợp, trạng thái đang tải/rỗng/lỗi và nút theo quyền. Thêm xuất Excel khi use case được xác nhận.
+- Dùng form submit, `FormSearch.bind()/getData()` và reset `data-action="reset-search"`. Dùng GridCommon/GridLayout, escape text và phân trang client khi khối lượng phù hợp. Giữ server paging và tổng dòng ở luồng đã cần phân trang máy chủ.
+- **Thêm.** Reset form, áp mặc định đã xác nhận, khởi tạo widget/nạp options rồi mở Modal. **Sửa.** Kiểm ID, lấy bản ghi từ API, nạp options trước `FormCommon.setData()`, dùng lại form. **Xem.** Khóa theo chế độ đọc khi cần.
+- **Lưu.** Dùng Axios và `CrudCommon.withButton()`. Thành công thì thông báo, đóng Modal, tải lại grid theo điều kiện lọc hiện tại khi phù hợp và reset form. Khi lỗi giữ dữ liệu và Modal mở, hiển thị thông báo/lỗi theo trường, khôi phục nút lưu.
+- **Xóa.** Xác nhận trên UI, kiểm quyền và ràng buộc tại server, áp dụng soft delete theo schema và nghiệp vụ đã xác minh. Tải lại grid khi thành công.
+
+Kiểm method, quyền, status và envelope trước khi opt-in lỗi JSON. Kiểm base path, 0/null, reset, lỗi lưu, gửi lặp, escape và quyền theo bản ghi. [CRUD UI](crud-ui-pattern.md) · [Controller](controller-standard.md) · [API errors](api-error-integration.md) · [Nghiệm thu](starter-acceptance.md)
+
+## Common đã có và điểm kiểm sau Foundation
+
+Layout tải Axios với cấu hình CSRF, JqxCommon, FormCommon/FormSearch, GridLayout, GridCommon, CrudCommon và Notification. DemoCategories/Ethnics nạp CrudUI/CSS ở block của trang, dùng modal/toolbar/search/grid Common và khóa nút lưu qua CrudCommon.withButton(). Layout và card hiện tại phục vụ Dashboard cơ bản. [Layout](../../templates/layout/default.php) · [DemoCategories](../../templates/DemoCategories/index.php)
+
+Khi chuyển Employees hoặc OrgStructures, kiểm tree-dropdown.js đã có và contract single/multi cùng quyền/scope trước khi dùng. Các nhu cầu chờ module gồm nạp lookup theo cha và dữ liệu lịch sử, grid server paging cho Attendances, lỗi theo tab của Full-page Profile, Grid Detail, tệp và lịch trực. Thiết kế trong từng use case và trích dùng chung khi các consumer có cùng contract. [Tree dropdown](../../webroot/js/common/tree-dropdown.js) · [Lookup](option-service-plan.md) · [Menu](hrm-menu-structure.md)

@@ -16,9 +16,9 @@ use Cake\Core\Configure;
 
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>Đăng nhập | <?= h(Configure::read('App.name', 'CakePHP Application Starter')) ?></title>
+    <title>Đăng nhập | <?= h(Configure::read('App.name', 'Human Resource Management')) ?></title>
 
-    <?= $this->Html->meta('icon', Configure::read('App.favicon', '/img/starter-favicon.svg')) ?>
+    <?= $this->Html->meta('icon', Configure::read('App.favicon', '/img/hrm-favicon.svg')) ?>
 
     <?= $this->Html->css('login') ?>
 

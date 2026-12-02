@@ -1,0 +1,22 @@
+# Hợp đồng và phụ lục
+
+## Master và Detail
+
+Contracts có list/search, JSON view, Full-page add/edit và route details. Route details gọi kiểm quyền view và nạp formReadOnly; chưa có template details.php hay render thay thế. Form chia các nhóm thông tin của cùng hợp đồng. AppendixContracts có Grid và modal trong hồ sơ hợp đồng đã tồn tại, dùng Controller và bốn mã quyền appendix_contracts.view/create/edit/delete riêng. [Routes V1](../../../hrm/config/routes.php) · [Contracts](../requirements/contracts.md) · [AppendixContracts](../requirements/appendix-contracts.md)
+
+- List lọc employee_id, contract_type_id, keyword theo số/mã/tên nhân viên, status, mốc date_start. Source trả danh sách theo ngày bắt đầu giảm dần. Quyền UI theo hợp đồng và quyền đọc phụ lục riêng. [ContractsController::getList](../../../hrm/src/Controller/ContractsController.php#L38)
+- Hợp đồng bắt buộc contract_no, employee_id, contract_type_id và date_start. Kiểm ngày đúng YYYY-MM-DD, date_end tùy chọn và không trước date_start, date_signed nếu có phải hợp lệ. Số hợp đồng kiểm trùng trong bản ghi is_deleted=0. WorkHistory nếu có phải thuộc nhân viên, signer và danh mục phải còn hiển thị theo kiểm nguồn. [ContractsController::validateReferences](../../../hrm/src/Controller/ContractsController.php#L347)
+- Phụ lục bắt buộc appendix_contract_type_id và date_effect. date_end tùy chọn và không trước date_effect. Cha lấy từ bản ghi hiện tại khi sửa, employee lấy từ cha. Khi thêm, work_history_id có thể mặc định từ cha. Table có association WorkHistories, còn validator phụ lục nguồn chưa chứng minh ràng buộc thuộc cùng nhân viên như hợp đồng. [AppendixContractsController::saveAppendix](../../../hrm/src/Controller/AppendixContractsController.php#L120) · [validateReferences](../../../hrm/src/Controller/AppendixContractsController.php#L227) · [ORM](../../../hrm/src/Model/Table/AppendixContractsTable.php#L35)
+- Basic salary, insurance salary, các allowances và currency giữ đúng tên, dạng field và precision đã xác minh theo từng form/Table. SalaryRanks cấp ngạch, SalaryRankDetails đi theo salary_rank_id. Nếu chọn bậc thì phải đúng ngạch đang chọn và hiện hành. Chưa có đủ DDL tiền và nguồn Currencies; chốt quyền đọc theo field. [Ngạch](../requirements/salary-ranks.md) · [Bậc](../requirements/salary-rank-details.md)
+
+## Options và lưu
+
+ContractsController::getOptions trả batch employees, contract_types, app_contract_types, salary_ranks và currencies. Chế độ riêng nhận salary_rank_details hoặc work_histories với parent_id dương. Hai type có trong allowlist nhưng thiếu cột cha trong nhánh match của OptionService::getList, nên bị từ chối khi gửi parent_id. JS có caller thật. Xác nhận sửa hợp đồng lookup khi chuyển. [Controller](../../../hrm/src/Controller/ContractsController.php#L234) · [OptionService](../../../hrm/src/Service/OptionService.php#L210) · [contracts.js](../../../hrm/webroot/js/modules/contracts.js#L168)
+
+ContractInputService giữ cột có trong schema và entity accessible, bỏ field hệ thống và các trường phụ lục do cha quyết định. Hai validator tham chiếu dùng toán tử fallback null, nên cần kiểm rõ trường gửi null so với bỏ qua trước khi áp dụng PUT Starter. Lưu dùng transaction, created/modified và actor dạng chuỗi tại Controller nguồn, mặc định is_deleted=0 khi thêm. [ContractInputService](../../../hrm/src/Service/ContractInputService.php#L23) · [ContractsController::saveContract](../../../hrm/src/Controller/ContractsController.php#L285) · [AppendixContractsController::saveAppendix](../../../hrm/src/Controller/AppendixContractsController.php#L120)
+
+Xóa hợp đồng cập nhật cờ mềm trong transaction, trả 409 khi còn phụ lục hiện hành. Phụ lục xóa mềm theo quyền riêng. Save phụ lục gọi exists() kiểm cha lần nữa trong transaction, trả 409 nếu cha biến mất giữa hai phép kiểm. Cần xác nhận khóa phối hợp hai luồng để tránh race. [ContractsController::delete](../../../hrm/src/Controller/ContractsController.php#L178) · [AppendixContractsController::delete](../../../hrm/src/Controller/AppendixContractsController.php#L85) · [saveAppendix](../../../hrm/src/Controller/AppendixContractsController.php#L177)
+
+## Ca kiểm
+
+Kiểm bậc sai ngạch, người ký/cột phụ thuộc đã xóa, ngày sai/không kết thúc, trùng số, bỏ nullable khi PUT, sửa sai cha và quyền sai scope. Hai request tạo phụ lục đồng thời xóa cha phải có kết quả nhất quán đã duyệt, chứa cả case rollback. Kiểm chênh lệch của API details V1 và dropdown theo cha. **NOT_TESTED**. [Checklist Starter](../development/starter-acceptance.md)

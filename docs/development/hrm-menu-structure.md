@@ -1,0 +1,36 @@
+# Cấu trúc menu HRM V2
+
+Sidebar đọc config/menu.php, sinh URL qua Router và lọc từng mục bằng PermissionService. Nhóm hoặc mục cha trống sau khi lọc sẽ không xuất hiện. Mỗi trang quản lý độc lập có mục riêng khi nghiệp vụ cần. Quyền trên menu và nút đi cùng kiểm quyền ở Controller/Policy. [Menu hiện hành](../../config/menu.php) · [Sidebar Starter](../../templates/element/admin/sidebar.php) · [Menu V1](../../../hrm/config/menu.php)
+
+## Đã có trong ứng dụng
+
+| Nhóm | Mục | Route tương đối | Điều kiện |
+| --- | --- | --- | --- |
+| Tổng quan | Tổng quan | / | Đăng nhập. Route tên dashboard. |
+| Danh mục nhân sự | Dân tộc | /ethnics | ethnics.view. Module có từ lượt trước, nghiệm thu DB còn mở. |
+| Mẫu phát triển | Danh mục mẫu (DemoCategories) | /demo-categories | demo_categories.view. Dùng làm mẫu CRUD. |
+| Quản trị hệ thống | Người dùng | /users | users.view |
+| Quản trị hệ thống | Vai trò | /roles | roles.view |
+| Quản trị hệ thống | Phân quyền | /permissions | permissions.view |
+
+Quản trị hệ thống gom các lối vào dưới nhãn Tài khoản và phân quyền. UserRoles, RolePermissions và UserPermissions là quan hệ quản trị qua Core. Login/logout dùng route tên riêng, logout qua POST kèm CSRF.
+
+## Kiến trúc dự kiến
+
+Tên module trong bảng là mục hoặc ứng viên đã có bằng chứng ở V1. Quyền và route đích được duyệt khi module có action, Policy, scope và nghiệm thu tương ứng. [Inventory](../migration/module-inventory.md) · [Màn hình V1](../migration/screen-inventory.md) · [Mapping](../migration/screen-mapping.md) · [Quyền](../migration/permission-mapping.md)
+
+| Nhóm | Mục theo từng module | Điều kiện mở |
+| --- | --- | --- |
+| Tổng quan | Dashboard | Đã có trang đích. Báo cáo nghiệp vụ chờ đặc tả. |
+| Quản lý nhân sự | Employees, Contracts, EmployeeDocumentRequests, EmployeeQualifications, EmployeeCertificates, EmployeeBankAccounts, Rewards, Disciplines | Mỗi mục mở trang riêng. AppendixContracts mở theo hợp đồng cha và có quyền riêng. WorkHistories cần xác nhận nguồn ghi trước khi có mục riêng. |
+| Cơ cấu tổ chức | OrgStructures | Trang cây riêng. Locations có ORM. Departments và Companies là alias cần schema, use case và quyền trước khi mở. |
+| Quản lý chấm công | LeaveDays, Overtimes, Workdays, Attendances | Workdays là điểm xử lý đề xuất từ nghiệp vụ hiện có. AttendanceItems theo header. AttendanceLogs và nguồn thiết bị cần xác nhận trước khi có lối vào quản trị. |
+| Quản lý trực | EmployeeDuties, lịch tháng EmployeeDuties, DutyRests, DutyDailyAdjustments | List và lịch có điểm vào riêng. Đối soát chỉ đọc. Duyệt scope và feature flags trước tích hợp công. |
+| Quản lý tiền lương | Chờ đặc tả phân hệ | Các bảng PayrollGroups/PayrollTables hiện chỉ được tham chiếu như nguồn dữ liệu. Mở menu báo cáo/xử lý khi có nghiệp vụ được duyệt sau nghiệm thu công. |
+| Danh mục nhân sự | Ethnics, Religions, Graduations, Educations, LaborTypes, LaborForms, ReasonResigns, EmployeeLevels, EmployeeGroups, EmployeeTypes, JobTitles, Positions, Regions, RewardTypes, DisciplineTypes, FaultTypes | Từng trang CRUD độc lập, Modal thêm/sửa theo DemoCategories. Địa giới, loại hợp đồng và ngân hàng hiện có consumer lookup. Chốt nguồn và use case trước khi tạo mục quản lý riêng. |
+| Danh mục chấm công | Shifts, AttGradeTypes, AttGrades, Rosters, OrgRosters, DutyTypes, DutyPolicies, DutyCreditRules | Các mục trực cấu hình ở đây, luồng xử lý ở nhóm Quản lý trực. Holidays, LeaveTypes và OvertimeTypes cần xác minh writer/nhu cầu quản trị riêng. |
+| Quản trị hệ thống | Users, Roles, Permissions | Đã có. Liên kết Users với Employees chờ DDL và chính sách. |
+
+## Kiểm tra trước khi mở mục
+
+Xác nhận Controller/action GET render được, URL dưới base path, mã quyền trong Policy và seed đã được duyệt, nút thao tác theo quyền, API từ chối truy cập trực tiếp ngoài quyền/scope. Kiểm tài khoản thường, override Deny, role inactive và ADMIN. Giữ tab cho dữ liệu cùng đối tượng. [Chuẩn UI](hrm-ui-standard.md) · [Checklist](starter-acceptance.md)

@@ -9,6 +9,6 @@ class DashboardController extends AppController
     public function index(): void
     {
         $this->request->allowMethod(['get']);
-        $this->set('pageTitle', 'Dashboard');
+        $this->set('pageTitle', 'Tổng quan');
     }
 }

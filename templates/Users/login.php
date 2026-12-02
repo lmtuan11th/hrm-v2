@@ -2,8 +2,8 @@
 
 use Cake\Core\Configure;
 
-$appName = (string)Configure::read('App.name', 'CakePHP Application Starter');
-$logo = (string)Configure::read('App.logo', 'starter-logo.svg');
+$appName = (string)Configure::read('App.name', 'Human Resource Management');
+$logo = (string)Configure::read('App.logo', 'hrm-logo.svg');
 ?>
 <div class="login-card">
 

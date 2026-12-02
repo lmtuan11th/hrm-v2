@@ -6,10 +6,13 @@ use Cake\Database\Driver\Mysql;
 use Cake\Log\Engine\FileLog;
 use Cake\Mailer\Transport\MailTransport;
 
-$instance = (string)env('APP_INSTANCE_KEY', 'cakephp_starter');
+$defaultInstance = 'hrm_v2_dev';
+$instance = (string)env('APP_INSTANCE_KEY', $defaultInstance);
 if (!preg_match('/\A[a-zA-Z0-9_-]+\z/', $instance)) {
     throw new \InvalidArgumentException('APP_INSTANCE_KEY must contain only letters, digits, underscores or hyphens.');
 }
+$isDefaultInstance = $instance === $defaultInstance;
+$cachePrefix = $isDefaultInstance ? 'hrm_v2_' : 'instance_' . $instance . '_';
 
 $cookieSecure = env('APP_COOKIE_SECURE');
 $sessionOptions = [
@@ -68,15 +71,15 @@ return [
     'App' => [
         'namespace' => 'App',
         'instanceKey' => $instance,
-        'name' => env('APP_NAME', 'CakePHP Application Starter'),
-        'shortName' => env('APP_SHORT_NAME', 'Starter'),
-        'description' => env('APP_DESCRIPTION', 'Hệ thống quản lý'),
-        'version' => env('APP_VERSION', '0.1.0'),
-        'logo' => env('APP_LOGO', 'starter-logo.svg'),
-        'favicon' => env('APP_FAVICON', '/img/starter-favicon.svg'),
+        'name' => env('APP_NAME', 'Human Resource Management'),
+        'shortName' => env('APP_SHORT_NAME', 'HRM'),
+        'description' => env('APP_DESCRIPTION', 'Hệ thống quản lý nhân sự'),
+        'version' => env('APP_VERSION', '2.0.0-dev'),
+        'logo' => env('APP_LOGO', 'hrm-logo.svg'),
+        'favicon' => env('APP_FAVICON', '/img/hrm-favicon.svg'),
         'encoding' => env('APP_ENCODING', 'UTF-8'),
         'defaultLocale' => env('APP_DEFAULT_LOCALE', 'vi_VN'),
-        'defaultTimezone' => env('APP_DEFAULT_TIMEZONE', 'UTC'),
+        'defaultTimezone' => env('APP_DEFAULT_TIMEZONE', 'Asia/Ho_Chi_Minh'),
         'base' => false,
         'dir' => 'src',
         'webroot' => 'webroot',
@@ -134,7 +137,7 @@ return [
     'Cache' => [
         'default' => [
             'className' => FileEngine::class,
-            'prefix' => $instance . '_default_',
+            'prefix' => $cachePrefix . 'default_',
             'path' => CACHE,
             'url' => env('CACHE_DEFAULT_URL', null),
         ],
@@ -147,7 +150,7 @@ return [
          */
         '_cake_core_' => [
             'className' => FileEngine::class,
-            'prefix' => $instance . '_cake_core_',
+            'prefix' => $cachePrefix . 'cake_core_',
             'path' => CACHE . 'persistent' . DS,
             'serialize' => true,
             'duration' => '+1 years',
@@ -162,7 +165,7 @@ return [
          */
         '_cake_model_' => [
             'className' => FileEngine::class,
-            'prefix' => $instance . '_cake_model_',
+            'prefix' => $cachePrefix . 'cake_model_',
             'path' => CACHE . 'models' . DS,
             'serialize' => true,
             'duration' => '+1 years',
@@ -446,7 +449,7 @@ return [
      */
     'Session' => [
         'defaults' => 'cake',
-        'cookie' => 'session_' . $instance,
+        'cookie' => $isDefaultInstance ? 'HRM_V2_SESSION' : 'session_' . $instance,
         'ini' => $sessionOptions,
     ],
 ];

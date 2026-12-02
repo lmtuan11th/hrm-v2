@@ -8,9 +8,9 @@
 
 use Cake\Core\Configure;
 
-$appName = (string)Configure::read('App.name', 'CakePHP Application Starter');
+$appName = (string)Configure::read('App.name', 'Human Resource Management');
 $pageTitle = $this->fetch('title');
-$logo = (string)Configure::read('App.logo', 'starter-logo.svg');
+$logo = (string)Configure::read('App.logo', 'hrm-logo.svg');
 ?>
 <!DOCTYPE html>
 <html lang="<?= h(str_replace('_', '-', (string)Configure::read('App.defaultLocale', 'vi_VN'))) ?>">
@@ -24,7 +24,7 @@ $logo = (string)Configure::read('App.logo', 'starter-logo.svg');
         <?= h($pageTitle === '' ? $appName : $pageTitle . ' | ' . $appName) ?>
     </title>
 
-    <?= $this->Html->meta('icon', Configure::read('App.favicon', '/img/starter-favicon.svg')) ?>
+    <?= $this->Html->meta('icon', Configure::read('App.favicon', '/img/hrm-favicon.svg')) ?>
 
     <?= $this->Html->meta('csrfToken', $this->request->getAttribute('csrfToken')) ?>
 
@@ -119,7 +119,7 @@ $logo = (string)Configure::read('App.logo', 'starter-logo.svg');
                             <?php if ($logo !== ''): ?>
                                 <?= $this->Html->image($logo, ['class' => 'app-brand-logo', 'alt' => '']) ?>
                             <?php endif; ?>
-                            <span><?= h(Configure::read('App.shortName', 'Starter')) ?></span>
+                            <span><?= h(Configure::read('App.shortName', 'HRM')) ?></span>
                         </a>
                         <a class="mobile-options">
                             <i class="feather icon-more-horizontal"></i>

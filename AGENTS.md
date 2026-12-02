@@ -1,4 +1,12 @@
-# CakePHP Application Starter — Hướng dẫn lập trình cho Codex
+# HRM V2 — Hướng dẫn lập trình cho Codex
+
+## Bối cảnh HRM V2
+- Đọc `docs/requirements/hrm-v2.md`, `docs/migration/migration-plan.md` và `docs/migration/migration-progress.md` để xác định phạm vi phase đã duyệt. Phiên bản nền được ghi tại `docs/development/starter-version.md`.
+- Chỉ sửa HRM V2. Đối chiếu HRM V1 để xác minh nghiệp vụ, schema, quy trình và thuật toán. Đối chiếu Application Starter v1.0.0 để xác minh Core, kiến trúc, Common và Design System. Giữ DemoCategories và skill `cakephp-crud`. Dùng cấu hình nhận diện và menu của app khi tùy biến nền.
+- Development dùng instance và database riêng `hrm_v2_dev`, cookie `HRM_V2_SESSION`, namespace cache `hrm_v2_`, timezone App `Asia/Ho_Chi_Minh` và cổng 8081 khi dùng Cake server. Giữ cấu hình local ngoài Git. Kiểm tra datasource hiệu lực trước khi chạy lệnh có truy cập database. Việc tạo database, áp dụng SQL/migration, nhập dữ liệu, chạy tính công hoặc đồng bộ cần được duyệt theo môi trường.
+- Chỉ mở menu cho module đã có Controller/action trong V2 và có mã quyền đã đối chiếu với Policy. Dùng inventory để chuẩn bị thứ tự mở module. Users là tài khoản đăng nhập, Employees là hồ sơ nhân sự. Chờ chốt DDL và chính sách liên kết trước khi thêm `users.employee_id`.
+- Duyệt lookup theo consumer, schema và quyền record/field. Chỉ đăng ký type khi Table đích có thật. Giữ nguyên mã enum và default đã xác minh. Khi port trực/chấm công, giữ hai khóa độc lập `HRM.dutyAnalysisEnabled` và `HRM.dutyCreditEnabled` mặc định false. Xem `docs/development/hrm-menu-structure.md`, `option-service-plan.md` và `business-configuration.md`.
+- Giữ hành vi chấm công hiện có bằng bộ fixture và kết quả đối chiếu của hai bước Workday và Attendance trước khi port. Ghi kết quả kiểm tra và khác biệt đã được duyệt vào tiến độ migration.
 
 ## Phạm vi
 - Starter dùng CakePHP 5, PHP, MySQL/MariaDB, jQuery, Axios, jqxWidgets và Pcoded. Xác minh phiên bản thực tế trong composer.json và layout trước khi thay đổi.
@@ -14,6 +22,7 @@
 - Giữ thứ tự tải Common ở `templates/layout/default.php`. Không thêm framework, CDN hoặc production dependency khi chưa được đồng ý.
 
 ## Frontend
+- Mỗi module quản lý độc lập có trang, Controller, Table/Entity phù hợp schema, Policy, routes, permissions, template, JS, menu, requirements và test cases riêng. Chỉ dùng tab cho thông tin thuộc cùng đối tượng nghiệp vụ. Danh mục đơn giản phải thêm/sửa qua cùng Bootstrap Modal theo DemoCategories. Áp dụng [quy chuẩn UI HRM V2](docs/development/hrm-ui-standard.md) cho profile, master–detail, cây, lịch, báo cáo và luồng xử lý.
 - JS module dùng IIFE, `'use strict'`, khai báo const/let, async/await cho Axios. Hạn chế biến global; dùng delegation cho nút trên jqxGrid.
 - HTML native dùng `name` theo field backend; jqx dùng `id`, `data-field`, `data-control`. Không tạo input hidden chỉ để đồng bộ jqx. Khởi tạo widget và nạp options trước khi set dữ liệu.
 - Search: form thật, submit, nút reset `type="button" data-action="reset-search"`, dùng `FormSearch.bind` và `FormSearch.getData`. Không lấy từng ID, không bắt Enter riêng.

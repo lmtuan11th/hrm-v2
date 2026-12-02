@@ -53,8 +53,8 @@ class StarterCoreTest extends TestCase
             $this->get('http://localhost/starter/users/login');
             $this->assertResponseOk();
             $this->assertResponseContains('Đăng nhập | Example &lt;Starter&gt;');
-            $this->assertResponseContains('/starter/img/starter-logo.svg');
-            $this->assertResponseContains('/starter/img/starter-favicon.svg');
+            $this->assertResponseContains('/starter/img/hrm-logo.svg');
+            $this->assertResponseContains('/starter/img/hrm-favicon.svg');
         } finally {
             Configure::write('App.name', $appName);
         }
@@ -124,9 +124,12 @@ class StarterCoreTest extends TestCase
 
         $this->assertResponseOk();
         $this->assertResponseContains('Example User');
-        $this->assertResponseContains('Phiên bản');
+        $this->assertResponseContains('Tổng quan | Human Resource Management');
+        $this->assertResponseContains('Phiên bản 2.0.0-dev');
         $this->assertResponseContains('action="/users/logout"');
-        $this->assertResponseContains('starter-logo.svg');
+        $this->assertResponseContains('hrm-logo.svg');
+        $this->assertResponseNotContains('href="/ethnics"');
+        $this->assertResponseNotContains('href="/demo-categories"');
     }
 
     public function testLogoutRequiresPostAndCsrfToken(): void
