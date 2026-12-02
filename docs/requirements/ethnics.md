@@ -10,7 +10,7 @@ Hành vi V1 được xác minh từ source. Form/modal gọi getEthnics, view, a
 
 ## Hợp đồng dữ liệu
 
-Tên bảng `ethnics`. ORM cũ dùng `id` làm khóa chính và `name` làm trường hiển thị. Danh mục có phạm vi dùng chung theo quyền module trong source cũ, không có bộ lọc bản ghi theo tổ chức. Các loại và giới hạn bên dưới mô tả hợp đồng ứng dụng đã đọc được. DDL vật lý vẫn cần xác nhận.
+Tên bảng `ethnics`. ORM cũ dùng `id` làm khóa chính và `name` làm trường hiển thị. Danh mục có phạm vi dùng chung theo quyền module trong source cũ, không có bộ lọc bản ghi theo tổ chức. Các loại và giới hạn bên dưới mô tả hợp đồng ứng dụng đã đọc được. Snapshot xác minh `id INT AUTO_INCREMENT`, `code VARCHAR(32)` với unique `uq_ethnics_code`, `name VARCHAR(50)` có index và `description VARCHAR(100)` nullable. Audit actor dùng `INT` có dấu nullable, timestamp `DATETIME` nullable, `is_deleted TINYINT(1) NOT NULL DEFAULT 0`. Bảng dùng collation `utf8mb4_unicode_ci`. [Bằng chứng vật lý](../migration/database-schema-evidence.md#ethnics)
 
 | Trường | Quy tắc ứng dụng |
 | --- | --- |
@@ -46,7 +46,7 @@ Routes dùng DashedRoute fallback hiện có. View sinh URL qua Router. Opt-in l
 
 1. Kiểm quyền view/create/edit/delete, mất phiên 401 JSON, CSRF 403, sai method 405 và URL dưới thư mục con. Kiểm no-op PUT 400 và dữ liệu thiếu hoặc sai kiểu 422.
 2. Kiểm lọc bằng giá trị “0”, ngày nhuận, mốc cuối ngày, kết hợp lọc, reset, dữ liệu tải muộn và trạng thái danh sách lỗi/rỗng. Kiểm ô text với dữ liệu có ký tự HTML.
-3. Kiểm audit chống payload giả, sửa một phần, số thứ tự NULL/0, xóa mềm và đọc/sửa/xóa lại sau xóa. Edit và delete dùng transaction cùng khóa dòng đang hiển thị. Rule unique tên `uniqueCode` dùng chung cho thêm/sửa. Khi DB báo duplicate key, API kiểm mã trên connection ghi sau rollback để phân biệt mã trùng với xung đột khác mà không dựa vào tên index chưa biết.
-4. Trước khi áp dụng, cần `SHOW CREATE TABLE ethnics` hoặc export schema-only. Xác nhận kiểu và dải ID, giới hạn ID theo JavaScript cho Common grid, kiểu đích của actor (fixture cũ dùng chuỗi mẫu trong khi Validator kiểm số nguyên), charset/collation, độ dài/nullable/default của mọi cột, timestamp, giá trị deleted và các FK liên quan. Xác nhận unique trên `code` bao phủ cả dòng xóa mềm, rồi mới thử tạo mã đồng thời trên MySQL/MariaDB. Với bảng lớn, kiểm lại tải client paging trước khi bật menu.
+3. Kiểm audit chống payload giả, sửa một phần, số thứ tự NULL/0, xóa mềm và đọc/sửa/xóa lại sau xóa. Edit và delete dùng transaction cùng khóa dòng đang hiển thị. Rule unique tên `uniqueCode` dùng chung cho thêm/sửa. Khi DB báo duplicate key, API kiểm mã trên connection ghi sau rollback để phân biệt mã trùng với xung đột khác theo hành vi phân loại lỗi hiện có.
+4. Trước khi nghiệm thu, đối chiếu giới hạn ID qua PHP và Common grid, kiểm ID tài khoản development vừa dải `INT` của cột audit và dùng fixture kiểm mẫu `NULL`, `0`, actor và timestamp. Thử tạo mã trùng đồng thời và tạo lại mã đã xóa mềm trên MySQL/MariaDB đã duyệt. Với bảng lớn, kiểm lại tải client paging.
 
-DDL bảng chưa tìm thấy trong repo và các ref Git cục bộ của source cũ. `tests/schema.sql` chỉ có comment. Module có seed quyền, còn DDL tạo bảng và nghiệm thu database phải dựa trên schema-only được cung cấp. [Seed quyền](../../data/ethnics_permissions.sql) · [Kế hoạch database](../migration/database-migration-guide.md) · [Checklist Starter](../development/starter-acceptance.md) · [Tiến độ](../migration/migration-progress.md).
+DDL bảng nằm trong [schema nghiệp vụ](../../data/hrm_v1_business_schema.sql). Nghiệm thu database chờ Phase 3.4 và môi trường test được duyệt. [Seed quyền](../../data/ethnics_permissions.sql) · [Kế hoạch database](../migration/database-migration-guide.md) · [Checklist Starter](../development/starter-acceptance.md) · [Tiến độ](../migration/migration-progress.md).

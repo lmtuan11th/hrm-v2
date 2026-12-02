@@ -41,6 +41,30 @@ SELECT COUNT(*) AS active_admin_roles
 FROM `hrm_v2_dev`.roles
 WHERE code = 'ADMIN' AND is_active = 1;
 
+-- Trước khi tạo Admin, kỳ vọng lần lượt 0, 1, 11, 0, 4, 0 ở bộ mặc định.
+SELECT 'users' AS table_name, COUNT(*) AS row_count FROM `hrm_v2_dev`.users
+UNION ALL
+SELECT 'roles', COUNT(*) FROM `hrm_v2_dev`.roles
+UNION ALL
+SELECT 'permissions', COUNT(*) FROM `hrm_v2_dev`.permissions
+UNION ALL
+SELECT 'user_roles', COUNT(*) FROM `hrm_v2_dev`.user_roles
+UNION ALL
+SELECT 'role_permissions', COUNT(*) FROM `hrm_v2_dev`.role_permissions
+UNION ALL
+SELECT 'user_permissions', COUNT(*) FROM `hrm_v2_dev`.user_permissions;
+
+SELECT COUNT(*) AS active_admin_members
+FROM `hrm_v2_dev`.user_roles AS ur
+INNER JOIN `hrm_v2_dev`.users AS u ON u.id = ur.user_id
+INNER JOIN `hrm_v2_dev`.roles AS r ON r.id = ur.role_id
+WHERE r.code = 'ADMIN' AND r.is_active = 1 AND u.is_active = 1;
+
+SELECT code
+FROM `hrm_v2_dev`.permissions
+WHERE module IN ('users', 'roles', 'permissions', 'demo_categories', 'ethnics')
+ORDER BY code;
+
 SELECT COUNT(*) AS starter_permission_codes
 FROM `hrm_v2_dev`.permissions
 WHERE code IN (

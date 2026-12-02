@@ -7,7 +7,7 @@ Chuyển đổi HRM cũ sang CakePHP Application Starter v1.0.0, bảo toàn ngh
 - Đích được chỉnh sửa: `C:\xampp8_2\htdocs\hrm-v2`.
 - Tham chiếu chỉ đọc: `C:\xampp8_2\htdocs\hrm` (đường dẫn giả định, xác minh trước khi chạy).
 - Starter tham chiếu: `C:\xampp8_2\htdocs\cakephp-app-starter`.
-- Database đề xuất: `hrm_v2_dev`, tách biệt với database cũ.
+- Database runtime `hrm` hiện có của HRM V1. Instance `hrm_v2_dev` dùng session/CSRF/cache/log riêng, cổng development 8081. Test ghi dùng `hrm_v2_test` hoặc datasource thử đã xác nhận độc lập.
 - Giữ dependencies, PHP 8.2, CakePHP 5 và frontend stack của Starter; kiểm tra composer.lock thực tế.
 
 ## Quy chuẩn
@@ -26,7 +26,7 @@ HRM V1 là nguồn nghiệp vụ, dữ liệu và công thức. Starter là chu�
 0. Khởi tạo repository, Composer, workspace.
 1. Phân tích source cũ và Starter, lập inventory module/màn hình, mapping quyền, so sánh schema, đặc tả từng module, quy chuẩn UI, tài liệu nghiệp vụ, kế hoạch và tiến độ. Dừng để review trước khi tiếp tục chuyển đổi.
 2. Cấu hình nhận diện HRM, menu, môi trường, tài liệu; giữ Core.
-3. Chuẩn bị schema/migrations và hướng dẫn khởi tạo database riêng. Không tự chạy.
+3. Review schema hiện tại, tích hợp database `hrm` ở Phase 3.4 và đề xuất điều chỉnh tương thích ở Phase 3.5 sau review. Mọi DDL/patch cần báo cáo ảnh hưởng và duyệt. [Quyết định reuse](../migration/database-reuse-decision.md)
 4. Chuyển Ethnics trước, nghiệm thu làm mẫu CRUD, sau đó các danh mục theo dependencies.
 5. Chuyển quản lý nhân sự và hợp đồng; xây dựng mẫu form nhiều tab nếu cần.
 6. Chuyển chấm công, Service và Command; bảo toàn thuật toán, tạo regression fixtures dữ liệu giả lập, đối chiếu kết quả trước/sau.
@@ -38,7 +38,7 @@ HRM V1 là nguồn nghiệp vụ, dữ liệu và công thức. Starter là chu�
 So sánh schema System Core và HRM cũ; giữ ID và quan hệ nghiệp vụ, không tự đổi tên cột hoặc bảng. Kiểm tra Users–Employees, quyền theo phạm vi, dữ liệu nhạy cảm, audit, soft delete, unique indexes và quy tắc xóa. Không đưa dữ liệu nhân viên thật, mật khẩu, token, salt hoặc kết nối nội bộ vào Git. Không bật scheduler/command đồng bộ trong môi trường mới khi chưa được phép.
 
 ## Tiêu chí nghiệm thu
-- Starter chạy độc lập với cấu hình và database HRM riêng.
+- V2 dùng cấu hình/phiên độc lập và đọc được database `hrm` sau khi xác minh. Mở ghi sau backup, kiểm thử trên database độc lập và duyệt cách chạy cùng V1.
 - CRUD, validation, audit, quyền backend/frontend và API errors đúng quy chuẩn.
 - Nghiệp vụ cũ được bảo toàn, khác biệt được ghi nhận và duyệt.
 - Kết quả tính công đối chiếu bằng fixtures, bao gồm các trường hợp biên.

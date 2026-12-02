@@ -5,9 +5,9 @@ HRM V2 phiên bản 2.0.0-dev phát triển từ CakePHP Application Starter v1.
 ## Bắt đầu
 
 1. Chuẩn bị PHP 8.2, Composer và cấu hình web server phục vụ `webroot/`. Dùng phiên bản dependency trong `composer.lock`.
-2. Dùng `config/.env.example` và `config/app_local.example.php` để chuẩn bị cấu hình local. Development dùng instance và database riêng `hrm_v2_dev`, cookie `HRM_V2_SESSION` và timezone `Asia/Ho_Chi_Minh`. Giữ file local khi cập nhật. [Cài đặt và xử lý override](docs/setup/installation.md)
-3. Khi datasource local đã được xác nhận, chạy `php bin/cake.php server --host 127.0.0.1 --port 8081` và mở `http://127.0.0.1:8081/`. Nếu dùng Apache/XAMPP, theo base path của virtual host hoặc alias hiện có.
-3. Chạy bộ kiểm thử ngoại tuyến từ root repo. Khi database riêng đã được duyệt và khởi tạo, kiểm tra đăng nhập, quản trị và DemoCategories theo quyền.
+2. V2 dùng lại database `hrm` của V1. Giữ cấu hình local, `APP_INSTANCE_KEY=hrm_v2_dev`, session `HRM_V2_SESSION`, cache/log riêng và timezone `Asia/Ho_Chi_Minh`. Xác nhận TCP local, quyền chỉ đọc và datasource hiệu lực trước khi kết nối. [Cấu hình](docs/setup/installation.md) · [Quyết định reuse](docs/migration/database-reuse-decision.md)
+3. Sau khi xác minh Core, chạy `php bin/cake.php server --host 127.0.0.1 --port 8081` và mở `http://localhost:8081/`. Dùng tài khoản hiện có để kiểm đăng nhập chỉ đọc. [Tích hợp database](docs/setup/database-setup.md)
+4. Chạy suite ngoại tuyến từ root repo. Tách toàn bộ test ghi sang `hrm_v2_test` hoặc datasource thử riêng được duyệt.
 
 ```powershell
 php vendor/bin/phpunit --do-not-cache-result

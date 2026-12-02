@@ -1,6 +1,6 @@
 # Tiến độ chuyển đổi HRM V2
 
-Cập nhật ngày 02/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a762abf`, Starter `v1.0.0` tại `92db10f` và HRM V2 `6141418`. Đợt hiện tại cập nhật Phase 2 Foundation. Kết quả Core schema và Ethnics dưới đây có từ các lượt trước.
+Cập nhật ngày 02/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a762abf`, Starter `v1.0.0` tại `92db10f` và baseline HRM V2 `6141418`. Đợt hiện tại chốt tái sử dụng database `hrm` và review tương thích Existing Database Integration. Kết quả Foundation và Ethnics có từ các lượt trước.
 
 ## Trạng thái phase
 
@@ -9,10 +9,10 @@ Cập nhật ngày 02/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a76
 | 0 — Repository và baseline | PASS trong phạm vi khảo sát | Đã xác nhận ba đường dẫn, tag, lock, 149 file baseline cùng nội dung trong phạm vi so sánh và CLI PHP 8.2.12. |
 | 1 — Phân tích source | Đã bàn giao tài liệu, chờ review | 82 mục module, 113 template màn hình, 77 Table, 27 Service và 3 Command. Có mapping UI/quyền, đặc tả theo module và ca hồi quy. Schema thật, runtime và thiết bị ở trạng thái NOT TESTED. |
 | 2 — HRM Foundation | Đã bàn giao, chờ review | Đã cập nhật nhận diện, Dev profile và tài liệu menu/lookup/config nghiệp vụ. PHPUnit ngoại tuyến và smoke HTTP trên cổng 8081 đạt. DB thật và walkthrough Apache/trình duyệt chưa nghiệm thu. [Review Phase 2](phase-02-foundation-review.md) |
-| 3 — Schema và dữ liệu | PASS khi kiểm tĩnh Core. Chờ DDL nghiệp vụ | Đã chuẩn bị script tạo database dev, script đối soát Core và hướng dẫn nhập. Nghiệm thu MySQL/MariaDB ở trạng thái NOT TESTED. |
-| 4 — Ethnics và danh mục | Ethnics PASS với dữ liệu mô phỏng. Chờ DDL | Đã chuyển ứng dụng Ethnics và chuẩn bị seed quyền. Smoke trình duyệt với API mô phỏng đạt. Nghiệm thu với MySQL/MariaDB là NOT TESTED. Các danh mục khác theo lộ trình sau Ethnics. |
+| 3 — Schema và dữ liệu | 3.4 review tĩnh xong. NEEDS_RUNTIME_VERIFICATION | V2 chọn `hrm`, host hiệu lực chưa được xác nhận local. Dừng trước kết nối, quyền/đăng nhập thật chưa kiểm. Phase 3.5 chờ review. [Quyết định](database-reuse-decision.md) · [Review Core](system-core-compatibility-review.md) |
+| 4 — Ethnics và danh mục | Ethnics PASS với dữ liệu mô phỏng. DDL đã xác minh | Đã chuyển ứng dụng Ethnics và chuẩn bị seed quyền. Smoke trình duyệt với API mô phỏng đạt. Nghiệm thu với MySQL/MariaDB là NOT TESTED. Các danh mục khác theo lộ trình sau Ethnics. |
 | 5 — Hồ sơ và hợp đồng | NOT TESTED | Phụ thuộc danh mục, lịch sử công tác và đặc tả quyền dữ liệu. |
-| 6 — Chấm công và trực/nghỉ bù | NOT TESTED | Cần fixtures/đầu ra chuẩn, schema, cấu hình, nguồn đồng bộ và quy tắc duyệt/chốt. |
+| 6 — Chấm công và trực/nghỉ bù | NOT TESTED | Cần fixtures/đầu ra chuẩn, cấu hình, nguồn đồng bộ và quy tắc duyệt/chốt. |
 | 7 — Hồi quy tổng thể | NOT TESTED | Sau các phase chuyển module, môi trường test và khối lượng dữ liệu được phép. |
 | 8 — Tiền lương | NOT TESTED | Chỉ bắt đầu khi chấm công được nghiệm thu và có đặc tả. |
 | 9 — Triển khai | NOT TESTED | Cần duyệt cutover, quyền vận hành và kế hoạch phục hồi. |
@@ -22,18 +22,44 @@ Cập nhật ngày 02/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a76
 - Đã trích xuất nghiệp vụ và chuyển Controller, Table, Entity, Policy, giao diện và JS. Menu **Danh mục nhân sự → Dân tộc** dùng `ethnics.view`. Năm action JSON opt-in qua `config/api.php`, các URL dùng DashedRoute hiện có. Seed chỉ đăng ký `ethnics.view/create/edit/delete`. [Đặc tả Ethnics](../requirements/ethnics.md) · [Seed quyền](../../data/ethnics_permissions.sql)
 - Code review đối chiếu allowlist, quyền từng action, field/độ dài nguồn, nullable và giá trị 0, thời điểm lọc ngày, audit và soft delete. Edit/delete khóa dòng bằng connection ghi. Rule mã duy nhất xét cả dòng đã xóa. Xung đột 1062 được đối chiếu trên connection ghi sau rollback. Grid render text qua Common và form dùng Common Elements.
 - Rà soát giao diện trên Chrome headless, nối hai nhãn ngày với các ô nhập do jqxWidgets tạo. Smoke dùng HTML render từ HTTP test, asset thật và API mô phỏng.
-- Chờ `SHOW CREATE TABLE ethnics` hoặc DDL schema-only để xác minh kiểu vật lý, `code` unique/collation, default/nullable, audit, khóa và các quan hệ. Cần kiểm dữ liệu thật đã được phép hoặc fixture trên DB test trước khi đưa module vào sử dụng. Phase này giữ phạm vi Ethnics.
+- Snapshot xác minh DDL Ethnics, gồm `uq_ethnics_code`, collation, audit và cờ xóa mềm. Dùng fixture trên DB test đã duyệt để kiểm dải actor, lỗi unique đồng thời và thao tác lưu thật. [DDL nguồn](database-schema-evidence.md#ethnics)
 
 | Kiểm tra Phase 4 | Trạng thái | Kết quả |
 | --- | --- | --- |
 | Ethnics HTTP và ORM ngoại tuyến | PASS | 27 test, 132 assertion. Kiểm route dưới thư mục con, quyền, CSRF, 400/401/403/404/405/409/422/500, filter ngày và `0`, projection, audit, PUT partial và xóa mềm. Truy vấn và lưu được mô phỏng. |
 | Hồi quy V2 ngoại tuyến | PASS | `php -d xdebug.mode=off vendor/bin/phpunit --do-not-cache-result` đạt 94 test và 391 assertion, gồm bộ test DemoCategories/Core. |
 | PHP, JS và wiring frontend | PASS | `php -l` cho PHP trong phạm vi, `node --check` cho `ethnics.js` và smoke JS mô phỏng thứ tự khởi tạo datepicker, điều kiện `0`, reset trường native và hai ngày, phản hồi đến muộn, partial PUT và chống lưu lặp. |
-| MySQL/MariaDB và concurrency thật | NOT TESTED | Chưa có DDL nguồn được xác minh. Script quyền chưa áp dụng. |
+| MySQL/MariaDB và concurrency thật | NOT TESTED | DDL nguồn đã xác minh. Script quyền chưa áp dụng. |
 | Chrome headless với jqxWidgets và Bootstrap thật | PASS với API mô phỏng | Kiểm tải grid, escape nội dung, nhãn jqx-date, bộ lọc mã `0` và ngày, reset, modal xem chỉ đọc, sửa và partial PUT chống gửi lặp. |
-| Walkthrough kết nối MySQL/MariaDB | NOT TESTED | Cần DDL nguồn và môi trường đã duyệt để kiểm thao tác lưu thật, phân trang và resize với dữ liệu đại diện. |
+| Walkthrough kết nối MySQL/MariaDB | NOT TESTED | Cần môi trường đã duyệt để kiểm thao tác lưu thật, phân trang và resize với dữ liệu đại diện. |
 
 ## Phase 3 — Database Migration
+
+### Phase 3.4 — Existing Database Integration
+
+- Chốt `EXISTING_DATABASE_REUSE`, giữ 78 bảng theo snapshot, dữ liệu và cấu hình nghiệp vụ tại chỗ. Giữ `users.employee_id` cùng các giá trị hiện có. Giữ instance `hrm_v2_dev`, session, CSRF, cache, salt và log riêng. [Quyết định](database-reuse-decision.md)
+- Đã nạp cấu hình ngoại tuyến. Datasource MySQL đơn chọn `hrm`, cổng 3306, hostname không phải loopback. Dừng trước kết nối. Chưa kiểm dữ liệu thật, quyền, auth và SQL runtime. [Checklist](database-reuse-checklist.md)
+- Hoàn tất review sáu bảng và file Starter. `user_permissions` cần kiểm dải ID, timestamp và bảo toàn grant trước khi ghi. Demo cần chặn khi thiếu bảng/mã. Không phát hiện DDL bắt buộc từ snapshot, danh sách code thiếu cần truy vấn local. Phase 3.5 chờ người dùng review trước khi sửa Core hoặc SQL. [Review Core](system-core-compatibility-review.md)
+
+### Review Fresh Installation trước quyết định reuse
+
+- Xác minh PHP 8.2.12, PDO MySQL, Composer platform requirements, CLI Starter và cấu hình offline `127.0.0.1:3306/hrm_v2_dev`. Binary XAMPP là MariaDB 10.4.32. Tại thời điểm kiểm hệ điều hành chưa quan sát thấy listener cổng DB đã cấu hình.
+- Bộ SQL ghi giữ nguyên. Kiểm phân tích tĩnh DDL/seed và bổ sung truy vấn chỉ đọc cho preflight, tổng bảng, mã và số dòng seed, thành viên ADMIN active và bảng Demo. PHPUnit ngoại tuyến đạt 94 test, 398 assertion. [Review cài đặt](phase-03-04-installation-review.md)
+- Người vận hành xác nhận XAMPP, quyền, server settings và schema đích trước khi CREATE, rồi dùng Navicat hoặc MySQL CLI. Chỉ ghi READY_FOR_INSTALLATION sau khi preflight đạt. Phase 3.4 chưa COMPLETED. [Hướng dẫn cài](../setup/database-setup.md) · [Checklist](database-validation-checklist.md)
+
+### Cập nhật snapshot `hrm.sql`
+
+- Đối chiếu đủ 77 bảng ORM V1, xác nhận thêm `companies`, còn hai alias `departments` và `currencies` cần review. Snapshot có 78 bảng, gồm sáu bảng Core dùng để so sánh. DDL khởi tạo gồm 6 bảng Starter và 72 bảng nghiệp vụ giữ schema V1. [Inventory](database-table-inventory.md) · [Bằng chứng vật lý](database-schema-evidence.md)
+- Đã chuẩn bị schema nghiệp vụ trích DDL và truy vấn verify chỉ đọc. Snapshot schema-only không có dòng seed. Phần Users–Employees, thay đổi kiểu/default, FK/index mới và các đề xuất nghiệp vụ giữ trạng thái NEEDS_APPROVAL. [Review Phase 3](phase-03-database-review.md) · [Checklist](database-validation-checklist.md)
+- Kiểm tĩnh đạt cho 72 CREATE TABLE nghiệp vụ, 25 câu SELECT cấp ngoài trong năm file verify và checksum bốn file SQL Starter. PHPUnit ngoại tuyến đạt 94 test và 398 assertion.
+- Tại mốc này dừng ở review Phase 3.1–3.3. Khởi tạo DB, nạp schema/seed, đối soát dữ liệu và kiểm MySQL/MariaDB giữ trạng thái NOT TESTED.
+
+### Kết quả trước khi nhận snapshot
+
+- Review A–P có 83 mục, gồm 77 tên ORM V1, Demo, hai schema hạ tầng mẫu và ba alias. DDL có sẵn cho 5 bảng ORM nguồn, 72 bảng thiếu DDL nguồn. Duy trì DDL/seed Starter cho Core, tách mapping Users–Employees và index cần NEEDS_APPROVAL. [Kiểm kê](database-table-inventory.md) · [Mapping](database-schema-mapping.md)
+- Bổ sung SQL chỉ đọc kiểm đích, dữ liệu Core và Demo. File tạo schema báo lỗi khi tên đã tồn tại. Kiểm 18 câu SELECT trong bốn file verify, SHA-256 bốn file Starter và test ngoại tuyến 94 test/398 assertion. SQL, nhập, đăng nhập và runtime MySQL/MariaDB NOT_TESTED. [Review Phase 3](phase-03-database-review.md) · [Checklist](database-validation-checklist.md)
+
+### Chuẩn bị ở mốc trước
 
 - Chuẩn bị SQL tạo schema `hrm_v2_dev` và SQL đối soát chỉ đọc theo cơ chế `data/`. DDL và seed sáu bảng Core dùng file Starter hiện có. Kiểm mã quyền theo code và các bảng nối theo PK ghép, index, FK, orphan và override. [Tạo schema](../../data/hrm_v2_dev_create.sql) · [Đối soát Core](../../data/hrm_v2_dev_verify_core.sql)
 - Thiếu DDL nguồn của 72 bảng có ORM gồm `user_permissions` và 71 bảng nghiệp vụ. Còn ba alias danh mục cần xác nhận sự tồn tại và tên bảng. Liên kết `users.employee_id` cần DDL `employees` và quyết định xử lý ID/orphan/xóa mềm trước khi soạn DDL đích. Hướng dẫn có danh sách bảng, thứ tự chuẩn bị dữ liệu, tiêu chí đối soát và cách phục hồi. [Hướng dẫn chuyển đổi database](database-migration-guide.md)
@@ -44,7 +70,7 @@ Cập nhật ngày 02/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a76
 | Đối chiếu DDL và seed | PASS | Kiểm tĩnh 5 bảng có DDL cũ, 6 bảng và 6 FK cascade ở Core đích, 11 mã quyền và 4 gán quyền bảo vệ ADMIN. Bốn file SQL Starter sẵn có có cùng hash với bản tham chiếu. |
 | Script mới và danh sách DDL thiếu | PASS | Kiểm tên đích `hrm_v2_dev`, 10 câu `SELECT` trong file đối soát và phạm vi truy vấn. So danh sách 72 bảng thiếu DDL với registry 77 Table và 5 bảng có DDL nguồn. |
 | Hồi quy ngoại tuyến | PASS | Rà soát lại sau khi tích hợp Ethnics. `php -d xdebug.mode=off vendor/bin/phpunit --do-not-cache-result` đạt 94 test và 391 assertion. |
-| Tạo schema, seed, kiểm FK trên MySQL/MariaDB và chạy lại lô nhập | NOT TESTED | SQL và migration chưa được thực thi. Cần DDL nguồn và dữ liệu giả lập hoặc đã khử định danh để nghiệm thu nhập nghiệp vụ. |
+| Tạo schema, seed, kiểm FK trên MySQL/MariaDB và chạy lại lô nhập | NOT TESTED | SQL và migration chưa được thực thi. Tại mốc này còn chờ DDL nguồn và dữ liệu thử. |
 
 ## Phase 2 — HRM Foundation
 
@@ -80,7 +106,7 @@ Cập nhật ngày 02/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a76
 
 ## Điều kiện bàn giao
 
-- Đầu vào cần chốt trước Phase 3 là DDL schema-only, metadata phiên bản DB, mẫu dữ liệu giả lập và quyết định Users–Employees, actor/audit/soft delete, cách map ID/quyền.
+- Trước Phase 3.5, xác minh XAMPP local, datasource `hrm` chỉ đọc, schema thật, mã quyền và account hiện có. Duyệt riêng SQL patch, kiểm thử ghi trên test DB, backup và quyền ghi cùng V1. [Review Core](system-core-compatibility-review.md)
 - Trước Phase 6, chốt bộ kết quả chuẩn của hai bước công, công thức/C# hoặc kết quả nghiệp vụ thay thế, WorkHistories và cấu hình trực. Chủ tích hợp cần xác minh nguồn log và quy ước đồng bộ.
 - Khi có thêm bằng chứng, cập nhật quyết định, đường dẫn tài liệu, module, phase, kết quả kiểm và việc còn mở ở đây. Yêu cầu áp dụng SQL/migration hoặc chạy tính/đồng bộ được duyệt riêng theo môi trường.
 
@@ -93,11 +119,13 @@ Cập nhật ngày 02/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a76
 - [migration-plan.md](migration-plan.md) chứa thứ tự phase, quyết định, rủi ro và ma trận hồi quy.
 - [migration-progress.md](migration-progress.md) ghi tình trạng và bằng chứng nghiệm thu.
 - [screen-inventory.md](screen-inventory.md) và [screen-mapping.md](screen-mapping.md) kiểm kê điểm vào, màn hình con, popup và cách chuyển từng trang, gồm danh sách Modal và Full-page.
-- [permission-mapping.md](permission-mapping.md) đối chiếu mã quyền action, menu, UI và API. [database-schema-evidence.md](database-schema-evidence.md) ghi cột và quan hệ của 77 bảng, với DDL vật lý ở các bảng có bằng chứng.
+- [permission-mapping.md](permission-mapping.md) đối chiếu mã quyền action, menu, UI và API. [database-schema-evidence.md](database-schema-evidence.md) ghi DDL vật lý của 78 bảng và đối chiếu quan hệ trong source.
 - [Tổng quan nghiệp vụ](../business/business-overview.md) dẫn đến 9 tài liệu chi tiết về tổ chức, nhân viên, hợp đồng, nghỉ, tăng ca, lịch, trực, Workday và Attendance. [Quy chuẩn UI](../development/hrm-ui-standard.md) và [yêu cầu HRM V2](../requirements/hrm-v2.md) quy định cách tổ chức module khi triển khai.
 - [Registry 82 đặc tả](module-inventory.md#kiểm-kê-chi-tiết-và-số-lượng) gồm Ethnics đã có và 81 đặc tả thêm trong đợt này. Chi tiết về dependency, input, permission, ca kiểm và bằng chứng nằm trong từng mục.
 
 ## Tóm tắt review Phase 1
+
+Số liệu của mốc phân tích source trước khi nhận snapshot. Trạng thái DDL hiện tại nằm ở [cập nhật Phase 3](#cập-nhật-snapshot-hrmsql).
 
 | Chỉ số | Số lượng và cách đếm |
 | --- | --- |
