@@ -11,6 +11,10 @@ Dùng [checklist tích hợp](database-reuse-checklist.md) cho `hrm`. Xác minh 
 | Integration/CRUD | Datasource test độc lập. Kiểm allowlist, audit, validation, phân quyền, liên kết, transaction/rollback và ghi đồng thời. |
 | Regression nghiệp vụ | Fixture test được duyệt, giữ Workday, Attendance, Manual, snapshot duty, kiểu/0/null. Ngừng nếu còn sai khác chưa có quyết định. |
 
+### Kết quả Phase 3.5
+
+Kiểm tĩnh và suite ngoại tuyến PASS với 99 test, 427 assertion. Phần SELECT runtime BLOCKED vì host chưa xác nhận local. Integration ghi và nghiệm thu UI thật NOT_TESTED. Datasource test có tên khác `hrm` nhưng chưa xác minh độc lập, nên chỉ dùng bootstrap offline. [Tổng kết nghiệm thu](phase-03-acceptance-summary.md)
+
 ## Fresh Database Installation
 
 Bộ verify `hrm_v2_dev_*.sql` và số seed mặc định chỉ thuộc phương án Fresh hoặc test dựng mới. Giữ nguyên file cho phương án tương lai. [Hồ sơ Fresh](phase-03-04-installation-review.md)

@@ -5,6 +5,7 @@ namespace App\Test\TestCase\Controller;
 
 use App\Model\Entity\User;
 use App\Model\Table\UsersTable;
+use Authentication\PasswordHasher\DefaultPasswordHasher;
 use Cake\Core\Configure;
 use Cake\Database\Connection;
 use Cake\ORM\Query\SelectQuery;
@@ -63,7 +64,9 @@ class StarterCoreTest extends TestCase
     public function testLoginUsesActiveFinderAndNamedRouteUnderSubdirectory(): void
     {
         $password = 'example only password';
-        $user = new User(['username' => 'example', 'password' => $password]);
+        $user = new User(['username' => 'example']);
+        // A stored fixture created by the same hasher used by the V1 User entity.
+        $user->set('password', (new DefaultPasswordHasher())->hash($password), ['setter' => false]);
         $user->set('id', 5);
 
         $query = $this->createMock(SelectQuery::class);
@@ -178,6 +181,26 @@ class StarterCoreTest extends TestCase
         self::assertSame('/starter/users/get-users', $urls['list']);
         self::assertSame('/starter/users/view', $urls['detail']);
         $this->assertResponseNotContains('employee_id');
+    }
+
+    public function testAccountPatchKeepsExistingEmployeeLinkAndNull(): void
+    {
+        $this->users->setSchema([
+            'id' => ['type' => 'biginteger'],
+            'employee_id' => ['type' => 'biginteger', 'null' => true],
+            'full_name' => ['type' => 'string'],
+        ]);
+        foreach ([null, 77] as $employeeId) {
+            $user = new User(
+                ['id' => 5, 'employee_id' => $employeeId, 'full_name' => 'Original'],
+                ['guard' => false, 'markNew' => false, 'markClean' => true],
+            );
+            $this->users->patchEntity($user, ['full_name' => 'Edited', 'employee_id' => 999]);
+
+            self::assertSame('Edited', $user->get('full_name'));
+            self::assertSame($employeeId, $user->get('employee_id'));
+            self::assertFalse($user->isDirty('employee_id'));
+        }
     }
 
     public function testAdminEndpointWithoutOptInKeepsLoginRedirect(): void

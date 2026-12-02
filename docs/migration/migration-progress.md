@@ -9,7 +9,7 @@ Cập nhật ngày 02/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a76
 | 0 — Repository và baseline | PASS trong phạm vi khảo sát | Đã xác nhận ba đường dẫn, tag, lock, 149 file baseline cùng nội dung trong phạm vi so sánh và CLI PHP 8.2.12. |
 | 1 — Phân tích source | Đã bàn giao tài liệu, chờ review | 82 mục module, 113 template màn hình, 77 Table, 27 Service và 3 Command. Có mapping UI/quyền, đặc tả theo module và ca hồi quy. Schema thật, runtime và thiết bị ở trạng thái NOT TESTED. |
 | 2 — HRM Foundation | Đã bàn giao, chờ review | Đã cập nhật nhận diện, Dev profile và tài liệu menu/lookup/config nghiệp vụ. PHPUnit ngoại tuyến và smoke HTTP trên cổng 8081 đạt. DB thật và walkthrough Apache/trình duyệt chưa nghiệm thu. [Review Phase 2](phase-02-foundation-review.md) |
-| 3 — Schema và dữ liệu | 3.4 review tĩnh xong. NEEDS_RUNTIME_VERIFICATION | V2 chọn `hrm`, host hiệu lực chưa được xác nhận local. Dừng trước kết nối, quyền/đăng nhập thật chưa kiểm. Phase 3.5 chờ review. [Quyết định](database-reuse-decision.md) · [Review Core](system-core-compatibility-review.md) |
+| 3 — Schema và dữ liệu | 3.5 BLOCKED ở runtime | V2 chọn `hrm`, host hiệu lực chưa được xác nhận local. Kiểm tĩnh và 99 test ngoại tuyến đạt. Phase 3 chưa COMPLETED. [Review Phase 3.5](phase-03-05-compatibility-review.md) · [Tổng kết](phase-03-acceptance-summary.md) |
 | 4 — Ethnics và danh mục | Ethnics PASS với dữ liệu mô phỏng. DDL đã xác minh | Đã chuyển ứng dụng Ethnics và chuẩn bị seed quyền. Smoke trình duyệt với API mô phỏng đạt. Nghiệm thu với MySQL/MariaDB là NOT TESTED. Các danh mục khác theo lộ trình sau Ethnics. |
 | 5 — Hồ sơ và hợp đồng | NOT TESTED | Phụ thuộc danh mục, lịch sử công tác và đặc tả quyền dữ liệu. |
 | 6 — Chấm công và trực/nghỉ bù | NOT TESTED | Cần fixtures/đầu ra chuẩn, cấu hình, nguồn đồng bộ và quy tắc duyệt/chốt. |
@@ -34,6 +34,12 @@ Cập nhật ngày 02/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a76
 | Walkthrough kết nối MySQL/MariaDB | NOT TESTED | Cần môi trường đã duyệt để kiểm thao tác lưu thật, phân trang và resize với dữ liệu đại diện. |
 
 ## Phase 3 — Database Migration
+
+### Phase 3.5 — Database & System Core Compatibility Testing
+
+- Đã review snapshot 6 bảng Core, Auth/Policy/PermissionService, màn hình quản trị và cấu hình hiệu lực. Datasource khai báo `hrm` qua MySQL đơn, host chưa xác nhận local, nên không kết nối. Datasource test chưa xác minh độc lập.
+- Đã bổ sung điều kiện bảng và mã quyền cho menu Demo, cập nhật mẫu config về `hrm` và kiểm ngoại tuyến với hash fixture, quyền, session và liên kết Employee. `php -l`, Composer và PHPUnit đạt, 99 test/427 assertion.
+- Cần kiểm SELECT trên `hrm` local, integration ghi độc lập và phiên đăng nhập/UI. Chưa có thay đổi DDL hoặc danh sách quyền thiếu đã xác nhận. Dừng trước Phase 4.1. [Review](phase-03-05-compatibility-review.md) · [Điều kiện Ethnics](phase-03-acceptance-summary.md#điều-kiện-bắt-đầu-phase-41--ethnics)
 
 ### Phase 3.4 — Existing Database Integration
 

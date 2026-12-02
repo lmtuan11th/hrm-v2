@@ -2,6 +2,21 @@
 
 Mã quyền đọc từ Policy nguồn hoặc kiểm quyền trực tiếp ở Controller. Prefix giữ underscore như source. Menu đọc theo quyền view đã xác minh, UI button và API kiểm theo hành động. Mapping dùng khi duyệt module, chưa áp dụng seed hoặc quyền role/user. [Menu V1](../../../hrm/config/menu.php) · [PermissionService V1](../../../hrm/src/Service/PermissionService.php) · [Chuẩn Controller V2](../development/controller-standard.md)
 
+## Phase 3.5 — Đối chiếu quyền Core
+
+| Phân loại | Kết quả |
+| --- | --- |
+| EXISTING_COMPATIBLE | Hai bộ source cùng tham chiếu `users.view/create/edit/change_status/reset_password`, `roles.view/create/update/delete`, `permissions.view/assign` và `ethnics.view/create/edit/delete` theo action tương ứng. Tồn tại trong database vẫn chờ đối soát. |
+| MISSING_PERMISSION | Chưa có mã được xác nhận thiếu. Dump schema-only. Chỉ lập patch sau khi SELECT local xác nhận, đích thiếu mã bắt buộc, ngữ nghĩa duyệt và có kiểm trước/sau. |
+| DIFFERENT_CODE | Chưa thấy đổi mã bắt buộc trong Core. Edit role dùng `roles.update`. DemoCategories dùng mã riêng để kích hoạt menu khi đủ điều kiện. |
+| DIFFERENT_SEMANTICS | V2 giữ thứ tự user active → ADMIN active → override → role active. V2 có guard delegation, bảo vệ tài khoản/role ADMIN và bốn grant Core. Chỉ duyệt thay đổi nếu xác minh sai khác quyền hữu hiệu trong runtime. |
+| LEGACY_PERMISSION | `users.delete` xuất hiện trong Policy, UsersController V2 chưa dùng action tương ứng. Giữ nguyên mã nếu tồn tại. |
+| NEEDS_REVIEW | Kiểm catalog và bốn grant bảo vệ ADMIN, code khác cách viết trên collation, Demo/Ethnics và các mã V1 ngoài phạm vi màn hình hiện có. |
+
+Menu Demo yêu cầu cả quyền hiệu lực, code `demo_categories.view` trong catalog và bảng vật lý. Các kiểm bảo mật action/API tiếp tục qua Policy. [Truy vấn đối chiếu quyền](database-reuse-checklist.md#quyền-thực-tế) · [Review Phase 3.5](phase-03-05-compatibility-review.md)
+
+## Mapping theo module
+
 | Module | Mã nguồn V1 | Bằng chứng | Đích đề xuất |
 | --- | --- | --- | --- |
 | [AppendixContracts](../requirements/appendix-contracts.md) | `appendix_contracts.view`, `appendix_contracts.create`, `appendix_contracts.edit`, `appendix_contracts.delete` | [src/Policy/AppendixContractsTablePolicy.php](../../../hrm/src/Policy/AppendixContractsTablePolicy.php) | `appendix_contracts.view`, `appendix_contracts.create`, `appendix_contracts.edit`, `appendix_contracts.delete` |

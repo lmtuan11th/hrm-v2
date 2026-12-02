@@ -1,6 +1,6 @@
 # Phase 3.4 — Checklist tích hợp database hrm
 
-Dùng tài khoản DB chỉ đọc trên XAMPP local đã xác nhận. Kết quả hiện tại **NEEDS_RUNTIME_VERIFICATION**. Datasource hiệu lực của V2 chọn `hrm` nhưng host không phải loopback tại thời điểm review, nên chưa có kết nối hoặc truy vấn server. Dùng [guard datasource](../setup/installation.md#kiểm-tra-kết-nối-ứng-dụng) trước khi chạy bên dưới. [Quyết định reuse](database-reuse-decision.md)
+Dùng tài khoản DB chỉ đọc trên XAMPP local đã xác nhận. Phase 3.5 **BLOCKED** ở bước kết nối. Datasource hiệu lực của V2 chọn `hrm` nhưng host không phải loopback, nên chưa có kết nối hoặc truy vấn server. Dùng [guard datasource](../setup/installation.md#kiểm-tra-kết-nối-ứng-dụng) trước khi chạy bên dưới. [Review Phase 3.5](phase-03-05-compatibility-review.md) · [Quyết định reuse](database-reuse-decision.md)
 
 | Mốc | Việc kiểm và điều kiện qua |
 | --- | --- |
@@ -17,7 +17,15 @@ Các đoạn SQL do người vận hành chạy sau guard trên đúng local đ�
 
 ```sql
 SELECT DATABASE() AS schema_name, VERSION() AS version, @@port AS port,
+       @@character_set_database AS schema_charset, @@collation_database AS schema_collation,
+       @@character_set_connection AS connection_charset, @@collation_connection AS connection_collation,
        @@session.sql_mode AS sql_mode, @@session.time_zone AS time_zone;
+
+SELECT COUNT(*) AS table_count,
+       COALESCE(SUM(TABLE_NAME IN ('users','roles','permissions','user_roles',
+                    'role_permissions','user_permissions')), 0) AS core_table_count
+FROM information_schema.TABLES
+WHERE TABLE_SCHEMA = 'hrm' AND TABLE_TYPE = 'BASE TABLE';
 
 SELECT TABLE_NAME, ENGINE, TABLE_COLLATION
 FROM information_schema.TABLES
@@ -119,6 +127,12 @@ UNION ALL
 SELECT 'override_outside_0_1', COUNT(*)
 FROM hrm.user_permissions WHERE is_allowed IS NULL OR is_allowed NOT IN (0,1)
 UNION ALL
+SELECT 'invalid_user_active', COUNT(*)
+FROM hrm.users WHERE is_active IS NULL OR is_active NOT IN (0,1)
+UNION ALL
+SELECT 'invalid_role_active', COUNT(*)
+FROM hrm.roles WHERE is_active IS NULL OR is_active NOT IN (0,1)
+UNION ALL
 SELECT 'account_id_outside_signed_int', COUNT(*)
 FROM hrm.users WHERE id > 2147483647
 UNION ALL
@@ -134,6 +148,31 @@ UNION ALL
 SELECT 'linked_employee_soft_deleted', COUNT(*)
 FROM hrm.users AS u JOIN hrm.employees AS e ON e.id = u.employee_id
 WHERE e.is_deleted = 1;
+
+SELECT 'duplicate_usernames' AS check_name, COUNT(*) AS issue_count
+FROM (SELECT username FROM hrm.users GROUP BY username HAVING COUNT(*) > 1) AS duplicates
+UNION ALL
+SELECT 'duplicate_role_codes', COUNT(*)
+FROM (SELECT code FROM hrm.roles GROUP BY code HAVING COUNT(*) > 1) AS duplicates
+UNION ALL
+SELECT 'duplicate_permission_codes', COUNT(*)
+FROM (SELECT code FROM hrm.permissions GROUP BY code HAVING COUNT(*) > 1) AS duplicates
+UNION ALL
+SELECT 'duplicate_user_role_pairs', COUNT(*)
+FROM (SELECT user_id, role_id FROM hrm.user_roles
+      GROUP BY user_id, role_id HAVING COUNT(*) > 1) AS duplicates
+UNION ALL
+SELECT 'duplicate_role_permission_pairs', COUNT(*)
+FROM (SELECT role_id, permission_id FROM hrm.role_permissions
+      GROUP BY role_id, permission_id HAVING COUNT(*) > 1) AS duplicates
+UNION ALL
+SELECT 'duplicate_user_permission_pairs', COUNT(*)
+FROM (SELECT user_id, permission_id FROM hrm.user_permissions
+      GROUP BY user_id, permission_id HAVING COUNT(*) > 1) AS duplicates
+UNION ALL
+SELECT 'duplicate_employee_links', COUNT(*)
+FROM (SELECT employee_id FROM hrm.users WHERE employee_id IS NOT NULL
+      GROUP BY employee_id HAVING COUNT(*) > 1) AS duplicates;
 ```
 
-Dải INT là kiểm ảnh hưởng đến ghi override, không phải tiêu chí đọc của mọi tài khoản. Nếu có bất thường, ghi bằng chứng và yêu cầu quyết định. Kiểm duplicate theo group/count và PK runtime khi schema thực tế khác dump. Kiểm thử nghiệp vụ ghi trên [datasource độc lập](../setup/database-setup.md#backup-và-môi-trường-test) trước đề xuất thay đổi. [Review Core](system-core-compatibility-review.md)
+Dải INT là kiểm ảnh hưởng đến ghi override. Nếu có bất thường, ghi số đếm và yêu cầu quyết định. Đối chiếu cả kết quả kiểm group/count và index/PK runtime. Kiểm thử nghiệp vụ ghi trên [datasource độc lập](../setup/database-setup.md#backup-và-môi-trường-test) trước đề xuất thay đổi. [Review Core](system-core-compatibility-review.md)

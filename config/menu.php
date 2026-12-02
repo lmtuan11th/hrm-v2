@@ -43,6 +43,7 @@ return [
                     'action' => 'index',
                 ],
                 'permission' => 'demo_categories.view',
+                'requiresTable' => 'DemoCategories',
             ],
         ],
     ],
@@ -51,7 +52,7 @@ return [
         'label' => 'QUẢN TRỊ HỆ THỐNG',
         'items' => [
             [
-                'title' => 'Tài khoản và phân quyền',
+                'title' => 'Tài khoản',
                 'icon' => 'feather icon-settings',
                 'children' => [
                     [

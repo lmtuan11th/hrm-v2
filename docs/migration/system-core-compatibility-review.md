@@ -48,3 +48,9 @@ Timestamp mặc định của [UserPermissionsTable](../../src/Model/Table/UserP
 | `src/Application.php`, `src/Authenticator/ActiveSessionAuthenticator.php` | Giữ Auth/Authorization và session độc lập. Chỉ đề xuất điều chỉnh nếu ca tài khoản hiện tại không tương thích sau kiểm được duyệt. |
 
 Ở Phase 3.4 chỉ review. Các vấn đề về dải ID, thiếu grant và dữ liệu mồ côi cần xác minh trước khi kết luận có DDL bắt buộc. Ghi dùng chung chỉ sau backup, thử restore và nghiệm thu độc lập. [Kế hoạch](database-reuse-decision.md)
+
+## Kết quả Phase 3.5
+
+- Datasource chọn `hrm` như đã chốt. Host hiệu lực chưa xác nhận local, nên kết nối và kiểm quyền/runtime **BLOCKED**.
+- Đã xử lý hiển thị Demo tại menu và sidebar. Quyền hữu hiệu, mã catalog và bảng vật lý đều được kiểm. Controller và Policy giữ hành vi. Đã thử hai ca thiếu bảng/mã với ADMIN giả lập và ca đủ điều kiện trên ORM mô phỏng.
+- Không thấy code Core cần sửa thêm từ snapshot. Thử Auth bằng hash fixture V1 và ORM giữ liên kết account với Employee đã đạt ngoại tuyến. Dải INT, timestamp, lưu override và round-trip dữ liệu thật vẫn cần test độc lập. [Review Phase 3.5](phase-03-05-compatibility-review.md)

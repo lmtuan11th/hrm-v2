@@ -56,6 +56,64 @@ class PermissionServiceTest extends TestCase
         yield 'default deny' => [true, false, null, false, false];
     }
 
+    #[DataProvider('roleMembershipDecisions')]
+    public function testRoleFallbackUsesAnyActiveMembership(int $grantingRoleActive, bool $expected): void
+    {
+        $locator = new TableLocator();
+        $users = $this->query();
+        $users->method('first')->willReturn(new Entity(['id' => 5]));
+        $locator->set('Users', $this->table('Users', $users));
+        $locator->set('UserPermissions', $this->table('UserPermissions', $this->query()));
+
+        $roles = $this->createMock(SelectQuery::class);
+        $roles->expects(self::exactly(4))->method('innerJoin')->willReturnSelf();
+        $conditions = [];
+        $roles->expects(self::exactly(2))->method('where')->willReturnCallback(
+            static function (array $where) use ($roles, &$conditions): SelectQuery {
+                $conditions = $where;
+
+                return $roles;
+            },
+        );
+        $roles->expects(self::exactly(2))->method('first')->willReturnCallback(
+            static function () use (&$conditions, $grantingRoleActive): ?Entity {
+                self::assertSame(5, $conditions['UserRoles.user_id']);
+                self::assertSame(1, $conditions['Roles.is_active']);
+                if (isset($conditions['Roles.code'])) {
+                    self::assertSame('ADMIN', $conditions['Roles.code']);
+
+                    return null;
+                }
+
+                $memberships = [
+                    ['role_id' => 2, 'active' => 1, 'permission' => 'catalog.edit'],
+                    ['role_id' => 3, 'active' => $grantingRoleActive, 'permission' => 'catalog.view'],
+                ];
+                self::assertSame('catalog.view', $conditions['Permissions.code']);
+                foreach ($memberships as $membership) {
+                    if ($membership['active'] === $conditions['Roles.is_active']
+                        && $membership['permission'] === $conditions['Permissions.code']
+                    ) {
+                        return new Entity(['role_id' => $membership['role_id']]);
+                    }
+                }
+
+                return null;
+            },
+        );
+        $locator->set('UserRoles', $this->table('UserRoles', $roles));
+
+        $service = new PermissionService();
+        $service->setTableLocator($locator);
+        self::assertSame($expected, $service->hasPermission(5, 'catalog.view'));
+    }
+
+    public static function roleMembershipDecisions(): iterable
+    {
+        yield 'one of two active roles grants the permission' => [1, true];
+        yield 'inactive role is the only one granting the permission' => [0, false];
+    }
+
     public function testDelegatedAdministratorCannotGrantPermissionsTheyDoNotHold(): void
     {
         $query = $this->query();

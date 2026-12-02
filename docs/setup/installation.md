@@ -11,7 +11,7 @@
 
 1. Từ root repo, dùng `composer install` để lấy các phiên bản đã khóa. Installer có thể tạo `config/app_local.php` và salt khi file local chưa tồn tại. Giữ file local sẵn có khi cập nhật.
 2. Nếu thiếu `config/.env`, sao chép `config/.env.example` sang `config/.env`. Nếu thiếu `config/app_local.php`, dùng `config/app_local.example.php` và cấu hình salt riêng. CakePHP nạp `.env` khi dependency dev có mặt. Biến do runtime cấp có ưu tiên so với `.env`. `app_local.php` có thể ghi đè cấu hình PHP mặc định.
-3. Chuẩn bị thông tin kết nối HRM V2 cho database `hrm` hiện có. Dùng `DB_*` với `app_local.php` theo mẫu hoặc dùng `DATABASE_URL`. Sửa giá trị database fresh trong mẫu nếu dùng cho reuse. Kiểm DSN, biến runtime và override PHP trước khi thay datasource, giữ tài khoản/mật khẩu được cấp.
+3. Chuẩn bị thông tin kết nối HRM V2 cho database `hrm` hiện có. `config/.env.example` dùng tên `hrm`. Dùng `DB_*` với `app_local.php` theo mẫu hoặc dùng `DATABASE_URL`. Kiểm DSN, biến runtime và override PHP trước khi thay datasource, giữ tài khoản/mật khẩu được cấp.
 4. Chạy PHPUnit ngoại tuyến. Kiểm datasource qua guard bên dưới. Khi endpoint local đã xác nhận, dùng DB user chỉ đọc để kiểm account hiện tại. [Tích hợp database](database-setup.md) · [Checklist reuse](../migration/database-reuse-checklist.md)
 
 | Thiết lập | Giá trị và cách dùng |
@@ -113,4 +113,8 @@ Mở `http://localhost:8081/`. 8081 là tùy chọn của Cake server. Nếu ch�
 php vendor/bin/phpunit --do-not-cache-result
 ```
 
-Bộ test ngoại tuyến dùng ORM mô phỏng. Sau khi xác minh datasource và Core, mở `/users/login` dưới đúng base path và để chủ tài khoản nhập thông tin hiện có. Kiểm Dashboard, Users/Roles/Permissions ở chế độ xem, asset Common, menu, logout qua POST, session độc lập và 403. Demo đang chờ cơ chế ẩn khi thiếu bảng hoặc mã. CRUD, reset password và phân quyền ghi thuộc datasource test độc lập. [Review Core](../migration/system-core-compatibility-review.md)
+Bộ test ngoại tuyến dùng ORM mô phỏng. Phase 3.5 đạt 99 test. Kiểm runtime vẫn chờ xác minh endpoint XAMPP local.
+
+1. Sau khi guard và checklist đạt, chạy app với tài khoản DB chỉ đọc. Mở `/users/login` dưới đúng base path và để chủ tài khoản nhập thông tin HRM V1 hiện có.
+2. Kiểm Dashboard/header, Users/Roles/Permissions ở chế độ xem, bộ lọc, grid/dropdown, modal xem và toolbar theo quyền. Trong DevTools, kiểm JS/CSS Common tải được, Ajax đúng URL/status và không có lỗi console. Menu Demo chỉ hiện khi có bảng, mã và quyền hiệu lực. Chỉ dùng URL Demo trực tiếp trên datasource test đã có schema.
+3. Kiểm logout qua POST và CSRF, truy cập không đủ quyền nhận 403, rồi xác nhận phiên V1 vẫn hoạt động độc lập. CRUD, reset password và phân quyền ghi thuộc datasource test độc lập. [Review Phase 3.5](../migration/phase-03-05-compatibility-review.md)

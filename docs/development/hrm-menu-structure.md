@@ -8,7 +8,7 @@ Sidebar đọc config/menu.php, sinh URL qua Router và lọc từng mục bằn
 | --- | --- | --- | --- |
 | Tổng quan | Tổng quan | / | Đăng nhập. Route tên dashboard. |
 | Danh mục nhân sự | Dân tộc | /ethnics | ethnics.view. Module có từ lượt trước, nghiệm thu DB còn mở. |
-| Mẫu phát triển | Danh mục mẫu (DemoCategories) | /demo-categories | demo_categories.view. Dùng làm mẫu CRUD. |
+| Mẫu phát triển | Danh mục mẫu (DemoCategories) | /demo-categories | Quyền demo_categories.view có hiệu lực, mã đã đăng ký và bảng demo_categories tồn tại. |
 | Quản trị hệ thống | Người dùng | /users | users.view |
 | Quản trị hệ thống | Vai trò | /roles | roles.view |
 | Quản trị hệ thống | Phân quyền | /permissions | permissions.view |

@@ -8,6 +8,7 @@ use App\Model\Table\DemoCategoriesTable;
 use App\Model\Table\UsersTable;
 use Cake\Database\Connection;
 use Cake\Database\Driver\Mysql;
+use Cake\Database\Schema\Collection;
 use Cake\Http\Middleware\CsrfProtectionMiddleware;
 use Cake\I18n\DateTime;
 use Cake\ORM\Entity;
@@ -35,11 +36,21 @@ class DemoCategoriesControllerTest extends TestCase
      */
     private array $grantedPermissions = [];
 
+    private bool $demoPermissionExists = true;
+
+    private bool $administrator = false;
+
+    /** @var list<string> */
+    private array $availableTables = ['demo_categories'];
+
     protected function setUp(): void
     {
         parent::setUp();
 
         $connection = $this->createMock(Connection::class);
+        $schema = $this->createMock(Collection::class);
+        $schema->method('listTablesWithoutViews')->willReturnCallback(fn(): array => $this->availableTables);
+        $connection->method('getSchemaCollection')->willReturn($schema);
         $connection->method('getWriteDriver')->willReturn(new Mysql());
         $connection->method('transactional')->willReturnCallback(
             static fn(Closure $operation): mixed => $operation($connection),
@@ -79,6 +90,10 @@ class DemoCategoriesControllerTest extends TestCase
         $locator->set('Users', $users);
         $locator->set('UserRoles', $this->permissionTable('UserRoles', $connection));
         $locator->set('UserPermissions', $this->permissionTable('UserPermissions', $connection));
+        $permissions = $this->createMock(Table::class);
+        $permissions->method('exists')->with(['code' => 'demo_categories.view'])
+            ->willReturnCallback(fn(): bool => $this->demoPermissionExists);
+        $locator->set('Permissions', $permissions);
         $this->configApplication(DemoCategoriesTestApplication::class, [CONFIG, $locator, $this->categories]);
     }
 
@@ -116,6 +131,11 @@ class DemoCategoriesControllerTest extends TestCase
         $this->categories->expects(self::never())->method('find');
         $this->categories->expects(self::never())->method('save');
 
+        $this->get('/demo-categories');
+        $this->assertResponseOk();
+        $this->assertResponseContains('href="/demo-categories"');
+        $this->assertResponseNotContains('data-crud-action="add"');
+
         $this->post('/demo-categories/add', ['code' => 'DOCS', 'name' => 'Tài liệu']);
         $this->assertResponseCode(403);
         $this->put('/demo-categories/edit/7', ['name' => 'Tài liệu nội bộ']);
@@ -143,6 +163,27 @@ class DemoCategoriesControllerTest extends TestCase
         self::assertSame(1, preg_match('/id="demoCategoriesConfig">\s*(.+?)\s*<\/script>/s', $body, $matches));
         $config = json_decode($matches[1], true, flags: JSON_THROW_ON_ERROR);
         self::assertSame('/starter/demo-categories/get-demo-categories', $config['api']['list']);
+    }
+
+    /** @param list<string> $availableTables */
+    #[DataProvider('missingMenuRequirements')]
+    public function testSidebarHidesDemoWhenARequirementIsMissing(bool $permissionExists, array $availableTables): void
+    {
+        $this->demoPermissionExists = $permissionExists;
+        $this->availableTables = $availableTables;
+        $this->administrator = true;
+        $this->login([]);
+
+        $this->get('/demo-categories');
+
+        $this->assertResponseOk();
+        $this->assertResponseNotContains('href="/demo-categories"');
+    }
+
+    public static function missingMenuRequirements(): iterable
+    {
+        yield 'permission missing' => [false, ['demo_categories']];
+        yield 'table missing' => [true, []];
     }
 
     public function testSearchRetainsZeroAndRejectsInvalidStatus(): void
@@ -457,15 +498,20 @@ class DemoCategoriesControllerTest extends TestCase
         $query->method('select')->willReturnSelf();
         $query->method('innerJoin')->willReturnSelf();
         $permissionCode = null;
+        $checkingAdministrator = false;
         $query->method('where')->willReturnCallback(
-            static function (array $conditions) use ($query, &$permissionCode): SelectQuery {
+            static function (array $conditions) use ($query, &$permissionCode, &$checkingAdministrator): SelectQuery {
                 $permissionCode = $conditions['Permissions.code'] ?? null;
+                $checkingAdministrator = ($conditions['Roles.code'] ?? null) === 'ADMIN';
 
                 return $query;
             },
         );
-        $query->method('first')->willReturnCallback(function () use ($alias, &$permissionCode): ?Entity {
-            if ($alias === 'UserRoles' && in_array($permissionCode, $this->grantedPermissions, true)) {
+        $query->method('first')->willReturnCallback(function () use ($alias, &$permissionCode, &$checkingAdministrator): ?Entity {
+            if ($alias === 'UserRoles' && (
+                ($checkingAdministrator && $this->administrator)
+                || in_array($permissionCode, $this->grantedPermissions, true)
+            )) {
                 return new Entity(['role_id' => 1]);
             }
 

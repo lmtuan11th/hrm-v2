@@ -14,6 +14,7 @@
  */
 
 use App\Service\PermissionService;
+use Cake\Datasource\FactoryLocator;
 
 $menuGroups = require CONFIG . 'menu.php';
 
@@ -115,6 +116,20 @@ $filterMenuItems = function (array $items) use (
 
         if (!$canAccess($permission)) {
             continue;
+        }
+
+        if (isset($item['requiresTable'])) {
+            $tables = FactoryLocator::get('Table');
+            // ADMIN may pass the policy even when a sample module has no registered permission.
+            if (!$tables->get('Permissions')->exists(['code' => $permission])) {
+                continue;
+            }
+
+            $table = $tables->get($item['requiresTable']);
+            $availableTables = $table->getConnection()->getSchemaCollection()->listTablesWithoutViews();
+            if (!in_array($table->getTable(), $availableTables, true)) {
+                continue;
+            }
         }
 
         $hasOriginalChildren = !empty($item['children']);
