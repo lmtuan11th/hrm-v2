@@ -36,7 +36,7 @@ return [
         'label' => 'MẪU PHÁT TRIỂN',
         'items' => [
             [
-                'title' => 'Danh mục mẫu (DemoCategories)',
+                'title' => 'Danh Demo',
                 'icon' => 'feather icon-list',
                 'url' => [
                     'controller' => 'DemoCategories',

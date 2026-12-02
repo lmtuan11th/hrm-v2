@@ -2,7 +2,7 @@
 
 ## Phạm vi và bằng chứng
 
-Chuyển màn hình quản lý dân tộc từ HRM cũ tại `a762abf`. Sử dụng các phần tử, cách phân quyền và hợp đồng lỗi của Starter theo DemoCategories. Employees và Candidates có tham chiếu ORM đến `ethnic_id` ở source cũ. OptionService cũ có danh mục `ethnics` dùng bảng này. Các consumer được chuyển ở phase riêng.
+Chuyển màn hình quản lý dân tộc từ HRM cũ tại `a762abf` và dùng bảng `hrm.ethnics` hiện có. Sử dụng phần tử, phân quyền và hợp đồng lỗi của Starter theo DemoCategories. Ethnics là mẫu CRUD danh mục nhân sự ở trạng thái READY_FOR_MANUAL_ACCEPTANCE. Employees và Candidates tham chiếu ORM đến `ethnic_id` ở V1. Khi chuyển các consumer, dùng finder `visible` cho lựa chọn mới và giữ tham chiếu lịch sử. [Reference CRUD](../development/hrm-crud-reference.md)
 
 Nguồn [Controller cũ](../../../hrm/src/Controller/EthnicsController.php) · [Table cũ](../../../hrm/src/Model/Table/EthnicsTable.php) · [Entity cũ](../../../hrm/src/Model/Entity/Ethnic.php) · [Policy cũ](../../../hrm/src/Policy/EthnicsTablePolicy.php) · [Templates cũ](../../../hrm/templates/Ethnics/index.php) · [JS cũ](../../../hrm/webroot/js/modules/ethnics.js) · [Fixture cũ](../../../hrm/tests/Fixture/EthnicsFixture.php).
 
@@ -14,12 +14,12 @@ Tên bảng `ethnics`. ORM cũ dùng `id` làm khóa chính và `name` làm trư
 
 | Trường | Quy tắc ứng dụng |
 | --- | --- |
-| `id` | Định danh bản ghi. API ghi lấy ID từ URL khi sửa/xóa. ID phải là số nguyên dương trong miền PHP. |
+| `id` | Định danh bản ghi. ID trên URL là số nguyên dương, tối đa 2147483647 theo signed INT. |
 | `code` | Mã bắt buộc, tối đa 32 ký tự. Giữ số 0 đầu và trim khoảng trắng ở biên. Mã duy nhất trên toàn bảng, kể cả bản ghi đã xóa mềm. |
 | `name` | Tên bắt buộc, tối đa 50 ký tự. |
 | `description` | Tối đa 100 ký tự. Thêm thiếu mô tả hoặc gửi mô tả rỗng/null lưu chuỗi rỗng theo Controller cũ. Bản ghi có sẵn giá trị NULL vẫn đọc được và giữ NULL khi PUT bỏ qua trường. |
-| `order_no` | Tùy chọn. Thiếu khi thêm, để trống hoặc gửi null cho giá trị NULL. Chấp nhận 0 và số nguyên không âm theo form cũ. Kiểm miền PHP để tránh ép kiểu tràn. Dòng cũ vẫn đọc được nếu có giá trị âm, sửa trường khác qua PUT không áp lại validation cho trường bỏ qua. |
-| `created_by`, `modified_by` | V2 lấy ID tài khoản từ session. Khi thêm điền cả hai theo quy chuẩn Starter. Sửa/xóa mềm chỉ cập nhật `modified_by`. |
+| `order_no` | Tùy chọn. Thiếu khi thêm, để trống hoặc gửi null cho giá trị NULL. Giá trị mới là số nguyên từ 0 đến 2147483647. Dòng cũ có giá trị âm vẫn đọc được. PUT bỏ qua trường giữ nguyên giá trị. |
+| `created_by`, `modified_by` | V2 lấy ID tài khoản từ session. Khi thêm điền cả hai theo chuẩn Starter. Sửa/xóa mềm cập nhật `modified_by`. Nếu actor vượt dải signed INT, thao tác trả 422 trước khi ghi. |
 | `created`, `modified` | CakePHP Timestamp điền theo thao tác. Grid hiển thị cả hai mốc theo kiểu `dd/MM/yyyy HH:mm:ss`. |
 | `is_deleted` | Khi thêm đặt 0. Xóa bằng cập nhật cờ 1 và audit. Finder hiển thị chỉ đọc 0. Giữ ID, mã và quan hệ lịch sử của bản ghi đã xóa. |
 
@@ -29,7 +29,7 @@ Entity chỉ mở bốn trường nghiệp vụ cho mass assignment. API dùng a
 
 - Lọc riêng `code` và `name` theo chứa chuỗi, kết hợp AND. Tìm nhanh `keyword` khớp mã hoặc tên theo toolbar Starter. Bộ lọc ngày áp theo `created`: từ đầu ngày bắt đầu, đến trước đầu ngày kế tiếp của ngày kết thúc. API nhận `YYYY-MM-DD`. Điều kiện ngược hoặc sai kiểu trả 400.
 - Grid sắp `order_no ASC, id ASC`, hiển thị mã/tên/mô tả/thứ tự và hai mốc audit. Giữ client paging 20 dòng mặc định và các mức 10/20/50/100. Điều kiện tìm và reset dùng một form. Các ngày dùng jqx với metadata của FormSearch và tên truy cập từ nhãn trên mỗi ô nhập.
-- Sử dụng modal chung cho xem/thêm/sửa. Xem khóa trường và ẩn nút lưu. Edit gửi phần người dùng thay đổi. Có xác nhận xóa, khóa gửi lặp và lỗi theo trường. Dữ liệu từ DB render qua `GridCommon.textCell`.
+- Sử dụng modal chung cho xem/thêm/sửa. Khi thêm/sửa, focus trường mã. Xem khóa trường và ẩn nút lưu. Edit gửi phần thay đổi. Nút lưu bận trong lúc gửi, lỗi giữ nội dung popup. Tải lại sau lưu/xóa giữ bộ lọc đã áp dụng và trang còn hợp lệ. Dữ liệu từ DB render qua `GridCommon.textCell`.
 - Sidebar **Danh mục nhân sự → Dân tộc** theo `ethnics.view`. `CrudTablePolicy` kiểm quyền tương ứng tại mỗi action. Seed quyền chỉ đăng ký bốn mã, cấp quyền theo quy trình quản trị.
 
 | HTTP | Đường dẫn tương đối với base path | Quyền |
@@ -49,4 +49,4 @@ Routes dùng DashedRoute fallback hiện có. View sinh URL qua Router. Opt-in l
 3. Kiểm audit chống payload giả, sửa một phần, số thứ tự NULL/0, xóa mềm và đọc/sửa/xóa lại sau xóa. Edit và delete dùng transaction cùng khóa dòng đang hiển thị. Rule unique tên `uniqueCode` dùng chung cho thêm/sửa. Khi DB báo duplicate key, API kiểm mã trên connection ghi sau rollback để phân biệt mã trùng với xung đột khác theo hành vi phân loại lỗi hiện có.
 4. Trước khi nghiệm thu, đối chiếu giới hạn ID qua PHP và Common grid, kiểm ID tài khoản development vừa dải `INT` của cột audit và dùng fixture kiểm mẫu `NULL`, `0`, actor và timestamp. Thử tạo mã trùng đồng thời và tạo lại mã đã xóa mềm trên MySQL/MariaDB đã duyệt. Với bảng lớn, kiểm lại tải client paging.
 
-DDL bảng nằm trong [schema nghiệp vụ](../../data/hrm_v1_business_schema.sql). Nghiệm thu database chờ Phase 3.4 và môi trường test được duyệt. [Seed quyền](../../data/ethnics_permissions.sql) · [Kế hoạch database](../migration/database-migration-guide.md) · [Checklist Starter](../development/starter-acceptance.md) · [Tiến độ](../migration/migration-progress.md).
+DDL từ snapshot và metadata cache ORM khớp. Nghiệm thu quyền, CRUD, collation và cạnh tranh thật chờ datasource test độc lập được duyệt. `ethnics_permissions.sql` chỉ dùng khi xác nhận có mã thiếu và được phép đăng ký. [Review và hướng dẫn nghiệm thu](../migration/phase-04-01-ethnics-review.md) · [DDL tham chiếu](../migration/database-schema-evidence.md#ethnics) · [Seed quyền](../../data/ethnics_permissions.sql) · [Checklist Starter](../development/starter-acceptance.md)

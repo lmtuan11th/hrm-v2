@@ -13,6 +13,8 @@ use DateTimeImmutable;
 
 class EthnicsTable extends Table
 {
+    public const MAX_SIGNED_INT = 2147483647;
+
     private const TEXT_WHITESPACE = '\s\p{Z}\x{FEFF}';
 
     public function initialize(array $config): void
@@ -75,9 +77,9 @@ class EthnicsTable extends Table
                         $value = filter_var($value, FILTER_VALIDATE_INT);
                     }
 
-                    return is_int($value) && $value >= 0;
+                    return is_int($value) && $value >= 0 && $value <= self::MAX_SIGNED_INT;
                 },
-                'message' => 'Thứ tự phải là số nguyên không âm.',
+                'message' => 'Thứ tự phải là số nguyên từ 0 đến 2147483647.',
             ]);
 
         return $validator;

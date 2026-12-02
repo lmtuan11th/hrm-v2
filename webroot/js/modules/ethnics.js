@@ -21,6 +21,7 @@
     let mode = 'view';
     let editingId = null;
     let originalEditData;
+    let appliedFilters = {};
     let detailVersion = 0;
     let searchVersion = 0;
 
@@ -95,14 +96,26 @@
         });
     }
 
-    async function search() {
+    function search() {
+        appliedFilters = FormSearch.getData(searchForm);
+        return loadList();
+    }
+
+    async function loadList(keepPage = false) {
+        const $grid = $(gridSelector);
+        const pageNumber = keepPage ? $grid.jqxGrid('getpaginginformation').pagenum : 0;
         const version = ++searchVersion;
         ui.loading();
-        const loaded = await grid.load(FormSearch.getData(searchForm));
+        const loaded = await grid.load(appliedFilters, !keepPage);
         if (version !== searchVersion) return;
 
         if (loaded) {
-            ui.summary($(gridSelector).jqxGrid('getrows').length);
+            if (keepPage) {
+                const { pagescount } = $grid.jqxGrid('getpaginginformation');
+                const lastPage = Math.max(0, pagescount - 1);
+                $grid.jqxGrid('gotopage', Math.min(pageNumber, lastPage));
+            }
+            ui.summary($grid.jqxGrid('getrows').length);
         } else {
             ui.failed();
         }
@@ -179,6 +192,10 @@
 
         const id = editingId;
         const saved = await CrudCommon.withButton(saveButton, async () => {
+            const $button = $(saveButton);
+            const originalLabel = $button.html();
+            $(form).attr('aria-busy', 'true');
+            $button.text('Đang lưu…');
             setFieldErrors();
             try {
                 const { data: response } = isAdd
@@ -197,12 +214,15 @@
                 setFieldErrors(response?.errors);
                 showError(response?.message || 'Không thể lưu dân tộc.');
                 return false;
+            } finally {
+                $button.html(originalLabel);
+                $(form).removeAttr('aria-busy');
             }
         });
 
         if (saved) {
             $(modal).modal('hide');
-            await search();
+            await loadList(true);
         }
     }
 
@@ -219,7 +239,7 @@
             }
 
             showSuccess(response.message || 'Đã xóa dân tộc.');
-            await search();
+            await loadList(true);
         } catch (error) {
             showError(error.response?.data?.message || 'Không thể xóa dân tộc.');
         } finally {
@@ -233,6 +253,9 @@
         $(form).on('submit.ethnics', event => {
             event.preventDefault();
             save();
+        });
+        $(modal).on('shown.bs.modal', () => {
+            if (mode !== 'view') $('#ethnicCode').trigger('focus');
         });
         $(modal).on('hide.bs.modal', event => {
             if ($(saveButton).prop('disabled')) {

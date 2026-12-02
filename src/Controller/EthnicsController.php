@@ -105,7 +105,7 @@ class EthnicsController extends AppController
         $deleted = $table->getConnection()->transactional(function () use ($table, $id): bool {
             $item = $this->getVisibleEthnic($table, $id, lock: true);
             $item->set('is_deleted', true);
-            $this->applyAuditFields($item, maxActorId: PHP_INT_MAX);
+            $this->applyEthnicAuditFields($item);
 
             if (!$table->save($item, ['associated' => [], 'atomic' => false])) {
                 $this->setEntityErrorResponse($item, 'Không thể xóa dân tộc.');
@@ -122,7 +122,7 @@ class EthnicsController extends AppController
 
     private function requireEthnicId(?string $id): int
     {
-        if (!$this->isValidIntegerId($id, max: PHP_INT_MAX)) {
+        if (!$this->isValidIntegerId($id)) {
             throw new ApiProblemException('ID dân tộc không hợp lệ.', 400);
         }
 
@@ -180,7 +180,7 @@ class EthnicsController extends AppController
                     return false;
                 }
 
-                $this->applyAuditFields($item, maxActorId: PHP_INT_MAX);
+                $this->applyEthnicAuditFields($item);
                 if ($item->isDirty('code')) {
                     $code = $item->code;
                 }
@@ -233,6 +233,15 @@ class EthnicsController extends AppController
             'error_code' => 'DUPLICATE_CODE',
             'errors' => ['code' => ['uniqueCode' => $message]],
         ], 409);
+    }
+
+    private function applyEthnicAuditFields(Ethnic $item): void
+    {
+        if ($this->currentUserId() > EthnicsTable::MAX_SIGNED_INT) {
+            throw new ApiProblemException('ID tài khoản vượt giới hạn lưu người thao tác của danh mục dân tộc.', 422);
+        }
+
+        $this->applyAuditFields($item);
     }
 
     private function formatDates(array $row): array

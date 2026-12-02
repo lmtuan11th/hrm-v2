@@ -28,6 +28,7 @@ class EthnicsValidationTest extends TestCase
             'order_no' => '0001',
         ], true));
         self::assertSame([], $validator->validate(['order_no' => 0], false));
+        self::assertSame([], $validator->validate(['order_no' => '2147483647'], false));
         self::assertSame([], $validator->validate(['order_no' => null, 'description' => null], false));
     }
 
@@ -50,6 +51,7 @@ class EthnicsValidationTest extends TestCase
         yield 'fractional order' => ['order_no', '1.5'];
         yield 'boolean order' => ['order_no', false];
         yield 'oversized order' => ['order_no', (string)PHP_INT_MAX . '0'];
+        yield 'order above SQL INT' => ['order_no', '2147483648'];
     }
 
     public function testSearchBindsLegacyFiltersAndIncludesTheEntireEndDate(): void

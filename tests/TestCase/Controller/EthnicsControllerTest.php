@@ -135,6 +135,20 @@ class EthnicsControllerTest extends TestCase
         self::assertSame('FORBIDDEN', $this->json()['error_code']);
     }
 
+    public function testUserWithoutViewPermissionCannotOpenThePageOrReadTheApi(): void
+    {
+        $this->login(['ethnics.create']);
+        $this->ethnics->expects(self::never())->method('find');
+
+        $this->get('/ethnics');
+        $this->assertResponseCode(403);
+        $this->get('/ethnics/get-ethnics');
+        $this->assertResponseCode(403);
+        self::assertSame('FORBIDDEN', $this->json()['error_code']);
+        $this->get('/ethnics/view/7');
+        $this->assertResponseCode(403);
+    }
+
     public function testGetEthnicsProjectsRowsAndValidatesLegacyFilters(): void
     {
         $this->login(['ethnics.view']);
@@ -218,6 +232,19 @@ class EthnicsControllerTest extends TestCase
         $this->assertResponseCode(400);
     }
 
+    public function testAddRejectsActorOutsideAuditColumnRange(): void
+    {
+        $this->login(['ethnics.create'], '2147483648');
+        $this->enableCsrfToken();
+        $this->ethnics->expects(self::never())->method('save');
+
+        $this->post('/ethnics/add', ['code' => '01', 'name' => 'Mẫu']);
+        $this->assertResponseCode(422);
+        $response = $this->json();
+        self::assertSame('VALIDATION_FAILED', $response['error_code']);
+        self::assertStringContainsString('ID tài khoản vượt giới hạn', $response['message']);
+    }
+
     public function testPartialEditPreservesOmittedFieldsAndUsesWriteLock(): void
     {
         $this->login(['ethnics.edit']);
@@ -249,6 +276,8 @@ class EthnicsControllerTest extends TestCase
         $query->method('first')->willReturn($this->existingEthnic());
 
         $this->get('/ethnics/view/7text');
+        $this->assertResponseCode(400);
+        $this->get('/ethnics/view/2147483648');
         $this->assertResponseCode(400);
         $this->get('/ethnics/view/7');
         $this->assertResponseOk();
@@ -320,6 +349,23 @@ class EthnicsControllerTest extends TestCase
         yield 'DB other constraint' => ['other', 'DUPLICATE_DATA'];
     }
 
+    public function testEditDuplicateCodeIgnoresTheCurrentRecordWhenCheckingTheDatabaseConflict(): void
+    {
+        $this->login(['ethnics.edit']);
+        $this->enableCsrfToken();
+        $query = $this->expectVisibleQuery(1, 1);
+        $query->method('first')->willReturn($this->existingEthnic());
+        $exception = new PDOException('Internal duplicate key details');
+        $exception->errorInfo = ['23000', 1062, 'Internal duplicate key details'];
+        $this->ethnics->expects(self::once())->method('save')->willThrowException($exception);
+        $this->ethnics->expects(self::once())->method('hasCodeCollision')->with('02', 7)->willReturn(true);
+
+        $this->put('/ethnics/edit/7', ['code' => '02']);
+        $this->assertResponseCode(409);
+        self::assertSame('DUPLICATE_CODE', $this->json()['error_code']);
+        $this->assertResponseNotContains('Internal duplicate key details');
+    }
+
     public function testDatabaseFailureDoesNotLeakDetails(): void
     {
         $this->login(['ethnics.create']);
@@ -383,10 +429,10 @@ class EthnicsControllerTest extends TestCase
         return $table;
     }
 
-    private function login(array $permissions): void
+    private function login(array $permissions, int|string $actorId = self::ACTOR_ID): void
     {
         $this->permissions = $permissions;
-        $this->session(['Auth' => ['id' => self::ACTOR_ID]]);
+        $this->session(['Auth' => ['id' => $actorId]]);
     }
 
     private function json(): array

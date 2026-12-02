@@ -1,6 +1,6 @@
 # Tiến độ chuyển đổi HRM V2
 
-Cập nhật ngày 02/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a762abf`, Starter `v1.0.0` tại `92db10f` và baseline HRM V2 `6141418`. Đợt hiện tại chốt tái sử dụng database `hrm` và review tương thích Existing Database Integration. Kết quả Foundation và Ethnics có từ các lượt trước.
+Cập nhật ngày 02/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a762abf`, Starter `v1.0.0` tại `92db10f` và baseline HRM V2 `6141418`. Đợt hiện tại hoàn thiện Ethnics trên kiến trúc tái sử dụng database `hrm` và chuẩn bị nghiệm thu thủ công.
 
 ## Trạng thái phase
 
@@ -9,8 +9,8 @@ Cập nhật ngày 02/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a76
 | 0 — Repository và baseline | PASS trong phạm vi khảo sát | Đã xác nhận ba đường dẫn, tag, lock, 149 file baseline cùng nội dung trong phạm vi so sánh và CLI PHP 8.2.12. |
 | 1 — Phân tích source | Đã bàn giao tài liệu, chờ review | 82 mục module, 113 template màn hình, 77 Table, 27 Service và 3 Command. Có mapping UI/quyền, đặc tả theo module và ca hồi quy. Schema thật, runtime và thiết bị ở trạng thái NOT TESTED. |
 | 2 — HRM Foundation | Đã bàn giao, chờ review | Đã cập nhật nhận diện, Dev profile và tài liệu menu/lookup/config nghiệp vụ. PHPUnit ngoại tuyến và smoke HTTP trên cổng 8081 đạt. DB thật và walkthrough Apache/trình duyệt chưa nghiệm thu. [Review Phase 2](phase-02-foundation-review.md) |
-| 3 — Schema và dữ liệu | 3.5 BLOCKED ở runtime | V2 chọn `hrm`, host hiệu lực chưa được xác nhận local. Kiểm tĩnh và 99 test ngoại tuyến đạt. Phase 3 chưa COMPLETED. [Review Phase 3.5](phase-03-05-compatibility-review.md) · [Tổng kết](phase-03-acceptance-summary.md) |
-| 4 — Ethnics và danh mục | Ethnics PASS với dữ liệu mô phỏng. DDL đã xác minh | Đã chuyển ứng dụng Ethnics và chuẩn bị seed quyền. Smoke trình duyệt với API mô phỏng đạt. Nghiệm thu với MySQL/MariaDB là NOT TESTED. Các danh mục khác theo lộ trình sau Ethnics. |
+| 3 — Schema và dữ liệu | Đăng nhập được người dùng xác nhận. Kiểm runtime còn mở | Người dùng đã đăng nhập V2 với `hrm`. Host chưa được Codex xác nhận local nên metadata/quyền live vẫn BLOCKED. Phase 3 chưa COMPLETED. [Tổng kết](phase-03-acceptance-summary.md) |
+| 4.1 — Ethnics Reference CRUD | READY_FOR_MANUAL_ACCEPTANCE | Đã hoàn thiện giới hạn schema, hành vi popup và grid, kiểm ngoại tuyến và Chrome với API mock. CRUD trên DB test và nghiệm thu thật chưa chạy. [Review Phase 4.1](phase-04-01-ethnics-review.md) |
 | 5 — Hồ sơ và hợp đồng | NOT TESTED | Phụ thuộc danh mục, lịch sử công tác và đặc tả quyền dữ liệu. |
 | 6 — Chấm công và trực/nghỉ bù | NOT TESTED | Cần fixtures/đầu ra chuẩn, cấu hình, nguồn đồng bộ và quy tắc duyệt/chốt. |
 | 7 — Hồi quy tổng thể | NOT TESTED | Sau các phase chuyển module, môi trường test và khối lượng dữ liệu được phép. |
@@ -18,6 +18,14 @@ Cập nhật ngày 02/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a76
 | 9 — Triển khai | NOT TESTED | Cần duyệt cutover, quyền vận hành và kế hoạch phục hồi. |
 
 ## Phase 4 — Ethnics
+
+### Phase 4.1 — Reference CRUD Module
+
+- Đối chiếu V1, DemoCategories, DDL và metadata cache ORM. Dùng bảng `hrm.ethnics` và menu hiện có. Bổ sung giới hạn signed INT cho ID, thứ tự, actor và hoàn thiện popup/refresh. Giữ nguyên schema, dữ liệu, quyền và menu khác.
+- Kiểm đúng scope route/Policy, audit, trùng mã, xóa mềm và hồi quy Core. PHPUnit 103 test/447 assertion. Chrome headless dùng asset thật và API fixture để kiểm form, focus, lỗi lưu, gửi lặp, bộ lọc và phân trang.
+- **READY_FOR_MANUAL_ACCEPTANCE**. Đối chiếu quyền trên local đã xác nhận, CRUD trên test DB độc lập và nghiệm thu người dùng còn mở. AGENTS/skill chờ công nhận mẫu sau nghiệm thu. [Review](phase-04-01-ethnics-review.md) · [Reference CRUD](../development/hrm-crud-reference.md)
+
+### Kết quả trước Phase 4.1
 
 - Đã trích xuất nghiệp vụ và chuyển Controller, Table, Entity, Policy, giao diện và JS. Menu **Danh mục nhân sự → Dân tộc** dùng `ethnics.view`. Năm action JSON opt-in qua `config/api.php`, các URL dùng DashedRoute hiện có. Seed chỉ đăng ký `ethnics.view/create/edit/delete`. [Đặc tả Ethnics](../requirements/ethnics.md) · [Seed quyền](../../data/ethnics_permissions.sql)
 - Code review đối chiếu allowlist, quyền từng action, field/độ dài nguồn, nullable và giá trị 0, thời điểm lọc ngày, audit và soft delete. Edit/delete khóa dòng bằng connection ghi. Rule mã duy nhất xét cả dòng đã xóa. Xung đột 1062 được đối chiếu trên connection ghi sau rollback. Grid render text qua Common và form dùng Common Elements.
