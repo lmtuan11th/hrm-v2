@@ -205,3 +205,7 @@ V2 có tám danh mục độc lập JobTitles, Positions, Regions, RewardTypes, 
 ## Cập nhật Phase 4.4
 
 V2 có 18 màn hình danh mục. Bốn bảng địa chỉ, Nationalities, Banks, DocumentRequests và SalaryRanks/SalaryRankDetails có lookup nội bộ chỉ đọc. V1 có bảng `companies` trong snapshot và sử dụng qua alias/association, phần triển khai cùng Locations và OrgStructures thuộc Phase 5. Hồ sơ chuyên môn/chứng chỉ là tính năng trên bản ghi nhân viên, với Graduations đã có cho bằng cấp. Các danh mục và luồng còn lại ghi theo phân loại, người dùng và phase. [Danh mục sau 4.4](remaining-master-data.md)
+
+## Cập nhật Phase 5
+
+OrgStructures có màn hình độc lập, Controller/Table/Entity/Policy và hierarchy service. Companies và Locations là nguồn lookup qua OptionService. Trạng thái CRUD của hai nguồn là NOT_APPLICABLE. Nghĩa vụ scope của Employees và các consumer cây chuyển theo phase tương ứng. [Báo cáo Phase 5](phase-05-organization-review.md)

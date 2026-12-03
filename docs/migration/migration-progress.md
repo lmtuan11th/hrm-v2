@@ -14,7 +14,7 @@ Cập nhật ngày 02/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a76
 | 4.2 — Master Data Batch 1 | READY_FOR_MANUAL_ACCEPTANCE | Chín màn hình, API, quyền, lookup và các ca test ngoại tuyến đã sẵn sàng. Catalog quyền và CRUD MySQL/MariaDB chờ kiểm trên môi trường đã xác nhận. [Review Phase 4.2](phase-04-02-master-data-review.md) |
 | 4.3 — Master Data Batch 2 | READY_FOR_MANUAL_ACCEPTANCE | Tám màn hình, PHPUnit 143 test, 1.354 assertion và Chrome với API mô phỏng PASS. Quyền/schema live BLOCKED, ghi trên datasource độc lập NOT_TESTED. [Báo cáo Phase 4.3](phase-04-03-master-data-review.md) |
 | 4.4 — Additional Master Data & Dependency Completion | READY_FOR_MANUAL_ACCEPTANCE | 18 màn hình hiện có, 0 CRUD mới, lookup chỉ đọc và hồi quy 158 test, 1.411 assertion. Runtime và hai cấp còn mở. [Báo cáo 4.4](phase-04-04-master-data-review.md) |
-| 5 — Organization Management | NOT_STARTED | Companies, Locations, OrgStructures. [Readiness](phase-05-readiness-review.md) |
+| 5 — Organization Management | READY_FOR_MANUAL_ACCEPTANCE | OrgStructures, Companies/Locations lookup và Common tree đã bàn giao. PHPUnit 163 test, 1.498 assertion và Chrome fixture PASS. [Review](phase-05-organization-review.md) |
 | 6 — Employee Management | NOT_STARTED | Employees và lookup theo scope hồ sơ. [Checklist](phase-06-dependency-checklist.md) |
 | 7 — Employee Documents | NOT_STARTED | Danh mục, scope hồ sơ và tệp. [Dependencies](module-dependencies.md#dependencies-phase-7-và-8) |
 | 8 — Contract Management | NOT_STARTED | Lịch sử công tác, hợp đồng/phụ lục, lương và tiền tệ. [Dependencies](module-dependencies.md#dependencies-phase-7-và-8) |
@@ -22,6 +22,15 @@ Cập nhật ngày 02/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a76
 | 13 — Duty | NOT_STARTED | Cấu hình trực, scope và dependencies tính công/nghỉ bù. |
 
 ## Phase 4 — Ethnics
+
+### Phase 5 — Organization Management
+
+- Checkpoint 1 PASS. Working tree sạch ở `80e5a45`, file tạm Phase 4.4 đã được dọn. Baseline 158 test, 1.411 assertion. Companies và Locations có bảng và consumer, CRUD **NOT_APPLICABLE**. OrgStructures dùng adjacency list, quyền toàn danh mục theo V1, cờ 0/NULL, root theo quan hệ NULL/0. Backend giữ các rule đã xác minh, bảo toàn ID và schema.
+- Checkpoint 2 PASS. Thêm Companies và Locations vào OptionService theo projection ID/mã/tên, chỉ đọc dòng 0/NULL. Lookup suite đạt 17 test, 67 assertion.
+- Checkpoint 3 PASS ngoại tuyến cho hierarchy/CRUD trên SQLite độc lập. Có Table/Entity/Policy/Controller, bảo toàn root lịch sử, kiểm vòng lặp, quan hệ địa chỉ và chặn xóa theo V1. UI và nghiệm thu MySQL còn mở.
+- Checkpoint 4 PASS. Màn hình OrgStructures dùng jqxTreeGrid, tìm mã/tên, mở/thu/đánh dấu node và Modal. Chrome với API fixture kiểm thêm cấp con, tải lại cây, dropdown địa chỉ và focus tìm cha trong Modal.
+- Checkpoint 5 PASS ngoại tuyến. Hoàn thiện tree options và mở rộng cấp dưới theo scope, Company/Location projection, picker đơn/nhiều và FormCommon binding theo ID thực. PHPUnit 163 test, 1.494 assertion tại checkpoint này.
+- Checkpoint 6 READY_FOR_MANUAL_ACCEPTANCE. Hồi quy cuối 163 test, 1.498 assertion, Chrome fixture PASS. Schema/quyền live và kiểm concurrency MySQL còn mở. Dừng sau Phase 5. [Review](phase-05-organization-review.md) · [Readiness Phase 6](phase-06-readiness-review.md)
 
 ### Phase 4.4 — Additional Master Data & Dependency Completion
 

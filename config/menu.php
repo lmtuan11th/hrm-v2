@@ -18,6 +18,21 @@ return [
     ],
 
     [
+        'label' => 'CƠ CẤU TỔ CHỨC',
+        'items' => [
+            [
+                'title' => 'Cơ cấu tổ chức',
+                'icon' => 'icofont icofont-company',
+                'url' => [
+                    'controller' => 'OrgStructures',
+                    'action' => 'index',
+                ],
+                'permission' => 'org_structures.view',
+            ],
+        ],
+    ],
+
+    [
         'label' => 'DANH MỤC NHÂN SỰ',
         'items' => [
             [

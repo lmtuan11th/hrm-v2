@@ -31,6 +31,8 @@ Phase 2 hoàn tất khảo sát và thiết kế này. Lookup mới sẽ đi cù
 
 ## Hợp đồng đã bổ sung ở Phase 4.4
 
+Phase 5 bổ sung `companies` và `locations` vào `getReferenceList`. OrgStructures gọi theo quyền xem của module và chỉ trả ID, tên, mã. Tree projection và descendant scope dùng OrgStructureHierarchyService. Khi port consumer, ưu tiên action riêng của module và kiểm scope trước khi truy vấn. [Tree Standard](organization-tree-standard.md)
+
 - `getReferenceList($connection, $type, $parentId, $code, $name)` đọc các type cố định `countries`, `provinces`, `districts`, `wards`, `nationalities`, `banks`, `document_requests`, `salary_ranks` và `salary_rank_details`. ID cha, mã và tên là tham số tùy chọn. Mã và tên lọc bằng so sánh chính xác theo collation nguồn, có thể trả nhiều bản ghi. Tỉnh hỗ trợ danh sách độc lập cho nơi sinh/nơi cấp/nguyên quán. Huyện, xã và bậc lương cần cha. Khi thiếu cha kết quả rỗng. Dải ID theo signed INT địa chỉ hoặc unsigned INT của nhóm còn lại.
 - `findReferenceOption($connection, $type, $id, $includeDeleted)` trả đúng một option theo ID hoặc NULL. Mặc định chỉ lấy bản ghi còn hiệu lực. Consumer chỉ bật đọc đã xóa cho ID đang lưu trên hồ sơ đã authorize. Dùng projection để hiển thị lịch sử và xác thực lựa chọn mới theo nghiệp vụ consumer.
 - Hai phương thức sử dụng connection của caller và cùng projection `id/name/code/parent_id`; `getReferenceList` sắp theo tên rồi ID, lọc cờ 0 và nhận NULL ở bảng nullable. Tên/mã gốc giữ nguyên; consumer tạo nhãn hiển thị và escape bằng Common. Các API LaborForms, Educations, JobTitles, Positions và ContractTypes giữ contract hiện có.

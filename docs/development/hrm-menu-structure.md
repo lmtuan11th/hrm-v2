@@ -4,6 +4,8 @@ Sidebar đọc config/menu.php, sinh URL qua Router và lọc từng mục bằn
 
 ## Đã có trong ứng dụng
 
+Phase 5 mở **Cơ cấu tổ chức → Cơ cấu tổ chức** tại `/org-structures` theo `org_structures.view`. Companies và Locations đi qua lookup. [Màn hình Phase 5](../requirements/org-structures.md)
+
 | Nhóm | Mục | Route tương đối | Điều kiện |
 | --- | --- | --- | --- |
 | Tổng quan | Tổng quan | / | Đăng nhập. Route tên dashboard. |

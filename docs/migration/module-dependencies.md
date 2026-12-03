@@ -74,6 +74,8 @@ Nguồn [menu](../../../hrm/config/menu.php) · [routes](../../../hrm/config/rou
 
 ## Cập nhật dependencies Phase 4.4
 
+Phase 5 bàn giao OrgStructures, service cây, picker đơn/nhiều và lookup Companies/Locations. Các consumer dùng `getTreeOptions($allowedIds)` và hàm mở rộng descendants sau khi kiểm quyền module/row. WorkHistories và OrgRosters có quan hệ trực tiếp. AttGrades và công/trực lấy thông tin đơn vị theo nguồn lịch sử đã xác minh. [Tiêu chuẩn cây](../development/organization-tree-standard.md) · [Checklist Phase 6](phase-06-dependency-checklist.md)
+
 | Phase nhận | Consumer | Dependency |
 | --- | --- | --- |
 | 5 — Organization Management | Companies, Locations, OrgStructures | Địa chỉ ba cấp có lookup nội bộ. Cây, company/location và người quản lý cần scope, quyền và API theo consumer. [Ma trận Phase 5](phase-05-readiness-review.md) |

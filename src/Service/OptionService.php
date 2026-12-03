@@ -20,6 +20,8 @@ final class OptionService
         'document_requests' => ['paper_type_name', null],
         'salary_ranks' => ['salary_rank_name', null],
         'salary_rank_details' => ['salary_rank_detail_name', 'salary_rank_id'],
+        'companies' => ['company_name', null],
+        'locations' => ['location_name', null],
     ];
 
     /**

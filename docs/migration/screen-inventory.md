@@ -179,3 +179,7 @@ Các trang có cùng Modal cho thêm và sửa. Filter bổ sung ở JobTitles v
 ## Cập nhật Phase 4.4
 
 Không có màn hình bổ sung từ khảo sát V1. Địa chỉ, quốc tịch, ngân hàng, loại giấy tờ và ngạch/bậc là nguồn dropdown. Companies, Locations và OrgStructures được kiểm kê cho Phase 5. Employees thuộc Phase 6. Các màn hình đang triển khai vẫn là 18 mục của Phase 4.1–4.3. [Báo cáo Phase 4.4](phase-04-04-master-data-review.md)
+
+## Cập nhật Phase 5
+
+**Cơ cấu tổ chức → Cơ cấu tổ chức** mở `/org-structures` với `org_structures.view`. jqxTreeGrid có tìm kiếm, chọn node, mở/thu cây và thêm cấp con. Thêm/sửa/xem dùng một Modal. Companies và Locations được cấp cho picker qua options của OrgStructures. [Đặc tả](../requirements/org-structures.md)

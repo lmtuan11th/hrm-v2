@@ -5,7 +5,8 @@ Các field và dữ liệu nguồn dưới đây đối chiếu form, Table, Ent
 | Field trong Employees | Nguồn và cột nhãn | Điều kiện và quan hệ cha | Cách dùng V2 và trạng thái |
 | --- | --- | --- | --- |
 | `org_structure_id` và bộ lọc `org_structure_ids` | `org_structures.org_structure_name` | Hiệu lực 0/NULL, theo scope nhánh và parent_id. Tên/ID cho projection, cây chọn đơn hoặc nhiều theo ngữ cảnh. | Cần contract tree và scope Phase 5. |
-| `location_id` | `locations.location_name` | 0/NULL, theo scope địa điểm, tên/ID | Cần lookup consumer và quyền Phase 5. |
+| `org_structure_id` và bộ lọc `org_structure_ids` | `org_structures.org_structure_name` | Hiệu lực 0/NULL, theo scope nhánh và parent_id. Cây chọn đơn/nhiều theo ngữ cảnh. | Tree Standard và service đã bàn giao. Phase 6 cấp scope hồ sơ, giữ ID chọn và mở rộng descendant phía server. |
+| `location_id` | `locations.location_name` | 0/NULL, theo scope địa điểm, tên/ID | OptionService đã có lookup. Action và scope của Employees chờ Phase 6. |
 | `position_id`, `job_title_id` | `positions.position_name`, `job_titles.job_title_name` | 0/NULL, tên/ID, JobTitle thuộc `position_id` | Table và OptionService có từ Batch 2. Action cho form Employees chờ Phase 6. |
 | `employee_type_id`, `employee_group_id`, `employee_level_id` | `employee_types.employee_type_name`, `employee_groups.employee_group_name`, `employee_levels.employee_level_name` | 0/NULL, tên/ID | Dùng projection hiện có từ Table Batch 1. |
 | `labor_form_id`, `labor_type_id`, `reason_resign_id` | `labor_forms.labor_form_name`, `labor_types.labor_type_name`, `reason_resigns.reason_resign_name` | 0/NULL, tên/ID | Table Batch 1 đã có. Kiểm hiệu lực mới và quan hệ với WorkHistories. |

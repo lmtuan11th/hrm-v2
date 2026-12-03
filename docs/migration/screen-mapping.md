@@ -52,6 +52,8 @@ URL đích là đề xuất theo Router/DashedRoute bên dưới base path. Ethn
 
 ## Chức năng tách hoặc giữ điểm vào riêng
 
+OrgStructures Phase 5 có màn hình cây tại `/org-structures`, gộp UI của add/edit V1 vào một Modal. API V2 theo phương thức và Policy của Starter. Companies và Locations là lookup của consumer. [Đặc tả V2](../requirements/org-structures.md)
+
 Phase 4.4 giữ lookup nội bộ và dùng action theo consumer khi tích hợp. Địa chỉ, Nationalities, Banks, DocumentRequests và SalaryRanks/SalaryRankDetails không có route quản lý riêng từ lượt này. Form địa chỉ thuộc Organization Management và Employee Management ở Phase 5/6. [Nghiệp vụ địa chỉ](../business/address-management.md) · [Ma trận tiếp nhận](module-dependencies.md#cập-nhật-dependencies-phase-44)
 
 - **Danh mục nhân sự, chấm công và trực.** V1 đã có Controller, URL và trang riêng cho từng danh mục dù dùng chung renderer hoặc nhóm menu. Tiếp tục tách theo module, mỗi trang dùng Common Starter. Không phát hiện màn hình nghiệp vụ duy nhất gộp các danh mục này thành nhiều tab. [Kiểm kê màn hình](screen-inventory.md)

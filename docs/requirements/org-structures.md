@@ -1,5 +1,22 @@
 # OrgStructures — Cơ cấu tổ chức
 
+## Triển khai Phase 5
+
+**READY_FOR_MANUAL_ACCEPTANCE**. Trang độc lập `/org-structures` trong nhóm **Cơ cấu tổ chức**. Danh sách jqxTreeGrid có tên, mã, ngày bắt đầu và ngày kết thúc theo field nguồn. Tìm kiếm mã/tên giữ tổ tiên của node khớp. Có mở/thu cây, trạng thái chọn, thêm cấp con, làm mới và một Modal dùng cho thêm/sửa/xem.
+
+| HTTP và URL V2 | Quyền |
+| --- | --- |
+| GET `/org-structures`, `/org-structures/get-tree`, `/org-structures/view/{id}`, `/org-structures/get-options` | `org_structures.view` |
+| POST `/org-structures/add` | `org_structures.create` |
+| PUT `/org-structures/edit/{id}` | `org_structures.edit` |
+| DELETE `/org-structures/delete/{id}` | `org_structures.delete` |
+
+`get-options` trả projection đơn vị, công ty, địa điểm, vùng, người quản lý và tỉnh. `?type=org_structures` trả tree projection. Dùng `?type=districts&parent_id=ID` hoặc `?type=wards&parent_id=ID` để lấy cấp phụ thuộc. View giữ cha đã lưu, kể cả giá trị lịch sử. PUT partial giữ các field vắng trong payload. Lỗi dùng 400/403/404/409/422 theo hợp đồng API.
+
+PK và field tham chiếu là INT UNSIGNED, order_number INT có dấu, headcount_plan DECIMAL(12,2), ngày DATETIME theo chuỗi có giây, audit actor VARCHAR(32), `is_deleted` nullable mặc định 0. Gốc trên cây gồm NULL và 0. Cấp tổ chức là chuỗi, giới hạn chiều sâu chưa có nguồn. Mã được kiểm trùng trên bản ghi hiệu lực, index vật lý là index thường. Các rule thay cha, ngày và địa giới chạy ở server. Hệ thống chặn xóa mềm nếu còn node con hoặc tham chiếu V1 hiệu lực. [Nghiệp vụ](../business/organization-hierarchy.md) · [Schema](../migration/database-schema-evidence.md#org_structures)
+
+Kiểm thử theo fixture gồm node NULL/0, mồ côi, cycle và con của node đã xóa, giữ field lịch sử, quyền API, audit, đổi cha, kiểm địa chỉ và lỗi khi xóa có tham chiếu. Chrome fixture kiểm thêm con, bind cha, reset địa chỉ và refresh cây. [Báo cáo Phase 5](../migration/phase-05-organization-review.md)
+
 ## Phạm vi
 
 **VERIFIED_FROM_SOURCE**. Template V1 `add`, `edit`, `index`. Cây theo parent_id, chặn tự trỏ/vòng lặp, kiểm cấp địa giới, tham chiếu khi xóa. Nhánh cây được dùng ở filter Employees.

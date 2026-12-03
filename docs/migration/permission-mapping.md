@@ -108,3 +108,7 @@ Mỗi prefix có `.view/.create/.edit/.delete`. JobTitles, Positions và Contrac
 ## Phase 4.4 — Lookup và quyền consumer
 
 Phase 4.4 có 0 mã quyền và 0 patch SQL mới. `OptionService` là nội bộ. Khi consumer có action, kiểm quyền module và scope của hồ sơ/đơn vị trước khi truy vấn. Lần đọc ID lịch sử chỉ dùng ID thuộc bản ghi đã được cấp quyền. Chưa xác nhận catalog mã còn thiếu trên runtime. Giữ mapping và patch đã chuẩn bị cho các phase trước. [Quyền Organization](phase-05-readiness-review.md) · [Checklist Employees](phase-06-dependency-checklist.md)
+
+## Phase 5 — Organization Management
+
+Đối chiếu bốn mã `org_structures.view/.create/.edit/.delete` từ Policy V1. V2 dùng `.view` cho menu, index, view, getTree và getOptions. Từng action ghi có quyền riêng. Companies/Locations dùng projection theo quyền của consumer. Catalog live chờ xác minh, patch chèn mã thực sự thiếu và giữ ID/grant hiện có. [Policy V2](../../src/Policy/OrgStructuresTablePolicy.php) · [Patch](../../data/org_structures_permissions.sql) · [Báo cáo](phase-05-organization-review.md)

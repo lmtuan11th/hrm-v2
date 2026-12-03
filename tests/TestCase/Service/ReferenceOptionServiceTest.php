@@ -61,6 +61,8 @@ final class ReferenceOptionServiceTest extends TestCase
         yield 'document requests' => ['document_requests', 'paper_type_name', null, null];
         yield 'salary ranks' => ['salary_ranks', 'salary_rank_name', null, null];
         yield 'salary rank details' => ['salary_rank_details', 'salary_rank_detail_name', 'salary_rank_id', null];
+        yield 'companies' => ['companies', 'company_name', null, null];
+        yield 'locations' => ['locations', 'location_name', null, null];
     }
 
     #[DataProvider('labels')]

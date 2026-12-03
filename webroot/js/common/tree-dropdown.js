@@ -5,7 +5,7 @@
  * Không sử dụng hidden input.
  *
  * Single: TreeDropdownSingle.init(...); getValue() -> string ID hoặc ''.
- * Multi:  TreeDropdownMulti.init(...);  getValue() -> number[] ID nhánh gốc được chọn.
+ * Multi:  TreeDropdownMulti.init(...);  getValue() -> number[] ID đơn vị được chọn.
  *
  * Yêu cầu: jQuery, jqxcore, jqxbuttons, jqxscrollbar,
  * jqxdropdownbutton, jqxtree, JqxCommon; multi cần jqxcheckbox.
@@ -45,6 +45,7 @@ const TreeDropdown = {
             nodes.set(id, {
                 label: this.escapeHtml(row.name || `Đơn vị #${id}`),
                 value: id,
+                disabled: row.disabled === true,
                 items: []
             });
             parentIds.set(id, this.toId(row.parent_id));
@@ -121,6 +122,10 @@ const TreeDropdown = {
             selectedId: null,
             labels: new Map(),
             parents: new Map(),
+            search: $(options.searchSelector || []),
+            status: $(options.statusSelector || []),
+            loading: false,
+            disabled: false,
             silent: false,
             updating: false
         };
@@ -131,6 +136,7 @@ const TreeDropdown = {
             height: options.height || 34,
             dropDownWidth: options.dropDownWidth || 420,
             dropDownHeight: options.dropDownHeight || 340,
+            dropDownContainer: $dropdown.closest('.modal').length ? 'element' : 'default',
             popupZIndex: 999999
         });
 
@@ -140,7 +146,7 @@ const TreeDropdown = {
             height: options.treeHeight || 300,
             source: [],
             checkboxes: multiple,
-            ...(multiple ? { hasThreeStates: true } : {}),
+            ...(multiple ? { hasThreeStates: false } : {}),
             toggleMode: 'dblclick'
         });
 
@@ -155,7 +161,7 @@ const TreeDropdown = {
             const item = $tree.jqxTree('getItem', event.args.element);
             const id = this.toId(item?.value);
 
-            if (id === null || !state.labels.has(id)) {
+            if (id === null || item.disabled || !state.labels.has(id)) {
                 return;
             }
 
@@ -181,6 +187,9 @@ const TreeDropdown = {
         $dropdown.on('open', () => {
             $tree.jqxTree('refresh');
         });
+        state.search.on('input.treeDropdown', () => this.filter(selector));
+        $(options.expandSelector || []).on('click.treeDropdown', () => $tree.jqxTree('expandAll'));
+        $(options.collapseSelector || []).on('click.treeDropdown', () => $tree.jqxTree('collapseAll'));
 
         if (options.clearSelector) {
             $(options.clearSelector).on('click', event => {
@@ -232,6 +241,7 @@ const TreeDropdown = {
         }
 
         this.setValue(selector, previous);
+        this.filter(selector);
     },
 
     getValue(selector) {
@@ -246,24 +256,7 @@ const TreeDropdown = {
         }
 
         const checked = state.tree.jqxTree('getCheckedItems') || [];
-        const selected = new Set(checked.map(item => this.toId(item.value)).filter(id => id !== null));
-
-        // Nếu đã chọn cả cha và con thì chỉ trả ID cha.
-        return [...selected].filter(id => {
-            let parent = state.parents.get(id);
-            const visited = new Set([id]);
-
-            while (parent !== null && parent !== undefined && !visited.has(parent)) {
-                if (selected.has(parent)) {
-                    return false;
-                }
-
-                visited.add(parent);
-                parent = state.parents.get(parent);
-            }
-
-            return true;
-        });
+        return [...new Set(checked.map(item => this.toId(item.value)).filter(id => id !== null))];
     },
 
     setValue(selector, value) {
@@ -314,7 +307,37 @@ const TreeDropdown = {
         }
 
         this.setValue(selector, state.multiple ? [] : null);
+        state.search.val('');
+        this.filter(selector);
         state.dropdown.jqxDropDownButton('close');
+    },
+
+    filter(selector) {
+        const state = this.instances.get(selector);
+        if (!state) return;
+
+        const keyword = String(state.search.val() ?? '').trim().toLocaleLowerCase('vi');
+        const visible = new Set();
+        if (keyword) {
+            state.labels.forEach((name, id) => {
+                if (!name.toLocaleLowerCase('vi').includes(keyword)) return;
+
+                for (let cursor = id; cursor != null && state.labels.has(cursor) && !visible.has(cursor);
+                    cursor = state.parents.get(cursor)) {
+                    visible.add(cursor);
+                }
+            });
+        }
+        const items = state.tree.jqxTree('getItems') || [];
+        items.forEach(item => {
+            $(item.element).toggle(!keyword || visible.has(this.toId(item.value)));
+        });
+        if (keyword && visible.size) {
+            state.tree.jqxTree('expandAll');
+        }
+        const empty = keyword ? !visible.size : !state.labels.size;
+        state.status.text(state.loading ? 'Đang tải…' : empty ? 'Không có đơn vị phù hợp.' : '')
+            .prop('hidden', !state.loading && !empty);
     },
 
     renderContent(selector) {
@@ -335,7 +358,7 @@ const TreeDropdown = {
             label = state.labels.get(Number(value)) || label;
         }
 
-        const text = this.escapeHtml(label);
+        const text = this.escapeHtml(state.loading ? 'Đang tải…' : label);
         state.dropdown.jqxDropDownButton('setContent',
             `<span class="tree-dropdown-selected" title="${text}">${text}</span>`
         );
@@ -345,8 +368,19 @@ const TreeDropdown = {
         const state = this.instances.get(selector);
 
         if (state) {
-            state.dropdown.jqxDropDownButton({ disabled: !!disabled });
+            state.disabled = Boolean(disabled);
+            state.dropdown.jqxDropDownButton({ disabled: state.disabled || state.loading });
         }
+    },
+
+    setLoading(selector, loading = true) {
+        const state = this.instances.get(selector);
+        if (!state) return;
+
+        state.loading = Boolean(loading);
+        state.dropdown.jqxDropDownButton({ disabled: state.disabled || state.loading });
+        this.renderContent(selector);
+        this.filter(selector);
     },
 
     refresh(selector) {
@@ -390,6 +424,10 @@ const TreeDropdownMulti = {
 
     setDisabled(selector, disabled = true) {
         TreeDropdown.setDisabled(selector, disabled);
+    },
+
+    setLoading(selector, loading = true) {
+        TreeDropdown.setLoading(selector, loading);
     },
 
     refresh(selector) {

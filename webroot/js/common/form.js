@@ -120,6 +120,18 @@ const FormCommon = (() => {
 
     // JqxCommon là nơi duy nhất xử lý API của từng widget.
     const controls = {
+        'tree-dropdown': {
+            get: $field => TreeDropdownSingle.getValue('#' + $field.attr('id')),
+            set: ($field, value) => TreeDropdownSingle.setValue('#' + $field.attr('id'), value),
+            disabled: $field => $field.jqxDropDownButton('disabled'),
+            empty: null
+        },
+        'tree-dropdown-multi': {
+            get: $field => TreeDropdownMulti.getValue('#' + $field.attr('id')),
+            set: ($field, value) => TreeDropdownMulti.setValue('#' + $field.attr('id'), value),
+            disabled: $field => $field.jqxDropDownButton('disabled'),
+            empty: []
+        },
         'jqx-dropdown': {
             get: $field => JqxCommon.getDropdown($field) ?? '',
             set: ($field, value) => JqxCommon.setDropdown($field, value),
