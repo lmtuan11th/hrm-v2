@@ -44,6 +44,30 @@ return [
                 ],
                 'permission' => 'employees.view',
             ],
+            [
+                'title' => 'Trình độ chuyên môn',
+                'icon' => 'feather icon-award',
+                'url' => ['controller' => 'EmployeeQualifications', 'action' => 'index'],
+                'permission' => 'employee_qualifications.view',
+            ],
+            [
+                'title' => 'Chứng chỉ nhân viên',
+                'icon' => 'feather icon-file-text',
+                'url' => ['controller' => 'EmployeeCertificates', 'action' => 'index'],
+                'permission' => 'employee_certificates.view',
+            ],
+            [
+                'title' => 'Tài khoản ngân hàng',
+                'icon' => 'feather icon-credit-card',
+                'url' => ['controller' => 'EmployeeBankAccounts', 'action' => 'index'],
+                'permission' => 'employee_bank_accounts.view',
+            ],
+            [
+                'title' => 'Yêu cầu giấy tờ',
+                'icon' => 'feather icon-clipboard',
+                'url' => ['controller' => 'EmployeeDocumentRequests', 'action' => 'index'],
+                'permission' => 'employee_document_requests.view',
+            ],
         ],
     ],
     [

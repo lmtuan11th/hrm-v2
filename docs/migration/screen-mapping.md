@@ -17,13 +17,13 @@ URL đích là đề xuất theo Router/DashedRoute bên dưới base path. Ethn
 | [DutyRests](../requirements/duty-rests.md) | `DutyRests::index` | `/duty-rests` | C | Full-page | Trang riêng, form Full-page theo quy chuẩn Starter. |
 | [DutyTypes](../requirements/duty-types.md) | `DutyTypes::index` | `/duty-types` | A | Modal | Trang danh sách riêng, thêm/sửa cùng Modal theo DemoCategories. |
 | [Educations](../requirements/educations.md) | `Educations::index` | `/educations` | A | Modal | Trang danh sách riêng, thêm/sửa cùng Modal theo DemoCategories. |
-| [EmployeeBankAccounts](../requirements/employee-bank-accounts.md) | `EmployeeBankAccounts::index` | `/employee-bank-accounts` | C | Full-page | Trang riêng, form Full-page theo quy chuẩn Starter. |
-| [EmployeeCertificates](../requirements/employee-certificates.md) | `EmployeeCertificates::index` | `/employee-certificates` | C | Full-page | Trang riêng, form Full-page theo quy chuẩn Starter. |
-| [EmployeeDocumentRequests](../requirements/employee-document-requests.md) | `EmployeeDocumentRequests::index` | `/employee-document-requests` | C | Full-page | Trang riêng, form Full-page theo quy chuẩn Starter. |
+| [EmployeeBankAccounts](../requirements/employee-bank-accounts.md) | `EmployeeBankAccounts::index` | `/employee-bank-accounts` | C | Modal | Grid riêng và modal chia hai nhóm tài khoản. |
+| [EmployeeCertificates](../requirements/employee-certificates.md) | `EmployeeCertificates::index` | `/employee-certificates` | C | Modal | Grid riêng và modal DATETIME nullable. |
+| [EmployeeDocumentRequests](../requirements/employee-document-requests.md) | `EmployeeDocumentRequests::index` | `/employee-document-requests` | C | Modal | Grid riêng và modal ghi tình trạng nộp. |
 | [EmployeeDuties](../requirements/employee-duties.md) | `EmployeeDuties::index` | `/employee-duties` | C | Full-page | Trang quản lý và lịch tháng riêng cùng module. Giữ workflow. |
 | [EmployeeGroups](../requirements/employee-groups.md) | `EmployeeGroups::index` | `/employee-groups` | A | Modal | Trang danh sách riêng, thêm/sửa cùng Modal theo DemoCategories. |
 | [EmployeeLevels](../requirements/employee-levels.md) | `EmployeeLevels::index` | `/employee-levels` | A | Modal | Trang danh sách riêng, thêm/sửa cùng Modal theo DemoCategories. |
-| [EmployeeQualifications](../requirements/employee-qualifications.md) | `EmployeeQualifications::index` | `/employee-qualifications` | C | Full-page | Trang riêng, form Full-page theo quy chuẩn Starter. |
+| [EmployeeQualifications](../requirements/employee-qualifications.md) | `EmployeeQualifications::index` | `/employee-qualifications` | C | Modal | Grid riêng và modal hồ sơ chuyên môn. |
 | [Employees](../requirements/employees.md) | `Employees::index` | `/employees` | D | Full-page | Trang riêng, form Full-page theo quy chuẩn Starter. |
 | [EmployeeTypes](../requirements/employee-types.md) | `EmployeeTypes::index` | `/employee-types` | A | Modal | Trang danh sách riêng, thêm/sửa cùng Modal theo DemoCategories. |
 | [Ethnics](../requirements/ethnics.md) | `Ethnics::index` | `/ethnics` | A | Modal | Trang danh sách riêng, thêm/sửa cùng Modal theo DemoCategories. |
@@ -70,7 +70,7 @@ Phase 4.4 giữ lookup nội bộ và dùng action theo consumer khi tích hợp
 
 ## Full-page Form
 
-[AttGradeTypes](../requirements/att-grade-types.md), [Contracts](../requirements/contracts.md), [Disciplines](../requirements/disciplines.md), [DutyPolicies](../requirements/duty-policies.md), [DutyRests](../requirements/duty-rests.md), [EmployeeBankAccounts](../requirements/employee-bank-accounts.md), [EmployeeCertificates](../requirements/employee-certificates.md), [EmployeeDocumentRequests](../requirements/employee-document-requests.md), [EmployeeDuties](../requirements/employee-duties.md), [EmployeeQualifications](../requirements/employee-qualifications.md), [Employees](../requirements/employees.md), [OrgRosters](../requirements/org-rosters.md), [Rewards](../requirements/rewards.md), [Rosters](../requirements/rosters.md). Employees và Contracts thực hiện theo Full-page Profile và Master–Detail. Các mục khác là đề xuất theo tệp, số nhóm field, ngày hiệu lực và workflow V1. [Quy chuẩn UI](../development/hrm-ui-standard.md)
+[AttGradeTypes](../requirements/att-grade-types.md), [Contracts](../requirements/contracts.md), [Disciplines](../requirements/disciplines.md), [DutyPolicies](../requirements/duty-policies.md), [DutyRests](../requirements/duty-rests.md), [EmployeeDuties](../requirements/employee-duties.md), [Employees](../requirements/employees.md), [OrgRosters](../requirements/org-rosters.md), [Rewards](../requirements/rewards.md), [Rosters](../requirements/rosters.md). Employees và Contracts thực hiện theo Full-page Profile và Master–Detail. Các mục khác là đề xuất theo tệp, số nhóm field, ngày hiệu lực và workflow V1. [Quy chuẩn UI](../development/hrm-ui-standard.md)
 
 ## Employees Phase 6
 

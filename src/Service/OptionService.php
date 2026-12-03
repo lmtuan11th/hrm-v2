@@ -103,6 +103,19 @@ final class OptionService
             ->toList();
     }
 
+    /** Only call after authorizing the consumer of the employee lookup. */
+    public static function searchEmployees(Table $employees, string $keyword): array
+    {
+        $alias = $employees->getAlias();
+        $query = self::optionQuery($employees, 'employee_name', null, null);
+        if ($keyword !== '') {
+            $pattern = '%' . addcslashes($keyword, '%_\\') . '%';
+            $query->where(['OR' => [$alias . '.code LIKE' => $pattern, $alias . '.employee_name LIKE' => $pattern]]);
+        }
+
+        return $query->limit(30)->all()->map(self::normalizeOption(...))->toList();
+    }
+
     private static function optionQuery(
         Table $table,
         string $labelField,

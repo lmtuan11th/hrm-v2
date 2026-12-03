@@ -17,7 +17,7 @@ Cập nhật ngày 03/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a76
 | 5 — Organization Management | READY_FOR_MANUAL_ACCEPTANCE | OrgStructures, Companies/Locations lookup và Common tree đã bàn giao. PHPUnit 163 test, 1.498 assertion và Chrome fixture PASS. [Review](phase-05-organization-review.md) |
 | 6 — Employee Management | READY_FOR_MANUAL_ACCEPTANCE | 116 cột đối chiếu, 109 trường trong 8 tab. PHPUnit 167 test, 1.579 assertion và Chrome fixture PASS. Runtime và địa chỉ hai cấp còn mở. [Báo cáo](phase-06-employee-review.md) |
 | 6.10 — Employee Management Refinement & Business Review | READY_FOR_MANUAL_ACCEPTANCE | Danh sách, hồ sơ và cây đã qua fixture Chrome. PHPUnit 169 test, 1.611 assertion. Workflow WorkHistories `NEEDS_BUSINESS_CONFIRMATION`. [Báo cáo](phase-06-10-employee-refinement-review.md) |
-| 7 — Employee Documents | NOT_STARTED | Danh mục, scope hồ sơ và tệp. [Dependencies](module-dependencies.md#dependencies-phase-7-và-8) |
+| 7 — Employee Documents & Professional Records | READY_FOR_MANUAL_ACCEPTANCE | Bốn trang nghiệp vụ, lookup chung và danh mục cần thiết. PHPUnit 175 test và 1.714 assertion. Chrome fixture PASS. Runtime, catalog quyền và file chờ xác minh. [Báo cáo](phase-07-employee-documents-review.md) |
 | 8 — Contract Management | NOT_STARTED | Lịch sử công tác, hợp đồng/phụ lục, lương và tiền tệ. [Dependencies](module-dependencies.md#dependencies-phase-7-và-8) |
 | 10 — Attendance | NOT_STARTED | Cấu hình chấm công, fixtures Workday → Attendance và nguồn đồng bộ. |
 | 13 — Duty | NOT_STARTED | Cấu hình trực, scope và dependencies tính công/nghỉ bù. |
@@ -42,6 +42,16 @@ Cập nhật ngày 03/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a76
 - Checkpoint 3 đã bật three-state của jqxTree cho bộ lọc, thêm thao tác chọn/bỏ chọn toàn bộ và giữ API nhận ID đầu nhánh. Profile và OrgStructures tiếp tục dùng single. Chờ chạy fixture trình duyệt ở checkpoint 5.
 - Checkpoint 4 đã đối chiếu 31 cột, các consumer và quy tắc chọn bản ghi lịch sử. Vòng đời và quyền ghi lịch sử `NEEDS_BUSINESS_CONFIRMATION`. Đã bổ sung ca SQLite chống thay đổi WorkHistories khi sửa hồ sơ và bộ ca đối chiếu cho Attendance/Duty. [Nghiệp vụ](../business/work-history-management.md)
 - Checkpoint 5 `READY_FOR_MANUAL_ACCEPTANCE`. Toàn bộ PHPUnit ngoại tuyến PASS với 169 test, 1.611 assertion. Chrome PASS cho bốn kích thước danh sách, Add/Edit/View và cây single trong modal OrgStructures. Runtime HRM và quy trình ghi trên MySQL/MariaDB chờ nghiệm thu. [Báo cáo và ca nghiệm thu](phase-06-10-employee-refinement-review.md)
+
+### Phase 7 — Employee Documents & Professional Records
+
+- Checkpoint 1 đã đối chiếu bốn Controller, Service, Policy, form và DDL tham chiếu V1. Cả bốn module có màn hình. Banks và DocumentRequests dùng lookup, Graduations dùng danh mục hiện có. Đã thêm điểm tra cứu nhân viên có giới hạn và kiểm quyền theo module sử dụng. Working tree bắt đầu sạch tại `f7c9720`. Người dùng xác nhận Employees tạm ổn sau Phase 6.10.
+- Checkpoint 2 đã thêm trang và modal Trình độ chuyên môn. Ca SQLite qua bắt buộc Employee, Graduation, mã lặp, audit chuỗi, `is_deleted = NULL` và xóa mềm.
+- Checkpoint 3 đã thêm trang và modal Chứng chỉ. Ca SQLite qua cờ hành nghề `0`, ngày nhuận, giờ đã lưu, hết hạn nullable và từ chối ngày hết hạn trước ngày cấp. Chrome đang được kiểm chung ở checkpoint 7.
+- Checkpoint 4 đã thêm trang và modal Tài khoản ngân hàng. Ca SQLite qua giữ số 0 đầu, che cả số ngắn ở grid, quyền chi tiết, 422 khi nhập số tài khoản kiểu JSON number, rollback khi chọn bank không tồn tại.
+- Checkpoint 5 đã thêm trang và modal Yêu cầu giấy tờ. Ca SQLite qua default chưa nộp, lọc `0/NULL`, đổi `0 ↔ 1` theo quyền sửa, từ chối giá trị ngoài hợp đồng và xóa mềm.
+- Checkpoint 6 đã nối lookup nhân viên dùng chung, Graduations, Banks và DocumentRequests. Có mục menu riêng theo quyền V1. Các field hiện hành trong Employees giữ theo hồ sơ đã nghiệm thu. Cập nhật catalog quyền tham chiếu và patch Phase 7 cho môi trường có mã thiếu. [Dependencies](module-dependencies.md#cập-nhật-phase-7)
+- Checkpoint 7 `READY_FOR_MANUAL_ACCEPTANCE`. PHPUnit ngoại tuyến PASS 175 test, 1.714 assertion. Chrome fixture PASS cho bốn màn hình, thêm kiểm tra modal ngân hàng trên màn hẹp và Common Tree Dropdown. Runtime và MySQL/MariaDB `NOT_TESTED`. Ghi backlog Phase 16 và điều kiện bắt đầu Phase 8. [Báo cáo và hướng dẫn nghiệm thu](phase-07-employee-documents-review.md) · [Readiness Phase 8](phase-08-readiness-review.md)
 
 ### Phase 5 — Organization Management
 

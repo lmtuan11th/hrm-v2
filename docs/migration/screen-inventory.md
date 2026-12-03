@@ -187,3 +187,14 @@ Không có màn hình bổ sung từ khảo sát V1. Địa chỉ, quốc tịch
 ## Cập nhật Phase 6
 
 `/employees` mở danh sách, với trang thêm, sửa và xem Full-page. Tám tab thuộc một hồ sơ. [Mapping Employees](employee-screen-mapping.md)
+
+## Cập nhật Phase 7
+
+| Mục trong Quản lý nhân sự | Route | Giao diện V2 |
+| --- | --- | --- |
+| Trình độ chuyên môn | `/employee-qualifications` | Grid, filter và modal thêm/sửa/xem |
+| Chứng chỉ nhân viên | `/employee-certificates` | Grid, filter và modal thêm/sửa/xem |
+| Tài khoản ngân hàng | `/employee-bank-accounts` | Grid che số tài khoản, filter và modal thêm/sửa/xem |
+| Yêu cầu giấy tờ | `/employee-document-requests` | Grid, filter theo tình trạng nộp và modal thêm/sửa/xem |
+
+[Phân quyền từng màn hình](permission-mapping.md#phase-7--employee-documents--professional-records) · [Báo cáo](phase-07-employee-documents-review.md)

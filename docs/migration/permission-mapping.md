@@ -116,3 +116,14 @@ Phase 4.4 có 0 mã quyền và 0 patch SQL mới. `OptionService` là nội b�
 ## Phase 6 — Employee Management
 
 Bốn mã `employees.view/.create/.edit/.delete` khớp Policy V1. `.view` bảo vệ menu, list/profile/detail/options. Trang ghi kiểm quyền ghi và quyền đọc để nạp form. API lưu và xóa kiểm quyền action tương ứng. Quan hệ Users chưa có quyền gán/gỡ riêng đã duyệt. Catalog live chờ đối chiếu. [Patch Employees](../../data/employees_permissions.sql) · [Review](phase-06-employee-review.md)
+
+## Phase 7 — Employee Documents & Professional Records
+
+| Module | Prefix quyền V1/V2 |
+| --- | --- |
+| EmployeeQualifications | `employee_qualifications` |
+| EmployeeCertificates | `employee_certificates` |
+| EmployeeBankAccounts | `employee_bank_accounts` |
+| EmployeeDocumentRequests | `employee_document_requests` |
+
+Mỗi prefix có `.view`, `.create`, `.edit`, `.delete` theo Policy và 16 mã trong snapshot. `.view` kiểm danh sách, chi tiết, menu và lookup theo context của từng module. Bank `.view` cho phép đọc chi tiết số tài khoản qua endpoint chi tiết theo V1. Grid dùng mask. `is_submit` đổi qua `.edit`. Catalog live chờ đối chiếu. Patch chỉ điền thiếu, giữ mã ID và grant hiện hữu. [SQL Phase 7](../../data/phase_07_permissions.sql)

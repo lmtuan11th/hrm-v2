@@ -213,3 +213,7 @@ OrgStructures có màn hình độc lập, Controller/Table/Entity/Policy và hi
 ## Cập nhật Phase 6
 
 Employees có danh sách, hồ sơ Full-page, API, Table/Entity, Policy, input và validator địa chỉ. Users giữ ID liên kết hiện có. Contracts, WorkHistories và hồ sơ mở rộng tiếp tục theo từng scope. [Review Phase 6](phase-06-employee-review.md)
+
+## Cập nhật Phase 7
+
+EmployeeQualifications, EmployeeCertificates, EmployeeBankAccounts và EmployeeDocumentRequests có bốn màn hình nghiệp vụ riêng trong V2. Banks và DocumentRequests được nối dạng lookup-only. Graduations dùng danh mục đã có. Tệp, cảnh báo chứng chỉ, tài khoản mặc định và luồng phê duyệt là các quyết định nghiệp vụ riêng. [Báo cáo Phase 7](phase-07-employee-documents-review.md)

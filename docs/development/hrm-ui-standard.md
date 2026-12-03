@@ -34,6 +34,12 @@ Kiểm method, quyền, status và envelope trước khi opt-in lỗi JSON. Ki�
 
 ## Common đã có và điểm kiểm sau Foundation
 
+- Cột Thao tác của jqxGrid đặt đầu, ghim trái khi grid cuộn ngang. Render qua `CrudUI.actionButtons` theo quyền của từng nút.
+- Bộ lọc nâng cao dùng Bootstrap row và column như Ethnics. Desktop rộng bố trí 3–4 cột tùy số trường. Control dùng 100% chiều rộng trong cột. Dropdown dùng placeholder tiếng Việt, giữ giá trị `0` và để trống tham số khi chọn tất cả.
+- Ngày dùng `JqxCommon.initDate`. Chọn format ngày hoặc ngày giờ theo DDL/nghiệp vụ. Với DATETIME có giờ nghiệp vụ, bind và serialize cả giờ. Khi xóa hoặc reset, giữ ngày nullable rỗng.
+- Cây đơn vị dùng Common Tree Dropdown. Multi cho bộ lọc có Chọn tất cả và cascade. Single dành cho field lưu một ID. [Tiêu chuẩn cây](organization-tree-standard.md)
+- Chọn nhân viên trong hồ sơ nghiệp vụ dùng Employee Lookup với tìm mã và họ tên, projection tối thiểu và quyền của module sử dụng. [Mẫu hồ sơ nghiệp vụ](hrm-business-crud-reference.md)
+
 Layout tải Axios với cấu hình CSRF, JqxCommon, FormCommon/FormSearch, GridLayout, GridCommon, CrudCommon và Notification. DemoCategories/Ethnics nạp CrudUI/CSS ở block của trang, dùng modal/toolbar/search/grid Common và khóa nút lưu qua CrudCommon.withButton(). Layout và card hiện tại phục vụ Dashboard cơ bản. [Layout](../../templates/layout/default.php) · [DemoCategories](../../templates/DemoCategories/index.php)
 
 Khi chuyển Employees hoặc OrgStructures, kiểm tree-dropdown.js đã có và contract single/multi cùng quyền/scope trước khi dùng. Các nhu cầu chờ module gồm nạp lookup theo cha và dữ liệu lịch sử, grid server paging cho Attendances, lỗi theo tab của Full-page Profile, Grid Detail, tệp và lịch trực. Thiết kế trong từng use case và trích dùng chung khi các consumer có cùng contract. [Tree dropdown](../../webroot/js/common/tree-dropdown.js) · [Lookup](option-service-plan.md) · [Menu](hrm-menu-structure.md)

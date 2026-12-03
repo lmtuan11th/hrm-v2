@@ -1,10 +1,25 @@
 # EmployeeDocumentRequests — Danh sách giấy tờ
 
-## Phạm vi
+## Triển khai Phase 7
+
+Trang `/employee-document-requests` dùng danh sách riêng và cùng một modal để thêm, sửa và xem chi tiết. Grid phân trang server, ghim cột Thao tác và hỗ trợ từ khóa cùng bộ lọc nhân viên, loại giấy tờ, tình trạng nộp. [Màn hình V2](../../templates/EmployeeDocumentRequests/index.php)
+
+| Action V2 | HTTP | Quyền |
+| --- | --- | --- |
+| `/`, `/get-list`, `/view/{id}`, `/get-options` | GET | `employee_document_requests.view` |
+| `/add` | POST | `employee_document_requests.create` |
+| `/edit/{id}` | PUT partial | `employee_document_requests.edit` |
+| `/delete/{id}` | DELETE | `employee_document_requests.delete` |
+
+Theo dõi giấy tờ yêu cầu đối với nhân viên. `employee_id` và `document_request_id` bắt buộc. Tạo mặc định `is_submit=0` nếu bỏ field. `1` là đã nộp, `0/NULL` được tính là chưa nộp trong bộ lọc. Chuyển `0 ↔ 1` dùng quyền sửa hiện hành. Cờ này biểu thị tình trạng giấy tờ, còn phê duyệt, xử lý và tệp chờ đặc tả riêng. [Service V1](../../../hrm/src/Service/EmployeeDocumentRequestService.php) · [DDL tham chiếu](../../data/reference/hrm.sql#L1350)
+
+`employee_document_requests` dùng PK unsigned, audit actor `created_by/modified_by` kiểu chuỗi và mốc `created/modified`. Cờ `is_deleted=0/NULL` là hiệu lực. DDL có index thường, nên mã giống nhau vẫn hợp lệ. Khi lưu, server kiểm tra các liên kết theo nguồn V1. V2 trả 422 cho field không hợp lệ, giữ field bỏ qua trên PUT và ghi riêng row hồ sơ. [Controller V2](../../src/Controller/EmployeeDocumentRequestsController.php) · [Table V2](../../src/Model/Table/EmployeeDocumentRequestsTable.php) · [Ca kiểm thử](../../tests/TestCase/Controller/EmployeeProfessionalRecordsTest.php)
+
+## Phạm vi đã khảo sát trong V1
 
 **VERIFIED_FROM_SOURCE**. Template V1 `add`, `details`, `edit`, `index`. Gắn Employees và DocumentRequests. Kiểm tham chiếu, chi tiết và phạm vi bản ghi.
 
-Trang riêng, form Full-page theo quy chuẩn Starter. [Quy chuẩn giao diện](../development/hrm-ui-standard.md)
+V1 có trang riêng và form full-page. Phase 7 chuyển form sang modal theo mẫu nghiệp vụ V2. [Quy chuẩn giao diện](../development/hrm-ui-standard.md)
 
 ## Action, URL và permission V1
 
@@ -26,7 +41,7 @@ Mã quyền trong Policy hoặc Controller `employee_document_requests.view`, `e
 - **Tìm kiếm** `is_submit`, `keyword`, `page`, `pageSize`, `sortBy`, `sortDirection`.
 - **Cột grid** `is_submit`.
 - **Nút** Tìm/làm mới, thêm/sửa/xóa theo quyền.
-- **Trang con** `add`, `details`, `edit`. Thêm/sửa V1 Full-page, dự kiến V2 Full-page.
+- **Trang con V1** `add`, `details`, `edit` dùng form full-page.
 
 ## Form và lookup
 
@@ -40,7 +55,7 @@ Mã quyền trong Policy hoặc Controller `employee_document_requests.view`, `e
 
 ## Dữ liệu, validation và associations
 
-- **Bảng** [employee_document_requests](../migration/database-schema-evidence.md#employee_document_requests). NEEDS_DATABASE_SCHEMA cho kiểu vật lý, default, nullable, indexes và FK.
+- **Bảng** [employee_document_requests](../migration/database-schema-evidence.md#employee_document_requests). Kiểu vật lý, default, nullable và index đã đối chiếu trên DDL tham chiếu. Runtime chờ đối chiếu riêng.
 - **Audit và cờ lưu trữ** `is_deleted`, `created`, `modified`, `created_by`, `modified_by`. Áp dụng điều kiện đọc/ghi tại action hoặc service nguồn.
 - **Associations ORM** belongsTo `Employees` foreignKey `employee_id`, joinType `LEFT` L20<br>belongsTo `DocumentRequests` foreignKey `document_request_id`, joinType `LEFT` L25.
 

@@ -13,4 +13,4 @@ Kết quả Phase 6.10 cập nhật danh sách và profile để nghiệm thu. W
 | Tệp và liên kết lịch sử | Xác minh vị trí lưu, MIME/kích thước, authorize từng tệp, vòng đời và ý nghĩa file_attached/file_attached1. Chốt xử lý với hồ sơ đã xóa mềm. |
 | Phân quyền | So catalog và các vai trò hồ sơ. Xác định scope Employee, quyền đọc/tải tệp và quyền thay đổi metadata. |
 
-Phase 7 nằm ngoài phạm vi triển khai của Phase 6. [Ma trận phụ thuộc](module-dependencies.md#dependencies-phase-7-và-8)
+Đây là mốc chuẩn bị từ Phase 6. Kết quả triển khai Phase 7 và các mục chờ nghiệm thu nằm ở báo cáo riêng. [Báo cáo Phase 7](phase-07-employee-documents-review.md) · [Ma trận phụ thuộc](module-dependencies.md#dependencies-phase-7-và-8)

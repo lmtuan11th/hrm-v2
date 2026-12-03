@@ -1,10 +1,25 @@
 # EmployeeCertificates — Chứng chỉ
 
-## Phạm vi
+## Triển khai Phase 7
+
+Trang `/employee-certificates` dùng danh sách riêng và cùng một modal để thêm, sửa và xem chi tiết. Grid phân trang server, ghim cột Thao tác và hỗ trợ từ khóa cùng bộ lọc nhân viên, cờ hành nghề. [Màn hình V2](../../templates/EmployeeCertificates/index.php)
+
+| Action V2 | HTTP | Quyền |
+| --- | --- | --- |
+| `/`, `/get-list`, `/view/{id}` | GET | `employee_certificates.view` |
+| `/add` | POST | `employee_certificates.create` |
+| `/edit/{id}` | PUT partial | `employee_certificates.edit` |
+| `/delete/{id}` | DELETE | `employee_certificates.delete` |
+
+`employee_id` bắt buộc. `date_issue` và `date_expired` là DATETIME nullable. Giữ giờ khi đọc và ghi, cho phép bỏ trống ngày hết hạn và từ chối hết hạn trước ngày cấp khi cả hai có giá trị. `is_practicing` là `0/1/NULL` và lọc `0` theo giá trị chính xác. Cảnh báo và lịch xử lý chứng chỉ chờ nghiệp vụ tương lai. [Service V1](../../../hrm/src/Service/EmployeeCertificateService.php) · [DDL tham chiếu](../../data/reference/hrm.sql#L1320)
+
+`employee_certificates` dùng PK unsigned, audit actor `created_by/modified_by` kiểu chuỗi và mốc `created/modified`. Cờ `is_deleted=0/NULL` là hiệu lực. DDL có index thường, nên mã giống nhau vẫn hợp lệ. Khi lưu, server kiểm tra các liên kết theo nguồn V1. V2 trả 422 cho field không hợp lệ, giữ field bỏ qua trên PUT và ghi riêng row hồ sơ. [Controller V2](../../src/Controller/EmployeeCertificatesController.php) · [Table V2](../../src/Model/Table/EmployeeCertificatesTable.php) · [Ca kiểm thử](../../tests/TestCase/Controller/EmployeeProfessionalRecordsTest.php)
+
+## Phạm vi đã khảo sát trong V1
 
 **VERIFIED_FROM_SOURCE**. Template V1 `add`, `details`, `edit`, `index`. Giữ chuyên khoa, nơi cấp, ngày cấp/hết hạn và cờ hành nghề.
 
-Trang riêng, form Full-page theo quy chuẩn Starter. [Quy chuẩn giao diện](../development/hrm-ui-standard.md)
+V1 có trang riêng và form full-page. Phase 7 chuyển form sang modal theo mẫu nghiệp vụ V2. [Quy chuẩn giao diện](../development/hrm-ui-standard.md)
 
 ## Action, URL và permission V1
 
@@ -26,7 +41,7 @@ Mã quyền trong Policy hoặc Controller `employee_certificates.view`, `employ
 - **Tìm kiếm** `keyword`, `page`, `pageSize`, `sortBy`, `sortDirection`.
 - **Cột grid** Xem template và JS nguồn.
 - **Nút** Tìm/làm mới, thêm/sửa/xóa theo quyền.
-- **Trang con** `add`, `details`, `edit`. Thêm/sửa V1 Full-page, dự kiến V2 Full-page.
+- **Trang con V1** `add`, `details`, `edit` dùng form full-page.
 
 ## Form và lookup
 
@@ -43,7 +58,7 @@ Mã quyền trong Policy hoặc Controller `employee_certificates.view`, `employ
 
 ## Dữ liệu, validation và associations
 
-- **Bảng** [employee_certificates](../migration/database-schema-evidence.md#employee_certificates). NEEDS_DATABASE_SCHEMA cho kiểu vật lý, default, nullable, indexes và FK.
+- **Bảng** [employee_certificates](../migration/database-schema-evidence.md#employee_certificates). Kiểu vật lý, default, nullable và index đã đối chiếu trên DDL tham chiếu. Runtime chờ đối chiếu riêng.
 - **Audit và cờ lưu trữ** `is_deleted`, `created_by`, `modified_by`, `created`, `modified`. Áp dụng điều kiện đọc/ghi tại action hoặc service nguồn.
 - **Associations ORM** belongsTo `Employees` foreignKey `employee_id`, joinType `LEFT` L20.
 

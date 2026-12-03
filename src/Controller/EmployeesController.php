@@ -9,6 +9,7 @@ use App\Model\Table\EmployeesTable;
 use App\Model\Table\OrgStructuresTable;
 use App\Service\EmployeeAddressValidator;
 use App\Service\EmployeeInputService;
+use App\Service\OptionService;
 use App\Service\OrgStructureHierarchyService;
 use Cake\Database\Driver\Mysql;
 use DateTimeImmutable;
@@ -190,6 +191,21 @@ class EmployeesController extends AppController
             }
         }
 
+        $this->setJsonResponse(['success' => true, 'data' => $data]);
+    }
+
+    public function lookup(): void
+    {
+        $this->request->allowMethod(['get']);
+        $consumer = match ($this->queryText('context', 32)) {
+            'employee-qualifications' => 'EmployeeQualifications',
+            'employee-certificates' => 'EmployeeCertificates',
+            'employee-bank-accounts' => 'EmployeeBankAccounts',
+            'employee-document-requests' => 'EmployeeDocumentRequests',
+            default => throw new ApiProblemException('Mục đích tra cứu nhân viên không hợp lệ.', 400),
+        };
+        $this->Authorization->authorize($this->fetchTable($consumer), 'view');
+        $data = OptionService::searchEmployees($this->fetchTable('Employees'), $this->queryText('keyword', 100));
         $this->setJsonResponse(['success' => true, 'data' => $data]);
     }
 

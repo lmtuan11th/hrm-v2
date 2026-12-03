@@ -38,3 +38,7 @@ Phase 5 bổ sung `companies` và `locations` vào `getReferenceList`. OrgStruct
 - Hai phương thức sử dụng connection của caller và cùng projection `id/name/code/parent_id`; `getReferenceList` sắp theo tên rồi ID, lọc cờ 0 và nhận NULL ở bảng nullable. Tên/mã gốc giữ nguyên; consumer tạo nhãn hiển thị và escape bằng Common. Các API LaborForms, Educations, JobTitles, Positions và ContractTypes giữ contract hiện có.
 - `getList(Table,...)` giữ vai trò truy vấn projection cho Table đã xác minh và use case được phép. Tree consumer lấy `parent_id` sau khi áp scope nhánh ở action/query riêng. Companies, Locations, OrgStructures, Employees, Candidates và WorkHistories chờ quyền record/field theo phase.
 - Lượt này bổ sung PHP nội bộ. API lookup đi cùng consumer, theo HTTP GET, authorize và validate trước khi truy vấn. UI dùng JqxCommon/FormCommon với dữ liệu theo cha và kiểm request đến muộn. [Service](../../src/Service/OptionService.php) · [Địa chỉ](../business/address-management.md) · [Báo cáo 4.4](../migration/phase-04-04-master-data-review.md)
+
+## Employee Lookup Phase 7
+
+`EmployeesController::lookup` kiểm `.view` theo ngữ cảnh xác minh của bốn module hồ sơ. `OptionService::searchEmployees` tìm mã/tên, giữ cờ 0/NULL ở nguồn V1 và giới hạn 30 kết quả theo tên/ID. UI dùng `EmployeeLookup`, JqxCommon và `data-field="employee_id"`. State bind lịch sử dựa trên projection của bản ghi đã authorize, với nhãn hiện hữu hoặc ID lưu. Các module tải Graduations, Banks và DocumentRequests theo quyền của consumer. [Hợp đồng UI](hrm-business-crud-reference.md)

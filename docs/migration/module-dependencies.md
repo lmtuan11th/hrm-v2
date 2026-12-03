@@ -106,3 +106,17 @@ Nguồn [Giấy tờ](../../../hrm/src/Service/EmployeeDocumentRequestService.ph
 ## Cập nhật Phase 6
 
 Employees cung cấp ID hồ sơ, lookup từ danh mục có sẵn và soft delete. Consumers Phase 7 cần quyền hồ sơ/field, cách xử lý Employee đã xóa và hợp đồng đọc tệp. Phase 8 vẫn cần chốt WorkHistories, điều chuyển và hiệu lực. [Readiness Phase 7](phase-07-readiness-review.md)
+
+## Cập nhật Phase 7
+
+| Nguồn | Phân loại | Consumer và kết quả |
+| --- | --- | --- |
+| Employees | LOOKUP_REQUIRED | Bốn màn hình dùng chung lookup giới hạn, kiểm `.view` theo module. Projection gồm ID/mã/tên. Liên kết cũ bind từ chính bản ghi đã mở. |
+| Graduations | EXISTING | EmployeeQualifications dùng Table Batch 1 và `OptionService::getList`. |
+| Banks | LOOKUP_REQUIRED | EmployeeBankAccounts dùng hai ID từ cùng nguồn OptionService. Chi nhánh là văn bản theo DDL. |
+| DocumentRequests | LOOKUP_REQUIRED | EmployeeDocumentRequests dùng catalog loại giấy tờ. Chỉ có màn hình nghiệp vụ theo nhân viên. |
+| Speciality, academy, grade | EXISTING | Trường văn bản trong hồ sơ. |
+| File, Documents, nhắc hết hạn | NEEDS_BUSINESS_CONFIRMATION | Chờ bằng chứng writer, storage và quy trình. |
+| Payroll, Contracts | FUTURE_MODULE | Xác minh hiệu lực, lựa chọn tài khoản và reference khi các phase tương ứng được giao. |
+
+[Báo cáo Phase 7](phase-07-employee-documents-review.md) · [Readiness Phase 8](phase-08-readiness-review.md)
