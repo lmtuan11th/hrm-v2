@@ -448,6 +448,7 @@ return [
      * To use database sessions, load the SQL file located at config/schema/sessions.sql
      */
     'HRM' => [
+        'singleDefaultCurrency' => filter_var(env('HRM_SINGLE_DEFAULT_CURRENCY', false), FILTER_VALIDATE_BOOLEAN),
         'recordAttachmentRoot' => env('HRM_RECORD_ATTACHMENT_ROOT', dirname(ROOT) . '/hrm/storage/hrm-files'),
     ],
 

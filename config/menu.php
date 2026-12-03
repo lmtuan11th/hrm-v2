@@ -83,8 +83,25 @@ return [
         ],
     ],
     [
+        'label' => 'HỢP ĐỒNG',
+        'items' => [
+            [
+                'title' => 'Danh sách hợp đồng',
+                'icon' => 'feather icon-file-text',
+                'url' => ['controller' => 'Contracts', 'action' => 'index'],
+                'permission' => 'contracts.view',
+            ],
+        ],
+    ],
+    [
         'label' => 'DANH MỤC NHÂN SỰ',
         'items' => [
+            [
+                'title' => 'Tiền tệ',
+                'icon' => 'feather icon-dollar-sign',
+                'url' => ['controller' => 'Currencies', 'action' => 'index'],
+                'permission' => 'currencies.view',
+            ],
             [
                 'title' => 'Dân tộc',
                 'icon' => 'feather icon-list',

@@ -30,4 +30,7 @@ return [
     'EmployeeDocumentRequests' => ['getList', 'view', 'add', 'edit', 'delete', 'getOptions'],
     'Rewards' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete', 'download'],
     'Disciplines' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete', 'download'],
+    'Contracts' => ['getList', 'getOptions', 'view', 'saveNew', 'saveExisting', 'delete'],
+    'AppendixContracts' => ['getList', 'view', 'add', 'edit', 'delete'],
+    'Currencies' => ['getCurrencies', 'view', 'add', 'edit', 'delete'],
 ];

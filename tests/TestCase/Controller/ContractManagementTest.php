@@ -1,0 +1,609 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Test\TestCase\Controller;
+
+use App\Application;
+use Cake\Core\Configure;
+use Cake\Database\Connection;
+use Cake\Database\Driver\Sqlite;
+use Cake\Datasource\FactoryLocator;
+use Cake\ORM\Locator\TableLocator;
+use Cake\TestSuite\IntegrationTestTrait;
+use Cake\TestSuite\TestCase;
+
+final class ContractManagementTest extends TestCase
+{
+    use IntegrationTestTrait;
+
+    private Connection $db;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        if (!extension_loaded('pdo_sqlite')) {
+            self::markTestSkipped('PDO SQLite is required for the isolated fixture.');
+        }
+        $this->db = new Connection(['driver' => new Sqlite(['database' => ':memory:'])]);
+        foreach ([
+            'contracts' => implode(', ', [
+                'id INTEGER PRIMARY KEY',
+                'code TEXT',
+                'employee_id INTEGER',
+                'work_history_id INTEGER',
+                'contract_no TEXT',
+                'contract_type_id INTEGER',
+                'date_signed DATETIME',
+                'date_start DATETIME',
+                'date_end DATETIME',
+                'employee_signed_id INTEGER',
+                'salary_rank_id INTEGER',
+                'salary_rank_detail_id INTEGER',
+                'basic_salary TEXT',
+                'salary_currency_id INTEGER',
+                'insurance_salary TEXT',
+                'ins_sal_currency_id INTEGER',
+                'personal_rate TEXT',
+                'allowance_currency_id1 INTEGER',
+                'allowance_value1 TEXT',
+                'allowance_currency_id2 INTEGER',
+                'allowance_value2 TEXT',
+                'allowance_currency_id3 INTEGER',
+                'allowance_value3 TEXT',
+                'allowance_currency_id4 INTEGER',
+                'allowance_value4 TEXT',
+                'allowance_currency_id5 INTEGER',
+                'allowance_value5 TEXT',
+                'allowance_currency_id6 INTEGER',
+                'allowance_value6 TEXT',
+                'allowance_currency_id7 INTEGER',
+                'allowance_value7 TEXT',
+                'allowance_currency_id8 INTEGER',
+                'allowance_value8 TEXT',
+                'allowance_currency_id9 INTEGER',
+                'allowance_value9 TEXT',
+                'status TEXT',
+                'description TEXT',
+                'created_by TEXT',
+                'modified_by TEXT',
+                'created DATETIME',
+                'modified DATETIME',
+                'is_deleted BOOLEAN DEFAULT 0',
+                'file_attached TEXT',
+            ]),
+            'appendix_contracts' => implode(', ', [
+                'id INTEGER PRIMARY KEY',
+                'code TEXT',
+                'employee_id INTEGER',
+                'work_history_id INTEGER',
+                'contract_id INTEGER',
+                'appendix_contract_type_id INTEGER',
+                'date_effect DATETIME',
+                'date_end DATETIME',
+                'date_signed DATETIME',
+                'employee_signed_id INTEGER',
+                'salary_rank_id INTEGER',
+                'salary_rank_detail_id INTEGER',
+                'basic_salary TEXT',
+                'salary_currency_id INTEGER',
+                'insurance_salary TEXT',
+                'ins_sal_currency_id INTEGER',
+                'personal_rate TEXT',
+                'allowance_currency_id1 INTEGER',
+                'allowance_value1 TEXT',
+                'allowance_currency_id2 INTEGER',
+                'allowance_value2 TEXT',
+                'allowance_currency_id3 INTEGER',
+                'allowance_value3 TEXT',
+                'allowance_currency_id4 INTEGER',
+                'allowance_value4 TEXT',
+                'allowance_currency_id5 INTEGER',
+                'allowance_value5 TEXT',
+                'allowance_currency_id6 INTEGER',
+                'allowance_value6 TEXT',
+                'allowance_currency_id7 INTEGER',
+                'allowance_value7 TEXT',
+                'allowance_currency_id8 INTEGER',
+                'allowance_value8 TEXT',
+                'allowance_currency_id9 INTEGER',
+                'allowance_value9 TEXT',
+                'description TEXT',
+                'created_by TEXT',
+                'modified_by TEXT',
+                'created DATETIME',
+                'modified DATETIME',
+                'is_deleted BOOLEAN DEFAULT 0',
+                'file_attached TEXT',
+            ]),
+            'salary_ranks' => implode(', ', [
+                'id INTEGER PRIMARY KEY',
+                'code TEXT',
+                'salary_rank_name TEXT',
+                'increase_year TEXT',
+                'description TEXT',
+                'user_create TEXT',
+                'user_update TEXT',
+                'date_create DATETIME',
+                'date_update DATETIME',
+                'is_deleted BOOLEAN DEFAULT 0',
+            ]),
+            'salary_rank_details' => implode(', ', [
+                'id INTEGER PRIMARY KEY',
+                'code TEXT',
+                'salary_rank_id INTEGER',
+                'salary_rank_detail_name TEXT',
+                'amount TEXT',
+                'amount2 TEXT',
+                'amount_ins TEXT',
+                'rate_amount TEXT',
+                'rate_amount_ins TEXT',
+                'rank_type TEXT',
+                'description TEXT',
+                'user_create TEXT',
+                'user_update TEXT',
+                'date_create DATETIME',
+                'date_update DATETIME',
+                'is_deleted BOOLEAN DEFAULT 0',
+            ]),
+            'employees' => 'id INTEGER PRIMARY KEY, code TEXT, employee_name TEXT, date_quit DATETIME, is_deleted BOOLEAN',
+            'contract_types' => 'id INTEGER PRIMARY KEY, code TEXT, contract_type_name TEXT, duration_month TEXT, is_deleted BOOLEAN',
+            'app_contract_types' => 'id INTEGER PRIMARY KEY, code TEXT, app_contract_type_name TEXT, is_deleted BOOLEAN',
+            'work_histories' => 'id INTEGER PRIMARY KEY, code TEXT, employee_id INTEGER, is_deleted BOOLEAN',
+            'users' => 'id INTEGER PRIMARY KEY, is_active BOOLEAN, employee_id INTEGER',
+            'roles' => 'id INTEGER PRIMARY KEY, code TEXT, is_active BOOLEAN',
+            'permissions' => 'id INTEGER PRIMARY KEY, code TEXT',
+            'user_roles' => 'user_id INTEGER, role_id INTEGER',
+            'user_permissions' => 'user_id INTEGER, permission_id INTEGER, is_allowed BOOLEAN',
+            'role_permissions' => 'role_id INTEGER, permission_id INTEGER',
+        ] as $name => $columns) {
+            $this->db->execute("CREATE TABLE $name ($columns)");
+        }
+
+        $this->db->insert('users', ['id' => 19, 'is_active' => 1]);
+        $this->db->insert('employees', [
+            'id' => 1, 'code' => 'EMP01', 'employee_name' => 'Nhân viên mẫu', 'date_quit' => '2024-05-01 00:00:00',
+            'is_deleted' => 0,
+        ]);
+        $this->db->insert('employees', ['id' => 2, 'code' => 'SIG02', 'employee_name' => 'Người ký mẫu', 'is_deleted' => 0]);
+        $this->db->insert('employees', ['id' => 3, 'code' => 'OLD03', 'employee_name' => 'Người đã xóa', 'is_deleted' => 1]);
+        $this->db->insert('contract_types', [
+            'id' => 10, 'code' => 'TYPE', 'contract_type_name' => 'Loại hợp đồng mẫu', 'duration_month' => '12.00', 'is_deleted' => 0,
+        ]);
+        $this->db->insert('app_contract_types', [
+            'id' => 11, 'code' => 'APP', 'app_contract_type_name' => 'Loại phụ lục mẫu', 'is_deleted' => 0,
+        ]);
+        foreach ([20, 21] as $rank) {
+            $this->db->insert('salary_ranks', ['id' => $rank, 'code' => 'R' . $rank, 'salary_rank_name' => 'Ngạch ' . $rank]);
+            $this->db->insert('salary_rank_details', [
+                'id' => $rank + 10, 'salary_rank_id' => $rank, 'salary_rank_detail_name' => 'Bậc ' . $rank,
+                'amount' => '9999999999999999.9999',
+            ]);
+        }
+        $this->db->insert('work_histories', ['id' => 50, 'code' => 'WH1', 'employee_id' => 1, 'is_deleted' => 0]);
+        $this->db->insert('work_histories', ['id' => 51, 'code' => 'WH2', 'employee_id' => 2, 'is_deleted' => 0]);
+        $this->db->insert('work_histories', ['id' => 52, 'code' => 'OLD', 'employee_id' => 1, 'is_deleted' => 1]);
+
+        $tables = (new TableLocator())->allowFallbackClass(false);
+        foreach ([
+            'Contracts', 'AppendixContracts', 'Employees', 'Signers', 'ContractTypes', 'AppContractTypes', 'WorkHistories',
+            'SalaryRanks', 'SalaryRankDetails', 'Currencies', 'Users', 'UserRoles', 'UserPermissions',
+        ] as $alias) {
+            $tables->setConfig($alias, ['connection' => $this->db]);
+        }
+        $this->configApplication(ContractManagementTestApplication::class, [CONFIG, $tables]);
+        $this->session(['Auth' => ['id' => 19]]);
+        $this->enableCsrfToken();
+    }
+
+    public function testPermissionsAndIndependentReadOnlyLookups(): void
+    {
+        $this->get('/contracts/get-list');
+        $this->assertResponseCode(403);
+        $this->get('/employees/lookup?context=contracts&keyword=EMP01');
+        $this->assertResponseCode(403);
+        $this->grant('contracts', 'view');
+        $this->get('/contracts');
+        $this->assertResponseOk();
+        $this->assertResponseContains('id="gridContracts"');
+        $this->assertResponseNotContains('data-crud-action="add"');
+        $this->get('/contracts/get-options');
+        $this->assertResponseOk();
+        $options = $this->json()['data'];
+        self::assertSame([20, 21], array_column($options['salary_ranks'], 'id'));
+        self::assertSame(['available' => false, 'items' => [], 'default_id' => null], $options['currencies']);
+        $this->get('/contracts/get-options?type=salary_rank_details&parent_id=20');
+        $this->assertResponseOk();
+        self::assertSame([30], array_column($this->json()['data'], 'id'));
+        self::assertArrayNotHasKey('amount', $this->json()['data'][0]);
+        $this->get('/contracts/get-options?type=work_histories&parent_id=1');
+        $this->assertResponseOk();
+        self::assertSame([50], array_column($this->json()['data'], 'id'));
+        $this->get('/employees/lookup?context=contracts&keyword=EMP01');
+        $this->assertResponseOk();
+        self::assertSame([1], array_column($this->json()['data'], 'id'));
+        $this->get('/employees/lookup?context=appendix-contracts&keyword=EMP01');
+        $this->assertResponseCode(403);
+        $this->post('/contracts/add', $this->contract());
+        $this->assertResponseCode(403);
+        $this->put('/contracts/edit/1', ['description' => 'Bị chặn']);
+        $this->assertResponseCode(403);
+        $this->delete('/contracts/delete/1');
+        $this->assertResponseCode(403);
+        $this->get('/contracts/1/appendices');
+        $this->assertResponseCode(403);
+        $this->post('/contracts/1/appendices', ['appendix_contract_type_id' => 11, 'date_effect' => '2026-06-01']);
+        $this->assertResponseCode(403);
+        $this->put('/contracts/1/appendices/1', ['description' => 'Bị chặn']);
+        $this->assertResponseCode(403);
+        $this->delete('/contracts/1/appendices/1');
+        $this->assertResponseCode(403);
+    }
+
+    public function testContractFiltersProjectionAndPagination(): void
+    {
+        $this->grant('contracts', 'view');
+        for ($id = 1; $id <= 13; $id++) {
+            $data = $this->contract();
+            $data['contract_no'] = 'TEST-' . str_pad((string)$id, 2, '0', STR_PAD_LEFT);
+            $data['status'] = $id < 13 ? '0' : 'OLD';
+            $data['is_deleted'] = $id === 12 ? 1 : ($id === 13 ? null : 0);
+            $this->db->insert('contracts', $data + ['id' => $id, 'allowance_value1' => 'PRIVATE-FIXTURE']);
+        }
+        $this->get('/contracts/get-list?employee_id=1&keyword=TEST&contract_type_id=10&date_from=2026-04-01&date_to=2026-04-01&status=0&page=2&page_size=10&sort_by=contract_no&sort_direction=asc');
+        $this->assertResponseOk();
+        $data = $this->json();
+        self::assertSame(['total' => 11, 'page' => 2, 'page_size' => 10], $data['meta']);
+        self::assertSame([11], array_column($data['data'], 'id'));
+        self::assertSame('Nhân viên mẫu', $data['data'][0]['employee_name']);
+        self::assertArrayNotHasKey('allowance_value1', $data['data'][0]);
+        $this->get('/contracts/get-list');
+        $this->assertResponseOk();
+        self::assertSame(11, $this->json()['meta']['total']);
+        $this->get('/contracts/view/13');
+        $this->assertResponseCode(404);
+        $this->get('/contracts/get-list?date_from=2026-04-02&date_to=2026-04-01');
+        $this->assertResponseCode(400);
+    }
+
+    public function testContractInputDatesSalaryAndNumber(): void
+    {
+        $this->grant('contracts', 'view', 'create', 'edit', 'delete');
+        $record = $this->contract();
+        $this->post('/contracts/add', []);
+        $this->assertResponseCode(422);
+        foreach ([
+            ['employee_id', 3], ['contract_type_id', 99], ['work_history_id', 51],
+            ['salary_rank_detail_id', 31], ['salary_currency_id', 99], ['date_start', '2026-02-30'],
+            ['date_start', '0999-12-31'],
+            ['date_end', '2026-03-31'], ['personal_rate', '2.00001'],
+        ] as [$field, $invalid]) {
+            $this->post('/contracts/add', array_replace($record, [$field => $invalid]));
+            $this->assertResponseCode(422);
+            self::assertArrayHasKey($field, $this->json()['errors']);
+        }
+        $this->post('/contracts/add', $record + [
+            'basic_salary' => '15000000.001', 'insurance_salary' => 'Theo thỏa thuận',
+            'allowance_value9' => '0', 'personal_rate' => '1.2345',
+            'created_by' => 'fake', 'modified_by' => 'fake', 'is_deleted' => 1, 'id' => 99,
+        ]);
+        $this->assertResponseOk();
+        $id = $this->json()['data']['id'];
+        self::assertNotSame(99, $id);
+        $stored = $this->row('contracts', $id);
+        self::assertSame('19', $stored['created_by']);
+        self::assertSame('15000000.001', $stored['basic_salary']);
+        self::assertSame('Theo thỏa thuận', $stored['insurance_salary']);
+        self::assertNull($stored['date_end']);
+        $this->post('/contracts/add', $record);
+        $this->assertResponseCode(409);
+        self::assertSame('DUPLICATE_CONTRACT_NO', $this->json()['error_code']);
+
+        $this->db->update('contracts', ['salary_currency_id' => 88, 'date_end' => '2027-04-01 15:00:00'], ['id' => $id]);
+        $this->db->update('salary_rank_details', ['is_deleted' => 1], ['id' => 30]);
+        $this->put('/contracts/edit/' . $id, [
+            'date_end' => '', 'date_start' => '2026-04-02', 'description' => 'Sửa riêng trường',
+            'created_by' => 'spoofed',
+        ]);
+        $this->assertResponseOk();
+        $after = $this->row('contracts', $id);
+        self::assertSame(30, (int)$after['salary_rank_detail_id']);
+        self::assertSame(88, (int)$after['salary_currency_id']);
+        self::assertSame('2026-04-02 13:14:15', $after['date_start']);
+        self::assertSame('15000000.001', $after['basic_salary']);
+        self::assertSame('19', $after['created_by']);
+        self::assertNull($after['date_end']);
+        $this->put('/contracts/edit/' . $id, ['salary_rank_id' => 21]);
+        $this->assertResponseCode(422);
+        $this->put('/contracts/edit/' . $id, ['salary_rank_id' => 21, 'salary_rank_detail_id' => 31]);
+        $this->assertResponseOk();
+        self::assertSame('15000000.001', $this->row('contracts', $id)['basic_salary']);
+
+        $this->get('/contracts/edit/' . $id);
+        $this->assertResponseOk();
+        $this->assertResponseContains('id="formContract"');
+        $this->assertResponseContains('data-currency-field="salary_currency_id"');
+        $this->assertResponseNotContains('id="gridAppendices"');
+        $this->get('/contracts/details/' . $id);
+        $this->assertResponseOk();
+        $this->assertResponseNotContains('id="saveContract"');
+        $this->delete('/contracts/delete/' . $id);
+        $this->assertResponseOk();
+        $this->post('/contracts/add', array_replace($record, ['salary_rank_detail_id' => null]));
+        $this->assertResponseOk();
+    }
+
+    public function testAppendixIsScopedToParentAndKeepsOriginalTerms(): void
+    {
+        $this->grant('contracts', 'view', 'create', 'edit', 'delete');
+        $this->grant('appendix_contracts', 'view', 'create', 'edit', 'delete');
+        $this->db->insert('contracts', $this->contract() + [
+            'id' => 1, 'basic_salary' => '12000000', 'created_by' => 'legacy',
+        ]);
+        $this->db->insert('contracts', array_replace($this->contract(), ['contract_no' => 'TEST-OTHER', 'employee_id' => 2, 'work_history_id' => 51]) + ['id' => 2]);
+        $url = '/contracts/1/appendices';
+        $this->get('/contracts/get-options?context=appendix&contract_id=1');
+        $this->assertResponseOk();
+        self::assertSame([11], array_column($this->json()['data']['app_contract_types'], 'id'));
+        $this->post('/contracts/99/appendices', ['appendix_contract_type_id' => 11, 'date_effect' => '2026-06-01']);
+        $this->assertResponseCode(404);
+        foreach ([
+            ['appendix_contract_type_id', 99], ['date_end', '2026-05-01'], ['work_history_id', 51],
+        ] as [$field, $value]) {
+            $this->post($url, array_replace(['appendix_contract_type_id' => 11, 'date_effect' => '2026-06-01'], [$field => $value]));
+            $this->assertResponseCode(422);
+            self::assertArrayHasKey($field, $this->json()['errors']);
+        }
+
+        $this->post($url, [
+            'appendix_contract_type_id' => 11, 'date_effect' => '2026-06-01',
+            'basic_salary' => '17000000.25', 'employee_id' => 2, 'contract_id' => 2,
+        ]);
+        $this->assertResponseOk();
+        $id = $this->json()['data']['id'];
+        $row = $this->row('appendix_contracts', $id);
+        self::assertSame(1, (int)$row['contract_id']);
+        self::assertSame(1, (int)$row['employee_id']);
+        self::assertSame(50, (int)$row['work_history_id']);
+        self::assertSame('17000000.25', $row['basic_salary']);
+        $this->get('/contracts/2/appendices/' . $id);
+        $this->assertResponseCode(404);
+        $this->put('/contracts/2/appendices/' . $id, ['description' => 'Sai cha']);
+        $this->assertResponseCode(404);
+        $this->delete('/contracts/2/appendices/' . $id);
+        $this->assertResponseCode(404);
+        $this->delete('/contracts/delete/1');
+        $this->assertResponseCode(409);
+        $this->put('/contracts/edit/1', ['employee_id' => 2]);
+        $this->assertResponseCode(409);
+
+        $this->post($url, ['appendix_contract_type_id' => 11, 'date_effect' => '2026-07-01']);
+        $this->assertResponseOk();
+        $keep = $this->json()['data']['id'];
+        $this->put($url . '/' . $id, ['date_effect' => '2026-08-01', 'date_end' => '2026-07-01']);
+        $this->assertResponseCode(422);
+        self::assertSame('2026-06-01 00:00:00', $this->row('appendix_contracts', $id)['date_effect']);
+        $this->delete($url . '/' . $id);
+        $this->assertResponseOk();
+        $this->get($url);
+        $this->assertResponseOk();
+        self::assertSame([$keep], array_column($this->json()['data'], 'id'));
+        self::assertSame('12000000', $this->row('contracts', 1)['basic_salary']);
+        self::assertSame('legacy', $this->row('contracts', 1)['created_by']);
+        $histories = $this->db->selectQuery()->from('work_histories')->select('id')->execute()->fetchAll('assoc');
+        self::assertCount(3, $histories);
+        $this->delete($url . '/' . $keep);
+        $this->assertResponseOk();
+        $this->delete('/contracts/delete/1');
+        $this->assertResponseOk();
+    }
+
+    public function testCurrencyCatalogControlsAndReservesHistoricalIds(): void
+    {
+        $this->get('/currencies/get-currencies');
+        $this->assertResponseCode(403);
+        $this->grant('currencies', 'view');
+        $this->get('/currencies');
+        $this->assertResponseOk();
+        $this->assertResponseContains('Danh mục tiền tệ chưa được cài đặt');
+        $this->get('/currencies/get-currencies');
+        $this->assertResponseCode(503);
+        $this->post('/currencies/add', ['code' => 'USD', 'currency_name' => 'Dollar']);
+        $this->assertResponseCode(403);
+        $this->put('/currencies/edit/1', ['description' => 'Forbidden']);
+        $this->assertResponseCode(403);
+        $this->delete('/currencies/delete/1');
+        $this->assertResponseCode(403);
+
+        $this->installCurrencyFixture();
+        $this->db->execute('CREATE TABLE business_trips (id INTEGER PRIMARY KEY, currency_id INTEGER)');
+        $this->db->insert('business_trips', ['id' => 1, 'currency_id' => 300]);
+        $this->db->insert('appendix_contracts', ['id' => 1, 'allowance_currency_id9' => 250, 'is_deleted' => 1]);
+        $this->grant('currencies', 'create', 'edit', 'delete');
+        $this->get('/currencies');
+        $this->assertResponseOk();
+        $this->assertResponseContains('id="gridCurrencies"');
+        $this->post('/currencies/add', ['code' => '   ']);
+        $this->assertResponseCode(422);
+        $this->post('/currencies/add', [
+            'code' => 'USD', 'currency_name' => 'Đô la Mỹ', 'is_default' => false,
+            'created_by' => 'forged', 'id' => 250, 'is_deleted' => 1,
+        ]);
+        $this->assertResponseOk();
+        $id = $this->json()['data']['id'];
+        self::assertSame(301, $id);
+        $saved = $this->row('currencies', $id);
+        self::assertSame('19', $saved['created_by']);
+        self::assertSame(0, (int)$saved['is_deleted']);
+        $this->get('/currencies/get-currencies?keyword=Đô%20la');
+        $this->assertResponseOk();
+        self::assertSame(['USD'], array_column($this->json()['data'], 'code'));
+        $this->put('/currencies/edit/' . $id, ['description' => 'Đã chỉnh']);
+        $this->assertResponseOk();
+        self::assertSame('USD', $this->row('currencies', $id)['code']);
+
+        $this->db->insert('contracts', $this->contract() + ['id' => 1, 'salary_currency_id' => $id, 'is_deleted' => 1]);
+        $this->delete('/currencies/delete/' . $id);
+        $this->assertResponseCode(409);
+        $this->put('/currencies/edit/' . $id, ['code' => 'CAD']);
+        $this->assertResponseCode(409);
+        $this->db->update('contracts', ['salary_currency_id' => null], ['id' => 1]);
+        $this->delete('/currencies/delete/' . $id);
+        $this->assertResponseOk();
+        $this->get('/currencies/view/' . $id);
+        $this->assertResponseCode(404);
+        $this->post('/currencies/add', ['code' => 'usd', 'currency_name' => 'Trùng']);
+        $this->assertResponseCode(409);
+        self::assertSame('DUPLICATE_CODE', $this->json()['error_code']);
+    }
+
+    public function testDefaultCurrencyIsExplicitAndTransactional(): void
+    {
+        $this->installCurrencyFixture();
+        $this->db->insert('currencies', ['id' => 9, 'code' => 'USD', 'currency_name' => 'Đô la Mỹ', 'is_default' => 1]);
+        $this->db->insert('currencies', ['id' => 11, 'code' => 'VND', 'currency_name' => 'Đồng', 'is_default' => 0]);
+        $this->grant('currencies', 'view', 'create', 'edit', 'delete');
+        $this->grant('contracts', 'view');
+        $original = Configure::read('HRM.singleDefaultCurrency');
+        try {
+            Configure::write('HRM.singleDefaultCurrency', false);
+            $this->put('/currencies/edit/11', ['is_default' => 1]);
+            $this->assertResponseCode(409);
+            $this->get('/contracts/get-options');
+            $this->assertResponseOk();
+            self::assertNull($this->json()['data']['currencies']['default_id']);
+            Configure::write('HRM.singleDefaultCurrency', true);
+            $this->put('/currencies/edit/11', ['is_default' => 1, 'code' => 'USD']);
+            $this->assertResponseCode(409);
+            self::assertSame(1, (int)$this->row('currencies', 9)['is_default']);
+            $this->put('/currencies/edit/11', ['is_default' => 1]);
+            $this->assertResponseOk();
+            self::assertSame(0, (int)$this->row('currencies', 9)['is_default']);
+            self::assertSame('19', $this->row('currencies', 9)['modified_by']);
+            $this->get('/contracts/get-options');
+            $this->assertResponseOk();
+            self::assertSame(11, $this->json()['data']['currencies']['default_id']);
+            $this->delete('/currencies/delete/11');
+            $this->assertResponseCode(409);
+        } finally {
+            Configure::write('HRM.singleDefaultCurrency', $original);
+        }
+    }
+
+    public function testContractAndAppendixKeepCurrencyIdsIndependentFromAmounts(): void
+    {
+        $this->installCurrencyFixture();
+        foreach ([[9, 'USD', 0], [11, 'VND', null], [17, 'EUR', 1]] as [$id, $code, $deleted]) {
+            $this->db->insert('currencies', ['id' => $id, 'code' => $code, 'currency_name' => $code, 'is_deleted' => $deleted]);
+        }
+        $this->grant('contracts', 'view', 'create', 'edit');
+        $this->grant('appendix_contracts', 'view', 'create', 'edit');
+        $this->get('/contracts/get-options');
+        $this->assertResponseOk();
+        self::assertSame(['USD', 'VND'], array_column($this->json()['data']['currencies']['items'], 'code'));
+        $this->post('/contracts/add', $this->contract() + [
+            'salary_currency_id' => '9', 'ins_sal_currency_id' => 11, 'allowance_currency_id9' => 9,
+            'basic_salary' => '9999999999999.00005', 'insurance_salary' => '900.25', 'allowance_value9' => '100.0050',
+        ]);
+        $this->assertResponseOk();
+        $id = $this->json()['data']['id'];
+        $this->db->update('contracts', [
+            'allowance_currency_id1' => 87, 'allowance_currency_id2' => 17, 'allowance_currency_id3' => 0,
+        ], ['id' => $id]);
+        $this->get('/contracts/view/' . $id);
+        $this->assertResponseOk();
+        $record = $this->json()['data'];
+        self::assertSame(87, $record['allowance_currency_id1']);
+        self::assertContains('EUR', array_column($record['stored_currencies'], 'code'));
+        $this->put('/contracts/edit/' . $id, [
+            'salary_currency_id' => 11, 'ins_sal_currency_id' => '', 'description' => 'Ghi chú',
+            'allowance_currency_id1' => 87, 'allowance_currency_id2' => 17, 'allowance_currency_id3' => '0',
+        ]);
+        $this->assertResponseOk();
+        $record = $this->row('contracts', $id);
+        self::assertSame(11, (int)$record['salary_currency_id']);
+        self::assertNull($record['ins_sal_currency_id']);
+        self::assertSame('900.25', $record['insurance_salary']);
+        self::assertSame('9999999999999.00005', $record['basic_salary']);
+        self::assertSame('100.0050', $record['allowance_value9']);
+        self::assertSame(9, (int)$record['allowance_currency_id9']);
+        self::assertSame(0, (int)$record['allowance_currency_id3']);
+        foreach ([17, 87, 'USD', -1, 0, ['9']] as $invalid) {
+            $this->put('/contracts/edit/' . $id, ['salary_currency_id' => $invalid]);
+            $this->assertResponseCode(422);
+            self::assertArrayHasKey('salary_currency_id', $this->json()['errors']);
+        }
+        $appendices = '/contracts/' . $id . '/appendices';
+        $this->post($appendices, [
+            'appendix_contract_type_id' => 11, 'date_effect' => '2026-07-01',
+            'basic_salary' => '50.05500', 'salary_currency_id' => 9, 'allowance_currency_id9' => 11,
+        ]);
+        $this->assertResponseOk();
+        $appendix = $this->json()['data']['id'];
+        $this->put($appendices . '/' . $appendix, ['allowance_currency_id9' => null]);
+        $this->assertResponseOk();
+        $this->get($appendices . '/' . $appendix);
+        $this->assertResponseOk();
+        $record = $this->json()['data'];
+        self::assertSame(9, $record['salary_currency_id']);
+        self::assertNull($record['allowance_currency_id9']);
+        self::assertSame('50.05500', $record['basic_salary']);
+        self::assertSame(11, (int)$this->row('contracts', $id)['salary_currency_id']);
+        $this->get('/contracts/details/' . $id);
+        $this->assertResponseOk();
+        $this->assertResponseContains('id="contractAppendicesTab"');
+        $this->assertResponseNotContains('id="addAppendixContract"');
+    }
+
+    private function installCurrencyFixture(): void
+    {
+        $this->db->execute('CREATE TABLE currencies (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT COLLATE NOCASE, currency_name TEXT, is_default BOOLEAN DEFAULT NULL,
+            description TEXT, created_by TEXT, modified_by TEXT, created DATETIME, modified DATETIME, is_deleted BOOLEAN DEFAULT NULL
+        )');
+    }
+
+    private function contract(): array
+    {
+        return [
+            'code' => 'CT-MẪU', 'contract_no' => 'SO-001', 'employee_id' => 1, 'contract_type_id' => 10,
+            'date_start' => '2026-04-01 13:14:15', 'work_history_id' => 50,
+            'salary_rank_id' => 20, 'salary_rank_detail_id' => 30, 'employee_signed_id' => 2, 'status' => '0',
+        ];
+    }
+
+    private function row(string $table, int $id): array
+    {
+        return $this->db->selectQuery()->from($table)->select('*')->where(['id' => $id])->execute()->fetch('assoc');
+    }
+
+    private function grant(string $module, string ...$operations): void
+    {
+        foreach ($operations as $operation) {
+            $code = $module . '.' . $operation;
+            $this->db->insert('permissions', ['code' => $code]);
+            $permission = $this->db->selectQuery()->from('permissions')->select('id')->where(['code' => $code])
+                ->execute()->fetch('assoc');
+            $this->db->insert('user_permissions', ['user_id' => 19, 'permission_id' => $permission['id'], 'is_allowed' => 1]);
+        }
+    }
+
+    private function json(): array
+    {
+        return json_decode((string)$this->_response->getBody(), true, flags: JSON_THROW_ON_ERROR);
+    }
+}
+
+final class ContractManagementTestApplication extends Application
+{
+    public function __construct(string $configDir, private readonly TableLocator $tables)
+    {
+        parent::__construct($configDir);
+    }
+
+    public function bootstrap(): void
+    {
+        $this->addPlugin('Authentication');
+        $this->addPlugin('Authorization');
+        FactoryLocator::add('Table', $this->tables);
+    }
+}

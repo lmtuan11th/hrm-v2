@@ -1,0 +1,20 @@
+.contract-profile .contract-tabs .nav-link {
+    white-space: normal;
+    text-align: left;
+}
+
+.contract-profile .crud-field {
+    min-width: 0;
+}
+
+.contract-profile .contract-money-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(104px, .58fr);
+    gap: .5rem;
+    align-items: start;
+}
+
+.contract-profile [data-currency-warning],
+.contract-profile [data-field-error] {
+    overflow-wrap: anywhere;
+}

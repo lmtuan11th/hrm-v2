@@ -19,8 +19,9 @@ Cập nhật ngày 03/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a76
 | 6.10 — Employee Management Refinement & Business Review | READY_FOR_MANUAL_ACCEPTANCE | Danh sách, hồ sơ và cây đã qua fixture Chrome. PHPUnit 169 test, 1.611 assertion. Workflow WorkHistories `NEEDS_BUSINESS_CONFIRMATION`. [Báo cáo](phase-06-10-employee-refinement-review.md) |
 | 7 — Employee Documents & Professional Records | READY_FOR_MANUAL_ACCEPTANCE | Bốn trang nghiệp vụ, lookup chung và danh mục cần thiết. PHPUnit 175 test và 1.714 assertion. Chrome fixture PASS. Runtime, catalog quyền và file chờ xác minh. [Báo cáo](phase-07-employee-documents-review.md) |
 | 7.7 — Rewards & Disciplines | READY_FOR_MANUAL_ACCEPTANCE | Hai màn hình có modal, lookup, ngày và tệp quyết định. PHPUnit 180 test, 1.831 assertion và Chrome fixture PASS. Runtime, quyền và storage V1 chờ kiểm. [Báo cáo](phase-07-07-rewards-disciplines-review.md) |
-| 8 — Contract Management | NOT_STARTED | Lịch sử công tác, hợp đồng/phụ lục, lương và tiền tệ. [Dependencies](module-dependencies.md#dependencies-phase-7-và-8) |
-| 9 — Employee Records còn lại | NOT_STARTED | Review và hoàn thiện các nghiệp vụ hồ sơ còn thiếu. Rewards và Disciplines đã chuyển sang Phase 7.7. |
+| 8 — Contract Management | READY_FOR_MANUAL_ACCEPTANCE | Contracts và AppendixContracts, ngạch/bậc và lịch sử công tác qua lookup. PHPUnit 184 test, 1.938 assertion, Chrome fixture PASS. Tiền tệ chờ xác minh nguồn, runtime/MySQL chờ nghiệm thu. [Báo cáo](phase-08-contract-management-review.md) |
+| 8.9 — Contract Refinement & Currency Integration | READY_FOR_MANUAL_ACCEPTANCE | CRUD tiền tệ, dropdown theo từng khoản và form hợp đồng ba tab. PHPUnit 187 test, 2.009 assertion và tám ca Chrome PASS. Runtime MySQL, mapping GUID/ID và chính sách mặc định còn mở. [Báo cáo](phase-08-09-contract-refinement-review.md) |
+| 9 — Employee Records còn lại | NOT_STARTED | Review và hoàn thiện các nghiệp vụ hồ sơ còn thiếu. Rewards và Disciplines đã chuyển sang Phase 7.7. [Readiness 9/10](phase-09-readiness-review.md) |
 | 10 — Attendance | NOT_STARTED | Cấu hình chấm công, fixtures Workday → Attendance và nguồn đồng bộ. |
 | 13 — Duty | NOT_STARTED | Cấu hình trực, scope và dependencies tính công/nghỉ bù. |
 
@@ -60,7 +61,26 @@ Cập nhật ngày 03/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a76
 - Checkpoint 1 đã đối chiếu Controller, Table/Entity, form, lookup, attachment service và DDL V1. Cả hai dùng `is_deleted = 0`, audit chuỗi, unique mã xuyên bản ghi đã xóa, số quyết định trùng được và giá trị `DECIMAL(18,2)`. Loại vi phạm và loại kỷ luật là hai danh mục độc lập. Tiếp tục chuyển hai module từ Phase 9 sang Phase 7.7.
 - Checkpoint 2 đã triển khai Rewards, modal và API trên bảng `rewards`. Ca SQLite qua bắt buộc và kiểm liên kết, `DECIMAL(18,2)` dạng chuỗi, ngày nullable, audit, mã trùng với hàng đã xóa và rollback tệp thay thế. Chrome chờ checkpoint 4.
 - Checkpoint 3 đã triển khai Disciplines, lookup nhân viên/người ký và hai danh mục độc lập. Ca SQLite qua bind lịch sử, giá trị `0.00`, kiểm khoảng ngày, quyền, tải và gỡ tệp. Chrome chờ checkpoint 4.
-- Checkpoint 4 `READY_FOR_MANUAL_ACCEPTANCE`. PHPUnit ngoại tuyến PASS 180 test, 1.831 assertion. Chrome PASS cho Rewards, Disciplines và hồi quy bốn màn hình Phase 7 cùng cây dùng chung. Quyền live, tệp thật, MySQL/MariaDB và Payroll chờ phase hoặc môi trường phù hợp. Phase 8 còn `NOT_STARTED`. [Báo cáo và hướng dẫn](phase-07-07-rewards-disciplines-review.md)
+- Checkpoint 4 `READY_FOR_MANUAL_ACCEPTANCE`. PHPUnit ngoại tuyến PASS 180 test, 1.831 assertion. Chrome PASS cho Rewards, Disciplines và hồi quy bốn màn hình Phase 7 cùng cây dùng chung. Quyền live, tệp thật, MySQL/MariaDB và Payroll chờ phase hoặc môi trường phù hợp. [Báo cáo và hướng dẫn](phase-07-07-rewards-disciplines-review.md)
+
+### Phase 8 — Contract Management
+
+- Checkpoint 1 đã đối chiếu hợp đồng/phụ lục, quyền, form, DDL và các lookup theo cha. V1 có CRUD Contracts và AppendixContracts. SalaryRanks và SalaryRankDetails chỉ có Table/Entity và lookup. Tiền hợp đồng giữ VARCHAR, hệ số cá nhân DECIMAL(12,4). Snapshot thiếu bảng Currencies. Phạm vi tập trung vào hai màn hình nghiệp vụ và nguồn lương/công tác chỉ đọc. [Field mapping](contract-field-mapping.md)
+- Checkpoint 2 đã thêm Table/Entity chỉ đọc cho ngạch và bậc, tái sử dụng OptionService và giữ lookup bậc theo ngạch. Nguồn WorkHistories dùng projection theo Employee, phục vụ gắn bản ghi hiện có. Các tình huống lookup đã được đưa vào bộ tích hợp.
+- Checkpoint 3 có Controller, Table, Entity, Policy và rule dùng chung. API whitelist field, xử lý PUT một phần, audit, soft delete, trùng số và liên kết lịch sử.
+- Checkpoint 4 có danh sách riêng, grid có cột thao tác ghim, phân trang phía server và bộ lọc V1. Bộ lọc tổ chức/cấp dưới là `NOT_APPLICABLE` cho danh sách hợp đồng dựa trên source.
+- Checkpoint 5 có form toàn trang Add/Edit/View, ngày rỗng, tiền dạng chuỗi, bậc theo ngạch và báo lỗi tại trường. Tiền tệ hiển thị ID lịch sử.
+- Checkpoint 6 có phụ lục theo hợp đồng, popup, Policy riêng, giao dịch, khóa cha và kiểm ràng buộc khi xóa hoặc đổi nhân viên.
+- Checkpoint 7 ghi nhận quy tắc số, ngày và trạng thái, lịch sử công tác chỉ đọc và đầu vào Payroll. [Nghiệp vụ](../business/contract-management.md) · [Nguồn Payroll](../business/payroll-source-data.md)
+- Checkpoint 8 `READY_FOR_MANUAL_ACCEPTANCE`. Toàn bộ PHPUnit ngoại tuyến PASS với 184 test và 1.938 assertion. Chrome PASS cho sáu ca Phase 8 và fixture cây dùng chung. Runtime, quyền thật và khóa ghi MySQL/MariaDB còn `NOT_TESTED`. Đã bàn giao điều kiện Phase 9/10. [Báo cáo và checklist](phase-08-contract-management-review.md) · [Readiness 9/10](phase-09-readiness-review.md)
+
+### Phase 8.9 — Contract Management Refinement & Currency Integration
+
+- Checkpoint 1. Đã đối chiếu C03_Currency và 27 tham chiếu tiền tệ kiểu INT UNSIGNED trong snapshot. C03 dùng GUID và chỉ chứa DDL. Đích hiệu lực dùng driver MySQL và database hrm với host ngoài loopback, nên chưa kết nối. DDL MySQL, preflight chỉ đọc, seed cấp ID trên ngưỡng lịch sử và patch quyền đã chuẩn bị. [C03](../../data/reference/C03_Currency.sql) · [DDL](../../data/currencies.sql) · [Preflight](../../data/currencies_preflight.sql)
+- Checkpoint 2. Đã có module CRUD tiền tệ, ghi audit, chặn xóa hoặc đổi mã khi còn tham chiếu và cấu hình quyền. Quy tắc một tiền tệ mặc định đã được chuẩn bị với cờ cấu hình mặc định tắt để chờ xác nhận. Lookup nhận quyền từ consumer.
+- Checkpoint 3. Hợp đồng/phụ lục hỗ trợ chọn độc lập 11 ID tiền tệ mỗi form, chỉ cập nhật trường gửi, giữ ID lịch sử, có cảnh báo khi thiếu đối chiếu hoặc thiếu bảng. Tham chiếu mới được kiểm tra trong giao dịch.
+- Checkpoint 4. Bổ sung padding, chuẩn ba tab theo mode và chia lương/phụ cấp thành ba nhóm. Phụ lục tải khi mở tab, chỉ đọc trên trang xem. Dữ liệu chưa lưu được giữ khi đổi tab.
+- Checkpoint 5. Toàn bộ PHPUnit ngoại tuyến PASS 187 test và 2.009 assertion. Tám ca Chrome với API mô phỏng và Common Tree Dropdown PASS. DDL, seed và patch đã chuẩn bị. Dừng ở `READY_FOR_MANUAL_ACCEPTANCE`, còn quyền thật, ghi/khóa MySQL, xác minh ID lịch sử và quy tắc một tiền tệ mặc định. [Báo cáo và checklist](phase-08-09-contract-refinement-review.md)
 
 ### Phase 5 — Organization Management
 

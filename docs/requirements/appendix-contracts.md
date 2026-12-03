@@ -1,6 +1,14 @@
 # AppendixContracts — Phụ lục hợp đồng
 
-## Phạm vi
+## Triển khai HRM V2 Phase 8
+
+**READY_FOR_MANUAL_ACCEPTANCE**. Grid trong hợp đồng đã lưu và một popup cho xem/thêm/sửa. API theo `/contracts/{contractId}/appendices`, sử dụng quyền `appendix_contracts.*` riêng và kiểm thuộc cha cho mọi ID phụ lục. Hợp đồng cha phải có cờ 0. Tạo lấy Employee ID của cha và mặc định lịch sử gốc nếu có. Loại phụ lục và ngày hiệu lực bắt buộc, ngày kết thúc tùy chọn.
+
+Phụ lục lưu độc lập trong transaction, giữ điều khoản hợp đồng gốc và các bản ghi con khác. V1 có mã phụ lục `code`; cả snapshot và form đều dùng mã này. Dữ liệu tiền, hệ số và tiền tệ áp dụng cùng mapping với hợp đồng.
+
+[API và nghiệm thu](../migration/phase-08-contract-management-review.md) · [Field mapping](../migration/contract-field-mapping.md) · [Hiệu lực](../business/contract-effective-dates.md)
+
+## Phạm vi V1
 
 **VERIFIED_FROM_SOURCE**. Chi tiết trong form Contracts. Giữ contract_id/employee theo cha, lịch sử mặc định từ hợp đồng khi tạo nếu có. Kiểm ngày hiệu lực và bậc đúng ngạch. Có association WorkHistories, cần xác nhận ràng buộc lịch sử thuộc cùng nhân viên khi cho phép ghi đè. Cha được kiểm lại trong transaction; cần thử tạo Detail đồng thời xóa Master.
 
@@ -47,7 +55,7 @@ Mã quyền trong Policy hoặc Controller `appendix_contracts.view`, `appendix_
 
 ## Dữ liệu, validation và associations
 
-- **Bảng** [appendix_contracts](../migration/database-schema-evidence.md#appendix_contracts). NEEDS_DATABASE_SCHEMA cho kiểu vật lý, default, nullable, indexes và FK.
+- **Bảng** [appendix_contracts](../../data/reference/hrm.sql#L48). Snapshot và mapping Phase 8 xác định kiểu vật lý, default, nullable, indexes và quan hệ logic. [Mapping](../migration/contract-field-mapping.md)
 - **Audit và cờ lưu trữ** `created_by`, `modified_by`, `created`, `modified`, `is_deleted`. Áp dụng điều kiện đọc/ghi tại action hoặc service nguồn.
 - **Associations ORM** belongsTo `Contracts` className `Contracts`, foreignKey `contract_id`, joinType `LEFT` L20<br>belongsTo `Employees` className `Employees`, foreignKey `employee_id`, joinType `LEFT` L25<br>belongsTo `AppContractTypes` className `AppContractTypes`, foreignKey `appendix_contract_type_id`, joinType `LEFT` L30<br>belongsTo `WorkHistories` className `WorkHistories`, foreignKey `work_history_id`, joinType `LEFT` L35<br>belongsTo `Signers` className `Employees`, foreignKey `employee_signed_id`, joinType `LEFT` L40<br>belongsTo `SalaryRanks` className `SalaryRanks`, foreignKey `salary_rank_id`, joinType `LEFT` L45<br>belongsTo `SalaryRankDetails` className `SalaryRankDetails`, foreignKey `salary_rank_detail_id`, joinType `LEFT` L50.
 
@@ -78,8 +86,12 @@ Service liên quan [src/Service/ContractInputService.php](../../../hrm/src/Servi
 1. Kiểm create lấy employee từ hợp đồng; sửa qua payload cha/employee khác không làm đổi parent. Kiểm nguồn cha đã xóa và trạng thái khi hai request cạnh tranh.
 2. Kiểm không có quyền phụ lục dù có quyền Contracts và không được xem Detail của hợp đồng ngoài scope.
 
-Ca nghiệp vụ, DB và trình duyệt **NOT_TESTED** trong đợt phân tích này. Nghiệm thu theo action, dữ liệu và quyền trong tài liệu này, cùng checklist Starter. Có [tests/TestCase/Model/Table/AppendixContractsTableTest.php](../../../hrm/tests/TestCase/Model/Table/AppendixContractsTableTest.php) để rà độ phủ, kiểm nội dung trước khi dùng làm bằng chứng. [Checklist](../development/starter-acceptance.md)
+Kết quả ngoại tuyến và các ca runtime còn mở được ghi trong báo cáo Phase 8. [Báo cáo](../migration/phase-08-contract-management-review.md) · [Checklist](../development/starter-acceptance.md)
 
 ## File tham chiếu
 
 [src/Controller/AppendixContractsController.php](../../../hrm/src/Controller/AppendixContractsController.php) · [src/Policy/AppendixContractsTablePolicy.php](../../../hrm/src/Policy/AppendixContractsTablePolicy.php) · [webroot/js/modules/contracts.js](../../../hrm/webroot/js/modules/contracts.js) · [templates/element/Contracts/appendix_form.php](../../../hrm/templates/element/Contracts/appendix_form.php) · [src/Model/Table/AppendixContractsTable.php](../../../hrm/src/Model/Table/AppendixContractsTable.php) · [src/Model/Entity/AppendixContract.php](../../../hrm/src/Model/Entity/AppendixContract.php) · [tests/Fixture/AppendixContractsFixture.php](../../../hrm/tests/Fixture/AppendixContractsFixture.php)
+
+## Tinh chỉnh Phase 8.9
+
+Tab phụ lục mở bảng trong ngữ cảnh hợp đồng đã lưu. View chỉ có thao tác xem. Popup Add/Edit có mười một cặp số tiền và tiền tệ, dùng chung Options API theo quyền phụ lục. Mỗi ID lưu theo cột riêng. Khi sửa và giữ nguyên ID cũ, dữ liệu tiền tệ lịch sử được giữ dù chưa đối chiếu. Các điều khoản hợp đồng gốc và phụ lục khác giữ dữ liệu riêng. [Báo cáo Phase 8.9](../migration/phase-08-09-contract-refinement-review.md)

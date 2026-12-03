@@ -204,6 +204,8 @@ class EmployeesController extends AppController
             'employee-document-requests' => 'EmployeeDocumentRequests',
             'rewards' => 'Rewards',
             'disciplines' => 'Disciplines',
+            'contracts' => 'Contracts',
+            'appendix-contracts' => 'AppendixContracts',
             default => throw new ApiProblemException('Mục đích tra cứu nhân viên không hợp lệ.', 400),
         };
         $this->Authorization->authorize($this->fetchTable($consumer), 'view');

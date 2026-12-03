@@ -71,6 +71,20 @@ return function (RouteBuilder $routes): void {
         $builder->connect('/employees/edit/{id}', ['controller' => 'Employees', 'action' => 'saveExisting'])
             ->setPass(['id'])
             ->setMethods(['PUT']);
+        $builder->connect('/contracts/add', ['controller' => 'Contracts', 'action' => 'saveNew'])
+            ->setMethods(['POST']);
+        $builder->connect('/contracts/edit/{id}', ['controller' => 'Contracts', 'action' => 'saveExisting'])
+            ->setPass(['id'])
+            ->setMethods(['PUT']);
+        $builder->connect('/contracts/{contractId}/appendices', ['controller' => 'AppendixContracts', 'action' => 'getList'], [
+            '_name' => 'contract-appendices',
+        ])->setPass(['contractId'])->setPatterns(['contractId' => '[0-9]+'])->setMethods(['GET']);
+        $builder->connect('/contracts/{contractId}/appendices', ['controller' => 'AppendixContracts', 'action' => 'add'])
+            ->setPass(['contractId'])->setPatterns(['contractId' => '[0-9]+'])->setMethods(['POST']);
+        foreach (['GET' => 'view', 'PUT' => 'edit', 'DELETE' => 'delete'] as $method => $action) {
+            $builder->connect('/contracts/{contractId}/appendices/{id}', ['controller' => 'AppendixContracts', 'action' => $action])
+                ->setPass(['contractId', 'id'])->setPatterns(['contractId' => '[0-9]+', 'id' => '[0-9]+'])->setMethods([$method]);
+        }
 
         /*
          * Connect catchall routes for all controllers.

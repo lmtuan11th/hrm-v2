@@ -7,7 +7,7 @@ URL đích là đề xuất theo Router/DashedRoute bên dưới base path. Ethn
 | [Attendances](../requirements/attendances.md) | `Attendances::index` | `/attendances` | G | Modal | Trang xử lý công riêng và server paging. Modal chỉnh header, chi tiết theo bản ghi. |
 | [AttGrades](../requirements/att-grades.md) | `AttGrades::index` | `/att-grades` | C | Modal | Trang riêng, form Modal theo quy chuẩn Starter. |
 | [AttGradeTypes](../requirements/att-grade-types.md) | `AttGradeTypes::index` | `/att-grade-types` | C | Full-page | Trang riêng, form Full-page theo quy chuẩn Starter. |
-| [Contracts](../requirements/contracts.md) | `Contracts::index` | `/contracts` | E | Full-page | Trang riêng, form Full-page theo quy chuẩn Starter. |
+| [Contracts](../requirements/contracts.md) | `Contracts::index` | `/contracts` | E | Full-page | Danh sách riêng. Add, Edit, Details dùng chung form toàn trang. Phụ lục dùng Grid/Modal theo hợp đồng và quyền riêng. |
 | [Dashboard](../requirements/dashboard.md) | `Dashboard::index` | Dashboard Starter | H | — | Giữ Dashboard Starter. Nội dung báo cáo cần xác nhận. |
 | [Disciplines](../requirements/disciplines.md) | `Disciplines::index` | `/disciplines` | C | Modal | Trang riêng, quyết định kỷ luật và kho tệp bảo vệ. |
 | [DisciplineTypes](../requirements/discipline-types.md) | `DisciplineTypes::index` | `/discipline-types` | A | Modal | V2 đã triển khai ở Batch 2. |

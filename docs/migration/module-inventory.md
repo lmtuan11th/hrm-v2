@@ -98,7 +98,7 @@ Có 82 mục theo phạm vi phân tích gồm 77 module dữ liệu có Table, D
 | Module | Loại | Bằng chứng V1 | Trạng thái | Đích |
 | --- | --- | --- | --- | --- |
 | [AppContractTypes](../requirements/app-contract-types.md) | A | [src/Model/Table/AppContractTypesTable.php](../../../hrm/src/Model/Table/AppContractTypesTable.php) | READY_FOR_MANUAL_ACCEPTANCE (V2) | Trang riêng, Modal |
-| [AppendixContracts](../requirements/appendix-contracts.md) | E | [src/Controller/AppendixContractsController.php](../../../hrm/src/Controller/AppendixContractsController.php) | VERIFIED_FROM_SOURCE | Modal |
+| [AppendixContracts](../requirements/appendix-contracts.md) | E | [src/Controller/AppendixContractsController.php](../../../hrm/src/Controller/AppendixContractsController.php) | READY_FOR_MANUAL_ACCEPTANCE (V2) | Grid/Modal trong hợp đồng |
 | [AttendanceItems](../requirements/attendance-items.md) | I | [src/Model/Table/AttendanceItemsTable.php](../../../hrm/src/Model/Table/AttendanceItemsTable.php) | VERIFIED_FROM_SOURCE | Grid đọc theo header, thao tác ghi nằm trong engine. |
 | [AttendanceLogs](../requirements/attendance-logs.md) | I | [src/Model/Table/AttendanceLogsTable.php](../../../hrm/src/Model/Table/AttendanceLogsTable.php) | NEEDS_BUSINESS_CONFIRMATION | Nguồn đọc cho Workday Analysis, chờ xác minh tích hợp thiết bị. |
 | [Attendances](../requirements/attendances.md) | G | [src/Controller/AttendancesController.php](../../../hrm/src/Controller/AttendancesController.php) | VERIFIED_FROM_SOURCE | Modal |
@@ -110,11 +110,11 @@ Có 82 mục theo phạm vi phân tích gồm 77 module dữ liệu có Table, D
 | [BusinessTrips](../requirements/business-trips.md) | C | [src/Model/Table/BusinessTripsTable.php](../../../hrm/src/Model/Table/BusinessTripsTable.php) | NEEDS_BUSINESS_CONFIRMATION | Tích hợp theo consumer. Màn hình hoặc writer riêng cần nghiệp vụ đã duyệt. |
 | [Candidates](../requirements/candidates.md) | C | [src/Model/Table/CandidatesTable.php](../../../hrm/src/Model/Table/CandidatesTable.php) | NOT_IMPLEMENTED | Tích hợp theo consumer. Màn hình hoặc writer riêng cần nghiệp vụ đã duyệt. |
 | [Companies](../requirements/companies.md) | I | [src/Service/OptionService.php](../../../hrm/src/Service/OptionService.php) | VERIFIED_FROM_SNAPSHOT | Bảng `companies` và consumer OrgStructures đã xác nhận. Phase 5 chốt scope và giao diện. |
-| [Contracts](../requirements/contracts.md) | E | [src/Controller/ContractsController.php](../../../hrm/src/Controller/ContractsController.php) | PARTIALLY_IMPLEMENTED | Full-page |
+| [Contracts](../requirements/contracts.md) | E | [src/Controller/ContractsController.php](../../../hrm/src/Controller/ContractsController.php) | READY_FOR_MANUAL_ACCEPTANCE (V2) | Full-page |
 | [ContractTypes](../requirements/contract-types.md) | A | [src/Model/Table/ContractTypesTable.php](../../../hrm/src/Model/Table/ContractTypesTable.php) | READY_FOR_MANUAL_ACCEPTANCE (V2) | Trang riêng, Modal |
 | [CostCenters](../requirements/cost-centers.md) | I | [src/Model/Table/CostCentersTable.php](../../../hrm/src/Model/Table/CostCentersTable.php) | NEEDS_BUSINESS_CONFIRMATION | Tích hợp theo consumer. Màn hình hoặc writer riêng cần nghiệp vụ đã duyệt. |
 | [Countries](../requirements/countries.md) | I | [src/Model/Table/CountriesTable.php](../../../hrm/src/Model/Table/CountriesTable.php) | NEEDS_BUSINESS_CONFIRMATION | Tích hợp theo consumer. Màn hình hoặc writer riêng cần nghiệp vụ đã duyệt. |
-| [Currencies](../requirements/currencies.md) | I | [src/Service/OptionService.php](../../../hrm/src/Service/OptionService.php) | NEEDS_DATABASE_SCHEMA | Giữ phạm vi alias đến khi có schema và consumer. |
+| [Currencies](../requirements/currencies.md) | A | [Controller V2](../../src/Controller/CurrenciesController.php) | READY_FOR_MANUAL_ACCEPTANCE (V2) | Danh mục độc lập và Modal. DDL đã đối chiếu C03. Quyền runtime và ánh xạ ID lịch sử cần nghiệm thu. |
 | [Dashboard](../requirements/dashboard.md) | H | [src/Controller/DashboardController.php](../../../hrm/src/Controller/DashboardController.php) | PARTIALLY_IMPLEMENTED | Giữ Dashboard Starter. Nội dung báo cáo cần xác nhận. |
 | [Departments](../requirements/departments.md) | I | [src/Service/OptionService.php](../../../hrm/src/Service/OptionService.php) | NEEDS_DATABASE_SCHEMA | Giữ phạm vi alias đến khi có schema và consumer. |
 | [Disciplines](../requirements/disciplines.md) | C | [src/Controller/DisciplinesController.php](../../../hrm/src/Controller/DisciplinesController.php) | VERIFIED_FROM_SOURCE | Full-page |
@@ -169,8 +169,8 @@ Có 82 mục theo phạm vi phân tích gồm 77 module dữ liệu có Table, D
 | [RolePermissions](../requirements/role-permissions.md) | I | [src/Model/Table/RolePermissionsTable.php](../../../hrm/src/Model/Table/RolePermissionsTable.php) | NEEDS_BUSINESS_CONFIRMATION | Tích hợp theo consumer. Màn hình hoặc writer riêng cần nghiệp vụ đã duyệt. |
 | [Roles](../requirements/roles.md) | C | [src/Controller/RolesController.php](../../../hrm/src/Controller/RolesController.php) | VERIFIED_FROM_SOURCE | Modal |
 | [Rosters](../requirements/rosters.md) | C | [src/Controller/RostersController.php](../../../hrm/src/Controller/RostersController.php) | VERIFIED_FROM_SOURCE | Full-page |
-| [SalaryRankDetails](../requirements/salary-rank-details.md) | E | [src/Model/Table/SalaryRankDetailsTable.php](../../../hrm/src/Model/Table/SalaryRankDetailsTable.php) | NEEDS_BUSINESS_CONFIRMATION | Tích hợp theo consumer. Màn hình hoặc writer riêng cần nghiệp vụ đã duyệt. |
-| [SalaryRanks](../requirements/salary-ranks.md) | E | [src/Model/Table/SalaryRanksTable.php](../../../hrm/src/Model/Table/SalaryRanksTable.php) | NEEDS_BUSINESS_CONFIRMATION | Tích hợp theo consumer. Màn hình hoặc writer riêng cần nghiệp vụ đã duyệt. |
+| [SalaryRankDetails](../requirements/salary-rank-details.md) | E | [src/Model/Table/SalaryRankDetailsTable.php](../../../hrm/src/Model/Table/SalaryRankDetailsTable.php) | READY_FOR_MANUAL_ACCEPTANCE (V2) | Lookup theo consumer, writer độc lập cần nghiệp vụ đã duyệt. |
+| [SalaryRanks](../requirements/salary-ranks.md) | E | [src/Model/Table/SalaryRanksTable.php](../../../hrm/src/Model/Table/SalaryRanksTable.php) | READY_FOR_MANUAL_ACCEPTANCE (V2) | Lookup theo consumer, writer độc lập cần nghiệp vụ đã duyệt. |
 | [ShiftOvertimes](../requirements/shift-overtimes.md) | I | [src/Model/Table/ShiftOvertimesTable.php](../../../hrm/src/Model/Table/ShiftOvertimesTable.php) | NEEDS_BUSINESS_CONFIRMATION | Tích hợp theo consumer. Màn hình hoặc writer riêng cần nghiệp vụ đã duyệt. |
 | [Shifts](../requirements/shifts.md) | C | [src/Controller/ShiftsController.php](../../../hrm/src/Controller/ShiftsController.php) | VERIFIED_FROM_SOURCE | Modal |
 | [UserPermissions](../requirements/user-permissions.md) | I | [src/Model/Table/UserPermissionsTable.php](../../../hrm/src/Model/Table/UserPermissionsTable.php) | VERIFIED_FROM_SOURCE | Tích hợp override theo user ở Permissions. |
@@ -221,3 +221,7 @@ EmployeeQualifications, EmployeeCertificates, EmployeeBankAccounts và EmployeeD
 ## Cập nhật Phase 7.7
 
 Rewards và Disciplines đã có màn hình độc lập, modal hồ sơ và quản lý tệp quyết định theo V1. Cả hai chuyển từ Phase 9 sang Phase 7.7. Phase 9 giữ phần review Employee Records còn thiếu. [Báo cáo Phase 7.7](phase-07-07-rewards-disciplines-review.md)
+
+### Phase 8 — Hợp đồng
+
+Contracts có danh sách riêng, trang thêm/sửa/xem. AppendixContracts có Grid trong hợp đồng và Modal theo quyền riêng. SalaryRanks và SalaryRankDetails ở chế độ lookup. [Báo cáo Phase 8](phase-08-contract-management-review.md)

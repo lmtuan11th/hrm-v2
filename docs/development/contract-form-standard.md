@@ -1,0 +1,9 @@
+# Giao diện hợp đồng
+
+- Hợp đồng giữ danh sách riêng, cột Thao tác đầu jqxGrid, bộ lọc ngang và phân trang qua GridCommon. [Quy chuẩn UI](hrm-ui-standard.md)
+- Add/Edit/Details dùng chung card, vùng action và ba tab. Action header dùng padding 16 px, mở rộng ngang theo breakpoint. Tấm nội dung dùng `p-3 p-md-4`, cho khoảng đệm 16–24 px bao quanh các hàng Bootstrap. Màn hình hẹp cho phép nhãn tab xuống dòng. Form giữ dữ liệu đang nhập qua các lần chuyển tab.
+- Tab Lương và phụ cấp gồm Ngạch và bậc lương, Thông tin tiền lương, Các khoản phụ cấp. Mỗi khoản tiền đặt amount và dropdown trên cùng hàng. Phụ cấp trải theo lưới responsive, tối đa bốn cụm trên desktop rộng. Input và dropdown dùng chiều cao Common đồng nhất.
+- Tab Phụ lục hiện hướng dẫn lưu trong Add. Edit tải grid khi mở tab và dùng Bootstrap Modal theo quyền. Details chỉ hiển thị thao tác xem. Popup là form độc lập cạnh form hợp đồng để giữ đúng cấu trúc HTML.
+- Ngày dùng JqxCommon, hiển thị `dd/MM/yyyy`, cho phép xóa ngày tùy chọn. Tên lịch sử dùng từ record đã được authorize. Edit gửi trường đã đổi bằng PUT. Lỗi ở tab lương/phụ cấp được hiện cạnh đúng cặp control và mở tab tương ứng.
+- Lương và phụ cấp dùng chuỗi. Định dạng số nhóm nghìn trong giao diện rồi bỏ dấu nhóm khi gửi giá trị đã sửa. Tiền tệ dùng dropdown JqxCommon, lưu ID từng khoản. Mã hoặc tên hiển thị khi có mapping. Trường lịch sử chưa khớp có cảnh báo riêng. Khi chưa có bảng currencies, phần tra cứu khóa và form vẫn giữ dữ liệu hiện hành. [Ánh xạ](../migration/contract-field-mapping.md) · [Đặc tả tiền tệ](../requirements/currencies.md)
+- Dùng Common page header, toolbar, search panel, grid container, modal form, EmployeeLookup, JqxCommon, FormCommon, CrudUI, CrudCommon và GridCommon. CSS cục bộ chỉ định bố cục cặp tiền–tiền tệ và xử lý xuống dòng trong hợp đồng. [Quy chuẩn CRUD nghiệp vụ](hrm-business-crud-reference.md)

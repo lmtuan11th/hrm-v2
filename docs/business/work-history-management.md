@@ -15,7 +15,7 @@
 
 [EmployeesController](../../../hrm/src/Controller/EmployeesController.php#L429) · [EmployeeInputService](../../../hrm/src/Service/EmployeeInputService.php#L27) · [Tab V1](../../../hrm/templates/element/Employees/form.php#L428) · [ContractsController](../../../hrm/src/Controller/ContractsController.php#L396) · [AppendixContractsController](../../../hrm/src/Controller/AppendixContractsController.php#L157)
 
-`contracts.js::loadWorkHistories` gửi `type=work_histories&parent_id=<employee_id>`. `ContractsController::getOptions` chuyển giá trị vào `OptionService::getList`. V1 đăng ký nhãn `code` cho type này, nhưng thiếu nhánh ánh xạ `employee_id` trong `$parentField`, nên `getList` có thể từ chối request có parent. Kiểm tra lại khi triển khai Contracts. Bảo toàn chốt Employee ID tại server. [contracts.js](../../../hrm/webroot/js/modules/contracts.js#L166) · [ContractsController](../../../hrm/src/Controller/ContractsController.php#L234) · [OptionService](../../../hrm/src/Service/OptionService.php#L210)
+`contracts.js::loadWorkHistories` gửi `type=work_histories&parent_id=<employee_id>`. `ContractsController::getOptions` chuyển giá trị vào `OptionService::getList`. V1 đăng ký nhãn `code` cho type này, nhưng thiếu nhánh ánh xạ `employee_id` trong `$parentField`, nên `getList` có thể từ chối request có parent. Phase 8 V2 đã đăng ký lookup theo Employee ID, nối hợp đồng với bản ghi hiện có, và kiểm lịch sử thuộc đúng nhân viên khi tạo hoặc thay đổi tham chiếu. [contracts.js](../../../hrm/webroot/js/modules/contracts.js#L166) · [ContractsController](../../../hrm/src/Controller/ContractsController.php#L234) · [OptionService](../../../hrm/src/Service/OptionService.php#L210)
 
 ## Chọn dữ liệu theo thời điểm
 

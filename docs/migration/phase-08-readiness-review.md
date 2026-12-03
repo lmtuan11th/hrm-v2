@@ -1,6 +1,6 @@
 # Readiness Phase 8 — Contract Management
 
-Phase 8 chờ giao phạm vi sau nghiệm thu Phase 7 và Phase 7.7. Rewards và Disciplines đã được đưa lên trước Contracts. Employee ID và mẫu lookup có thể tham chiếu khi đặc tả hợp đồng, kèm rà lại quyền consumer và projection trước khi đăng ký. [Báo cáo Phase 7.7](phase-07-07-rewards-disciplines-review.md)
+Tài liệu ghi các điều kiện trước khi triển khai Phase 8. Kết quả triển khai và các mục chờ nghiệm thu được cập nhật trong báo cáo Phase 8. [Báo cáo Phase 8](phase-08-contract-management-review.md) · [Báo cáo Phase 7.7](phase-07-07-rewards-disciplines-review.md)
 
 | Hạng mục | Điều kiện khi bắt đầu |
 | --- | --- |

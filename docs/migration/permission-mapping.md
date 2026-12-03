@@ -131,3 +131,11 @@ Mỗi prefix có `.view`, `.create`, `.edit`, `.delete` theo Policy và 16 mã t
 ## Phase 7.7 — Rewards & Disciplines
 
 Snapshot và Controller V1 xác nhận `rewards.view/create/edit/delete` và `disciplines.view/create/edit/delete`. V2 dùng Policy riêng cho từng Table. `.view` bảo vệ menu, danh sách, form chi tiết, options, Employee Lookup theo module và download. `.create` bảo vệ thêm, `.edit` bảo vệ PUT/POST cập nhật, `.delete` bảo vệ xóa mềm. Nguồn V1 áp dụng quyền phân hệ. Catalog live chờ đối chiếu. [Patch bổ sung nếu thiếu mã](../../data/phase_07_07_permissions.sql)
+
+### Phase 8 — Hợp đồng và phụ lục
+
+`ContractsTablePolicy` dùng `contracts.view/create/edit/delete`. `AppendixContractsTablePolicy` dùng `appendix_contracts.view/create/edit/delete` cho collection và bản ghi thuộc hợp đồng trong URL. Menu hợp đồng dùng `contracts.view`. Employee Lookup và OptionService kiểm quyền consumer trước khi trả dữ liệu. DDL snapshot có đủ tám mã, quyền trong runtime chưa được đối chiếu. [Patch có điều kiện](../../data/phase_08_permissions.sql) · [Báo cáo Phase 8](phase-08-contract-management-review.md)
+
+### Phase 8.9 — Currencies
+
+`CurrenciesTablePolicy` kiểm `currencies.view/create/edit/delete` tại trang và API. Bốn mã chưa có trong snapshot `hrm.sql`. Quyền runtime chưa xác minh. Lookup theo hợp đồng/phụ lục giữ quyền consumer và projection tối thiểu. [Patch quyền](../../data/phase_08_09_permissions.sql) · [Báo cáo Phase 8.9](phase-08-09-contract-refinement-review.md)

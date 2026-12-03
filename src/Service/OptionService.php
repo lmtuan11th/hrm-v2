@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Model\Table\CurrenciesTable;
 use Cake\Database\Connection;
 use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\Table;
@@ -20,6 +21,7 @@ final class OptionService
         'document_requests' => ['paper_type_name', null],
         'salary_ranks' => ['salary_rank_name', null],
         'salary_rank_details' => ['salary_rank_detail_name', 'salary_rank_id'],
+        'work_histories' => ['code', 'employee_id'],
         'companies' => ['company_name', null],
         'locations' => ['location_name', null],
     ];
@@ -101,6 +103,35 @@ final class OptionService
             ->all()
             ->map(self::normalizeOption(...))
             ->toList();
+    }
+
+    /** Currency options are authorized by the contract or appendix consumer. */
+    public static function getCurrencyOptions(CurrenciesTable $table): array
+    {
+        $available = $table->isInstalled();
+        $rows = $available
+            ? $table->find('visible')->select(['id', 'code', 'currency_name', 'is_default'])
+                ->orderBy(['Currencies.code' => 'ASC', 'Currencies.id' => 'ASC'])->enableHydration(false)->toArray()
+            : [];
+        $defaults = array_values(array_filter($rows, static fn(array $row): bool => (bool)$row['is_default']));
+
+        return [
+            'available' => $available,
+            'items' => $rows,
+            'default_id' => $table->defaultManagementEnabled() && count($defaults) === 1 ? $defaults[0]['id'] : null,
+        ];
+    }
+
+    /** Resolve only IDs already present in an authorized record, including archived currency rows. */
+    public static function getStoredCurrencies(CurrenciesTable $table, array $record): array
+    {
+        $ids = array_values(array_filter(array_intersect_key($record, CurrenciesTable::CONTRACT_FIELDS)));
+        if ($ids === [] || !$table->isInstalled()) {
+            return [];
+        }
+
+        return $table->find()->select(['id', 'code', 'currency_name'])
+            ->where(['Currencies.id IN' => array_unique($ids)])->enableHydration(false)->toArray();
     }
 
     /** Only call after authorizing the consumer of the employee lookup. */

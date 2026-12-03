@@ -1,6 +1,14 @@
 # Contracts — Danh sách hợp đồng
 
-## Phạm vi
+## Triển khai HRM V2 Phase 8
+
+**READY_FOR_MANUAL_ACCEPTANCE**. Danh sách riêng và form thêm/sửa/chi tiết toàn trang dùng chung. Bộ lọc gồm mã/số hợp đồng, Employee Lookup, loại, trạng thái, ngày hiệu lực từ/đến. Chuỗi keyword chỉ lọc mã/số. Điều khoản công việc tham chiếu WorkHistories theo nhân viên. Các nội dung lương và phụ cấp giữ kiểu dữ liệu và độ chính xác của DDL.
+
+Các action JSON phân quyền qua Policy. PUT chỉ cập nhật trường gửi. Số hợp đồng nhập thủ công và duy nhất trong bản ghi cờ 0 khi tạo hoặc đổi số. Audit dùng actor chuỗi. Xóa mềm trả 409 nếu còn phụ lục. Ngày kết thúc tùy chọn, ngày hiệu lực đi theo giá trị đã nhập. Form giữ nhãn và ID lịch sử.
+
+[API và nghiệm thu](../migration/phase-08-contract-management-review.md) · [Field mapping](../migration/contract-field-mapping.md) · [Form chuẩn](../development/contract-form-standard.md)
+
+## Phạm vi V1
 
 **PARTIALLY_IMPLEMENTED**. Template V1 `add`, `edit`, `index`. Kiểm số hợp đồng theo bản ghi hiện hành, nhân viên, loại hợp đồng, mốc ngày, WorkHistory đúng nhân viên, bậc đúng ngạch. Chặn xóa khi còn phụ lục hiện hành (409). Details có action nhưng thiếu template hoặc render thay thế.
 
@@ -54,7 +62,7 @@ Mã quyền trong Policy hoặc Controller `contracts.view`, `contracts.create`,
 
 ## Dữ liệu, validation và associations
 
-- **Bảng** [contracts](../migration/database-schema-evidence.md#contracts). NEEDS_DATABASE_SCHEMA cho kiểu vật lý, default, nullable, indexes và FK.
+- **Bảng** [contracts](../../data/reference/hrm.sql#L743). Snapshot và mapping Phase 8 xác định kiểu vật lý, default, nullable, indexes và quan hệ logic. [Mapping](../migration/contract-field-mapping.md)
 - **Audit và cờ lưu trữ** `created_by`, `modified_by`, `created`, `modified`, `is_deleted`. Áp dụng điều kiện đọc/ghi tại action hoặc service nguồn.
 - **Associations ORM** belongsTo `Employees` className `Employees`, foreignKey `employee_id`, joinType `LEFT` L20<br>belongsTo `ContractTypes` className `ContractTypes`, foreignKey `contract_type_id`, joinType `LEFT` L25<br>belongsTo `WorkHistories` className `WorkHistories`, foreignKey `work_history_id`, joinType `LEFT` L30<br>belongsTo `Signers` className `Employees`, foreignKey `employee_signed_id`, joinType `LEFT` L35<br>belongsTo `SalaryRanks` className `SalaryRanks`, foreignKey `salary_rank_id`, joinType `LEFT` L40<br>belongsTo `SalaryRankDetails` className `SalaryRankDetails`, foreignKey `salary_rank_detail_id`, joinType `LEFT` L45<br>hasMany `AppendixContracts` foreignKey `contract_id` L50.
 
@@ -85,8 +93,14 @@ Service liên quan [src/Service/ContractInputService.php](../../../hrm/src/Servi
 1. Thử hạn rỗng, mốc bằng nhau, bậc sai ngạch, WorkHistory khác nhân viên, số hợp đồng trùng và chặn xóa khi còn phụ lục.
 2. Thử 2 yêu cầu tạo Detail và xóa Master đồng thời. Kiểm lookup theo cha và quyền đọc lương.
 
-Ca nghiệp vụ, DB và trình duyệt **NOT_TESTED** trong đợt phân tích này. Nghiệm thu theo action, dữ liệu và quyền trong tài liệu này, cùng checklist Starter. Có [tests/TestCase/Model/Table/ContractsTableTest.php](../../../hrm/tests/TestCase/Model/Table/ContractsTableTest.php) để rà độ phủ, kiểm nội dung trước khi dùng làm bằng chứng. [Checklist](../development/starter-acceptance.md)
+Kết quả ngoại tuyến và các ca runtime còn mở được ghi trong báo cáo Phase 8. [Báo cáo](../migration/phase-08-contract-management-review.md) · [Checklist](../development/starter-acceptance.md)
 
 ## File tham chiếu
 
 [src/Controller/ContractsController.php](../../../hrm/src/Controller/ContractsController.php) · [src/Policy/ContractsTablePolicy.php](../../../hrm/src/Policy/ContractsTablePolicy.php) · [templates/Contracts/add.php](../../../hrm/templates/Contracts/add.php) · [templates/Contracts/edit.php](../../../hrm/templates/Contracts/edit.php) · [templates/Contracts/index.php](../../../hrm/templates/Contracts/index.php) · [templates/element/Contracts/appendix_form.php](../../../hrm/templates/element/Contracts/appendix_form.php) · [templates/element/Contracts/common_field_examples.php](../../../hrm/templates/element/Contracts/common_field_examples.php) · [templates/element/Contracts/form.php](../../../hrm/templates/element/Contracts/form.php) · [templates/element/Contracts/search.php](../../../hrm/templates/element/Contracts/search.php) · [webroot/js/modules/contracts.js](../../../hrm/webroot/js/modules/contracts.js) · [src/Model/Table/ContractsTable.php](../../../hrm/src/Model/Table/ContractsTable.php) · [src/Model/Entity/Contract.php](../../../hrm/src/Model/Entity/Contract.php) · [tests/Fixture/ContractsFixture.php](../../../hrm/tests/Fixture/ContractsFixture.php)
+
+## Tinh chỉnh Phase 8.9
+
+Form thống nhất ba tab thông tin hợp đồng, lương và phụ cấp, phụ lục hợp đồng. Add hiển thị tab phụ lục với hướng dẫn lưu hợp đồng. Edit mở grid và popup theo quyền. Details xem phụ lục ở chế độ chỉ đọc.
+
+Mười một cặp tiền–tiền tệ hiển thị cùng hàng. API lưu ID `INT UNSIGNED` riêng, nullable. Edit giữ ID đã lưu và hiển thị nhãn từ record hoặc cảnh báo chưa đối chiếu. Khi bảng currencies chưa cài, phần chọn tiền tệ khóa và các trường còn lại vẫn dùng được. Dữ liệu tiền tiếp tục lưu dạng chuỗi theo Phase 8. [Báo cáo Phase 8.9](../migration/phase-08-09-contract-refinement-review.md)
