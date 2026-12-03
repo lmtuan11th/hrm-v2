@@ -127,3 +127,7 @@ Bốn mã `employees.view/.create/.edit/.delete` khớp Policy V1. `.view` bảo
 | EmployeeDocumentRequests | `employee_document_requests` |
 
 Mỗi prefix có `.view`, `.create`, `.edit`, `.delete` theo Policy và 16 mã trong snapshot. `.view` kiểm danh sách, chi tiết, menu và lookup theo context của từng module. Bank `.view` cho phép đọc chi tiết số tài khoản qua endpoint chi tiết theo V1. Grid dùng mask. `is_submit` đổi qua `.edit`. Catalog live chờ đối chiếu. Patch chỉ điền thiếu, giữ mã ID và grant hiện hữu. [SQL Phase 7](../../data/phase_07_permissions.sql)
+
+## Phase 7.7 — Rewards & Disciplines
+
+Snapshot và Controller V1 xác nhận `rewards.view/create/edit/delete` và `disciplines.view/create/edit/delete`. V2 dùng Policy riêng cho từng Table. `.view` bảo vệ menu, danh sách, form chi tiết, options, Employee Lookup theo module và download. `.create` bảo vệ thêm, `.edit` bảo vệ PUT/POST cập nhật, `.delete` bảo vệ xóa mềm. Nguồn V1 áp dụng quyền phân hệ. Catalog live chờ đối chiếu. [Patch bổ sung nếu thiếu mã](../../data/phase_07_07_permissions.sql)

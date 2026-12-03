@@ -447,6 +447,10 @@ return [
      *
      * To use database sessions, load the SQL file located at config/schema/sessions.sql
      */
+    'HRM' => [
+        'recordAttachmentRoot' => env('HRM_RECORD_ATTACHMENT_ROOT', dirname(ROOT) . '/hrm/storage/hrm-files'),
+    ],
+
     'Session' => [
         'defaults' => 'cake',
         'cookie' => $isDefaultInstance ? 'HRM_V2_SESSION' : 'session_' . $instance,

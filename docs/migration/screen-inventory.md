@@ -198,3 +198,10 @@ Không có màn hình bổ sung từ khảo sát V1. Địa chỉ, quốc tịch
 | Yêu cầu giấy tờ | `/employee-document-requests` | Grid, filter theo tình trạng nộp và modal thêm/sửa/xem |
 
 [Phân quyền từng màn hình](permission-mapping.md#phase-7--employee-documents--professional-records) · [Báo cáo](phase-07-employee-documents-review.md)
+
+## Cập nhật Phase 7.7
+
+| Mục trong Quản lý nhân sự | Route | Giao diện |
+| --- | --- | --- |
+| Khen thưởng | `/rewards` | Grid, mã/nhân viên/loại/khoảng ngày, modal thêm/sửa/xem, tệp quyết định. |
+| Kỷ luật | `/disciplines` | Grid, mã/nhân viên/loại/khoảng ngày, modal có loại vi phạm và người ký riêng, tệp quyết định. |

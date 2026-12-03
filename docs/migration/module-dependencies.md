@@ -120,3 +120,7 @@ Employees cung cấp ID hồ sơ, lookup từ danh mục có sẵn và soft dele
 | Payroll, Contracts | FUTURE_MODULE | Xác minh hiệu lực, lựa chọn tài khoản và reference khi các phase tương ứng được giao. |
 
 [Báo cáo Phase 7](phase-07-employee-documents-review.md) · [Readiness Phase 8](phase-08-readiness-review.md)
+
+## Cập nhật Phase 7.7
+
+Rewards dùng Employees và RewardTypes. Disciplines dùng Employees cho cả nhân viên và người ký, cùng DisciplineTypes và FaultTypes độc lập. Các options dùng quyền `.view` của module. Giữ ID/nhãn lịch sử từ chính bản ghi đã authorize, kiểm hiệu lực khi đổi liên kết. Tệp quyết định đi qua kho riêng tư và quyền download theo V1. Giá trị DECIMAL, ngày hiệu lực và nhân viên được ghi nhận cho đặc tả Payroll sau. [Nghiệp vụ và phụ thuộc](../business/employee-rewards-disciplines.md)

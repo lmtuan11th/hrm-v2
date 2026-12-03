@@ -1,10 +1,29 @@
 # Disciplines — Kỷ luật
 
-## Phạm vi
+## Triển khai Phase 7.7
+
+Trang `/disciplines` dùng jqxGrid với thao tác ghim đầu, sắp xếp và phân trang server. Bộ lọc gồm mã, nhân viên, loại kỷ luật và khoảng ngày quyết định. Thêm, sửa và xem dùng cùng modal. [Màn hình V2](../../templates/Disciplines/index.php)
+
+| URL tương đối dưới `/disciplines` | Phương thức | Quyền V2 |
+| --- | --- | --- |
+| `/`, `/get-list`, `/get-options`, `/view/{id}`, `/download/{id}` | GET | `disciplines.view` |
+| `/add` | POST JSON hoặc multipart | `disciplines.create` |
+| `/edit/{id}` | PUT JSON partial hoặc POST multipart có tệp | `disciplines.edit` |
+| `/delete/{id}` | DELETE | `disciplines.delete` |
+
+Mã, số quyết định, nhân viên và loại kỷ luật là bắt buộc khi lưu. Mã đã tồn tại, kể cả ở hàng đã xóa, trả 409. Số quyết định có thể lặp. Người ký và loại vi phạm là tùy chọn. Loại vi phạm và loại kỷ luật có nguồn riêng, không lọc danh mục này theo danh mục kia. `discipline_level` là chuỗi và thời hạn dùng `date_start/date_end`.
+
+Ngày từ form theo ngày lịch. Cột DATETIME cho phép NULL. Khi sửa ngày, V2 giữ giờ đã lưu. Khi xóa ngày, lưu NULL. Cuối kỳ hiệu lực có thể trống hoặc bằng/sau ngày bắt đầu. `discipline_value` dùng chuỗi thập phân không âm dài tối đa 16 chữ số nguyên và 2 chữ số lẻ, tương ứng `DECIMAL(18,2)`. Khoảng ngày quyết định bao gồm cả ngày cuối.
+
+PK và ID liên kết là INT signed. Bản ghi chính hiệu lực khi `is_deleted=0`. Ghi giữ audit actor chuỗi và `created_by` cũ. Lựa chọn mới yêu cầu liên kết `is_deleted=0`. Chi tiết ghép nhãn từ bản ghi đã lưu để hiện danh mục/người lịch sử, và PUT giữ giá trị cũ khi sửa trường khác. [DDL](../../data/reference/hrm.sql#L933) · [Table V2](../../src/Model/Table/DisciplinesTable.php)
+
+Tệp cho phép PDF, JPG, PNG hoặc DOCX tối đa 10 MB. Giữ path do server sinh, read/download qua quyền `.view`. Tệp cũ chỉ được dọn sau khi lưu thành công và xác nhận không còn hàng cùng module tham chiếu. Xóa mềm giữ tệp. [Quy trình và kho tệp](../business/employee-rewards-disciplines.md)
+
+## Khảo sát HRM V1
 
 **VERIFIED_FROM_SOURCE**. Template V1 `add`, `edit`, `index`, `view`. Quyết định, DisciplineTypes/FaultTypes, tệp và người ký. Kiểm thiếu/thay/tải tệp theo quyền.
 
-Trang riêng, form Full-page theo quy chuẩn Starter. [Quy chuẩn giao diện](../development/hrm-ui-standard.md)
+V1 có trang danh sách riêng và form full-page. [Quy chuẩn giao diện](../development/hrm-ui-standard.md)
 
 ## Action, URL và permission V1
 
@@ -25,10 +44,10 @@ Mã quyền trong Policy hoặc Controller `disciplines.view`, `disciplines.crea
 
 ## Danh sách và thao tác
 
-- **Tìm kiếm** `code`.
+- **Tìm kiếm** `code`, `employee_id`, `discipline_type_id`, `date_from`, `date_to`.
 - **Cột grid** `actions`, `code`, `discipline_no`, `employee_name`, `type_name`, `date_issued`, `discipline_value`.
 - **Nút** Thêm/sửa/xem/xóa và chọn/bỏ/tải tệp.
-- **Trang con** `add`, `edit`, `view`. Thêm/sửa V1 Full-page, dự kiến V2 Full-page.
+- **Trang con V1** `add`, `edit`, `view` dùng form full-page.
 
 ## Form và lookup
 
@@ -46,7 +65,7 @@ Mã quyền trong Policy hoặc Controller `disciplines.view`, `disciplines.crea
 
 ## Dữ liệu, validation và associations
 
-- **Bảng** [disciplines](../migration/database-schema-evidence.md#disciplines). NEEDS_DATABASE_SCHEMA cho kiểu vật lý, default, nullable, indexes và FK.
+- **Bảng** [disciplines](../migration/database-schema-evidence.md#disciplines). Kiểu vật lý, nullable, default và indexes đã đối chiếu DDL tham chiếu. Metadata runtime chờ kiểm riêng.
 - **Audit và cờ lưu trữ** `created_by`, `modified_by`, `created`, `modified`, `is_deleted`. Áp dụng điều kiện đọc/ghi tại action hoặc service nguồn.
 - **Associations ORM** belongsTo `Employees` foreignKey `employee_id`, joinType `LEFT` L22<br>belongsTo `DisciplineTypes` foreignKey `discipline_type_id`, joinType `LEFT` L27<br>belongsTo `FaultTypes` foreignKey `fault_type_id`, joinType `LEFT` L32<br>belongsTo `SignedEmployees` className `Employees`, foreignKey `employee_signed_id`, joinType `LEFT` L37.
 

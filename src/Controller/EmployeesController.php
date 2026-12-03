@@ -202,6 +202,8 @@ class EmployeesController extends AppController
             'employee-certificates' => 'EmployeeCertificates',
             'employee-bank-accounts' => 'EmployeeBankAccounts',
             'employee-document-requests' => 'EmployeeDocumentRequests',
+            'rewards' => 'Rewards',
+            'disciplines' => 'Disciplines',
             default => throw new ApiProblemException('Mục đích tra cứu nhân viên không hợp lệ.', 400),
         };
         $this->Authorization->authorize($this->fetchTable($consumer), 'view');

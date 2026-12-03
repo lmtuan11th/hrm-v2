@@ -18,7 +18,9 @@ Cập nhật ngày 03/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a76
 | 6 — Employee Management | READY_FOR_MANUAL_ACCEPTANCE | 116 cột đối chiếu, 109 trường trong 8 tab. PHPUnit 167 test, 1.579 assertion và Chrome fixture PASS. Runtime và địa chỉ hai cấp còn mở. [Báo cáo](phase-06-employee-review.md) |
 | 6.10 — Employee Management Refinement & Business Review | READY_FOR_MANUAL_ACCEPTANCE | Danh sách, hồ sơ và cây đã qua fixture Chrome. PHPUnit 169 test, 1.611 assertion. Workflow WorkHistories `NEEDS_BUSINESS_CONFIRMATION`. [Báo cáo](phase-06-10-employee-refinement-review.md) |
 | 7 — Employee Documents & Professional Records | READY_FOR_MANUAL_ACCEPTANCE | Bốn trang nghiệp vụ, lookup chung và danh mục cần thiết. PHPUnit 175 test và 1.714 assertion. Chrome fixture PASS. Runtime, catalog quyền và file chờ xác minh. [Báo cáo](phase-07-employee-documents-review.md) |
+| 7.7 — Rewards & Disciplines | READY_FOR_MANUAL_ACCEPTANCE | Hai màn hình có modal, lookup, ngày và tệp quyết định. PHPUnit 180 test, 1.831 assertion và Chrome fixture PASS. Runtime, quyền và storage V1 chờ kiểm. [Báo cáo](phase-07-07-rewards-disciplines-review.md) |
 | 8 — Contract Management | NOT_STARTED | Lịch sử công tác, hợp đồng/phụ lục, lương và tiền tệ. [Dependencies](module-dependencies.md#dependencies-phase-7-và-8) |
+| 9 — Employee Records còn lại | NOT_STARTED | Review và hoàn thiện các nghiệp vụ hồ sơ còn thiếu. Rewards và Disciplines đã chuyển sang Phase 7.7. |
 | 10 — Attendance | NOT_STARTED | Cấu hình chấm công, fixtures Workday → Attendance và nguồn đồng bộ. |
 | 13 — Duty | NOT_STARTED | Cấu hình trực, scope và dependencies tính công/nghỉ bù. |
 
@@ -52,6 +54,13 @@ Cập nhật ngày 03/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a76
 - Checkpoint 5 đã thêm trang và modal Yêu cầu giấy tờ. Ca SQLite qua default chưa nộp, lọc `0/NULL`, đổi `0 ↔ 1` theo quyền sửa, từ chối giá trị ngoài hợp đồng và xóa mềm.
 - Checkpoint 6 đã nối lookup nhân viên dùng chung, Graduations, Banks và DocumentRequests. Có mục menu riêng theo quyền V1. Các field hiện hành trong Employees giữ theo hồ sơ đã nghiệm thu. Cập nhật catalog quyền tham chiếu và patch Phase 7 cho môi trường có mã thiếu. [Dependencies](module-dependencies.md#cập-nhật-phase-7)
 - Checkpoint 7 `READY_FOR_MANUAL_ACCEPTANCE`. PHPUnit ngoại tuyến PASS 175 test, 1.714 assertion. Chrome fixture PASS cho bốn màn hình, thêm kiểm tra modal ngân hàng trên màn hẹp và Common Tree Dropdown. Runtime và MySQL/MariaDB `NOT_TESTED`. Ghi backlog Phase 16 và điều kiện bắt đầu Phase 8. [Báo cáo và hướng dẫn nghiệm thu](phase-07-employee-documents-review.md) · [Readiness Phase 8](phase-08-readiness-review.md)
+
+### Phase 7.7 — Employee Rewards & Disciplines Management
+
+- Checkpoint 1 đã đối chiếu Controller, Table/Entity, form, lookup, attachment service và DDL V1. Cả hai dùng `is_deleted = 0`, audit chuỗi, unique mã xuyên bản ghi đã xóa, số quyết định trùng được và giá trị `DECIMAL(18,2)`. Loại vi phạm và loại kỷ luật là hai danh mục độc lập. Tiếp tục chuyển hai module từ Phase 9 sang Phase 7.7.
+- Checkpoint 2 đã triển khai Rewards, modal và API trên bảng `rewards`. Ca SQLite qua bắt buộc và kiểm liên kết, `DECIMAL(18,2)` dạng chuỗi, ngày nullable, audit, mã trùng với hàng đã xóa và rollback tệp thay thế. Chrome chờ checkpoint 4.
+- Checkpoint 3 đã triển khai Disciplines, lookup nhân viên/người ký và hai danh mục độc lập. Ca SQLite qua bind lịch sử, giá trị `0.00`, kiểm khoảng ngày, quyền, tải và gỡ tệp. Chrome chờ checkpoint 4.
+- Checkpoint 4 `READY_FOR_MANUAL_ACCEPTANCE`. PHPUnit ngoại tuyến PASS 180 test, 1.831 assertion. Chrome PASS cho Rewards, Disciplines và hồi quy bốn màn hình Phase 7 cùng cây dùng chung. Quyền live, tệp thật, MySQL/MariaDB và Payroll chờ phase hoặc môi trường phù hợp. Phase 8 còn `NOT_STARTED`. [Báo cáo và hướng dẫn](phase-07-07-rewards-disciplines-review.md)
 
 ### Phase 5 — Organization Management
 

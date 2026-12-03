@@ -2,7 +2,8 @@
 const EmployeeLookup = {
     init(container, url, context) {
         const $container = $(container);
-        const $picker = $container.find('[data-field="employee_id"]');
+        const $picker = $container.find('[data-control="jqx-dropdown"][data-field]');
+        const field = $picker.attr('data-field');
         const $search = $container.find('input[type="search"]');
         const $status = $container.find('[role="status"]');
         const empty = { id: '__clear_employee__', name: 'Bỏ chọn nhân viên' };
@@ -66,21 +67,24 @@ const EmployeeLookup = {
                 load(++revision, true);
             }
         });
-        $search.closest('form').on('reset.employeeLookup', () => {
+        const resetSearch = () => {
             clearTimeout(timer);
             $search.val('');
             load(++revision, false);
-        });
+        };
+        $search.closest('form').on('reset.employeeLookup', resetSearch);
         load(++revision, false);
 
         return {
             bind(row = {}) {
                 clearTimeout(timer);
                 $search.val('');
-                const id = row.employee_id;
+                const id = row[field];
                 display(id, id ? label({ id, code: row.employee_code, name: row.employee_name }) : null);
                 load(++revision, false);
             },
+
+            resetSearch,
 
             setDisabled(disabled) {
                 $search.prop('disabled', disabled);

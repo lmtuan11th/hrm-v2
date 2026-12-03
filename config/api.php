@@ -28,4 +28,6 @@ return [
     'EmployeeCertificates' => ['getList', 'view', 'add', 'edit', 'delete'],
     'EmployeeBankAccounts' => ['getList', 'view', 'add', 'edit', 'delete', 'getOptions'],
     'EmployeeDocumentRequests' => ['getList', 'view', 'add', 'edit', 'delete', 'getOptions'],
+    'Rewards' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete', 'download'],
+    'Disciplines' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete', 'download'],
 ];

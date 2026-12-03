@@ -217,3 +217,7 @@ Employees có danh sách, hồ sơ Full-page, API, Table/Entity, Policy, input v
 ## Cập nhật Phase 7
 
 EmployeeQualifications, EmployeeCertificates, EmployeeBankAccounts và EmployeeDocumentRequests có bốn màn hình nghiệp vụ riêng trong V2. Banks và DocumentRequests được nối dạng lookup-only. Graduations dùng danh mục đã có. Tệp, cảnh báo chứng chỉ, tài khoản mặc định và luồng phê duyệt là các quyết định nghiệp vụ riêng. [Báo cáo Phase 7](phase-07-employee-documents-review.md)
+
+## Cập nhật Phase 7.7
+
+Rewards và Disciplines đã có màn hình độc lập, modal hồ sơ và quản lý tệp quyết định theo V1. Cả hai chuyển từ Phase 9 sang Phase 7.7. Phase 9 giữ phần review Employee Records còn thiếu. [Báo cáo Phase 7.7](phase-07-07-rewards-disciplines-review.md)

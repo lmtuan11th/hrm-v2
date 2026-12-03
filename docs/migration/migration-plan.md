@@ -4,6 +4,8 @@ Mục tiêu là đưa phần nghiệp vụ đã xác minh lên Starter v1.0.0, g
 
 Lộ trình được giao ở Phase 4.4 dùng các mốc 5 Organization, 6 Employee Management, 7 Employee Documents, 8 Contract Management, 10 Attendance và 13 Duty. Bảng bên dưới giữ thứ tự đề xuất lịch sử của Phase 1. Phạm vi phase hiện hành theo tiến độ và hồ sơ bàn giao. [Review Phase 4.4](phase-04-04-master-data-review.md)
 
+Phạm vi hiện hành bổ sung **Phase 7.7 — Rewards & Disciplines** sau Phase 7 và trước Phase 8 — Contract Management. Chuyển cả hai module từ Phase 9 sang Phase 7.7. Phase 9 chỉ review và hoàn thiện các nghiệp vụ Employee Records thực sự còn thiếu. [Báo cáo Phase 7.7](phase-07-07-rewards-disciplines-review.md)
+
 ## Lộ trình và tiêu chí qua từng phase
 
 | Phase | Phạm vi và thứ tự | Tiêu chí hoàn thành |

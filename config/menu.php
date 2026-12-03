@@ -68,6 +68,18 @@ return [
                 'url' => ['controller' => 'EmployeeDocumentRequests', 'action' => 'index'],
                 'permission' => 'employee_document_requests.view',
             ],
+            [
+                'title' => 'Khen thưởng',
+                'icon' => 'feather icon-award',
+                'url' => ['controller' => 'Rewards', 'action' => 'index'],
+                'permission' => 'rewards.view',
+            ],
+            [
+                'title' => 'Kỷ luật',
+                'icon' => 'feather icon-alert-circle',
+                'url' => ['controller' => 'Disciplines', 'action' => 'index'],
+                'permission' => 'disciplines.view',
+            ],
         ],
     ],
     [

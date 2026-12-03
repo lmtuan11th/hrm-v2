@@ -9,7 +9,7 @@ URL đích là đề xuất theo Router/DashedRoute bên dưới base path. Ethn
 | [AttGradeTypes](../requirements/att-grade-types.md) | `AttGradeTypes::index` | `/att-grade-types` | C | Full-page | Trang riêng, form Full-page theo quy chuẩn Starter. |
 | [Contracts](../requirements/contracts.md) | `Contracts::index` | `/contracts` | E | Full-page | Trang riêng, form Full-page theo quy chuẩn Starter. |
 | [Dashboard](../requirements/dashboard.md) | `Dashboard::index` | Dashboard Starter | H | — | Giữ Dashboard Starter. Nội dung báo cáo cần xác nhận. |
-| [Disciplines](../requirements/disciplines.md) | `Disciplines::index` | `/disciplines` | C | Full-page | Trang riêng, form Full-page theo quy chuẩn Starter. |
+| [Disciplines](../requirements/disciplines.md) | `Disciplines::index` | `/disciplines` | C | Modal | Trang riêng, quyết định kỷ luật và kho tệp bảo vệ. |
 | [DisciplineTypes](../requirements/discipline-types.md) | `DisciplineTypes::index` | `/discipline-types` | A | Modal | V2 đã triển khai ở Batch 2. |
 | [DutyCreditRules](../requirements/duty-credit-rules.md) | `DutyCreditRules::index` | `/duty-credit-rules` | C | Modal | Trang riêng, form Modal theo quy chuẩn Starter. |
 | [DutyDailyAdjustments](../requirements/duty-daily-adjustments.md) | `DutyDailyAdjustments::index` | `/duty-daily-adjustments` | G | — | Màn hình đối soát chỉ đọc theo snapshot. |
@@ -41,7 +41,7 @@ URL đích là đề xuất theo Router/DashedRoute bên dưới base path. Ethn
 | [ReasonResigns](../requirements/reason-resigns.md) | `ReasonResigns::index` | `/reason-resigns` | A | Modal | Trang danh sách riêng, thêm/sửa cùng Modal theo DemoCategories. |
 | [Regions](../requirements/regions.md) | `Regions::index` | `/regions` | A | Modal | V2 đã triển khai ở Batch 2. |
 | [Religions](../requirements/religions.md) | `Religions::index` | `/religions` | A | Modal | Trang danh sách riêng, thêm/sửa cùng Modal theo DemoCategories. |
-| [Rewards](../requirements/rewards.md) | `Rewards::index` | `/rewards` | C | Full-page | Trang riêng, form Full-page theo quy chuẩn Starter. |
+| [Rewards](../requirements/rewards.md) | `Rewards::index` | `/rewards` | C | Modal | Trang riêng, quyết định khen thưởng và kho tệp bảo vệ. |
 | [RewardTypes](../requirements/reward-types.md) | `RewardTypes::index` | `/reward-types` | A | Modal | V2 đã triển khai ở Batch 2. |
 | [ContractTypes](../requirements/contract-types.md) | Lookup Contracts V1 | `/contract-types` | A | Modal | Trang quản lý độc lập V2 đã triển khai ở Batch 2. |
 | [AppContractTypes](../requirements/app-contract-types.md) | Lookup AppendixContracts V1 | `/app-contract-types` | A | Modal | Trang quản lý độc lập V2 đã triển khai ở Batch 2. |
@@ -70,7 +70,7 @@ Phase 4.4 giữ lookup nội bộ và dùng action theo consumer khi tích hợp
 
 ## Full-page Form
 
-[AttGradeTypes](../requirements/att-grade-types.md), [Contracts](../requirements/contracts.md), [Disciplines](../requirements/disciplines.md), [DutyPolicies](../requirements/duty-policies.md), [DutyRests](../requirements/duty-rests.md), [EmployeeDuties](../requirements/employee-duties.md), [Employees](../requirements/employees.md), [OrgRosters](../requirements/org-rosters.md), [Rewards](../requirements/rewards.md), [Rosters](../requirements/rosters.md). Employees và Contracts thực hiện theo Full-page Profile và Master–Detail. Các mục khác là đề xuất theo tệp, số nhóm field, ngày hiệu lực và workflow V1. [Quy chuẩn UI](../development/hrm-ui-standard.md)
+[AttGradeTypes](../requirements/att-grade-types.md), [Contracts](../requirements/contracts.md), [DutyPolicies](../requirements/duty-policies.md), [DutyRests](../requirements/duty-rests.md), [EmployeeDuties](../requirements/employee-duties.md), [Employees](../requirements/employees.md), [OrgRosters](../requirements/org-rosters.md), [Rosters](../requirements/rosters.md). Employees và Contracts thực hiện theo Full-page Profile và Master–Detail. Các mục khác là đề xuất theo tệp, số nhóm field, ngày hiệu lực và workflow V1. [Quy chuẩn UI](../development/hrm-ui-standard.md)
 
 ## Employees Phase 6
 
