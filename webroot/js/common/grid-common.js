@@ -2,7 +2,7 @@
 const GridCommon = {
     create(selector, config) {
         const $grid = $(selector);
-        const { url, columns, datafields, options = {}, layout = null, errorMessage = 'Không thể tải danh sách.' } = config;
+        const { url, columns, datafields, options = {}, layout = null, onLoaded, errorMessage = 'Không thể tải danh sách.' } = config;
 
         const makeAdapter = rows => new $.jqx.dataAdapter({
             datatype: 'array',
@@ -51,6 +51,7 @@ const GridCommon = {
                     if (resetPage && $grid.jqxGrid('pageable')) {
                         $grid.jqxGrid('gotopage', 0);
                     }
+                    onLoaded?.(response);
 
                     return true;
                 } catch (error) {

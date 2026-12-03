@@ -1,5 +1,24 @@
 # Employees — Danh sách nhân viên
 
+## HRM V2 Phase 6
+
+**READY_FOR_MANUAL_ACCEPTANCE**. Danh sách phân trang server, hồ sơ Full-page với tám tab theo V1 và 109 trường từ 116 cột DDL. Menu **Quản lý nhân sự → Nhân viên** yêu cầu `employees.view`. [Field mapping](../migration/employee-field-mapping.md) · [Mapping màn hình](../migration/employee-screen-mapping.md)
+
+| HTTP và URL | Mã quyền |
+| --- | --- |
+| GET `/employees`, `/employees/get-list`, `/employees/profile/{id}`, `/employees/view/{id}`, `/employees/get-options` | `employees.view` |
+| GET `/employees/add` | `employees.create` và `employees.view` |
+| POST `/employees/add` | `employees.create` |
+| GET `/employees/edit/{id}` | `employees.edit` và `employees.view` |
+| PUT `/employees/edit/{id}` | `employees.edit` |
+| DELETE `/employees/delete/{id}` | `employees.delete` |
+
+List trả `data` và `meta.total/page/page_size`, sắp ngày vào làm và ID giảm dần. Giữ tối đa 200 ID đơn vị, mở rộng cấp dưới ở server. Nhánh gửi hợp lệ nhưng không còn node hiệu lực trả rỗng. View chỉ trả field hồ sơ và nhãn địa chỉ đã lưu để bind. GET form trả HTML, action lưu trả JSON.
+
+Phase 6.10 ghim cột Thao tác ở đầu và bố trí 13 bộ lọc trong Bootstrap row theo Ethnics. `getOptions?types=employee_statuses` trả nhãn và giá trị chuỗi có trong hồ sơ hiệu lực, gồm mã `0` nếu có. Chọn toàn bộ trạng thái hoặc reset bỏ tham số `status`. `org_structure_ids` nhận ID đầu nhánh do người dùng chọn, bỏ parent chỉ đổi trạng thái hiển thị theo các node con. Bốn bộ lọc ngày gửi `YYYY-MM-DD`, ngày đến bao hết ngày đã chọn. [Tiêu chuẩn cây](../development/organization-tree-standard.md) · [Báo cáo Phase 6.10](../migration/phase-06-10-employee-refinement-review.md)
+
+PUT partial giữ field vắng, kiểm quan hệ và bảo toàn audit tạo. Mã trùng dòng hiệu lực trả 409. V1 dùng `is_deleted = 0` cho danh sách, chi tiết, ghi và rule mã. Soft delete chỉ đổi row Employees. Trạng thái giữ mã chuỗi. Quan hệ Users giữ `users.employee_id` hiện có. [Backend](../../src/Controller/EmployeesController.php) · [Chuẩn profile](../development/employee-profile-standard.md) · [Báo cáo và nghiệm thu](../migration/phase-06-employee-review.md)
+
 ## Phạm vi
 
 **VERIFIED_FROM_SOURCE**. Template V1 `add`, `edit`, `index`. Bảo toàn tám tab, tìm theo ID danh mục, chọn nhiều nhánh tổ chức, hai chuỗi địa chỉ, whitelist, ID trống thành null, audit legacy và xóa mềm. Ảnh cục bộ chỉ preview. Kiểm quyền theo trường và scope.
@@ -31,7 +50,7 @@ Trường, loại control, validation, mặc định và tùy chọn của [tám
 
 ## Dữ liệu, validation và associations
 
-- **Bảng** [employees](../migration/database-schema-evidence.md#employees). NEEDS_DATABASE_SCHEMA cho kiểu vật lý, default, nullable, indexes và FK.
+- **Bảng** `employees` đã đối chiếu DDL tham chiếu trong Phase 6. Runtime schema chờ quyền truy cập endpoint đã xác nhận. [DDL và mapping](../migration/employee-field-mapping.md)
 - **Audit và cờ lưu trữ** `user_create`, `user_update`, `date_create`, `date_update`, `is_deleted`. Áp dụng điều kiện đọc/ghi tại action hoặc service nguồn.
 - **Associations ORM** belongsTo `Ethnics` foreignKey `ethnic_id` L48<br>belongsTo `OrgStructures` foreignKey `org_structure_id`, joinType `LEFT` L52<br>belongsTo `Positions` foreignKey `position_id`, joinType `LEFT` L57<br>belongsTo `JobTitles` foreignKey `job_title_id`, joinType `LEFT` L62<br>belongsTo `LaborForms` foreignKey `labor_form_id`, joinType `LEFT` L67<br>belongsTo `LaborTypes` foreignKey `labor_type_id`, joinType `LEFT` L72<br>belongsTo `Educations` foreignKey `education_id`, joinType `LEFT` L77<br>belongsTo `AttGradeTypes` foreignKey `att_grade_type_id`, joinType `LEFT` L82<br>belongsTo `DirectSupervisors` className `Employees`, foreignKey `direct_supervisor_id`, joinType `LEFT` L87<br>belongsTo `SeniorManagers` className `Employees`, foreignKey `senior_manager_id`, joinType `LEFT` L93<br>belongsTo `TemporaryCountries` className `Countries`, foreignKey `temporary_country_id`, joinType `LEFT` L99<br>belongsTo `TemporaryProvinces` className `Provinces`, foreignKey `temporary_province_id`, joinType `LEFT` L104<br>belongsTo `TemporaryDistricts` className `Districts`, foreignKey `temporary_district_id`, joinType `LEFT` L109<br>belongsTo `TemporaryWards` className `Wards`, foreignKey `temporary_ward_id`, joinType `LEFT` L114<br>belongsTo `PermanentCountries` className `Countries`, foreignKey `permanent_country_id`, joinType `LEFT` L119<br>belongsTo `PermanentProvinces` className `Provinces`, foreignKey `permanent_province_id`, joinType `LEFT` L124<br>belongsTo `PermanentDistricts` className `Districts`, foreignKey `permanent_district_id`, joinType `LEFT` L129<br>belongsTo `PermanentWards` className `Wards`, foreignKey `permanent_ward_id`, joinType `LEFT` L134<br>hasMany `Contracts` foreignKey `employee_id` L140<br>hasMany `AppendixContracts` foreignKey `employee_id` L144<br>hasMany `SignedContracts` className `Contracts`, foreignKey `employee_signed_id` L148<br>hasOne `Users` foreignKey `employee_id` L153.
 
@@ -54,7 +73,7 @@ Service liên quan [src/Service/EmployeeAddressValidator.php](../../../hrm/src/S
 1. Kiểm đa nhánh, nhánh trùng cùng con, danh mục lọc theo ID, status 0 và org_structure_id cũ.
 2. Kiểm địa chỉ sai cha, bỏ chọn thành null, field hệ thống bị chặn, checkbox 3 trạng thái và dữ liệu cũ chưa sửa.
 
-Ca nghiệp vụ, DB và trình duyệt **NOT_TESTED** trong đợt phân tích này. Nghiệm thu theo action, dữ liệu và quyền trong tài liệu này, cùng checklist Starter. Có [tests/TestCase/Model/Table/EmployeesTableTest.php](../../../hrm/tests/TestCase/Model/Table/EmployeesTableTest.php) để rà độ phủ, kiểm nội dung trước khi dùng làm bằng chứng. [Checklist](../development/starter-acceptance.md)
+Xem kết quả kiểm thử ngoại tuyến và các mục chờ nghiệm thu trên môi trường thực tế. [Báo cáo Phase 6.10](../migration/phase-06-10-employee-refinement-review.md) · [Checklist](../development/starter-acceptance.md)
 
 ## File tham chiếu
 

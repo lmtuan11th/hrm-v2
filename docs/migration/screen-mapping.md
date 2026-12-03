@@ -71,3 +71,7 @@ Phase 4.4 giữ lookup nội bộ và dùng action theo consumer khi tích hợp
 ## Full-page Form
 
 [AttGradeTypes](../requirements/att-grade-types.md), [Contracts](../requirements/contracts.md), [Disciplines](../requirements/disciplines.md), [DutyPolicies](../requirements/duty-policies.md), [DutyRests](../requirements/duty-rests.md), [EmployeeBankAccounts](../requirements/employee-bank-accounts.md), [EmployeeCertificates](../requirements/employee-certificates.md), [EmployeeDocumentRequests](../requirements/employee-document-requests.md), [EmployeeDuties](../requirements/employee-duties.md), [EmployeeQualifications](../requirements/employee-qualifications.md), [Employees](../requirements/employees.md), [OrgRosters](../requirements/org-rosters.md), [Rewards](../requirements/rewards.md), [Rosters](../requirements/rosters.md). Employees và Contracts thực hiện theo Full-page Profile và Master–Detail. Các mục khác là đề xuất theo tệp, số nhóm field, ngày hiệu lực và workflow V1. [Quy chuẩn UI](../development/hrm-ui-standard.md)
+
+## Employees Phase 6
+
+Trang Add/Edit/Profile dùng cùng template và tám tab theo form V1. Danh sách phân trang server với tree filter đã chọn ID trực tiếp. [Mapping Employees](employee-screen-mapping.md) · [Chuẩn Full-page](../development/employee-profile-standard.md)

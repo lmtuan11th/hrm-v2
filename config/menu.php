@@ -33,6 +33,20 @@ return [
     ],
 
     [
+        'label' => 'QUẢN LÝ NHÂN SỰ',
+        'items' => [
+            [
+                'title' => 'Nhân viên',
+                'icon' => 'feather icon-users',
+                'url' => [
+                    'controller' => 'Employees',
+                    'action' => 'index',
+                ],
+                'permission' => 'employees.view',
+            ],
+        ],
+    ],
+    [
         'label' => 'DANH MỤC NHÂN SỰ',
         'items' => [
             [

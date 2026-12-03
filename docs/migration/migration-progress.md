@@ -1,6 +1,6 @@
 # Tiến độ chuyển đổi HRM V2
 
-Cập nhật ngày 02/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a762abf`, Starter `v1.0.0` tại `92db10f` và baseline phân tích HRM V2 `6141418`. Phase 4.4 bàn giao lookup và dependencies trên kiến trúc tái sử dụng database `hrm`. Các phase tiếp theo dùng thứ tự được giao trong Phase 4.4.
+Cập nhật ngày 03/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a762abf`, Starter `v1.0.0` tại `92db10f` và baseline phân tích HRM V2 `6141418`. Phase 6 bàn giao Employees trên kiến trúc tái sử dụng database `hrm`. Các phase tiếp theo dùng thứ tự được giao trong Phase 4.4.
 
 ## Trạng thái phase
 
@@ -15,13 +15,33 @@ Cập nhật ngày 02/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a76
 | 4.3 — Master Data Batch 2 | READY_FOR_MANUAL_ACCEPTANCE | Tám màn hình, PHPUnit 143 test, 1.354 assertion và Chrome với API mô phỏng PASS. Quyền/schema live BLOCKED, ghi trên datasource độc lập NOT_TESTED. [Báo cáo Phase 4.3](phase-04-03-master-data-review.md) |
 | 4.4 — Additional Master Data & Dependency Completion | READY_FOR_MANUAL_ACCEPTANCE | 18 màn hình hiện có, 0 CRUD mới, lookup chỉ đọc và hồi quy 158 test, 1.411 assertion. Runtime và hai cấp còn mở. [Báo cáo 4.4](phase-04-04-master-data-review.md) |
 | 5 — Organization Management | READY_FOR_MANUAL_ACCEPTANCE | OrgStructures, Companies/Locations lookup và Common tree đã bàn giao. PHPUnit 163 test, 1.498 assertion và Chrome fixture PASS. [Review](phase-05-organization-review.md) |
-| 6 — Employee Management | NOT_STARTED | Employees và lookup theo scope hồ sơ. [Checklist](phase-06-dependency-checklist.md) |
+| 6 — Employee Management | READY_FOR_MANUAL_ACCEPTANCE | 116 cột đối chiếu, 109 trường trong 8 tab. PHPUnit 167 test, 1.579 assertion và Chrome fixture PASS. Runtime và địa chỉ hai cấp còn mở. [Báo cáo](phase-06-employee-review.md) |
+| 6.10 — Employee Management Refinement & Business Review | READY_FOR_MANUAL_ACCEPTANCE | Danh sách, hồ sơ và cây đã qua fixture Chrome. PHPUnit 169 test, 1.611 assertion. Workflow WorkHistories `NEEDS_BUSINESS_CONFIRMATION`. [Báo cáo](phase-06-10-employee-refinement-review.md) |
 | 7 — Employee Documents | NOT_STARTED | Danh mục, scope hồ sơ và tệp. [Dependencies](module-dependencies.md#dependencies-phase-7-và-8) |
 | 8 — Contract Management | NOT_STARTED | Lịch sử công tác, hợp đồng/phụ lục, lương và tiền tệ. [Dependencies](module-dependencies.md#dependencies-phase-7-và-8) |
 | 10 — Attendance | NOT_STARTED | Cấu hình chấm công, fixtures Workday → Attendance và nguồn đồng bộ. |
 | 13 — Duty | NOT_STARTED | Cấu hình trực, scope và dependencies tính công/nghỉ bù. |
 
 ## Phase 4 — Ethnics
+
+### Phase 6 — Employee Management
+
+- Checkpoint 1 PASS. Working tree sạch ở `9f28ebe`, hồi quy baseline 163 test, 1.498 assertion. Đối chiếu 116 cột, 109 trường và 8 tab. V1 list/view dùng cờ xóa đúng 0, trạng thái là chuỗi. Địa chỉ hai cấp vẫn BLOCKED. Schema runtime và quyền catalog chờ endpoint đã xác minh. [Mapping](employee-field-mapping.md)
+- Checkpoint 2 PASS ngoại tuyến. Backend Employees, quyền, API chuẩn, validation, projection, phân trang và fixture SQLite độc lập. Ca Employees đạt 3 test, 65 assertion trước khi thêm UI.
+- Checkpoint 3 PASS ngoại tuyến. Danh sách jqxGrid, phân trang server, bộ lọc cây nhiều đơn vị và menu qua route/Chrome fixture.
+- Checkpoint 4 và 5 PASS ngoại tuyến. Full-page profile dùng chung, tám tab và 109 trường theo DDL/form V1. Chrome fixture qua thêm, sửa và mở tab lỗi.
+- Checkpoint 6 PASS ngoại tuyến cho validator, cấp cha và ID lịch sử. Cơ chế race của hai nhóm địa chỉ được kiểm bằng fixture frontend ở nghiệm thu. Hai cấp còn BLOCKED.
+- Checkpoint 7 PASS ngoại tuyến cho audit chuỗi, đổi từng field, trùng mã, rollback validation và xóa mềm. Trạng thái bám mã chuỗi của V1, không suy ra chuyển trạng thái.
+- Checkpoint 8 PASS ngoại tuyến cho liên kết Users–Employees. Employees khai báo hasOne Users và giữ employee_id, mật khẩu và quyền của tài khoản. Gán/gỡ chưa có quy trình duyệt.
+- Checkpoint 9 READY_FOR_MANUAL_ACCEPTANCE. PHPUnit cuối 167 test, 1.579 assertion, Chrome fixture PASS. Quyền/schema live BLOCKED, MariaDB CRUD và cạnh tranh NOT_TESTED. Dừng ở Phase 6. [Báo cáo](phase-06-employee-review.md) · [Readiness Phase 7](phase-07-readiness-review.md)
+
+### Phase 6.10 — Employee Management Refinement & Business Review
+
+- Checkpoint 1 đã chỉnh danh sách theo feedback. Cột thao tác ghim trái theo V1. Bộ lọc dùng hàng Bootstrap như Ethnics và ngày dùng JqxCommon. Trạng thái lấy giá trị chuỗi hiện có qua API options có quyền xem Employees. Chờ chạy kiểm thử tích hợp ở checkpoint 5.
+- Checkpoint 2 đã tinh chỉnh nhận diện hồ sơ, tám tab, placeholder và điều hướng lỗi. 16 trường ngày dùng JqxCommon, giữ `NULL` và giữ giờ đã lưu khi đổi ngày. Add/Edit dùng chung full-page form. Chờ chạy fixture ở checkpoint 5.
+- Checkpoint 3 đã bật three-state của jqxTree cho bộ lọc, thêm thao tác chọn/bỏ chọn toàn bộ và giữ API nhận ID đầu nhánh. Profile và OrgStructures tiếp tục dùng single. Chờ chạy fixture trình duyệt ở checkpoint 5.
+- Checkpoint 4 đã đối chiếu 31 cột, các consumer và quy tắc chọn bản ghi lịch sử. Vòng đời và quyền ghi lịch sử `NEEDS_BUSINESS_CONFIRMATION`. Đã bổ sung ca SQLite chống thay đổi WorkHistories khi sửa hồ sơ và bộ ca đối chiếu cho Attendance/Duty. [Nghiệp vụ](../business/work-history-management.md)
+- Checkpoint 5 `READY_FOR_MANUAL_ACCEPTANCE`. Toàn bộ PHPUnit ngoại tuyến PASS với 169 test, 1.611 assertion. Chrome PASS cho bốn kích thước danh sách, Add/Edit/View và cây single trong modal OrgStructures. Runtime HRM và quy trình ghi trên MySQL/MariaDB chờ nghiệm thu. [Báo cáo và ca nghiệm thu](phase-06-10-employee-refinement-review.md)
 
 ### Phase 5 — Organization Management
 

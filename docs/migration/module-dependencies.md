@@ -102,3 +102,7 @@ Lookup danh mục chuẩn trả ID, tên, mã và ID cha khi có, lọc hiệu l
 | 8 / lương, bảo hiểm và phụ cấp | Các field currency trong form V1 | V1 có alias `currencies`. Snapshot chưa xác nhận bảng. Nguồn nhãn, ID và nghiệp vụ tiền tệ NEEDS_REVIEW. |
 
 Nguồn [Giấy tờ](../../../hrm/src/Service/EmployeeDocumentRequestService.php) · [Ngân hàng](../../../hrm/src/Service/EmployeeBankAccountService.php) · [Hợp đồng](../../../hrm/templates/element/Contracts/form.php) · [Phụ lục](../../../hrm/templates/element/Contracts/appendix_form.php).
+
+## Cập nhật Phase 6
+
+Employees cung cấp ID hồ sơ, lookup từ danh mục có sẵn và soft delete. Consumers Phase 7 cần quyền hồ sơ/field, cách xử lý Employee đã xóa và hợp đồng đọc tệp. Phase 8 vẫn cần chốt WorkHistories, điều chuyển và hiệu lực. [Readiness Phase 7](phase-07-readiness-review.md)

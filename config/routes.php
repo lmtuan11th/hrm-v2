@@ -66,6 +66,11 @@ return function (RouteBuilder $routes): void {
          * ...and connect the rest of 'Pages' controller's URLs.
          */
         $builder->connect('/pages/*', 'Pages::display');
+        $builder->connect('/employees/add', ['controller' => 'Employees', 'action' => 'saveNew'])
+            ->setMethods(['POST']);
+        $builder->connect('/employees/edit/{id}', ['controller' => 'Employees', 'action' => 'saveExisting'])
+            ->setPass(['id'])
+            ->setMethods(['PUT']);
 
         /*
          * Connect catchall routes for all controllers.

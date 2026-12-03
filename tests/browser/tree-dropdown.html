@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<title>Tree Dropdown regression</title>
+<link rel="stylesheet" href="../../webroot/assets/jqwidgets/style/jqx.base.css">
+<link rel="stylesheet" href="../../webroot/assets/jqwidgets/style/jqx.metro.css">
+<link rel="stylesheet" href="../../webroot/css/common/site.controls.css">
+<body>
+<div id="multiple" style="width: 260px">
+    <div class="tree-dropdown-panel">
+        <input type="search" id="search" aria-label="Tìm đơn vị">
+        <button id="all" type="button">Chọn tất cả</button>
+        <button id="clear" type="button">Bỏ chọn</button>
+        <button id="collapse" type="button">Thu gọn</button>
+        <button id="expand" type="button">Mở rộng</button>
+        <div id="multi-tree"></div>
+    </div>
+</div>
+<div id="single" style="width: 260px">
+    <div class="tree-dropdown-panel"><div id="single-tree"></div></div>
+</div>
+<output id="result">Đang chạy</output>
+<script src="../../webroot/assets/admin/js/jquery-3.7.1.min.js"></script>
+<script src="../../webroot/assets/jqwidgets/js/jqxcore.js"></script>
+<script src="../../webroot/assets/jqwidgets/js/jqxbuttons.js"></script>
+<script src="../../webroot/assets/jqwidgets/js/jqxscrollbar.js"></script>
+<script src="../../webroot/assets/jqwidgets/js/jqxdropdownbutton.js"></script>
+<script src="../../webroot/assets/jqwidgets/js/jqxcheckbox.js"></script>
+<script src="../../webroot/assets/jqwidgets/js/jqxtree.js"></script>
+<script src="../../webroot/js/common/jqx-common.js"></script>
+<script src="../../webroot/js/common/tree-dropdown.js"></script>
+<script>
+    (async () => {
+        'use strict';
+
+        const assert = (condition, description) => {
+            if (!condition) throw new Error(description);
+        };
+        const rows = [
+            { id: 1, parent_id: null, name: 'Khối' },
+            { id: 2, parent_id: 1, name: 'Phòng A' },
+            { id: 3, parent_id: 1, name: 'Phòng B' },
+            { id: 4, parent_id: 2, name: 'Nhóm nhỏ' },
+            { id: 5, parent_id: null, name: 'Đơn vị khác' },
+            { id: 6, parent_id: null, name: 'Đơn vị khóa', disabled: true }
+        ];
+        const multi = '#multiple';
+        const single = '#single';
+        TreeDropdownMulti.init(multi, {
+            treeSelector: '#multi-tree', searchSelector: '#search', checkAllSelector: '#all',
+            clearSelector: '#clear', collapseSelector: '#collapse', expandSelector: '#expand'
+        });
+        TreeDropdownSingle.init(single, { treeSelector: '#single-tree' });
+        TreeDropdownMulti.setData(multi, rows);
+        TreeDropdownSingle.setData(single, rows);
+
+        const items = selector => $(selector).jqxTree('getItems');
+        const item = id => items('#multi-tree').find(row => Number(row.value) === id);
+        const selected = () => TreeDropdownMulti.getValue(multi).sort((a, b) => a - b).join(',');
+        const click = selector => document.querySelector(selector).click();
+        const toggle = id => item(id).checkBoxElement.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+        let changes = 0;
+        $(multi).on('treechange', () => changes++);
+
+        toggle(1);
+        await Promise.resolve();
+        assert(item(4).checked && selected() === '1' && changes === 1, 'Chọn cha cascade với một change event');
+        toggle(3);
+        await Promise.resolve();
+        assert(item(1).checked === null && selected() === '2', 'Cha indeterminate khi bỏ một con');
+        toggle(3);
+        await Promise.resolve();
+        assert(item(1).checked === true && selected() === '1', 'Cha checked khi chọn lại tất cả con');
+        toggle(1);
+        await Promise.resolve();
+        assert(item(4).checked === false && selected() === '', 'Bỏ chọn cha cascade xuống con');
+
+        click('#all');
+        await Promise.resolve();
+        assert(selected() === '1,5' && item(6).checked === false, 'Chọn tất cả node hợp lệ');
+        $('#search').val('Nhóm nhỏ').trigger('input');
+        click('#collapse');
+        click('#expand');
+        assert(selected() === '1,5', 'Tìm kiếm và toggle giữ lựa chọn');
+        click('#clear');
+        await Promise.resolve();
+        assert(selected() === '' && changes === 6, 'Bỏ chọn tất cả với một change event');
+
+        TreeDropdownMulti.setValue(multi, '4,4,6');
+        assert(item(2).checked === true && selected() === '4', 'Bind ID con giữ đúng phạm vi lọc');
+        TreeDropdownMulti.setData(multi, rows);
+        assert(selected() === '4', 'Nạp lại options giữ ID đã bind');
+        TreeDropdownMulti.clear(multi);
+        assert(selected() === '' && $('#search').val() === '', 'Reset Multi');
+
+        TreeDropdownSingle.setValue(single, '3');
+        assert(TreeDropdownSingle.getValue(single) === '3' && $(single).text().includes('Phòng B'), 'Bind Single');
+        assert(items('#single-tree').every(row => !row.checkBoxElement), 'Single dùng node không checkbox');
+        TreeDropdownSingle.clear(single);
+        assert(TreeDropdownSingle.getValue(single) === '', 'Reset Single');
+    })().then(() => {
+        document.querySelector('#result').textContent = 'PASS';
+    }).catch(error => {
+        document.querySelector('#result').textContent = 'FAIL: ' + error.message;
+        throw error;
+    });
+</script>
+</body>
+</html>

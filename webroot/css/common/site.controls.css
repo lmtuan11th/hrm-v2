@@ -29,6 +29,24 @@
     box-sizing: border-box;
 }
 
+.tree-dropdown-popup {
+    max-width: calc(100vw - 24px);
+}
+
+.tree-dropdown-panel input[type="search"] {
+    width: 100%;
+}
+
+.tree-dropdown-panel [role="status"] {
+    margin: 0 0 .5rem;
+    font-size: .8125rem;
+}
+
+.tree-dropdown-panel .jqx-tree {
+    max-width: 100%;
+    overflow: hidden;
+}
+
 .tree-dropdown-panel .jqx-tree-item {
     font-size: 12px;
 }

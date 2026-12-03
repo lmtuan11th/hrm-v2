@@ -5,7 +5,7 @@
  * Không sử dụng hidden input.
  *
  * Single: TreeDropdownSingle.init(...); getValue() -> string ID hoặc ''.
- * Multi:  TreeDropdownMulti.init(...);  getValue() -> number[] ID đơn vị được chọn.
+ * Multi:  TreeDropdownMulti.init(...); getValue() -> number[] ID gốc của các nhánh được chọn.
  *
  * Yêu cầu: jQuery, jqxcore, jqxbuttons, jqxscrollbar,
  * jqxdropdownbutton, jqxtree, JqxCommon; multi cần jqxcheckbox.
@@ -107,12 +107,15 @@ const TreeDropdown = {
 
         const $dropdown = $(selector);
         const $tree = $(options.treeSelector);
+        const $panel = $dropdown.find('.tree-dropdown-panel');
 
         if (!$dropdown.length || !$tree.length) {
             throw new Error(`Không tìm thấy TreeDropdown: ${selector}`);
         }
 
         const multiple = options.multiple === true;
+        const insideModal = $dropdown.closest('.modal').length > 0;
+        const preferredWidth = options.dropDownWidth || 320;
         const state = {
             dropdown: $dropdown,
             tree: $tree,
@@ -122,6 +125,7 @@ const TreeDropdown = {
             selectedId: null,
             labels: new Map(),
             parents: new Map(),
+            covered: new Set(),
             search: $(options.searchSelector || []),
             status: $(options.statusSelector || []),
             loading: false,
@@ -134,9 +138,11 @@ const TreeDropdown = {
             theme: JqxCommon.theme,
             width: '100%',
             height: options.height || 34,
-            dropDownWidth: options.dropDownWidth || 420,
-            dropDownHeight: options.dropDownHeight || 340,
-            dropDownContainer: $dropdown.closest('.modal').length ? 'element' : 'default',
+            dropDownWidth: preferredWidth,
+            dropDownHeight: options.dropDownHeight ?? null,
+            dropDownContainer: insideModal ? 'element' : 'default',
+            animationType: 'none',
+            enableBrowserBoundsDetection: !insideModal,
             popupZIndex: 999999
         });
 
@@ -146,12 +152,19 @@ const TreeDropdown = {
             height: options.treeHeight || 300,
             source: [],
             checkboxes: multiple,
-            ...(multiple ? { hasThreeStates: false } : {}),
+            ...(multiple ? { hasThreeStates: true } : {}),
             toggleMode: 'dblclick'
         });
 
         this.instances.set(selector, state);
         this.renderContent(selector);
+
+        $dropdown.on('opening.treeDropdown', () => {
+            const maxWidth = document.documentElement.clientWidth - 24;
+            const width = Math.min(maxWidth, Math.max(preferredWidth, $dropdown.outerWidth()));
+            $dropdown.jqxDropDownButton({ dropDownWidth: width });
+        });
+        $panel.closest('.jqx-listbox-container').addClass('tree-dropdown-popup');
 
         $tree.on('select', event => {
             if (multiple || state.silent || !event.args?.element) {
@@ -170,14 +183,16 @@ const TreeDropdown = {
             $dropdown.jqxDropDownButton('close');
         });
 
-        $tree.on('checkChange', () => {
+        $tree.on('checkChange.treeDropdown', event => {
             if (!multiple || state.silent || state.updating) {
                 return;
             }
 
-            // Gộp nhiều sự kiện checkbox khi tick cả một nhánh.
+            // jqxTree emits the requested item first, then updates relatives synchronously.
+            const item = $tree.jqxTree('getItem', event.args?.element);
+            this.markCoverage(state, item, event.args?.checked === true);
             state.updating = true;
-            requestAnimationFrame(() => {
+            queueMicrotask(() => {
                 state.updating = false;
                 this.renderContent(selector);
                 $dropdown.trigger('treechange', [this.getValue(selector)]);
@@ -190,12 +205,21 @@ const TreeDropdown = {
         state.search.on('input.treeDropdown', () => this.filter(selector));
         $(options.expandSelector || []).on('click.treeDropdown', () => $tree.jqxTree('expandAll'));
         $(options.collapseSelector || []).on('click.treeDropdown', () => $tree.jqxTree('collapseAll'));
+        if (multiple && options.checkAllSelector) {
+            $(options.checkAllSelector).on('click.treeDropdown', () => {
+                if (!state.disabled && !state.loading) $tree.jqxTree('checkAll');
+            });
+        }
 
         if (options.clearSelector) {
             $(options.clearSelector).on('click', event => {
                 event.preventDefault();
                 event.stopPropagation();
-                this.clear(selector);
+                if (multiple) {
+                    if (!state.disabled && !state.loading) $tree.jqxTree('uncheckAll');
+                } else {
+                    this.clear(selector);
+                }
             });
         }
 
@@ -224,7 +248,6 @@ const TreeDropdown = {
 
             if (id !== null) {
                 state.labels.set(id, String(row.name || `Đơn vị #${id}`));
-                state.parents.set(id, this.toId(row.parent_id));
             }
         });
 
@@ -232,6 +255,11 @@ const TreeDropdown = {
 
         try {
             state.tree.jqxTree({ source: this.buildTree(rows) });
+            const items = state.tree.jqxTree('getItems') || [];
+            const ids = new Map(items.map(item => [item.element, this.toId(item.value)]));
+            for (const item of items) {
+                state.parents.set(ids.get(item.element), ids.get(item.parentElement) ?? null);
+            }
 
             if (state.expandAll) {
                 state.tree.jqxTree('expandAll');
@@ -255,8 +283,32 @@ const TreeDropdown = {
             return state.selectedId === null ? '' : String(state.selectedId);
         }
 
-        const checked = state.tree.jqxTree('getCheckedItems') || [];
-        return [...new Set(checked.map(item => this.toId(item.value)).filter(id => id !== null))];
+        const checked = (state.tree.jqxTree('getCheckedItems') || []).filter(item => !item.disabled);
+        // An auto-checked ancestor must not expand the scope of an explicitly selected child.
+        const selected = new Set(checked.map(item => this.toId(item.value)).filter(id => state.covered.has(id)));
+
+        // The consumer expands these branches on the server within its authorized scope.
+        return [...selected].filter(id => {
+            const visited = new Set([id]);
+            for (let parent = state.parents.get(id); parent != null && !visited.has(parent);
+                parent = state.parents.get(parent)) {
+                if (selected.has(parent)) return false;
+                visited.add(parent);
+            }
+            return true;
+        });
+    },
+
+    markCoverage(state, branch, checked) {
+        const items = state.tree.jqxTree('getItems') || [];
+        for (const item of items) {
+            if (item.disabled || (branch && !branch.element.contains(item.element))) continue;
+
+            const id = this.toId(item.value);
+            if (id === null) continue;
+            if (checked) state.covered.add(id);
+            else state.covered.delete(id);
+        }
     },
 
     setValue(selector, value) {
@@ -276,12 +328,14 @@ const TreeDropdown = {
                     ? value
                     : (typeof value === 'string' ? value.split(',') : []);
 
+                state.covered.clear();
                 state.tree.jqxTree('uncheckAll');
 
                 [...new Set(values.map(id => this.toId(id)).filter(id => id !== null))].forEach(id => {
                     const item = byId.get(id);
 
-                    if (item) {
+                    if (item && !item.disabled) {
+                        this.markCoverage(state, item, true);
                         state.tree.jqxTree('checkItem', item.element, true);
                     }
                 });
@@ -335,6 +389,7 @@ const TreeDropdown = {
         if (keyword && visible.size) {
             state.tree.jqxTree('expandAll');
         }
+        state.tree.jqxTree('refresh');
         const empty = keyword ? !visible.size : !state.labels.size;
         state.status.text(state.loading ? 'Đang tải…' : empty ? 'Không có đơn vị phù hợp.' : '')
             .prop('hidden', !state.loading && !empty);

@@ -1,0 +1,74 @@
+.employee-profile .employee-profile-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+}
+
+.employee-profile-identity,
+.employee-profile-identity > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.employee-profile-status {
+    color: var(--crud-heading);
+    font-weight: 600;
+}
+
+.employee-profile-avatar {
+    display: grid;
+    place-items: center;
+    flex: 0 0 3rem;
+    height: 3rem;
+    overflow: hidden;
+    border-radius: 50%;
+    background-color: #eef4f8;
+    color: #526782;
+    font-size: 1.3rem;
+}
+
+.employee-profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.employee-profile-tabs {
+    margin-bottom: 0;
+    padding: .5rem .75rem 0;
+    gap: .15rem;
+}
+
+.employee-profile-tabs .nav-link {
+    padding: .55rem .7rem;
+    white-space: normal;
+    text-align: left;
+    font-size: .8125rem;
+}
+
+.employee-profile .tab-content {
+    padding: 1rem 1.25rem .5rem;
+}
+
+.employee-profile .crud-field {
+    min-width: 0;
+    margin-bottom: .5rem;
+}
+
+.employee-profile .crud-field [data-employee-error] {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 575.98px) {
+    .employee-profile .employee-profile-summary,
+    .employee-profile .tab-content {
+        padding-inline: .75rem;
+    }
+
+    .employee-profile-tabs .nav-link {
+        padding-inline: .5rem;
+    }
+}

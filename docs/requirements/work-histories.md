@@ -2,14 +2,14 @@
 
 ## Phạm vi
 
-**NEEDS_BUSINESS_CONFIRMATION**. Consumer đã thấy gồm Contracts, AppendixContracts, WorkdayAnalysisService, AttendanceCalculationService. 
+**NEEDS_BUSINESS_CONFIRMATION**. Consumer gồm Contracts, AppendixContracts, WorkdayAnalysisService, AttendanceCalculationService và DutyCatalogService. [Vòng đời và quy tắc chọn theo thời điểm](../business/work-history-management.md)
 
 Tích hợp theo consumer. Màn hình hoặc writer riêng cần nghiệp vụ đã duyệt. [Quy chuẩn giao diện](../development/hrm-ui-standard.md)
 
 ## Dữ liệu, validation và associations
 
-- **Bảng** [work_histories](../migration/database-schema-evidence.md#work_histories). NEEDS_DATABASE_SCHEMA cho kiểu vật lý, default, nullable, indexes và FK.
-- **Audit và cờ lưu trữ** `created_by`, `modified_by`, `created`, `modified`, `is_deleted`. Áp dụng điều kiện đọc/ghi tại action hoặc service nguồn.
+- **Bảng** `work_histories` trong `data/reference/hrm.sql` có 31 cột. PK `id` là `INT UNSIGNED AUTO_INCREMENT`. Các liên kết nullable gồm nhân viên `employee_id`, đơn vị `org_structure_id`, vị trí `position_id`, chức danh `job_title_id` và các ID master data trong bảng validator bên dưới. Chúng là liên kết logic trong DDL tham chiếu, chưa thấy FK vật lý. `date_effective`, `date_expiry`, `date_quit` là `DATETIME NULL DEFAULT NULL`. Có bốn index thường trên `(employee_id,date_effective)`, `(org_structure_id,date_effective)`, `att_grade_type_id`, `is_deleted`. Không thấy unique theo Employee và ngày. [DDL tham chiếu](../../data/reference/hrm.sql#L3491)
+- **Audit và cờ lưu trữ** `created_by`, `modified_by` là `VARCHAR(32)` nullable. `created`, `modified` là `DATETIME` nullable. `is_deleted` là `TINYINT(1)` nullable mặc định `0`. Các consumer đang phân biệt `0` và `NULL` theo đặc tả nghiệp vụ.
 - **Associations ORM** belongsTo `Employees` foreignKey `employee_id` L52<br>belongsTo `AttGradeTypes` foreignKey `att_grade_type_id` L55<br>hasMany `Attendances` foreignKey `work_history_id` L58.
 
 | Field | Validator trong Table |
@@ -45,14 +45,14 @@ Tích hợp theo consumer. Màn hình hoặc writer riêng cần nghiệp vụ �
 
 Nguồn [src/Model/Table/WorkHistoriesTable.php](../../../hrm/src/Model/Table/WorkHistoriesTable.php).
 
-RulesChecker hoặc rules khai báo tại [src/Model/Table/WorkHistoriesTable.php:201](../../../hrm/src/Model/Table/WorkHistoriesTable.php#L201) · [src/Model/Table/WorkHistoriesTable.php:202](../../../hrm/src/Model/Table/WorkHistoriesTable.php#L202).
+`initialize` bật `Timestamp` cho `created/modified`. `buildRules` kiểm `existsIn` cho `employee_id` và `att_grade_type_id`. Kiểm tra khoảng hiệu lực và khóa nghiệp vụ chờ chốt quy trình ghi. [WorkHistoriesTable::initialize](../../../hrm/src/Model/Table/WorkHistoriesTable.php#L43) · [WorkHistoriesTable::buildRules](../../../hrm/src/Model/Table/WorkHistoriesTable.php#L197)
 
 ## Ca kiểm thử và nghiệm thu
 
 1. Xác minh các cột và khóa trên schema-only, kiểm dữ liệu null/đã xóa và các bản ghi chưa có tham chiếu.
 2. Kiểm dữ liệu ở consumer, tránh tự bổ sung nghiệp vụ ghi hoặc màn hình khi chưa được duyệt.
 
-Ca nghiệp vụ, DB và trình duyệt **NOT_TESTED** trong đợt phân tích này. Có [tests/TestCase/Model/Table/WorkHistoriesTableTest.php](../../../hrm/tests/TestCase/Model/Table/WorkHistoriesTableTest.php) để rà độ phủ, kiểm nội dung trước khi dùng làm bằng chứng. [Checklist](../development/starter-acceptance.md)
+Phase 6.10 thêm ca SQLite xác minh V2 tạo, sửa hồ sơ cá nhân/công tác và xóa mềm Employee giữ nguyên hàng lịch sử. Workflow ghi, query live, kiểm thử tương thích Attendance/Duty và UI lịch sử vẫn **NOT_TESTED**. [Ca kiểm thử Employees](../../tests/TestCase/Controller/EmployeesTest.php) · [Checklist](../development/starter-acceptance.md)
 
 ## File tham chiếu
 

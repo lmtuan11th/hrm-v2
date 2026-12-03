@@ -1,5 +1,9 @@
 # Quản lý địa chỉ hành chính
 
+## Áp dụng cho Employees Phase 6
+
+Hai nhóm địa chỉ có cascade độc lập và bỏ response cũ khi người dùng đổi cha. View tra nhãn lịch sử theo ID đang lưu trên hồ sơ đã authorize. Server kiểm cả chuỗi khi một ID trong nhóm thay đổi. PUT ngoài địa chỉ giữ NULL, 0 và ID lịch sử. Chrome fixture đã kiểm độ trễ và reset. Luồng hai cấp vẫn BLOCKED vì chưa có nguồn xác minh. [EmployeeAddressValidator](../../src/Service/EmployeeAddressValidator.php) · [Nghiệm thu](../migration/phase-06-employee-review.md)
+
 ## Cách HRM V1 lưu và tra địa chỉ
 
 Employees lưu riêng thường trú `permanent_*` và tạm trú `temporary_*`. Mỗi nhóm có `country_id`, `province_id`, `district_id`, `ward_id` và `address` chi tiết. Bốn ID là INT signed nullable, địa chỉ chi tiết là VARCHAR(500) nullable. Nơi sinh, nơi cấp giấy tờ và nguyên quán có ID tỉnh riêng qua `place_of_birth_id`, `place_id_number_id` và `origin_id`. OrgStructures giữ tỉnh/huyện/xã và địa chỉ, còn Locations có cả ID quốc gia. Candidates dùng tên field riêng cho hai nhóm. [Employees Table](../../../hrm/src/Model/Table/EmployeesTable.php) · [Form V1](../../../hrm/templates/element/Employees/form.php) · [DDL](../migration/database-schema-evidence.md)

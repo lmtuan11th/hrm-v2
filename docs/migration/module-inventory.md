@@ -209,3 +209,7 @@ V2 có 18 màn hình danh mục. Bốn bảng địa chỉ, Nationalities, Banks
 ## Cập nhật Phase 5
 
 OrgStructures có màn hình độc lập, Controller/Table/Entity/Policy và hierarchy service. Companies và Locations là nguồn lookup qua OptionService. Trạng thái CRUD của hai nguồn là NOT_APPLICABLE. Nghĩa vụ scope của Employees và các consumer cây chuyển theo phase tương ứng. [Báo cáo Phase 5](phase-05-organization-review.md)
+
+## Cập nhật Phase 6
+
+Employees có danh sách, hồ sơ Full-page, API, Table/Entity, Policy, input và validator địa chỉ. Users giữ ID liên kết hiện có. Contracts, WorkHistories và hồ sơ mở rộng tiếp tục theo từng scope. [Review Phase 6](phase-06-employee-review.md)

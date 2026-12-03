@@ -112,3 +112,7 @@ Phase 4.4 có 0 mã quyền và 0 patch SQL mới. `OptionService` là nội b�
 ## Phase 5 — Organization Management
 
 Đối chiếu bốn mã `org_structures.view/.create/.edit/.delete` từ Policy V1. V2 dùng `.view` cho menu, index, view, getTree và getOptions. Từng action ghi có quyền riêng. Companies/Locations dùng projection theo quyền của consumer. Catalog live chờ xác minh, patch chèn mã thực sự thiếu và giữ ID/grant hiện có. [Policy V2](../../src/Policy/OrgStructuresTablePolicy.php) · [Patch](../../data/org_structures_permissions.sql) · [Báo cáo](phase-05-organization-review.md)
+
+## Phase 6 — Employee Management
+
+Bốn mã `employees.view/.create/.edit/.delete` khớp Policy V1. `.view` bảo vệ menu, list/profile/detail/options. Trang ghi kiểm quyền ghi và quyền đọc để nạp form. API lưu và xóa kiểm quyền action tương ứng. Quan hệ Users chưa có quyền gán/gỡ riêng đã duyệt. Catalog live chờ đối chiếu. [Patch Employees](../../data/employees_permissions.sql) · [Review](phase-06-employee-review.md)

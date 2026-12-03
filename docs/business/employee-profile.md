@@ -1,5 +1,13 @@
 # Hồ sơ nhân viên
 
+## Triển khai Phase 6
+
+V2 giữ tám tab và 109 field đã xác minh. Employees V1 lưu row hồ sơ khi add, edit hoặc soft delete. WorkHistories, tài khoản, hợp đồng và chấm công có vòng đời riêng. Điều kiện điều chuyển, khóa tài khoản khi nghỉ và các mã trạng thái còn cần xác nhận để mở workflow. [Controller V1](../../../hrm/src/Controller/EmployeesController.php) · [Field mapping](../migration/employee-field-mapping.md)
+
+Phase 6.10 giữ profile full-page và dùng một form cho thêm, sửa và xem. `status` và `marital_status` là chuỗi nullable trên DDL và dùng textbox trong V1. Chưa xác minh danh sách mã cố định cho hai trường này. Bộ lọc danh sách lấy các trạng thái có trong hồ sơ đang hiển thị. Profile giữ nhập chuỗi. Giới tính giữ ba giá trị nguồn `Male`, `Female`, `Other`, với nhãn Nam, Nữ, Khác. [Form V1](../../../hrm/templates/element/Employees/form.php) · [Quá trình công tác](work-history-management.md)
+
+List chiếu thông tin nhận diện và công việc cần thiết. Chi tiết dùng quyền theo Policy V1. Source V1 chưa cho thấy scope dòng theo đơn vị hay quyền theo field nhạy cảm của Employees. Các yêu cầu hạn chế truy cập mới cần chốt nghiệp vụ trước khi triển khai. API lưu chặn audit giả và trường mật khẩu của Employee, giữ liên kết User và dùng `date_create/date_update`. [Policy V1](../../../hrm/src/Policy/EmployeesTablePolicy.php) · [Báo cáo Phase 6](../migration/phase-06-employee-review.md)
+
 Employees là hồ sơ nhân sự. Users là tài khoản đăng nhập. Tab và form ghi vào Employees, còn WorkHistories và AttGrades được các nghiệp vụ hiệu lực đọc riêng. [Đặc tả module](../requirements/employees.md) · [So sánh schema](../migration/database-comparison.md)
 
 ## Danh sách và điểm vào
@@ -11,7 +19,7 @@ Employees là hồ sơ nhân sự. Users là tài khoản đăng nhập. Tab và
 
 ## Tám tab hồ sơ
 
-Các bảng liệt kê 109 trường do HrmFieldHelper khai báo. Date là control UI. Kiểu Entity và Validator chỉ mô tả hợp đồng PHP. Mặc định ở DB và quy tắc nullable vật lý chờ DDL. Dấu — ở bắt buộc hoặc mặc định cho biết form chưa khai báo. Toàn bộ tab gửi cùng payload lưu vào Employees. [Validator EmployeesTable](../../../hrm/src/Model/Table/EmployeesTable.php#L164)
+Các bảng liệt kê 109 trường do HrmFieldHelper khai báo trong V1. Trên V2, 16 trường ngày dùng JqxCommon hiển thị `dd/MM/yyyy`. DDL của 16 trường đều là `DATETIME NULL DEFAULT NULL`. Khi sửa ngày, giữ giờ đã lưu. Khi xóa ngày, gửi rỗng để lưu NULL. Khi để trống lúc thêm hoặc giữ nguyên lúc sửa, bỏ field khỏi payload. Các chuỗi ngày tự do như ngày sinh chủ hộ vẫn là chuỗi theo schema. [Mapping V2](../migration/employee-field-mapping.md) · [Validator V1](../../../hrm/src/Model/Table/EmployeesTable.php#L164)
 
 ### 1. Tổng quan
 

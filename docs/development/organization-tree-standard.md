@@ -15,14 +15,16 @@ Root NULL và 0 quy về root trên projection. Node mồ côi hoặc nhánh có
 
 ## Widget dùng lại
 
-Dùng `webroot/js/common/tree-dropdown.js` với JqxCommon, jqxDropDownButton, jqxTree và jqxCheckBox khi chọn nhiều. Load Common sau JqxCommon và trước module. Mỗi widget cần ID cố định và treeSelector. Có thể cấp searchSelector, statusSelector, expandSelector, collapseSelector và clearSelector. Dùng `setDisabled` và `setLoading`. Trong Modal, popup thuộc DOM của widget để Bootstrap giữ focus.
+Dùng `webroot/js/common/tree-dropdown.js` với JqxCommon, jqxDropDownButton, jqxTree và jqxCheckBox khi chọn nhiều. Load Common sau JqxCommon và trước module. Mỗi widget cần ID cố định và treeSelector. Có thể cấp searchSelector, statusSelector, expandSelector, collapseSelector và clearSelector. Multi có `checkAllSelector`. Dùng `setDisabled` và `setLoading`. Trong Modal, popup thuộc DOM của widget để Bootstrap giữ focus. Popup ngoài modal được giới hạn theo viewport, phần danh sách node cuộn trong jqxTree.
 
 | Use case | Binding |
 | --- | --- |
 | Chọn một đơn vị | `TreeDropdownSingle.init` và `data-control="tree-dropdown"`, giá trị là chuỗi ID hoặc rỗng. |
-| Lọc nhiều đơn vị | `TreeDropdownMulti.init` và `data-control="tree-dropdown-multi"`, giá trị chính xác là mảng ID đã chọn. Chọn cha không tự tick con. |
+| Lọc nhiều đơn vị | `TreeDropdownMulti.init` và `data-control="tree-dropdown-multi"`. jqxTree dùng three-state. Chọn/bỏ cha áp dụng cho descendants hợp lệ. Parent tự tính từ con có thể hiển thị checked hoặc indeterminate. `getValue()` trả mảng ID đầu nhánh đã chọn, loại ID lặp và parent chỉ tự đổi trạng thái. |
 | Tải API và bind hồ sơ | Gọi `setData` trước `FormCommon.setData`. Bind trực tiếp theo `data-field`. `TreeDropdown.clear` xóa cả nội dung tìm trong popup. |
 | ID lịch sử | Thêm đúng option thuộc bản ghi đã authorize khi vắng trong options hiệu lực. Dùng `disabled: true` và chỉ hiển thị khi bind ID lịch sử. |
 | Cập nhật cây | Nạp danh sách mới sau lưu/xóa. Chọn lại node trên cây vừa cập nhật. |
+
+Chọn tất cả áp dụng cho mọi node hợp lệ đã nạp, kể cả node đang khuất do tìm kiếm hoặc thu gọn. Thao tác checkbox phát một `treechange` sau cập nhật của jqxTree. Search và expand/collapse giữ lựa chọn. Khi gửi bộ lọc, API mới mở rộng descendants trong phạm vi được authorize. Consumer có `allowedIds` phải áp cùng phạm vi khi cấp options và khi lọc dữ liệu. Employees hiện yêu cầu `employees.view` và dùng toàn cây hiệu lực theo V1.
 
 OrgStructures dùng jqxTreeGrid và Common CRUD. Menu, nút và API cùng kiểm quyền. Cây chỉ đọc projection cần thiết và escape nhãn. [Template](../../templates/OrgStructures/index.php) · [Common Tree Dropdown](../../webroot/js/common/tree-dropdown.js) · [Đặc tả](../requirements/org-structures.md)

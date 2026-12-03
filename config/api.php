@@ -23,4 +23,5 @@ return [
     'ContractTypes' => ['getContractTypes', 'view', 'add', 'edit', 'delete', 'getOptions'],
     'AppContractTypes' => ['getAppContractTypes', 'view', 'add', 'edit', 'delete'],
     'OrgStructures' => ['getTree', 'getOptions', 'view', 'add', 'edit', 'delete'],
+    'Employees' => ['getList', 'getOptions', 'view', 'saveNew', 'saveExisting', 'delete'],
 ];
