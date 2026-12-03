@@ -1,5 +1,10 @@
 # AttGradeTypes — Phương thức tính công
 
+## Phase 10 V2
+
+**READY_FOR_MANUAL_ACCEPTANCE**. Form Modal chung cho thêm/sửa/xem, danh sách riêng tại `/att-grade-types`. Bắt buộc mã và tên. Mốc kỳ công/phép/tăng ca được nhập từ 1–31, giữ NULL nếu không nhập. Ghi nhận công giữ `InOut/NoInOut`, cách tính giữ `Addition/Subtraction`. Bảo toàn các biểu thức, cờ nullable, ca theo thứ và loại phép ngoại lệ. Mã mới/đổi mã kiểm trùng trên cờ 0/NULL. Chặn xóa khi còn AttGrades hiệu lực. [Field mapping](../migration/attendance-configuration-field-mapping.md) · [Báo cáo Phase 10](../migration/phase-10-attendance-configuration-review.md)
+
+
 ## Phạm vi
 
 **VERIFIED_FROM_SOURCE**. Template V1 `add`, `edit`, `index`. Cấu hình kỳ công/phép/OT, công thức, tracking/counting và các loại phép tự động.

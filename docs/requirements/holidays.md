@@ -1,5 +1,10 @@
 # Holidays
 
+## Phase 10 V2
+
+**LOOKUP_ONLY**. Holidays là nguồn đọc; màn hình quản lý độc lập `NOT_APPLICABLE` trong Phase 10. Có Table/Entity và DDL `holidays` nhưng chưa tìm thấy Controller/Policy/menu quản lý nguồn. Reader V1 nhận ngày lễ có `holiday_date` lúc 00:00:00, không dùng `country_id` để lọc trong nhánh đã đối chiếu. Không tạo lịch lễ mới. [Field mapping](../migration/attendance-configuration-field-mapping.md) · [Báo cáo Phase 10](../migration/phase-10-attendance-configuration-review.md)
+
+
 ## Phạm vi
 
 **NEEDS_BUSINESS_CONFIRMATION**. Consumer đã thấy gồm WorkdayAnalysisService, AttendanceLegacyEngine. 

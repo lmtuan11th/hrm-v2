@@ -2,6 +2,8 @@
 
 **READY_FOR_PHASE_10 cho xây dựng cấu hình và kiểm thử ngoại tuyến.** Phase 10 ở `NOT_STARTED` đến khi được giao. Việc triển khai/ghi vào runtime và việc port Workday/Attendance có điều kiện riêng.
 
+Tài liệu này ghi điều kiện bàn giao từ Phase 9. Kết quả triển khai được cập nhật trong [báo cáo Phase 10](phase-10-attendance-configuration-review.md).
+
 | Đầu vào | Kết quả rà soát | Điều kiện |
 | --- | --- | --- |
 | Source CRUD Phase 10 | Đã có Controller, policy và UI nguồn cho Shifts, AttGradeTypes và AttGrades. Snapshot có DDL/mã quyền. | Đối chiếu validation, duplicate, reference checks, trạng thái và audit trên fixture trước khi mở menu. |

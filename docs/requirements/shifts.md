@@ -1,5 +1,10 @@
 # Shifts — Ca làm việc
 
+## Phase 10 V2
+
+**READY_FOR_MANUAL_ACCEPTANCE**. Danh sách riêng tại `/shifts`, popup nhóm thông tin, giờ/cửa log và ca đêm/thai kỳ. Giờ bắt đầu và kết thúc bắt buộc, break/night là các cặp optional. Nhập `HH:mm[:ss]`, giữ DATETIME của schema và ngày đã lưu trên Edit. Ca qua ngày và biên bằng nhau giữ nguyên giờ nhập, resolver V1 xử lý theo ngày làm việc. Xóa cảnh báo nếu còn tham chiếu hiệu lực từ type, lịch cá nhân/đơn vị hoặc Workdays. [Field mapping](../migration/attendance-configuration-field-mapping.md) · [Báo cáo Phase 10](../migration/phase-10-attendance-configuration-review.md)
+
+
 ## Phạm vi
 
 **VERIFIED_FROM_SOURCE**. Template V1 `add`, `edit`, `index`. Giữ giờ ca, break, đêm, cửa sổ trước/sau và giờ công/giờ trả. Kiểm ca qua ngày và tham chiếu khi xóa.

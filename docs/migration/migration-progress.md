@@ -22,7 +22,8 @@ Cập nhật ngày 03/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a76
 | 8 — Contract Management | READY_FOR_MANUAL_ACCEPTANCE | Contracts và AppendixContracts, ngạch/bậc và lịch sử công tác qua lookup. PHPUnit 184 test, 1.938 assertion, Chrome fixture PASS. Tiền tệ chờ xác minh nguồn, runtime/MySQL chờ nghiệm thu. [Báo cáo](phase-08-contract-management-review.md) |
 | 8.9 — Contract Refinement & Currency Integration | COMPLETED theo xác nhận người dùng | CRUD tiền tệ, dropdown theo từng khoản và form ba tab. Xác nhận này không làm thay đổi trạng thái kiểm bảng/quyền runtime, mapping GUID/ID và chính sách mặc định. [Báo cáo](phase-08-09-contract-refinement-review.md) |
 | 9 — Employee Records Review & Attendance Readiness | READY_FOR_PHASE_10 | Rà 29 module, phụ thuộc và toàn vẹn dữ liệu. PHPUnit 187 test, 2.009 assertion. Readiness áp dụng cấu hình và kiểm thử ngoại tuyến. [Báo cáo Phase 9](phase-09-employee-records-review.md) |
-| 10 — Attendance Configuration | NOT_STARTED | Shifts, AttGradeTypes, AttGrades và lookup/read cấu hình. [Readiness Phase 10](phase-10-readiness-review.md) |
+| 10 — Attendance Configuration | READY_FOR_MANUAL_ACCEPTANCE | AttGradeTypes, Shifts, AttGrades và LeaveTypes. Holidays giữ tham chiếu. PHPUnit 192 test, 2.150 assertion và sáu ca Chrome PASS. Runtime, quyền và khóa MySQL chờ nghiệm thu. [Báo cáo](phase-10-attendance-configuration-review.md) |
+| 11 — Roster Management | NOT_STARTED | Rosters, OrgRosters, lịch sử công tác và lookup ca theo consumer. [Readiness 11](phase-11-readiness-review.md) |
 | 13 — Duty | NOT_STARTED | Cấu hình trực, scope và dependencies tính công/nghỉ bù. |
 
 ## Phase 4 — Ethnics
@@ -89,6 +90,16 @@ Cập nhật ngày 03/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a76
 - Checkpoint 3. Kiểm kê Controller/ORM/Policy/UI, nguồn, lệnh phân tích ngày công và lệnh tính bảng công. Chốt Phase 10–15 theo phụ thuộc. Writer nguồn log và scheduler chưa xác minh. [Inventory](attendance-module-inventory.md) · [Kế hoạch](attendance-migration-plan.md)
 - Checkpoint 4. Định nghĩa fixture, phương pháp so hai bước và điều kiện chặn mở ghi. Các hành vi còn phải xác nhận gồm WorkHistory đồng giờ, chạy lại header chỉnh tay và khóa Workday. Golden chưa được thu. [Regression](../testing/attendance-regression-plan.md)
 - Checkpoint 5. Toàn bộ PHPUnit ngoại tuyến PASS 187 test, 2.009 assertion. Fixture cây và truy vấn audit giả lập đạt. Bàn giao Shifts, AttGradeTypes và AttGrades cho Phase 10. Phase 10 vẫn `NOT_STARTED`. [Readiness](phase-10-readiness-review.md)
+
+### Phase 10 — Attendance Configuration
+
+- Checkpoint 1. Baseline `dfdcc81`, working tree sạch, Phase 9 sẵn sàng cho cấu hình ngoại tuyến. Snapshot xác nhận AttGradeTypes, Shifts và AttGrades audit actor chuỗi, cờ xóa 0/NULL và index thường. LeaveTypes dùng audit INT UNSIGNED và cờ xóa 0. Triển khai LeaveTypes theo phạm vi đã giao trên schema/consumer hiện có. Holidays chưa có luồng quản trị nguồn. Các tham chiếu và đơn vị cấu hình được ghi trong [field mapping](attendance-configuration-field-mapping.md).
+- Checkpoint 2. AttGradeTypes có API/Policy, popup theo nhóm cấu hình, giới hạn mốc kỳ, enum, tra cứu ca/loại phép, giữ ID lịch sử và chặn xóa nếu có AttGrades hiệu lực.
+- Checkpoint 3. Shifts có popup theo nhóm giờ. Native time giữ giây và ngày DATETIME lịch sử khi sửa. Các cặp optional, qua ngày, cùng giờ và các ràng buộc xóa V1 đã kiểm ngoại tuyến.
+- Checkpoint 4. AttGrades có Employee Lookup, kiểu phương thức và DATETIME hiệu lực. Chống trùng chính xác theo Employee/thời điểm, giữ các ID đã lưu và không gán vào WorkHistories.
+- Checkpoint 5. LeaveTypes có CRUD được yêu cầu, cờ mặc định 0, audit ID số, precision và chặn xóa theo tham chiếu hiệu lực. Holidays giữ phạm vi đọc, chưa có màn hình nguồn.
+- Checkpoint 6. Đăng ký OptionService cho shifts/leave_types/att_grade_types và giữ use case cũ của Employee Profile, WorkHistories. OvertimeTypes là lookup của Phase 12, ShiftOvertimes chờ nghiệp vụ. Patch 16 mã chuẩn bị sẵn, bốn mã LeaveTypes chưa có trong snapshot.
+- Checkpoint 7. PHPUnit ngoại tuyến PASS 192 test, 2.150 assertion. Sáu ca Chrome với API mô phỏng PASS. Phase 10 `READY_FOR_MANUAL_ACCEPTANCE`. Runtime, cạnh tranh MySQL và tác động khi tính lại còn chờ kiểm. Phase 11 vẫn `NOT_STARTED`. [Báo cáo](phase-10-attendance-configuration-review.md) · [Readiness 11](phase-11-readiness-review.md)
 
 ### Phase 5 — Organization Management
 

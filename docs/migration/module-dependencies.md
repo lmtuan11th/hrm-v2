@@ -132,3 +132,7 @@ Employees lưu đơn vị, vị trí và chức danh hiện tại. WorkHistories
 ## Cập nhật Phase 9
 
 Phase 10 dùng trước Shifts, AttGradeTypes và AttGrades cùng các lookup cần thiết. Roster dùng đơn vị WorkHistory tại đầu ngày, Attendance dùng ID WorkHistory cuối kỳ và Duty có thêm expiry. Currencies và dữ liệu Payroll được theo dõi riêng với hai runner Attendance. Chốt dữ liệu đối chứng theo từng consumer và nguồn writer log trước khi mở tương ứng. [Dependencies Attendance](attendance-dependencies.md) · [Database Mapping](attendance-database-mapping.md) · [Readiness 10](phase-10-readiness-review.md)
+
+## Bàn giao Phase 10
+
+Shifts có lookup ID/mã/tên, dependency cho lịch Phase 11. AttGradeTypes dùng Shifts và LeaveTypes theo từng field V1. AttGrades dùng Employee Lookup và AttGradeTypes, giữ ID của lựa chọn lịch sử. Employees đã có lookup loại công qua quyền xem hồ sơ. WorkHistories dùng cùng ID loại công ở phần snapshot, hiện chỉ đọc; tránh tạo quan hệ giả từ Employee/WorkHistory sang ID phân công. [Readiness 11](phase-11-readiness-review.md)

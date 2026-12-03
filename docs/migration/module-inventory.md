@@ -229,3 +229,7 @@ Contracts có danh sách riêng, trang thêm/sửa/xem. AppendixContracts có Gr
 ## Rà soát Phase 9
 
 V2 có 29 module nghiệp vụ tổ chức/nhân sự đã triển khai, gồm 28 màn hình độc lập và phụ lục thuộc hợp đồng. Currencies có CRUD sau Phase 8.9. WorkHistories có lookup trong Contracts và chờ xác nhận workflow ghi. Các nguồn lương, địa giới và giấy tờ lookup tiếp tục được dùng theo consumer. Các module chấm công, dữ liệu ngoại lệ và phạm vi phase tương ứng có inventory riêng. [Review hồ sơ](phase-09-employee-records-review.md) · [Inventory Attendance](attendance-module-inventory.md)
+
+## Cập nhật Phase 10
+
+AttGradeTypes, Shifts, AttGrades và LeaveTypes ở `READY_FOR_MANUAL_ACCEPTANCE`; bốn danh sách và một Modal dùng chung cho thao tác của từng màn hình. Holidays ở phạm vi tham chiếu. ShiftOvertimes chưa thấy consumer thuật toán cần chuyển. Rosters và OrgRosters giữ trạng thái chưa triển khai ở Phase 11. [Review Phase 10](phase-10-attendance-configuration-review.md)

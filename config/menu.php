@@ -98,7 +98,7 @@ return [
         'items' => [
             [
                 'title' => 'Tiền tệ',
-                'icon' => 'feather icon-dollar-sign',
+                'icon' => 'icofont icofont-cur-dollar',
                 'url' => ['controller' => 'Currencies', 'action' => 'index'],
                 'permission' => 'currencies.view',
             ],
@@ -263,6 +263,38 @@ return [
                     'action' => 'index',
                 ],
                 'permission' => 'app_contract_types.view',
+            ],
+        ],
+    ],
+
+    [
+        'label' => 'CHẤM CÔNG',
+        'items' => [
+            [
+                'title' => 'Cấu hình',
+                'icon' => 'feather icon-clock',
+                'children' => [
+                    [
+                        'title' => 'Ca làm việc',
+                        'url' => ['controller' => 'Shifts', 'action' => 'index'],
+                        'permission' => 'shifts.view',
+                    ],
+                    [
+                        'title' => 'Loại phương thức tính công',
+                        'url' => ['controller' => 'AttGradeTypes', 'action' => 'index'],
+                        'permission' => 'att_grade_types.view',
+                    ],
+                    [
+                        'title' => 'Phân công phương thức tính công',
+                        'url' => ['controller' => 'AttGrades', 'action' => 'index'],
+                        'permission' => 'att_grades.view',
+                    ],
+                    [
+                        'title' => 'Loại nghỉ phép',
+                        'url' => ['controller' => 'LeaveTypes', 'action' => 'index'],
+                        'permission' => 'leave_types.view',
+                    ],
+                ],
             ],
         ],
     ],

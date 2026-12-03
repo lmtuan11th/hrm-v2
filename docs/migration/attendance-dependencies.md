@@ -34,3 +34,7 @@
 | Ca, lịch, ngày nghỉ, tăng ca, trực/ra trực | Lưu ở bảng Shifts/Rosters/OrgRosters, LeaveDays, Holidays, Overtimes và bộ Duty. | Hai runner và nghiệp vụ ngày công. | Giữ mô hình theo bảng, kiểm join ID và quyền riêng. |
 
 [DDL Employees](../../data/reference/hrm.sql#L1545) · [DDL WorkHistories](../../data/reference/hrm.sql#L3491) · [Biên ngày lifecycle](../../../hrm/src/Service/AttendanceLegacyWorkday.php#L427) · [Cây và danh sách công](../../../hrm/src/Controller/AttendancesController.php#L73) · [Phương thức theo kỳ](../../../hrm/src/Service/AttendanceLegacyGrade.php#L14) · [Lookup Employees V2](../../src/Model/Table/EmployeesTable.php) · [WorkHistories](../business/work-history-management.md)
+
+## Trạng thái sau Phase 10
+
+Bốn module cấu hình có code và kiểm thử ngoại tuyến. AttGrades giữ mốc DATETIME chính xác và giữ lịch sử khi chỉ sửa mô tả. Shifts giữ ngày cũ khi sửa giờ và cung cấp ID cho lịch. Tham chiếu các cấu hình từ Employees/WorkHistories tiếp tục giữ theo schema. Các điều kiện WorkHistory writer, quyền runtime, nguồn log, fixture ra kết quả V1 vẫn phải chốt theo phase nhận. [Cấu hình](../business/attendance-configuration.md) · [Phụ thuộc thuật toán của grade](../business/att-grade-algorithm-dependencies.md)

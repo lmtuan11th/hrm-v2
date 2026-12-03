@@ -1,5 +1,10 @@
 # LeaveTypes
 
+## Phase 10 V2
+
+**READY_FOR_MANUAL_ACCEPTANCE**. Màn hình V2 theo yêu cầu Phase 10 tại `/leave-types`, Modal độc lập. V1 có Table/Entity và consumer, không tìm thấy controller, menu quản trị hoặc quyền riêng cho module này. Mã/tên bắt buộc; DDL và validator nguồn không chứng minh unique code. Giữ mã nhóm và loại chứng từ dạng text. Hạn mức và tỷ lệ giữ DECIMAL của schema. Hai cờ mặc định 0, audit ID số INT UNSIGNED. Kiểm chặn xóa theo LeaveDays, cấu hình loại phương thức, Workdays và các slot phép bảng công còn hiệu lực. [Field mapping](../migration/attendance-configuration-field-mapping.md) · [Báo cáo Phase 10](../migration/phase-10-attendance-configuration-review.md)
+
+
 ## Phạm vi
 
 **NEEDS_BUSINESS_CONFIRMATION**. Consumer đã thấy gồm LeaveDays, AttGradeTypes và hai bước chấm công. 

@@ -2,6 +2,10 @@
 
 | Nguồn | Mức ảnh hưởng | Hạng mục | Mốc xem lại | Trạng thái |
 | --- | --- | --- | --- | --- |
+| Phase 10 | Nghiệm thu runtime | Đối chiếu schema, dữ liệu giờ ca, 16 mã quyền và khóa ghi/cạnh tranh trên MySQL/MariaDB test độc lập. | Phase 10 theo môi trường đã xác minh | NOT_TESTED |
+| Phase 10 | Bảo toàn kỳ cũ | Type/ca/loại nghỉ đọc cấu hình hiện tại trong engine V1, không có versioning đã xác minh. Chốt điều kiện sửa, chốt kỳ và kiểm tính lại. | Trước mở Workday/Attendance runtime | NEEDS_BUSINESS_CONFIRMATION |
+| Phase 10 | Tham chiếu lịch sử | `canSoftDelete` V1 kiểm AttGrades cho type; Shifts kiểm type/lịch/Workdays. Tham chiếu type từ hồ sơ/công tác và shift từ chi tiết công/nguồn khác cần đặc tả chặn riêng nếu yêu cầu. | Trước khi duyệt ghi cấu hình dùng chung | NEEDS_APPROVAL |
+| Phase 10 | Chất lượng dữ liệu | V1 đã có dữ liệu hệ số, mốc giờ và công thức. Xác minh giá trị đang dùng trước khi đặt giới hạn nghiệp vụ mới ngoài kiểu/scale và các rule đã chốt. | Nghiệm thu cấu hình và đối soát V1 | NEEDS_BUSINESS_CONFIRMATION |
 | Phase 9 | Toàn vẹn dữ liệu | Xác minh metadata local và chạy thống kê orphan, lifecycle, lịch sử, mã quyền/currency. Host cấu hình hiện ngoài loopback. | Nghiệm thu trên môi trường được duyệt | NOT_TESTED |
 | Phase 9 | Rủi ro sai số công | Chốt WorkHistories writer, giờ trùng, expiry và dữ liệu nhập trước khi mở roster fallback/tính công runtime. | Phase 11/14/15 | NEEDS_BUSINESS_CONFIRMATION |
 | Phase 9 | Rủi ro mất hiệu chỉnh | V1 tính lại soft-delete cả header đã chỉnh tay cùng Employee và tháng. Xác nhận quy tắc kỳ mở, tính lại và bảo toàn thay đổi. | Phase 15 trước khi mở ghi | NEEDS_BUSINESS_CONFIRMATION |

@@ -33,3 +33,7 @@ Danh sách gồm luồng quản trị, nguồn chỉ đọc và bảng ghi qua c
 Các mã CRUD và quyền đặc thù được đối chiếu ở Policy và snapshot. `employee_duties.submit` và `duty_rests.submit` dùng action Submit. Tập mã của bảng chuyên dụng chưa có Controller không được suy từ tên model. Các alias phục vụ lookup có thể là Table fallback ở source và cần xác minh cơ sở dữ liệu trước khi đăng ký. [Quyền gốc](../../data/reference/hrm.sql#L2521) · [Màn hình V1](screen-inventory.md) · [Config CRUD dùng chung V1](../../../hrm/src/Service/AttendanceCatalogConfig.php) · [Ghi trực](../../../hrm/src/Service/DutyAdjustmentService.php)
 
 Ba entry point CLI thấy trong workspace V1 là CreateAdmin, AnalyseWorkdays và CalculateAttendances. Hai command sau thuộc chấm công. Chưa thấy command, Policy, Scheduler hoặc UX cho nhập từ SQL Server. Handoff log ghi riêng như một integration bị chặn bởi thiếu nguồn writer. [Kiến trúc và tích hợp](../business/attendance-architecture.md)
+
+## Cập nhật triển khai Phase 10
+
+`READY_FOR_MANUAL_ACCEPTANCE`: Shifts, AttGradeTypes, AttGrades, LeaveTypes. V2 dùng các URL `/shifts`, `/att-grade-types`, `/att-grades`, `/leave-types`. AttGradeTypes thực hiện theo Modal trong yêu cầu Phase 10, khác dự kiến Full-page Phase 9. LeaveTypes có màn hình V2 và nhóm quyền mới, dựa trên DDL, validator và liên kết thực tế. Holidays tham chiếu; các giai đoạn 11–15 giữ `NOT_STARTED`. [Review](phase-10-attendance-configuration-review.md)

@@ -1,5 +1,10 @@
 # AttGrades — Phân công phương thức tính công
 
+## Phase 10 V2
+
+**READY_FOR_MANUAL_ACCEPTANCE**. Danh sách riêng tại `/att-grades`, Modal dù form V1 là trang độc lập. Employee Lookup và loại phương thức là đầu vào. DATETIME bắt buộc và chống trùng đúng Employee + DATETIME, không gộp các thời điểm khác giờ cùng ngày. Code tùy chọn nhưng kiểm trùng active khi có. Vai trò của module là phân công, thông số kỳ và công thức ở AttGradeTypes. [Field mapping](../migration/attendance-configuration-field-mapping.md) · [Báo cáo Phase 10](../migration/phase-10-attendance-configuration-review.md)
+
+
 ## Phạm vi
 
 **VERIFIED_FROM_SOURCE**. Template V1 `add`, `edit`, `index`. Gán grade theo cặp nhân viên/ngày hiệu lực. Kiểm trùng cặp và cả nhánh chọn theo ngày và theo kỳ.

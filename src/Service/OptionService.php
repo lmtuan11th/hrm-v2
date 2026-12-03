@@ -22,6 +22,9 @@ final class OptionService
         'salary_ranks' => ['salary_rank_name', null],
         'salary_rank_details' => ['salary_rank_detail_name', 'salary_rank_id'],
         'work_histories' => ['code', 'employee_id'],
+        'att_grade_types' => ['att_grade_name', null],
+        'shifts' => ['shift_name', null],
+        'leave_types' => ['name', null],
         'companies' => ['company_name', null],
         'locations' => ['location_name', null],
     ];

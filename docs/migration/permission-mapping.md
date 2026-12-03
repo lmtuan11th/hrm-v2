@@ -139,3 +139,11 @@ Snapshot và Controller V1 xác nhận `rewards.view/create/edit/delete` và `di
 ### Phase 8.9 — Currencies
 
 `CurrenciesTablePolicy` kiểm `currencies.view/create/edit/delete` tại trang và API. Bốn mã chưa có trong snapshot `hrm.sql`. Quyền runtime chưa xác minh. Lookup theo hợp đồng/phụ lục giữ quyền consumer và projection tối thiểu. [Patch quyền](../../data/phase_08_09_permissions.sql) · [Báo cáo Phase 8.9](phase-08-09-contract-refinement-review.md)
+
+### Phase 10 — Cấu hình chấm công
+
+- `att_grade_types.*`, `shifts.*`, `att_grades.*` đối chiếu 12 mã .view/.create/.edit/.delete trong snapshot và Policy nguồn.
+- `leave_types.view/create/edit/delete` là bốn mã mới cho CRUD theo yêu cầu V2. Snapshot chưa có. Patch tổng hợp thêm mã thiếu, giữ quyền Role/User hiện tại. Trạng thái runtime chưa kiểm.
+- API options kiểm `.view` của consumer. Employee Lookup context `att-grades` kiểm `att_grades.view`. Holidays chưa có màn hình/nhóm quyền mới.
+
+[Permission snapshot](../../data/reference/hrm.sql#L2542) · [Patch](../../data/phase_10_permissions.sql) · [Review](phase-10-attendance-configuration-review.md)

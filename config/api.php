@@ -33,4 +33,8 @@ return [
     'Contracts' => ['getList', 'getOptions', 'view', 'saveNew', 'saveExisting', 'delete'],
     'AppendixContracts' => ['getList', 'view', 'add', 'edit', 'delete'],
     'Currencies' => ['getCurrencies', 'view', 'add', 'edit', 'delete'],
+    'AttGradeTypes' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete'],
+    'Shifts' => ['getList', 'view', 'add', 'edit', 'delete'],
+    'AttGrades' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete'],
+    'LeaveTypes' => ['getList', 'view', 'add', 'edit', 'delete'],
 ];
