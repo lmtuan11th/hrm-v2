@@ -2,6 +2,13 @@
 
 | Nguồn | Mức ảnh hưởng | Hạng mục | Mốc xem lại | Trạng thái |
 | --- | --- | --- | --- | --- |
+| Phase 9 | Toàn vẹn dữ liệu | Xác minh metadata local và chạy thống kê orphan, lifecycle, lịch sử, mã quyền/currency. Host cấu hình hiện ngoài loopback. | Nghiệm thu trên môi trường được duyệt | NOT_TESTED |
+| Phase 9 | Rủi ro sai số công | Chốt WorkHistories writer, giờ trùng, expiry và dữ liệu nhập trước khi mở roster fallback/tính công runtime. | Phase 11/14/15 | NEEDS_BUSINESS_CONFIRMATION |
+| Phase 9 | Rủi ro mất hiệu chỉnh | V1 tính lại soft-delete cả header đã chỉnh tay cùng Employee và tháng. Xác nhận quy tắc kỳ mở, tính lại và bảo toàn thay đổi. | Phase 15 trước khi mở ghi | NEEDS_BUSINESS_CONFIRMATION |
+| Phase 9 | Đồng bộ và cạnh tranh | Thiếu contract importer, scheduler, map thẻ, cursor/de-dup. Chốt một bên ghi. Kiểm phân tích Workday cạnh tranh và giữ Manual trước khi bật. | Phase 14/16 | BLOCKED ingress, NOT_TESTED cạnh tranh |
+| Phase 9 | Hợp đồng API | Trường duty_analysis_enabled trong payload Workday được gán trước khi result khởi tạo lại. Thu baseline V1 để chốt phản hồi khi port. | Phase 14 | NOT_TESTED |
+| Phase 9 | Bảo mật khi port | Hai action tính/phân tích V1 trả thẳng exception message ra JSON. Kiểm phân loại lỗi công khai và xử lý lỗi nội bộ bằng envelope V2 trước khi mở route. | Phase 14/15 | OPEN |
+| Phase 9 | Giao diện | Một số grid danh mục cũ để cột thao tác sau dữ liệu, ví dụ RewardTypes. Chỉnh khi nghiệm thu có yêu cầu và tránh refactor hàng loạt. | Khi có feedback tương ứng | OPEN |
 | Phase 6.10 | Nghiệm thu | Đi lại Employees trên browser/role thật, thiết bị và độ rộng màn hình tuần hoàn. So sánh lookup, null ngày và thao tác hồ sơ trên datasource test độc lập. | Phase 16, hoặc sớm hơn nếu phát sinh feedback chặn sử dụng | NOT_TESTED trên runtime |
 | Phase 6.10 | Giao diện | Review chữ hiển thị khi chọn các danh mục Employees. jqxDropDownList dùng chữ ký `selectionRenderer(element, index, label, value)`. Các module Phase 7 đã dùng chữ ký này. | Phase 16 | OPEN |
 | Phase 6.10 | Tích hợp | Địa chỉ hai cấp cần schema và mapping đã xác nhận. | Phase 16, hoặc sớm hơn nếu có schema và môi trường | BLOCKED |

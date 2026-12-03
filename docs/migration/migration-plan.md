@@ -6,6 +6,8 @@ Lộ trình được giao ở Phase 4.4 dùng các mốc 5 Organization, 6 Emplo
 
 Phạm vi hiện hành bổ sung **Phase 7.7 — Rewards & Disciplines** sau Phase 7 và trước Phase 8 — Contract Management. Chuyển cả hai module từ Phase 9 sang Phase 7.7. Phase 9 chỉ review và hoàn thiện các nghiệp vụ Employee Records thực sự còn thiếu. [Báo cáo Phase 7.7](phase-07-07-rewards-disciplines-review.md)
 
+Phase 9 bàn giao **Phase 10 — Attendance Configuration** gồm Shifts, AttGradeTypes và AttGrades, cùng lookup/read tối thiểu LeaveTypes và Holidays. Tiến độ hiện hành tách lịch làm việc, phép/OT, trực, log/Workday, bảng công và đối soát theo Phase 11–16. WorkHistory writer, dữ liệu đối chứng và ingress log được chốt trước mốc mở ghi tương ứng. [Lộ trình Attendance](attendance-migration-plan.md) · [Readiness Phase 10](phase-10-readiness-review.md)
+
 ## Lộ trình và tiêu chí qua từng phase
 
 | Phase | Phạm vi và thứ tự | Tiêu chí hoàn thành |

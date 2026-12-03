@@ -49,3 +49,5 @@ Ba đường đọc dùng các ranh giới khác nhau. Các biểu thức sắp 
 | WorkHistory thuộc Employee khác hoặc bị xóa | Contract phải từ chối liên kết theo kiểm tra ở V1. Kiểm cả danh mục và gửi trực tiếp ID qua API khi triển khai. |
 
 Phase 6.10 kiểm hồi quy bảo toàn lịch sử qua Employees trên SQLite độc lập. Các ca Attendance, Duty, Contracts và rollback đa bảng ghi ở trên dành cho triển khai sau.
+
+Phase 9 xác nhận WorkHistories V2 vẫn là nguồn lookup của hợp đồng. Cây đơn vị hiện tại dùng cho scope danh sách, còn bộ chọn ca dùng ID đơn vị lịch sử ở mốc 00:00. Attendance gắn WorkHistory cuối kỳ và Duty xét cả expiry với ranh giới riêng. Source V1 không xác định khóa phụ cho cùng `date_effective`. [Review vòng đời và phụ thuộc](../migration/attendance-dependencies.md) · [Kiểm đối soát](../testing/attendance-regression-plan.md)

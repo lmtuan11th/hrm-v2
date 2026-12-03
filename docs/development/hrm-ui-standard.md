@@ -39,6 +39,9 @@ Kiểm method, quyền, status và envelope trước khi opt-in lỗi JSON. Ki�
 - Ngày dùng `JqxCommon.initDate`. Chọn format ngày hoặc ngày giờ theo DDL/nghiệp vụ. Với DATETIME có giờ nghiệp vụ, bind và serialize cả giờ. Khi xóa hoặc reset, giữ ngày nullable rỗng.
 - Cây đơn vị dùng Common Tree Dropdown. Multi cho bộ lọc có Chọn tất cả và cascade. Single dành cho field lưu một ID. [Tiêu chuẩn cây](organization-tree-standard.md)
 - Chọn nhân viên trong hồ sơ nghiệp vụ dùng Employee Lookup với tìm mã và họ tên, projection tối thiểu và quyền của module sử dụng. [Mẫu hồ sơ nghiệp vụ](hrm-business-crud-reference.md)
+- Card và pane Full-page dùng spacing utilities hoặc profile layout đã có. Vùng nội dung tab có padding khoảng 16–24 px theo breakpoint, để lề âm của Bootstrap row nằm trong vùng đệm. Kiểm chiều cao thực tế của native input, dropdown và date khi render.
+- Dùng `data-field` cho widget và `name` cho HTML native, không dùng hidden input chỉ để đồng bộ. Giữ giá trị null/rỗng của ngày và lịch sử của lookup, hiển thị nhãn tiếng Việt thay cho sentinel kỹ thuật. Nếu ID cũ chưa mapping, cảnh báo rõ ở trường tương ứng.
+- Numeric/Money tận dụng Common đã có. Hiển thị phân cách nghìn, lưu chuỗi chuẩn theo datatype và precision của schema. Khi khoản tiền có currency riêng, đặt amount và dropdown cùng hàng với lưới responsive. [Form hợp đồng](contract-form-standard.md)
 
 Layout tải Axios với cấu hình CSRF, JqxCommon, FormCommon/FormSearch, GridLayout, GridCommon, CrudCommon và Notification. DemoCategories/Ethnics nạp CrudUI/CSS ở block của trang, dùng modal/toolbar/search/grid Common và khóa nút lưu qua CrudCommon.withButton(). Layout và card hiện tại phục vụ Dashboard cơ bản. [Layout](../../templates/layout/default.php) · [DemoCategories](../../templates/DemoCategories/index.php)
 

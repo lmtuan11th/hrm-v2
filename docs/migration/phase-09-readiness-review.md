@@ -1,6 +1,6 @@
 # Bàn giao trước Phase 9 và Phase 10
 
-Ngày rà soát 03/12/2026. Phase 9 và Phase 10 ở `NOT_STARTED`.
+Tài liệu ghi các điều kiện bàn giao sau Phase 8. Kết quả rà soát hiện hành nằm trong báo cáo Phase 9 và readiness Phase 10. [Phase 9](phase-09-employee-records-review.md) · [Phase 10](phase-10-readiness-review.md)
 
 ## Phase 9 — Employee Records còn lại
 

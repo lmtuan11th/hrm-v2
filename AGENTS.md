@@ -28,6 +28,7 @@
 - Search: form thật, submit, nút reset `type="button" data-action="reset-search"`, dùng `FormSearch.bind` và `FormSearch.getData`. Không lấy từng ID, không bắt Enter riêng.
 - Form thêm/sửa: `FormCommon.getData`, `setData`, `clear`, `reset`; container không lồng form; giữ đúng semantics disabled/readonly, null, 0, mảng, mật khẩu không trim.
 - Dùng CrudUI và `webroot/css/common/crud-ui.css` theo DemoCategories; không tạo design system khác.
+- Full-page và tab dùng padding card/content theo quy chuẩn HRM, thường 16–24px. Kiểm chiều cao control và chiều rộng đúng cột khi responsive. Với tiền tệ theo khoản, bố trí amount và dropdown cùng hàng, giữ ID lịch sử và precision của chuỗi tiền theo schema. [Chuẩn UI](docs/development/hrm-ui-standard.md)
 - Grid: `GridCommon.create`, `grid.load`, `GridCommon.numberColumn`, `GridCommon.textCell`, layout qua GridLayout. Chỉ dùng cơ chế client paging này cho tập dữ liệu phù hợp; không giả định có server paging.
 - Màn hình mới đặt cột Thao tác đầu grid, ghim khi cần và dùng renderer quyền của CrudUI. Filter dùng hàng Bootstrap như Ethnics, 3–4 cột trên desktop rộng, co theo màn hình. Dùng placeholder tiếng Việt, JqxCommon cho dropdown và ngày, giữ NULL và giờ DATETIME theo nghiệp vụ. Dùng Common Tree Dropdown cho đơn vị, multi có Check All và cascade, single bind một ID.
 - Lưu: `CrudCommon.withButton` chống gửi lặp, `showSuccess`, `showWarning`, `showError` trực tiếp; không tạo showXxxApiError. Ưu tiên message backend với fallback cụ thể. Không chèn dữ liệu DB chưa escape vào HTML.

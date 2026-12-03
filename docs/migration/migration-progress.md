@@ -20,9 +20,9 @@ Cập nhật ngày 03/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a76
 | 7 — Employee Documents & Professional Records | READY_FOR_MANUAL_ACCEPTANCE | Bốn trang nghiệp vụ, lookup chung và danh mục cần thiết. PHPUnit 175 test và 1.714 assertion. Chrome fixture PASS. Runtime, catalog quyền và file chờ xác minh. [Báo cáo](phase-07-employee-documents-review.md) |
 | 7.7 — Rewards & Disciplines | READY_FOR_MANUAL_ACCEPTANCE | Hai màn hình có modal, lookup, ngày và tệp quyết định. PHPUnit 180 test, 1.831 assertion và Chrome fixture PASS. Runtime, quyền và storage V1 chờ kiểm. [Báo cáo](phase-07-07-rewards-disciplines-review.md) |
 | 8 — Contract Management | READY_FOR_MANUAL_ACCEPTANCE | Contracts và AppendixContracts, ngạch/bậc và lịch sử công tác qua lookup. PHPUnit 184 test, 1.938 assertion, Chrome fixture PASS. Tiền tệ chờ xác minh nguồn, runtime/MySQL chờ nghiệm thu. [Báo cáo](phase-08-contract-management-review.md) |
-| 8.9 — Contract Refinement & Currency Integration | READY_FOR_MANUAL_ACCEPTANCE | CRUD tiền tệ, dropdown theo từng khoản và form hợp đồng ba tab. PHPUnit 187 test, 2.009 assertion và tám ca Chrome PASS. Runtime MySQL, mapping GUID/ID và chính sách mặc định còn mở. [Báo cáo](phase-08-09-contract-refinement-review.md) |
-| 9 — Employee Records còn lại | NOT_STARTED | Review và hoàn thiện các nghiệp vụ hồ sơ còn thiếu. Rewards và Disciplines đã chuyển sang Phase 7.7. [Readiness 9/10](phase-09-readiness-review.md) |
-| 10 — Attendance | NOT_STARTED | Cấu hình chấm công, fixtures Workday → Attendance và nguồn đồng bộ. |
+| 8.9 — Contract Refinement & Currency Integration | COMPLETED theo xác nhận người dùng | CRUD tiền tệ, dropdown theo từng khoản và form ba tab. Xác nhận này không làm thay đổi trạng thái kiểm bảng/quyền runtime, mapping GUID/ID và chính sách mặc định. [Báo cáo](phase-08-09-contract-refinement-review.md) |
+| 9 — Employee Records Review & Attendance Readiness | READY_FOR_PHASE_10 | Rà 29 module, phụ thuộc và toàn vẹn dữ liệu. PHPUnit 187 test, 2.009 assertion. Readiness áp dụng cấu hình và kiểm thử ngoại tuyến. [Báo cáo Phase 9](phase-09-employee-records-review.md) |
+| 10 — Attendance Configuration | NOT_STARTED | Shifts, AttGradeTypes, AttGrades và lookup/read cấu hình. [Readiness Phase 10](phase-10-readiness-review.md) |
 | 13 — Duty | NOT_STARTED | Cấu hình trực, scope và dependencies tính công/nghỉ bù. |
 
 ## Phase 4 — Ethnics
@@ -81,6 +81,14 @@ Cập nhật ngày 03/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a76
 - Checkpoint 3. Hợp đồng/phụ lục hỗ trợ chọn độc lập 11 ID tiền tệ mỗi form, chỉ cập nhật trường gửi, giữ ID lịch sử, có cảnh báo khi thiếu đối chiếu hoặc thiếu bảng. Tham chiếu mới được kiểm tra trong giao dịch.
 - Checkpoint 4. Bổ sung padding, chuẩn ba tab theo mode và chia lương/phụ cấp thành ba nhóm. Phụ lục tải khi mở tab, chỉ đọc trên trang xem. Dữ liệu chưa lưu được giữ khi đổi tab.
 - Checkpoint 5. Toàn bộ PHPUnit ngoại tuyến PASS 187 test và 2.009 assertion. Tám ca Chrome với API mô phỏng và Common Tree Dropdown PASS. DDL, seed và patch đã chuẩn bị. Dừng ở `READY_FOR_MANUAL_ACCEPTANCE`, còn quyền thật, ghi/khóa MySQL, xác minh ID lịch sử và quy tắc một tiền tệ mặc định. [Báo cáo và checklist](phase-08-09-contract-refinement-review.md)
+
+### Phase 9 — Employee Records Review & Attendance Readiness
+
+- Checkpoint 1. Đối chiếu inventory, source và baseline sạch ở `b23f982`. Xác minh 29 module có luồng nghiệp vụ, trong đó 28 màn hình riêng và một detail. Rewards/Disciplines đã triển khai ở Phase 7.7. Phase 8.9 hoàn thành theo xác nhận người dùng, DB runtime vẫn cần kiểm. [Review](phase-09-employee-records-review.md)
+- Checkpoint 2. Đối chiếu lifecycle và WorkHistories theo mốc đầu ngày, cuối kỳ và ngày trực. Viết truy vấn kiểm toàn vẹn chỉ xuất số lượng. Driver và DB cấu hình đích đã kiểm, host ngoài loopback nên chưa truy cập DB. Kiểm logic tổng hợp trên SQLite giả lập đạt. [Dependencies](attendance-dependencies.md) · [SQL](../../data/phase_09_integrity.sql)
+- Checkpoint 3. Kiểm kê Controller/ORM/Policy/UI, nguồn, lệnh phân tích ngày công và lệnh tính bảng công. Chốt Phase 10–15 theo phụ thuộc. Writer nguồn log và scheduler chưa xác minh. [Inventory](attendance-module-inventory.md) · [Kế hoạch](attendance-migration-plan.md)
+- Checkpoint 4. Định nghĩa fixture, phương pháp so hai bước và điều kiện chặn mở ghi. Các hành vi còn phải xác nhận gồm WorkHistory đồng giờ, chạy lại header chỉnh tay và khóa Workday. Golden chưa được thu. [Regression](../testing/attendance-regression-plan.md)
+- Checkpoint 5. Toàn bộ PHPUnit ngoại tuyến PASS 187 test, 2.009 assertion. Fixture cây và truy vấn audit giả lập đạt. Bàn giao Shifts, AttGradeTypes và AttGrades cho Phase 10. Phase 10 vẫn `NOT_STARTED`. [Readiness](phase-10-readiness-review.md)
 
 ### Phase 5 — Organization Management
 

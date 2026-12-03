@@ -1,0 +1,36 @@
+# Chuỗi phụ thuộc chấm công
+
+## Phụ thuộc theo giai đoạn
+
+| Dữ liệu | Workday | Attendance | Điều kiện trước khi bàn giao |
+| --- | --- | --- | --- |
+| Employees và ID đăng nhập | Chọn nhân viên theo ID, cờ xóa và biên ngày làm việc. | All/explicit IDs có nhánh khác nhau, khóa hàng Employee khi ghi. | Dùng ID Employees hiện có. `users.employee_id` chỉ nối danh tính, quyền và audit. |
+| WorkHistories, OrgStructures, Rosters, OrgRosters | Lịch cá nhân ưu tiên. Fallback từ đơn vị lịch sử tại đầu ngày và lịch đơn vị theo tuần. | Chọn WorkHistory để gắn header tại cuối kỳ. NoInOut fallback còn dùng cùng bộ chọn ca. | Chốt cung cấp dữ liệu lịch sử, case trùng giờ và đơn vị giữa kỳ. Cây hiện tại phục vụ mở rộng bộ lọc, đơn vị lịch sử điều khiển ca. |
+| AttGrades → AttGradeTypes | Grade theo ngày, kiểu chứa chế độ ghi nhận, tham số và công thức. | Grade theo ứng viên giao kỳ, dùng kỳ công/phép/OT và công thức của kiểu được chọn. | Xác minh ID, cờ xóa và ngày hiệu lực bằng fixture. |
+| Shifts | Xử lý mốc giờ ca, cửa log, break, đêm, thai kỳ. | Dùng ca và giờ từ Workdays, tái dựng cho NoInOut khi cần. | Chốt kiểu giờ và mốc nửa đêm. Dùng decimal cho số giờ lưu, giữ thứ tự làm tròn của V1. |
+| LeaveTypes, LeaveDays, Holidays | Phép Approved, loại ca nghỉ và loại phép tự động, lễ đúng nửa đêm. | Tính giờ nghỉ/tỷ lệ công và ngày chuẩn. | Giữ ID phép và tỷ lệ, xác nhận input data đủ kỳ. |
+| OvertimeTypes, Overtimes | Workday phân tích giờ thô từ log và ca. | Chỉ đơn Approved và ngày nằm trong kỳ OT. Bucket theo mã loại. | Tách log ca với đơn OT, tránh cộng đôi. |
+| Pregnancies, Maternities, BusinessTrips | Thời gian thai kỳ, thai sản, dấu hiệu Holiday/Business, giờ thực tế của chuyến Approved. | NoInOut fallback và xử lý các loại giờ/phép liên quan. | Chuẩn bị dữ liệu đọc hoặc fixture. Quy trình ghi riêng chờ nghiệp vụ nguồn. |
+| AttendanceLogs → Workdays → Attendances/Items | Đọc log có `employee_id` và `time_log`. Giữ Manual và thay Machine theo tháng. | Dùng Workdays theo kỳ, xuất một header và detail, thay dữ liệu của nhân viên theo tháng. | Dữ liệu thử riêng, đối soát cả hai bước, người sở hữu nguồn log và phương án chỉ một bên ghi runtime. |
+| DutyTypes, DutyPolicies, EmployeeDuties, DutyRests, DutyCreditRules, DutyDailyAdjustments | Cờ phân tích chỉ đưa thống kê. | Cờ credit tính hiệu chỉnh và lưu snapshot tiền công theo ngày. | Hai feature flag có hành vi riêng và mặc định false. Giữ các trạng thái nguồn và đối soát riêng. |
+| Contracts, AppendixContracts, SalaryRanks, SalaryRankDetails, Currencies | Ngoài input trực tiếp của runner V1. | Ngoài input trực tiếp của runner V1. WorkHistory ID cũng được Contracts lưu cho mục đích riêng. | Cần đối soát hồ sơ và Payroll sau. Tiến độ currency runtime và GUID lịch sử được theo dõi độc lập với phạm vi Phase 10. |
+
+[Nạp đầu vào Workday](../../../hrm/src/Service/WorkdayAnalysisService.php#L34) · [Nạp đầu vào Attendance](../../../hrm/src/Service/AttendanceCalculationService.php#L42) · [Nguồn Payroll](../business/payroll-source-data.md)
+
+## Employee Lifecycle và nguồn dữ liệu chính
+
+| Field | Ý nghĩa và source | Consumer | Tương thích V2 và ca cần kiểm |
+| --- | --- | --- | --- |
+| `employees.id` | PK hồ sơ, kiểu INT có dấu. `attendance_logs.employee_id`, WorkHistory và các bảng công tham chiếu INT UNSIGNED. | Workday, Attendance, Rosters, AttGrades, bảng trung gian, Duty. | Giữ ID dương. Kiểm ID rỗng, 0, orphan, explicit ID xóa, hoặc tập explicit có cả ID tồn tại và thiếu. |
+| `employees.code` | Mã nhân viên dùng hiển thị/tìm kiếm. `work_histories.employee_code` là snapshot. | Employee Lookup, danh sách công. | Join theo ID và giữ mã. Không dùng snapshot mã để tự gán employee_id cho log. |
+| `employees.card_code/date_card_code` | Mã thẻ 32 ký tự và mốc hồ sơ DATETIME. Log lưu `card_code VARCHAR(50)` và `machine_no` riêng. | Nguồn tiếp nhận log dự kiến. Engine Workday dùng employee_id, time_log và log_type từ log đã map. | Card hiện đã có trong hồ sơ. Mapping thẻ nhiều người, thẻ đổi theo thời gian, nguồn thiết bị và de-dup chưa có bằng chứng. |
+| `employees.org_structure_id/location_id/position_id/job_title_id` | Snapshot hiện tại trên hồ sơ. Tính công theo đơn vị duyệt danh sách qua cây hiện tại, bộ chọn OrgRoster dùng `work_histories.org_structure_id`. | Employees và cây; OrgRoster; Workday; NoInOut fallback; scope Duty. | Kiểm điều chuyển A → B lúc 13:30 và trường hợp current B nhưng lịch sử A. Vị trí/chức danh lịch sử phục vụ tham chiếu hồ sơ, chưa thấy dùng để chọn giờ ca. |
+| `employees.date_employment/date_quit` | Workday so phần ngày. Bắt đầu từ ngày vào làm, bỏ từ ngày nghỉ việc. Attendance All giảm tập bằng ngày nghỉ việc so đầu tháng, explicit IDs kiểm tồn tại/cờ xóa. | `AttendanceLegacyWorkday::notEmployed`, `AttendanceCalculationService::calculate`. | Kiểm đúng biên ngày, NULL và người nghỉ giữa kỳ. Không áp thêm điều kiện lifecycle vào aggregate khi source lấy các Workdays đã có. |
+| `employees.status/is_deleted` | Status là mã hồ sơ. Hai runner lọc theo cờ xóa 0/NULL nếu schema có cột, độc lập với status. | Hai runner, Employees list dùng tiêu chí riêng. | Kiểm giữ status được lưu và trường hợp nghỉ việc chưa xóa. |
+| `employees.att_grade_type_id` và `work_histories.att_grade_type_id` | Loại được lưu ở hồ sơ/snapshot. `att_grades.employee_id/att_grade_type_id/date_effective` quyết định cấu hình thuật toán. | Employees lookup, AttGrades; hai runner và Duty. | V2 đọc catalog cho hồ sơ. CRUD cấu hình thuộc Phase 10. Fixture dùng loại khác nhau giữa hồ sơ, ảnh lịch sử, grade đầu ngày và grade của kỳ. |
+| `employees.date_effective` và `work_histories.date_effective/date_expiry` | Mốc hiện tại trên Employee và mốc lịch sử lưu riêng. Roster chốt đầu ngày, Attendance cuối kỳ, Duty đến trước 23:59:59 và xét expiry. | Roster, bảng công, Duty. | Cần dữ liệu lịch sử độc lập khi đổi hồ sơ. Kiểm tương lai, cutoff, cùng mốc, NULL và expiry. |
+| `employees.annual_leave_days` và `att_grade_types.annual_*` | Hồ sơ và cấu hình chứa số/quy tắc phép. Source engine hiện phải xác minh từng trường có thực thi trước khi mở tính phép. | Dữ liệu nền nghỉ phép, payroll sau. | Giữ giá trị lưu, chưa xác nhận bộ máy tính phép năm. Kiểm LeaveDays Approved và tỷ lệ LeaveTypes trước. |
+| `employees.employee_type_id/employee_group_id/employee_level_id/labor_form_id/labor_type_id/cost_center_id/payroll_group_id/payroll_table_id` | Tham chiếu phân loại, hợp đồng hoặc lương. Một số có snapshot tại WorkHistories. | Hồ sơ, WorkHistory, Payroll; chưa thấy dùng trực tiếp để chọn ca, grade hoặc tính giờ trong hai runner. | Kiểm giá trị lịch sử, tra cứu và cờ xóa. Payroll xác nhận dữ liệu theo kỳ. |
+| Ca, lịch, ngày nghỉ, tăng ca, trực/ra trực | Lưu ở bảng Shifts/Rosters/OrgRosters, LeaveDays, Holidays, Overtimes và bộ Duty. | Hai runner và nghiệp vụ ngày công. | Giữ mô hình theo bảng, kiểm join ID và quyền riêng. |
+
+[DDL Employees](../../data/reference/hrm.sql#L1545) · [DDL WorkHistories](../../data/reference/hrm.sql#L3491) · [Biên ngày lifecycle](../../../hrm/src/Service/AttendanceLegacyWorkday.php#L427) · [Cây và danh sách công](../../../hrm/src/Controller/AttendancesController.php#L73) · [Phương thức theo kỳ](../../../hrm/src/Service/AttendanceLegacyGrade.php#L14) · [Lookup Employees V2](../../src/Model/Table/EmployeesTable.php) · [WorkHistories](../business/work-history-management.md)

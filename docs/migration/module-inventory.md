@@ -225,3 +225,7 @@ Rewards và Disciplines đã có màn hình độc lập, modal hồ sơ và qu�
 ### Phase 8 — Hợp đồng
 
 Contracts có danh sách riêng, trang thêm/sửa/xem. AppendixContracts có Grid trong hợp đồng và Modal theo quyền riêng. SalaryRanks và SalaryRankDetails ở chế độ lookup. [Báo cáo Phase 8](phase-08-contract-management-review.md)
+
+## Rà soát Phase 9
+
+V2 có 29 module nghiệp vụ tổ chức/nhân sự đã triển khai, gồm 28 màn hình độc lập và phụ lục thuộc hợp đồng. Currencies có CRUD sau Phase 8.9. WorkHistories có lookup trong Contracts và chờ xác nhận workflow ghi. Các nguồn lương, địa giới và giấy tờ lookup tiếp tục được dùng theo consumer. Các module chấm công, dữ liệu ngoại lệ và phạm vi phase tương ứng có inventory riêng. [Review hồ sơ](phase-09-employee-records-review.md) · [Inventory Attendance](attendance-module-inventory.md)
