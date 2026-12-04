@@ -47,3 +47,21 @@
 | Phản hồi duty | VERIFIED fixture. `duty_analysis_enabled` không có trong payload cuối của V1. Night dates giữ định dạng Date của engine PHP theo locale. |
 
 [Review Phase 14](phase-14-workday-analysis-review.md) · [Đối soát](../testing/workday-analysis-parity-report.md)
+
+## Phase 15
+
+| Mục | Trạng thái |
+| --- | --- |
+| Runtime và tính lại | NEEDS_APPROVAL. Test MySQL cô lập, one writer, backup và quyết định scope thay thế. `attendanceWriteEnabled` và `attendanceReplaceEnabled` mặc định false. |
+| Header không có provenance/khóa kỳ | NEEDS_BUSINESS_CONFIRMATION. Công chuẩn/thực/hưởng có thể sửa tay mà không để lại mã/note. Cần quy trình xác nhận bảng đã chỉnh/chốt trước cấp quyền replace. |
+| Date trong Duty V1 PHP | FRAMEWORK_ADAPTATION. Trường DATE từ ORM có thể convert locale khi cast string. Giữ ISO DATE tại adapter V2 để so sánh cùng schema, không đổi công thức. |
+| Cấu hình legacy và dữ liệu lịch sử | NEEDS_BUSINESS_CONFIRMATION cho RedExpress ngoài grammar, tie same-date và dữ liệu thật đã ẩn danh. |
+| Ingress SQL Server | BLOCKED như Phase 14; runner Attendance dùng trung gian Workdays, không đồng bộ thiết bị. |
+
+[Review Phase 15](phase-15-attendance-calculation-review.md)
+
+## Phase 15.11
+
+- F01 đã sửa và có test. Ghi Attendance/Workday chỉ tiếp tục khi khóa được Employee còn active trên cùng write connection.
+- Giữ BLOCKED ghi runtime đến khi kiểm MySQL độc lập, mô hình một writer và dữ liệu/phiên bản đầu vào trong các kỳ bị ghi lại.
+- NEEDS_BUSINESS_CONFIRMATION cho OT Approved có slot âm, provenance Manual, tie hiệu lực và quy tắc giữ kỳ đã dùng trong Payroll. Hành vi slot âm được tái hiện trong PHP V1; chưa có bằng chứng dữ liệu live chứa case này. [Findings](phase-15-11-findings.md)

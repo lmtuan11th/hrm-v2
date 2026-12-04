@@ -57,3 +57,7 @@ CRUD trực/ra trực sẵn sàng nghiệm thu độc lập. Workday dùng riên
 ## Bàn giao Phase 14
 
 Workday đọc đúng các trường tiêu thụ từ snapshot, giữ log trong tháng và ngày đầu tháng sau. Lịch giải theo WorkHistory tại đầu ngày; bộ lọc nhóm giao diện dùng phòng ban hiện tại. Phép Approved và ngoại lệ thai sản/công tác tham gia giai đoạn này. Overtimes đăng ký, duty credit và Attendance persistence thuộc bước sau. So fixture 25/25, còn xác minh SQL Server, chạy MySQL thật và dữ liệu lịch sử. [Resolution](../business/workday-analysis-resolution-rules.md) · [Parity](../testing/workday-analysis-parity-report.md) · [Readiness 15](phase-15-readiness-review.md)
+
+## Phase 15 — từ Workdays đến bảng công
+
+Attendance dùng Workdays theo kỳ grade, có fallback NoInOut trong bộ nhớ; không gọi phân tích log. Reuse roster, shift times, period và formula Phase 14. Phép/OT đã duyệt có cửa riêng, Duty delta dùng Workdays/Items và snapshot. Hai giai đoạn có cutoff WorkHistory/grade khác nhau. [Call graph](attendance-calculation-call-graph.md) · [Nguồn Payroll](../business/payroll-source-data.md)

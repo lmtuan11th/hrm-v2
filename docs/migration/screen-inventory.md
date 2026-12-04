@@ -236,3 +236,7 @@ V1 không có trường hoặc bộ lọc OrgStructure cho hai màn hình. [Báo
 | Log thiết bị | Reader nội bộ `AttendanceLogsTable::findForAnalysis` | Quyền tác vụ Workdays | V1 chưa có màn hình. Không mở menu hoặc action riêng. |
 
 [Spec](../requirements/workday-analysis.md)
+
+## Màn hình V2 Phase 15
+
+`/attendances` dùng quyền `attendances.view`, danh sách phân trang server và modal chi tiết theo ngày/ca. `/attendances/calculate` dùng `attendances.calculate`, có modal scope, preview và xác nhận. Raw log và Workday giữ ranh giới Phase 14. [Spec](../requirements/attendance-calculation.md)

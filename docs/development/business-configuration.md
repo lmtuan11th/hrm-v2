@@ -27,3 +27,7 @@ Các giá trị dưới đây đến từ khai báo hoặc nhánh đang được
 ## Phase 14
 
 `HRM.dutyAnalysisEnabled` giữ mặc định false trong Workday. Cờ `HRM.dutyCreditEnabled` giữ mặc định false cho Attendance tương lai. `HRM.workdayWriteEnabled` là gate V2 mặc định false. Chỉ cấu hình boolean true theo môi trường đã được duyệt. Mở gate áp dụng cả web lẫn CLI; chỉ web còn kiểm `attendances.calculate`. [Spec](../requirements/workday-analysis.md) · [Bàn giao](../setup/attendance-sync-scheduler.md)
+
+## Phase 15
+
+`HRM.attendanceWriteEnabled` chỉ nhận boolean true trong cấu hình đã duyệt. `HRM.attendanceReplaceEnabled` độc lập và cần quyết định riêng để thay thế kết quả active đủ điều kiện. Cả hai mặc định false. `HRM.dutyCreditEnabled` là opt-in cho điều chỉnh/snapshot trong Attendance và mặc định false. Cờ phân tích trực Workday tiếp tục độc lập. [CLI](../setup/attendance-calculation-command.md) · [Concurrency](../business/attendance-concurrency.md)

@@ -171,3 +171,7 @@ Có đủ 29 mã trong snapshot ID 105–133. Ba catalog dùng nhóm CRUD. Emplo
 | AttendanceLogs reader, AnalyseWorkdays CLI | Quyền của action Workdays / quyền chạy console trên host | Không thêm mã `attendance_logs.*` hoặc `workdays.*`. Ghi CLI/web cần gate riêng áp dụng khi cutover được duyệt. |
 
 Snapshot chưa thiếu mã cho phạm vi chuyển đổi, không cần SQL patch. Hiệu lực quyền và grant của từng tài khoản tại runtime chưa được xác minh. Quyền tác vụ V1 có phạm vi toàn cục; nếu cần ACL theo tổ chức, chốt mapping rồi mới cấp cho nhóm có phạm vi hạn chế. [Policy](../../src/Policy/WorkdaysTablePolicy.php) · [Controller V1](../../../hrm/src/Controller/AttendancesController.php#L344)
+
+## Phase 15
+
+Dùng mã từ snapshot `attendances.view` cho menu/index/list/detail/options/Employee Lookup, `attendances.create`, `attendances.edit`, `attendances.delete` cho Manual và `attendances.calculate` cho POST tính hoặc preview. Quyền tác vụ toàn cục như V1; lựa chọn đơn vị là điều kiện query. Snapshot có đủ năm mã. Grant runtime chưa kiểm và không cần SQL patch. [Policy](../../src/Policy/AttendancesTablePolicy.php)

@@ -302,9 +302,12 @@ final class WorkdayAnalysisService
         callable $generate
     ): int {
         $connection = $workdays->getConnection();
+        if ($connection !== $this->tables->get('Employees')->getConnection()) {
+            throw new ApiProblemException('Bảng ngày công và nhân viên phải dùng chung kết nối.', 500);
+        }
 
         return $connection->transactional(function () use ($connection, $workdays, $employeeId, $start, $stop, $userId, $generate): int {
-            DutyFields::lockEmployee($connection, $employeeId);
+            DutyFields::lockEmployee($connection, $employeeId, activeOnly: true);
             $manual = $this->rows($workdays->find('manual', employeeIds: [$employeeId], start: $start, stop: $stop)
                 ->useWriteRole());
             $generated = $generate($manual);

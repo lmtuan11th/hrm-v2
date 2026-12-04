@@ -22,3 +22,11 @@ Các ca trên là `NEEDS_BUSINESS_CONFIRMATION` cho Phase 17. Source đã kiểm
 ## Quan hệ gián tiếp với công trực
 
 DutyAdjustmentService V1 cập nhật phần công chế độ trực vào paid_work_day của header Attendance và lưu snapshot. Rà source Payroll không thấy consumer trực tiếp của các bảng Duty hoặc công thức phụ cấp trực. Đối chiếu đầu vào paid_work_day trước khi triển khai Payroll. [Duty và Attendance](duty-attendance-dependencies.md)
+
+## Đầu vào chấm công sau Phase 15
+
+Bảng công hiện có gồm header tháng `attendances`, item theo ngày `attendance_items` và snapshot ra trực `duty_daily_adjustments` khi bật cờ. Các chỉ số tiềm năng cho Payroll là công chuẩn/thực/hưởng, giờ theo nhóm đi trễ/về sớm, OT, nghỉ hưởng và không hưởng. WorkHistory cuối kỳ làm tham chiếu bối cảnh lịch sử. DDL PayrollTables là danh mục bảng lương và cấu hình export; chưa thấy khóa Attendance ID ở bảng lương hay consumer xác định kỳ đã chốt trong repo. Vì nghiệp vụ tính lại V1 thay Attendance ID, trước khi chạy Payroll cần chốt cách resolve kỳ, khóa kết quả đã dùng, audit và xử lý Manual. [Kết quả Attendance](../migration/attendance-result-field-mapping.md) · [Tính lại](attendance-recalculation.md)
+
+## Điều kiện bổ sung sau Phase 15.11
+
+Trước Phase 17 cần xác nhận quy tắc nhận bảng công theo người/kỳ và ràng buộc tham chiếu khi V1 thay Attendance ID. Cần dữ liệu đã kiểm DECIMAL trên MySQL và quy trình chốt/giữ sửa tay. Kiểm dữ liệu OT Approved có slot âm vì legacy có thể phân bổ giờ vượt approved trong case đã tái hiện. Chưa có phép tính Payroll và chưa xác nhận kết quả công đã dùng/chốt từ source. [Findings](../migration/phase-15-11-findings.md) · [An toàn tính lại](attendance-recalculation-safety.md)

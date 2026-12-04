@@ -155,3 +155,7 @@ DutyTypes và DutyPolicies cung cấp lựa chọn cho EmployeeDuties. DutyCredi
 ## Phase 14 — phân tích và bàn giao Workdays
 
 Runner đọc hồ sơ/lịch sử, ca, grade, roster, leave, ngày lễ, thai kỳ, thai sản, công tác và log theo cửa sổ. Trực/ra trực chỉ thống kê theo cờ. Lớp tương thích roster, Workday, formula và period chia sẻ qua hợp đồng Phase 15. Chưa có nguồn ghi SQL Server hoặc luồng Attendance chính thức. [Call graph](workday-analysis-call-graph.md) · [Readiness 15](phase-15-readiness-review.md)
+
+## Phase 15 — Attendance Calculation
+
+`AttendanceCalculationService` nhận Workdays và ngữ cảnh kỳ, sử dụng chính helper Phase 14 đã có, tính `Attendances/AttendanceItems` và có thể đồng bộ snapshot trực cùng transaction. Manual header là luồng riêng, gate ghi và thay thế cần phê duyệt. Phần nối với Payroll mới là bàn giao dữ liệu. [Call graph](attendance-calculation-call-graph.md)

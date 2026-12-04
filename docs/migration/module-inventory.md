@@ -257,3 +257,7 @@ DutyTypes, DutyPolicies, DutyCreditRules, EmployeeDuties và DutyRests có CRUD 
 ## Triển khai Phase 14
 
 Workdays có màn hình độc lập, API đọc, preview và phân tích có lưu và CLI. AttendanceLogs có Table/Entity nội bộ cho reader; source V1 thiếu màn hình/log writer. Holidays, Pregnancies, Maternities và BusinessTrips được đọc như nguồn engine. Đồng bộ SQL Server đang BLOCKED. Attendances, AttendanceItems và snapshot Duty vẫn ở Phase 15. [Review Phase 14](phase-14-workday-analysis-review.md)
+
+## Triển khai Phase 15
+
+Attendances và AttendanceItems đã chuyển giao màn hình tổng hợp tháng, modal, Table/Entity, Policy, CLI và engine. Phép tính dùng Workdays đã lưu và NoInOut khi đủ điều kiện. [Review](phase-15-attendance-calculation-review.md)

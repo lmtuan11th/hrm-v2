@@ -120,3 +120,9 @@ Ca nghiệp vụ, DB và trình duyệt **NOT_TESTED** trong đợt phân tích 
 ## File tham chiếu
 
 [src/Controller/AttendancesController.php](../../../hrm/src/Controller/AttendancesController.php) · [src/Policy/AttendancesTablePolicy.php](../../../hrm/src/Policy/AttendancesTablePolicy.php) · [templates/Attendances/index.php](../../../hrm/templates/Attendances/index.php) · [templates/element/Attendances/form.php](../../../hrm/templates/element/Attendances/form.php) · [templates/element/Attendances/search.php](../../../hrm/templates/element/Attendances/search.php) · [webroot/js/modules/attendances.js](../../../hrm/webroot/js/modules/attendances.js) · [src/Model/Table/AttendancesTable.php](../../../hrm/src/Model/Table/AttendancesTable.php) · [src/Model/Entity/Attendance.php](../../../hrm/src/Model/Entity/Attendance.php) · [tests/Fixture/AttendancesFixture.php](../../../hrm/tests/Fixture/AttendancesFixture.php)
+
+## Hợp đồng V2 Phase 15
+
+Mở `/attendances` với `attendances.view`. Giữ các đường vào V1 cho list/detail và header CRUD (đã kiểm DDL snapshot). Bổ sung `get-options` và Employee Lookup consumer `attendances`. Lọc tháng, mã, người và cây đơn vị theo WorkHistory lưu trên bảng công. Bảng công theo tháng có server paging và modal chi tiết theo ngày/ca, không có matrix/export trong V1. [Spec tính công](attendance-calculation.md) · [Mapping](../migration/attendance-result-field-mapping.md)
+
+CRUD chỉ nhận code, employee, tháng, công chuẩn/thực/hưởng và mô tả. Không đổi người hoặc tháng khi có item. Chặn sửa/xóa có snapshot đang active. Snapshot đã lưu trữ vẫn giữ vật lý. Tất cả ghi mặc định bị chặn bởi cấu hình. [Nghiệm thu](../migration/phase-15-attendance-calculation-review.md)

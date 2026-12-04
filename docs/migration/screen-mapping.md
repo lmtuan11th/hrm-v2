@@ -89,3 +89,7 @@ Form Full-page của các module trực V1 được bố trí theo nhóm trong M
 ## Phân tích ngày công Phase 14
 
 `Attendances::analyseWorkdays` (popup V1) được chuyển thành `Workdays::analyse` trên trang `/workdays`. Giữ tháng, Employee scope, preview và tổng hợp sau thao tác. V2 có thêm list/detail của dữ liệu trung gian đã lưu. Chức năng phân tích dùng quyền V1; menu raw log chờ xác nhận màn hình nguồn nếu có. [Spec](../requirements/workday-analysis.md)
+
+## Phase 15
+
+Màn hình V1 Attendances chuyển sang V2 ở `/attendances`. Menu, grid và modal xem/chỉnh header, chi tiết và tính công giữ cấu trúc nghiệp vụ. Nút phân tích Workday điều hướng đến trang riêng đã bàn giao. [Review](phase-15-attendance-calculation-review.md)

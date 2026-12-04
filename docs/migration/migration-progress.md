@@ -28,6 +28,8 @@ Cập nhật ngày 04/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a76
 | 12 — Leave & Overtime | COMPLETED theo xác nhận người dùng | Hai màn hình độc lập. PHPUnit 201 test, 2.454 assertion và Chrome ngoại tuyến PASS. Kiểm runtime theo dõi riêng. [Báo cáo](phase-12-leave-overtime-review.md) |
 | 13 — Duty | READY_FOR_MANUAL_ACCEPTANCE | Sáu màn hình và lịch tháng. PHPUnit 207 test, 2.591 assertion. Chrome ngoại tuyến PASS. Quyền, schema và ghi thử runtime theo dõi riêng. [Báo cáo](phase-13-duty-management-review.md) |
 | 14 — Workday Analysis | Workday READY_FOR_MANUAL_ACCEPTANCE, ingress BLOCKED | 214 PHPUnit, 2.690 assertions, 25/25 golden PHP V1/V2 và 34 kiểm tra Chrome. SQL Server, runtime MySQL và readiness Phase 15 còn mở. [Báo cáo](phase-14-workday-analysis-review.md) · [Checkpoints](phase-14-checkpoints.md) |
+| 15 — Attendance Calculation | READY_FOR_MANUAL_ACCEPTANCE | 222 PHPUnit, 2.790 assertions, 25/25 ca PHP V1/V2 ISO và 40 kiểm tra Chrome. Kiểm khóa MySQL, cutover và policy Manual/replace tiếp tục chờ. Chưa READY_FOR_PHASE_16. [Review](phase-15-attendance-calculation-review.md) · [Checkpoints](phase-15-checkpoints.md) |
+| 15.11 — Deep Algorithm Review | READY_FOR_MANUAL_ACCEPTANCE | 227/2.810 PHPUnit, 25/25 Workday, 25/25 Attendance ISO. Hai ca stale Employee được sửa. Ghi runtime BLOCKED, Phase 16 đầy đủ chờ MySQL/SQL Server và quyết định Manual. [Audit](phase-15-11-deep-algorithm-review.md) |
 
 ## Phase 4 — Ethnics
 

@@ -68,6 +68,9 @@ return function (RouteBuilder $routes): void {
         $builder->connect('/pages/*', 'Pages::display');
         $builder->connect('/workdays', ['controller' => 'Workdays', 'action' => 'index'])->setMethods(['GET']);
         $builder->connect('/workdays/analyse', ['controller' => 'Workdays', 'action' => 'analyse'])->setMethods(['POST']);
+        $builder->connect('/attendances', ['controller' => 'Attendances', 'action' => 'index'])->setMethods(['GET']);
+        $builder->connect('/attendances/calculate', ['controller' => 'Attendances', 'action' => 'calculate'])
+            ->setMethods(['POST']);
         $builder->connect('/employees/add', ['controller' => 'Employees', 'action' => 'saveNew'])
             ->setMethods(['POST']);
         $builder->connect('/employees/edit/{id}', ['controller' => 'Employees', 'action' => 'saveExisting'])

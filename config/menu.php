@@ -277,6 +277,12 @@ return [
                 'permission' => 'attendances.calculate',
             ],
             [
+                'title' => 'Bảng công nhân viên',
+                'icon' => 'feather icon-grid',
+                'url' => ['controller' => 'Attendances', 'action' => 'index'],
+                'permission' => 'attendances.view',
+            ],
+            [
                 'title' => 'Cấu hình',
                 'icon' => 'feather icon-clock',
                 'children' => [

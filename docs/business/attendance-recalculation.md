@@ -1,0 +1,7 @@
+# Tính lại, Manual và dữ liệu lịch sử
+
+V1 tạo header mới khi tính lại, giữ vật lý bản cũ bằng xóa mềm. Với cùng input và cấu hình, công, giờ và counters nghiệp vụ có thể đối chiếu; ID header/items mới và audit thời gian thay đổi theo vòng đời. Header không có provenance, khóa kỳ, version hoặc tham chiếu Payroll đã xác minh. Code, mô tả, số dư ngày hoặc thiếu item là dấu hiệu cần bảo vệ, không đủ để nhận diện mọi bảng đã sửa tay. [Schema](../migration/attendance-result-field-mapping.md) · [Writer V1](../../../hrm/src/Service/AttendanceCalculationService.php#L295)
+
+Mặc định chặn tính lại khi có kết quả active. Cần quyết định nghiệp vụ riêng cho cấp quyền thay thế. Nếu bảng đã bị chỉnh công chuẩn/thực/hưởng nhưng để trống code/mô tả, dữ liệu hiện hành không chứng minh nguồn tự động. Khả năng replace có gate vận hành phải đi với xác nhận các kỳ và bản ghi được phép ghi đè, sao lưu trước và chỉ một writer. Các snapshot trực đang tham chiếu cần được bảo toàn. [Concurrency](attendance-concurrency.md)
+
+Ca, grade, WorkHistory, lễ hoặc loại phép có thể thay đổi giữa lần tính. V1 resolve kỳ và WorkHistory theo ngày hiệu lực, nhưng dùng các giá trị cấu hình còn hiệu lực trong bản ghi hiện tại (có thể đã sửa hồi tố). OT/phép đến muộn được đọc ở lần tính mới. Raw logs đến muộn chỉ thay kết quả sau khi Workday được làm mới theo luồng Phase 14. Chạy Attendance không thay Workdays hoặc đồng bộ log. [V1 runner](../../../hrm/src/Service/AttendanceCalculationService.php#L123)

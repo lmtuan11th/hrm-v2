@@ -56,3 +56,7 @@ LeaveDays và Overtimes có danh sách và Modal, mở riêng trong Chấm công
 ## Bàn giao Phase 14
 
 `AttendanceLogs` VERIFIED cho reader nội bộ; ingress SQL Server và Scheduler BLOCKED. `Workdays` có trang `/workdays`, summary, preview, bước ghi có gate và CLI `analyse_workdays`, READY_FOR_MANUAL_ACCEPTANCE. Không có CRUD cho raw log/Manual. Tái sử dụng calculator dependencies đã port khi bắt đầu Phase 15 được duyệt. [Review](phase-14-workday-analysis-review.md)
+
+## Phase 15
+
+Attendances có màn hình V2, header tháng, chi tiết theo ngày/ca, thao tác Manual và preview/tính công. AttendanceItems nằm dưới header; Duty snapshot dùng chung bảng từ Phase 13 và chỉ ghi khi opt-in. `calculate_attendances` dùng cùng runner. READY_FOR_MANUAL_ACCEPTANCE; ingress và ghi runtime vẫn ở các điều kiện riêng. [Review](phase-15-attendance-calculation-review.md)

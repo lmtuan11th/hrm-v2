@@ -120,13 +120,19 @@ final class DutyFields
     }
 
     /** Use the stable employee row, the same coordination point as V1 duty writes. */
-    public static function lockEmployee(Connection $connection, int $id): void
+    public static function lockEmployee(Connection $connection, int $id, bool $activeOnly = false): void
     {
         $query = $connection->selectQuery()->from('employees')->select(['id'])->useWriteRole()->where(['id' => $id]);
+        if ($activeOnly) {
+            $query->where(AttendanceConfigurationRules::active('employees'));
+        }
         if ($connection->getDriver() instanceof Mysql) {
             $query->epilog('FOR UPDATE');
         }
         if ($query->execute()->fetch('assoc') === false) {
+            if ($activeOnly) {
+                throw new ApiProblemException('Nhân viên không còn tồn tại hoặc đã lưu trữ.', 409);
+            }
             throw new ApiProblemException('Nhân viên không tồn tại.', 422);
         }
     }

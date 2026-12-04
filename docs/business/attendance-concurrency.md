@@ -1,0 +1,7 @@
+# Transaction và cạnh tranh ghi Attendance
+
+Đơn vị atomic là một Employee và kết quả tháng của người đó. MySQL khóa hàng Employee bằng FOR UPDATE trước khi đọc lại tập kết quả cần thay thế. Tác vụ Manual dùng cùng thứ tự khóa để tránh chạy chồng giữa HTTP, CLI và các tác vụ khác đã dùng khóa này. Các thao tác cùng Employee nhưng tháng khác cũng chờ cùng hàng. Batch có thể commit một phần khi người sau lỗi. SQLite fixture dùng transaction và không mô phỏng FOR UPDATE.
+
+Batch inputs của V1 được nạp trước phần persistence. Khóa ghi bảo vệ bộ header/items và scope đọc lại trong transaction; nguồn WorkHistory, grade, ca, phép, OT và Workday có thể đổi ngoài snapshot đã nạp. Khi Duty bật, trước lưu kiểm lại nguồn được duyệt và quy tắc theo V1. Preview là phép đọc tại thời điểm chạy, không phải khóa dữ liệu hoặc xác nhận phiên bản. Thay đổi toàn kỳ trong lúc chạy cần kế hoạch vận hành, không khoá database.
+
+Cần kiểm hai PHP processes/host trên MySQL/MariaDB cô lập: cùng người/tháng, scope giao nhau, CLI/HTTP, Manual và recalculation, release sau rollback, wait/timeout và retry. Giữ `attendanceWriteEnabled` mặc định false, gate thay thế mặc định false. Việc chạy đồng thời V1/V2 và writer ngoài source chưa được duyệt; lock V2 chỉ phối hợp được với writer chấp hành cùng quy ước hoặc khóa DB thực sự tương ứng. [V1 transaction](../../../hrm/src/Service/AttendanceCalculationService.php#L295) · [Helper khóa đã có](../../src/Service/DutyFields.php#L123) · [Báo cáo kiểm thử](../testing/attendance-calculation-concurrency-report.md)

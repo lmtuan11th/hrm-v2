@@ -19,3 +19,7 @@
 4. Chỉ khi có chỉ định Phase 15, dùng Workdays làm input và xác minh lý do nào cho nhánh NoInOut fallback. Giữ ranh giới Workday và Attendance để đối chiếu được hai bước.
 
 [Review 14](phase-14-workday-analysis-review.md) · [Method parity](workday-analysis-method-parity.md) · [Regression](../testing/workday-analysis-parity-report.md)
+
+## Kết quả sau triển khai
+
+Phần trên ghi điều kiện tại bàn giao Phase 14. Phase 15 đã chuyển luồng tính công trên fixture cô lập. Theo dõi nghiệm thu runtime và readiness tiếp theo trong [báo cáo Phase 15](phase-15-attendance-calculation-review.md) và [điều kiện Phase 16](phase-16-readiness-review.md).

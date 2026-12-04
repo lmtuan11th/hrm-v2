@@ -50,3 +50,7 @@
 | AC-15 | Hai cờ trực mọi tổ hợp, nghỉ đầu tháng từ trực cuối tháng, snapshot/current source thay đổi, lỗi kỳ khác. So base, delta, items và header. |
 
 Ca nghiệp vụ và đối chiếu PHP/C# **NOT_TESTED**. So độc lập từng giai đoạn, khóa fixture và cấu hình, so null/0, không tính ID sinh mới vào đối chiếu số liệu, kiểm audit riêng. [Kế hoạch chuyển đổi](../migration/migration-plan.md) · [Workday](workday-analysis.md)
+
+## Bàn giao V2
+
+Bộ engine/grade/credit giữ nguyên từ PHP V1. Adapter DATE/TIME và guard mới bảo vệ persistence mà không đổi phép tính. Ca trên fixture ISO đã đối soát trước/sau persistence; đoạn NOT_TESTED ở trên là trạng thái khảo sát ban đầu. [Rules](attendance-calculation-rules.md) · [Rounding](attendance-rounding-rules.md) · [Persistence](attendance-result-persistence.md) · [Parity](../testing/attendance-calculation-parity-report.md)

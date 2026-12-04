@@ -252,6 +252,23 @@ final class WorkdaysTest extends TestCase
         ]));
     }
 
+    public function testWriterPreservesMachineRowsIfEmployeeWasArchivedAfterSelection(): void
+    {
+        Configure::write('HRM.workdayWriteEnabled', true);
+        $this->db->insert('workdays', [
+            'id' => 1, 'employee_id' => 1, 'work_date' => '2025-12-31 00:00:00',
+            'status' => 'Machine', 'is_deleted' => 0,
+        ]);
+        $this->tables->get('AttendanceLogs')->getEventManager()->on('Model.beforeFind', function (): void {
+            $this->db->update('employees', ['is_deleted' => 1], ['id' => 1]);
+        });
+        $result = (new WorkdayAnalysisService($this->tables))->analyse(Fixture::MONTH, [1], 42, false);
+        self::assertSame(0, $result['calculated']);
+        self::assertSame(1, $result['skipped']);
+        self::assertSame(0, $this->stored(1)['is_deleted']);
+        self::assertSame(1, $this->countRows('workdays', ['employee_id' => 1]));
+    }
+
     public function testDutyFlagsAndCommandExitStatusOnIsolatedDatasource(): void
     {
         $this->db->insert('duty_types', ['id' => 1, 'period_mask' => 4]);

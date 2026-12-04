@@ -29,3 +29,7 @@ Nguồn vật lý là `data/reference/hrm.sql`. DDL snapshot có các bảng dư
 ## Checkpoint Phase 14
 
 [Mapping field-level](workday-analysis-field-mapping.md) chốt các input và output thực tế. DDL gốc tiếp tục là nguồn chính, không thêm unique theo thời gian hoặc thiết bị. SQL Server upstream, key/cursor và delta còn BLOCKED. MySQL runtime chưa kết nối vì cấu hình hiệu lực không phải loopback. Workday writer được thử trên SQLite trong transaction từng nhân viên. [Nguồn log](../business/attendance-data-integration.md)
+
+## Phase 15
+
+Attendances giữ khóa nghiệp vụ employee/tháng và ID vật lý riêng; index thường không bảo đảm unique. AttendanceItems có thể có nhiều dòng cùng ngày, thuộc một attendance_id. Snapshot Duty dùng unique duty_rest_id và FK logic. Công/giờ sử dụng DECIMAL(10,2), phần snapshot dùng scale xác minh riêng. Không có DDL, index hoặc quyền mới cho Phase 15. [Mapping từng cột](attendance-result-field-mapping.md)
