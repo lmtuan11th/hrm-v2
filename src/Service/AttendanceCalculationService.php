@@ -65,7 +65,7 @@ class AttendanceCalculationService
 
     public static function writesEnabled(): bool
     {
-        return Configure::read('HRM.attendanceWriteEnabled', false) === true;
+        return Configure::read('HRM.attendanceWriteEnabled', true) === true;
     }
 
     /**
