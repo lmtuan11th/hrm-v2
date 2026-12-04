@@ -41,4 +41,10 @@ return [
     'OrgRosters' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete'],
     'LeaveDays' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete'],
     'Overtimes' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete'],
+    'DutyTypes' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete'],
+    'DutyPolicies' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete'],
+    'DutyCreditRules' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete'],
+    'EmployeeDuties' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete', 'submit', 'approve', 'reject', 'cancel', 'getCalendar'],
+    'DutyRests' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete', 'submit', 'approve', 'reject', 'cancel'],
+    'DutyDailyAdjustments' => ['getList', 'getOptions', 'view'],
 ];

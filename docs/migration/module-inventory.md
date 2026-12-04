@@ -248,3 +248,8 @@ Phase 10 đã hoàn thành theo xác nhận người dùng. Kiểm MySQL và quy
 ## Phase 12 — Nghỉ phép và tăng ca
 
 `LeaveDays` tại `/leave-days` và `Overtimes` tại `/overtimes` có CRUD Modal độc lập, `READY_FOR_MANUAL_ACCEPTANCE`. OvertimeTypes chỉ là nguồn lookup từ catalog hiện có. [Báo cáo](phase-12-leave-overtime-review.md)
+
+
+## Phase 13 — Trực và ra trực
+
+DutyTypes, DutyPolicies, DutyCreditRules, EmployeeDuties và DutyRests có CRUD Modal. EmployeeDuties có lịch tháng từ V1. DutyDailyAdjustments xem snapshot chỉ đọc. Trạng thái triển khai là `READY_FOR_MANUAL_ACCEPTANCE`. Điều chỉnh công do runner Attendance ở phase sau. [Báo cáo](phase-13-duty-management-review.md)

@@ -157,3 +157,8 @@ Snapshot xác nhận tám mã `rosters.view/create/edit/delete` (ID 69–72) và
 ### Phase 12 — Nghỉ phép và tăng ca
 
 DDL tham chiếu có đủ ID 36–43 cho `leave_days.view/create/edit/delete` và `overtimes.view/create/edit/delete`. Hai Policy V2 giữ đúng tiền tố. Employee Lookup context `leave-days` và `overtimes` cùng options kiểm quyền xem consumer. V1 dùng quyền sửa cho các trường duyệt. Mã quyền runtime chờ xác minh. [Catalog tham chiếu](../../data/reference/hrm.sql#L2521)
+
+
+### Phase 13 — Duty
+
+Có đủ 29 mã trong snapshot ID 105–133. Ba catalog dùng nhóm CRUD. EmployeeDuties và DutyRests có thêm `.submit/.approve/.reject/.cancel`. Lịch tháng và API calendar kiểm `employee_duties.view`. Đối soát chỉ có `duty_daily_adjustments.view`. Employee Lookup kiểm quyền xem consumer. Grant runtime cần nghiệm thu. [Snapshot](../../data/reference/hrm.sql#L2566)

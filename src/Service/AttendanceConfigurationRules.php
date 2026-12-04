@@ -111,13 +111,14 @@ final class AttendanceConfigurationRules
         string $name,
         string $message,
         array $nullableFields = [],
+        bool $activeOnly = true,
     ): void {
-        $rules->add(static function (EntityInterface $row) use ($table, $fields, $nullableFields): bool {
-            if (!$row->isNew() && array_intersect($fields, $row->getDirty()) === []) {
+        $rules->add(static function (EntityInterface $row) use ($table, $fields, $nullableFields, $activeOnly): bool {
+            if (!$row->isNew() && !$row->isDirty('is_deleted') && array_intersect($fields, $row->getDirty()) === []) {
                 return true;
             }
             $alias = $table->getAlias();
-            $conditions = self::active($alias);
+            $conditions = $activeOnly ? self::active($alias) : [];
             foreach ($fields as $field) {
                 $value = $row->get($field);
                 if ($value === null && in_array($field, $nullableFields, true)) {

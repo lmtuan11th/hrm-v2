@@ -26,6 +26,8 @@ final class OptionService
         'shifts' => ['shift_name', null],
         'leave_types' => ['name', null],
         'overtime_types' => ['overtime_type_name', null],
+        'duty_types' => ['duty_type_name', null],
+        'duty_policies' => ['policy_name', null],
         'companies' => ['company_name', null],
         'locations' => ['location_name', null],
     ];
@@ -46,6 +48,7 @@ final class OptionService
         ?string $name = null,
         bool $includeDeleted = false,
         bool $nullIsActive = true,
+        bool $enabledOnly = false,
     ): array {
         [$labelField, $parentField] = self::referenceFields($type);
         if ($parentId !== null) {
@@ -59,6 +62,9 @@ final class OptionService
 
         $table = new Table(['table' => $type, 'alias' => $type, 'connection' => $connection]);
         $query = self::optionQuery($table, $labelField, $parentField, $parentId, $includeDeleted, $nullIsActive);
+        if ($enabledOnly) {
+            $query->where([$type . '.is_active' => 1]);
+        }
         if ($code !== null) {
             $query->where([$type . '.code' => $code]);
         }

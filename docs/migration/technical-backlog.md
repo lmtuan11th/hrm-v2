@@ -2,6 +2,9 @@
 
 | Nguồn | Mức ảnh hưởng | Hạng mục | Mốc xem lại | Trạng thái |
 | --- | --- | --- | --- | --- |
+| Phase 13 | Duty runtime | Kiểm quyền catalog và hai workflow, MySQL/MariaDB TIME/DECIMAL, khôi phục theo UNIQUE và khóa đồng thời giữa V1/V2 trên datasource test đã duyệt. | Trước khi mở ghi runtime | NOT_TESTED |
+| Phase 13 | Quy chiếu phê duyệt | V1 ghi Users.id vào approved_by dù chú thích lịch sử có thể chỉ nhân viên. Xác nhận nguồn cũ, tie WorkHistory/AttGrade, kỳ khóa và trường hợp ra trực xung đột. | Trước khi dùng nguồn để tính lại kỳ công | NEEDS_BUSINESS_CONFIRMATION |
+| Phase 13 | Nguồn log | Xác minh thiết bị, writer import, dedup và scheduler. Giữ hai cờ Duty độc lập và false khi chuẩn bị runner. | Readiness Phase 14 | NEEDS_BUSINESS_CONFIRMATION |
 | Phase 12 | Kỳ công đã chốt | Xác nhận quyền sửa sau duyệt, quy tắc khóa kỳ và xử lý phép hoặc OT chồng nhau. Xác nhận công thức, consumer và dư phép độc lập. | Trước khi bật runner tính lại | NEEDS_BUSINESS_CONFIRMATION |
 | Phase 12 | Nghiệm thu runtime | Kiểm tám mã quyền, engine MySQL/MariaDB, DATETIME/DECIMAL và cập nhật đồng thời trên datasource test đã duyệt. | Trước khi mở thao tác ghi trên môi trường sử dụng | NOT_TESTED |
 | Phase 11.9 | Popup cây trong Modal | Tọa độ popup lệch và bị cắt do jqx dùng tọa độ trang trong phần tử con. Đã sửa vị trí, vòng đời và reset Common. | Nghiệm thu trên trình duyệt sử dụng HRM V2 thực tế | READY_FOR_MANUAL_ACCEPTANCE |

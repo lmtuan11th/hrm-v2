@@ -210,6 +210,9 @@ class EmployeesController extends AppController
             'rosters' => 'Rosters',
             'leave-days' => 'LeaveDays',
             'overtimes' => 'Overtimes',
+            'employee-duties' => 'EmployeeDuties',
+            'duty-rests' => 'DutyRests',
+            'duty-daily-adjustments' => 'DutyDailyAdjustments',
             default => throw new ApiProblemException('Mục đích tra cứu nhân viên không hợp lệ.', 400),
         };
         $this->Authorization->authorize($this->fetchTable($consumer), 'view');

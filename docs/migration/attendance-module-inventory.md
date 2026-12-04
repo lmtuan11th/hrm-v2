@@ -47,3 +47,8 @@ Phase 10 đã hoàn thành theo xác nhận người dùng. V2 dùng các URL `/
 ## Cập nhật triển khai Phase 12
 
 LeaveDays và Overtimes có danh sách và Modal, mở riêng trong Chấm công. Read-only OvertimeTypes dùng để ghi bốn ID trên đơn tăng ca. Phạm vi Duty và các runner giữ `NOT_STARTED`. [Review Phase 12](phase-12-leave-overtime-review.md)
+
+
+## Triển khai Phase 13
+
+`/duty-types`, `/duty-policies`, `/duty-credit-rules`, `/employee-duties`, `/duty-rests` và `/duty-daily-adjustments` đã có màn hình. Lịch tháng là đường vào chỉ đọc thuộc EmployeeDuties. Snapshot đang ở chế độ đọc. Các runner Phase 14–15 giữ trạng thái riêng. [Review](phase-13-duty-management-review.md)

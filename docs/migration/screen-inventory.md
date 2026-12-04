@@ -215,3 +215,15 @@ Không có màn hình bổ sung từ khảo sát V1. Địa chỉ, quốc tịch
 | Overtimes | `/overtimes` | Chấm công → Tăng ca | jqxGrid độc lập và Modal chung | Employees, Shifts, OvertimeTypes |
 
 V1 không có trường hoặc bộ lọc OrgStructure cho hai màn hình. [Báo cáo](phase-12-leave-overtime-review.md)
+
+
+## Phase 13 — Màn hình Duty V2
+
+| Module | Đường vào | Thao tác |
+| --- | --- | --- |
+| DutyTypes, DutyPolicies, DutyCreditRules | /duty-types, /duty-policies, /duty-credit-rules | Grid độc lập và Modal. Policy dùng cây đơn vị chọn đơn. |
+| EmployeeDuties | /employee-duties, /employee-duties/calendar | Grid/Modal với workflow. Lịch tháng chỉ đọc. |
+| DutyRests | /duty-rests | Grid/Modal, chọn nguồn đêm Approved. |
+| DutyDailyAdjustments | /duty-daily-adjustments | Grid và chi tiết chỉ đọc. |
+
+[Báo cáo](phase-13-duty-management-review.md)

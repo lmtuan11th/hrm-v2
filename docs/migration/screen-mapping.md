@@ -80,3 +80,8 @@ Trang Add/Edit/Profile dùng cùng template và tám tab theo form V1. Danh sác
 ## Triển khai Phase 12
 
 `LeaveDays::getList` và `Overtimes::getList` là API danh sách V2. Hai module dùng ngày riêng cho lọc và DateTime trên Modal. Grid đặt cột Thao tác trước các cột nguồn. Dùng Employee Lookup cho cả người được ghi nhận và hai người duyệt. [Báo cáo](phase-12-leave-overtime-review.md)
+
+
+## Triển khai giao diện Phase 13
+
+Form Full-page của các module trực V1 được bố trí theo nhóm trong Modal V2. EmployeeDuties giữ đường vào lịch tháng, ô lịch mở chi tiết từ danh sách. Cấu hình policy dùng cây ở cả filter ID chính xác và form chọn đơn vị. [Giao diện](../requirements/duty-management.md)

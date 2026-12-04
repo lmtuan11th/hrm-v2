@@ -48,3 +48,8 @@ Rosters và OrgRosters đã có CRUD ngoại tuyến. `OptionService::getStoredR
 ## Bàn giao Phase 12
 
 Đơn Approved là đầu vào của các consumer được ghi trong mapping riêng. Workday đọc phép theo khoảng và xử lý tăng ca theo log/ca/lịch. Attendance dùng cửa sổ grade và khớp DATETIME của Workday để phân bổ giờ duyệt qua các ID catalog. Bảo toàn NULL, 0, giờ đến giây và thang decimal. [Mapping consumer](../business/leave-overtime-attendance-dependencies.md)
+
+
+## Phase 13 — Nguồn trực
+
+CRUD trực/ra trực sẵn sàng nghiệm thu độc lập. Workday dùng riêng cờ thống kê, Attendance dùng riêng cờ credit và ghi snapshot. Chuyển Workday/Attendance cần dữ liệu đối chứng Approved, ca đêm qua tháng, giờ log, kỳ công và rule. Kiểm khác biệt về scope đầu ngày và cuối ngày. [Duty dependencies](../business/duty-attendance-dependencies.md)

@@ -47,3 +47,8 @@ Thêm mới bắt đầu Draft. Sửa/xóa duty/rest từ Draft hoặc Rejected,
 - DU-07 Kiểm bốn tổ hợp cờ, tính preview rồi ghi, stale nguồn hoặc rule, tính lặp, rollback snapshot và xung đột kỳ khác. **NOT_TESTED**. Giữ default hai cờ false ở V2 đến khi duyệt nghiệp vụ và nghiệm thu.
 
 [Hồi quy Workday](workday-analysis.md) · [Hồi quy Attendance](attendance-calculation.md)
+
+
+## Triển khai Phase 13
+
+Các màn hình V2 giữ cấu trúc V1. Hai nghiệp vụ ghi trực/ra trực tách riêng, giữ trạng thái và quyền người dùng. Ba danh mục dùng Modal cấu hình, đối soát đọc snapshot có sẵn. Lịch tháng có thể mở chi tiết một ngày. Cây chính sách tái sử dụng Common Phase 11.9. Trạng thái thử nghiệm tách theo API SQLite, browser và MySQL runtime. [Review](../migration/phase-13-duty-management-review.md)

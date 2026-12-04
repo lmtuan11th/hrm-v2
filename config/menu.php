@@ -320,6 +320,42 @@ return [
                 'url' => ['controller' => 'Overtimes', 'action' => 'index'],
                 'permission' => 'overtimes.view',
             ],
+            [
+                'title' => 'Trực và ra trực',
+                'icon' => 'feather icon-clock',
+                'children' => [
+                    [
+                        'title' => 'Loại trực',
+                        'url' => ['controller' => 'DutyTypes', 'action' => 'index'],
+                        'permission' => 'duty_types.view',
+                    ],
+                    [
+                        'title' => 'Chính sách trực và ra trực',
+                        'url' => ['controller' => 'DutyPolicies', 'action' => 'index'],
+                        'permission' => 'duty_policies.view',
+                    ],
+                    [
+                        'title' => 'Quy tắc công ra trực',
+                        'url' => ['controller' => 'DutyCreditRules', 'action' => 'index'],
+                        'permission' => 'duty_credit_rules.view',
+                    ],
+                    [
+                        'title' => 'Phân công trực nhân viên',
+                        'url' => ['controller' => 'EmployeeDuties', 'action' => 'index'],
+                        'permission' => 'employee_duties.view',
+                    ],
+                    [
+                        'title' => 'Đăng ký ra trực',
+                        'url' => ['controller' => 'DutyRests', 'action' => 'index'],
+                        'permission' => 'duty_rests.view',
+                    ],
+                    [
+                        'title' => 'Đối soát công trực',
+                        'url' => ['controller' => 'DutyDailyAdjustments', 'action' => 'index'],
+                        'permission' => 'duty_daily_adjustments.view',
+                    ],
+                ],
+            ],
         ],
     ],
 

@@ -146,3 +146,8 @@ Rosters ghi `employee_id` và bảy ID ca. OrgRosters ghi `org_structure_id`, th
 ## Bàn giao Phase 12
 
 LeaveDays đọc Employees và LeaveTypes. Overtimes đọc Employees, Shifts và OvertimeTypes. Hai approver của mỗi module cũng dùng Employees. Runtime Workday/Attendance đọc Approved từ nguồn khác với bộ lọc quản trị. Phase 12 bàn giao liên kết schema và dữ liệu fixture cho các consumer, gồm WorkHistory/roster để xác định ca của D. [Nghiệp vụ](../business/leave-overtime-attendance-dependencies.md)
+
+
+## Bàn giao Phase 13
+
+DutyTypes và DutyPolicies cung cấp lựa chọn cho EmployeeDuties. DutyCreditRules dùng khóa của DutyPolicies. Scope policy tra WorkHistories và AttGrades theo ngày trực. DutyRests dùng lịch đêm Approved và ngày D+1, DutyDailyAdjustments đọc dữ liệu do Attendance ghi. [Mapping consumer](../business/duty-attendance-dependencies.md)

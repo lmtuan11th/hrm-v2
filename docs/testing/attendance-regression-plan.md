@@ -46,3 +46,8 @@ Phase 9 định nghĩa fixture và kỳ vọng từ source. Các mục đầu ra
 
 - `LeaveOvertimeManagementTest` dùng SQLite trong bộ nhớ. Kiểm ngày bắt đầu nghỉ và ngày công OT, phép qua ngày, OT nửa đêm, decimal, trạng thái, quyền CRUD và giữ lịch sử. Browser chạy trên HTML render từ CakePHP và API giả lập.
 - Khi thu golden runner, thử Approved/Pending, hai nửa ca, MiddleShift giao break, loại nghỉ có lương, remove_holiday, nhiều đơn cùng ngày công, lệch giây, giờ duyệt thấp/hơn đăng ký và dữ liệu đã xóa. Expected theo từng consumer. [Mapping](../business/leave-overtime-attendance-dependencies.md)
+
+
+## Phase 13 — Fixture Duty
+
+IntegrationTestTrait với SQLite trong bộ nhớ kiểm policy và scope lịch sử, mask, thời điểm 00:00, audit, quyền CRUD/workflow, giữ field và transaction duyệt/gợi ý. Browser kiểm các màn hình V2 và cây chính sách Modal. Các golden Workday/Attendance dùng approved sources, nghỉ lễ, overlap, ca giao tháng và hai cờ độc lập vẫn chờ các phase runner. [Mapping Duty](../business/duty-attendance-dependencies.md)

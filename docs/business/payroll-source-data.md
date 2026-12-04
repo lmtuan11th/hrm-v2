@@ -17,3 +17,8 @@
 5. Phân biệt lương cơ bản, mức đóng bảo hiểm, tiền/hệ số ở danh mục và thỏa thuận trong phụ lục. Chủ nghiệp vụ xác nhận quy tắc chính xác, scale, quy tắc làm tròn và kết quả đối chứng.
 
 Các ca trên là `NEEDS_BUSINESS_CONFIRMATION` cho Phase 17. Source đã kiểm chứng các thao tác lưu và tham chiếu. Công thức lương, thuế, bảo hiểm, chia ngày và chọn điều khoản theo kỳ nằm trong đặc tả Payroll riêng. [DDL và mapping](../migration/contract-field-mapping.md) · [Hiệu lực](contract-effective-dates.md) · [WorkHistories](work-history-management.md) · [Lộ trình](../migration/migration-plan.md)
+
+
+## Quan hệ gián tiếp với công trực
+
+DutyAdjustmentService V1 cập nhật phần công chế độ trực vào paid_work_day của header Attendance và lưu snapshot. Rà source Payroll không thấy consumer trực tiếp của các bảng Duty hoặc công thức phụ cấp trực. Đối chiếu đầu vào paid_work_day trước khi triển khai Payroll. [Duty và Attendance](duty-attendance-dependencies.md)

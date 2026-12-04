@@ -63,7 +63,9 @@ const AttendanceConfigurationFields = (() => {
             if (typeof data[field] === 'boolean') data[field] = Number(data[field]);
         });
         $form.find('[data-shift-time]').each(function () {
-            if (typeof data[this.name] === 'string') data[this.name] = data[this.name].slice(11, 19);
+            if (typeof data[this.name] === 'string' && data[this.name].length > 8) {
+                data[this.name] = data[this.name].slice(11, 19);
+            }
         });
         FormCommon.clear(form);
         FormCommon.setData(form, data);
