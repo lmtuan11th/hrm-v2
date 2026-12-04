@@ -232,4 +232,14 @@ V2 có 29 module nghiệp vụ tổ chức/nhân sự đã triển khai, gồm 2
 
 ## Cập nhật Phase 10
 
-AttGradeTypes, Shifts, AttGrades và LeaveTypes ở `READY_FOR_MANUAL_ACCEPTANCE`; bốn danh sách và một Modal dùng chung cho thao tác của từng màn hình. Holidays ở phạm vi tham chiếu. ShiftOvertimes chưa thấy consumer thuật toán cần chuyển. Rosters và OrgRosters giữ trạng thái chưa triển khai ở Phase 11. [Review Phase 10](phase-10-attendance-configuration-review.md)
+Phase 10 đã hoàn thành theo xác nhận người dùng. Kiểm MySQL và quyền runtime theo dõi riêng. AttGradeTypes, Shifts, AttGrades và LeaveTypes đều có danh sách và Modal. Holidays ở phạm vi tham chiếu. ShiftOvertimes chưa thấy consumer thuật toán cần chuyển. [Review Phase 10](phase-10-attendance-configuration-review.md)
+
+
+## Cập nhật Phase 11
+
+| Module V2 | Route | Mẫu màn hình | Trạng thái |
+| --- | --- | --- | --- |
+| Rosters | `/rosters` | Grid và Modal bảy ô ca, Employee Lookup | `READY_FOR_MANUAL_ACCEPTANCE` |
+| OrgRosters | `/org-rosters` | Grid và Modal hai tuần, OrgStructureTree chọn đơn | `READY_FOR_MANUAL_ACCEPTANCE` |
+
+[Báo cáo Phase 11](phase-11-roster-management-review.md)

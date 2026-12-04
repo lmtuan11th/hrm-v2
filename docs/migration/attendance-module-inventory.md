@@ -36,4 +36,9 @@ Ba entry point CLI thấy trong workspace V1 là CreateAdmin, AnalyseWorkdays v�
 
 ## Cập nhật triển khai Phase 10
 
-`READY_FOR_MANUAL_ACCEPTANCE`: Shifts, AttGradeTypes, AttGrades, LeaveTypes. V2 dùng các URL `/shifts`, `/att-grade-types`, `/att-grades`, `/leave-types`. AttGradeTypes thực hiện theo Modal trong yêu cầu Phase 10, khác dự kiến Full-page Phase 9. LeaveTypes có màn hình V2 và nhóm quyền mới, dựa trên DDL, validator và liên kết thực tế. Holidays tham chiếu; các giai đoạn 11–15 giữ `NOT_STARTED`. [Review](phase-10-attendance-configuration-review.md)
+Phase 10 đã hoàn thành theo xác nhận người dùng. V2 dùng các URL `/shifts`, `/att-grade-types`, `/att-grades`, `/leave-types`. AttGradeTypes dùng Modal. LeaveTypes có màn hình V2 và nhóm quyền mới. Holidays ở phạm vi tham chiếu. [Review](phase-10-attendance-configuration-review.md)
+
+
+## Cập nhật triển khai Phase 11
+
+`READY_FOR_MANUAL_ACCEPTANCE` cho `/rosters` và `/org-rosters`. Hai Modal V2 chứa số ô ca của mô hình nguồn. Các dòng inventory phía trên mô tả Full-page của source V1. Các nghiệp vụ Phase 12–15 giữ `NOT_STARTED`. [Review Phase 11](phase-11-roster-management-review.md)

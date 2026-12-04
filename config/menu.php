@@ -296,6 +296,18 @@ return [
                     ],
                 ],
             ],
+            [
+                'title' => 'Lịch làm việc',
+                'icon' => 'feather icon-calendar',
+                'url' => ['controller' => 'Rosters', 'action' => 'index'],
+                'permission' => 'rosters.view',
+            ],
+            [
+                'title' => 'Lịch làm việc đơn vị',
+                'icon' => 'feather icon-calendar',
+                'url' => ['controller' => 'OrgRosters', 'action' => 'index'],
+                'permission' => 'org_rosters.view',
+            ],
         ],
     ],
 

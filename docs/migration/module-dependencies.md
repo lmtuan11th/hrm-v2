@@ -136,3 +136,8 @@ Phase 10 dùng trước Shifts, AttGradeTypes và AttGrades cùng các lookup c�
 ## Bàn giao Phase 10
 
 Shifts có lookup ID/mã/tên, dependency cho lịch Phase 11. AttGradeTypes dùng Shifts và LeaveTypes theo từng field V1. AttGrades dùng Employee Lookup và AttGradeTypes, giữ ID của lựa chọn lịch sử. Employees đã có lookup loại công qua quyền xem hồ sơ. WorkHistories dùng cùng ID loại công ở phần snapshot, hiện chỉ đọc; tránh tạo quan hệ giả từ Employee/WorkHistory sang ID phân công. [Readiness 11](phase-11-readiness-review.md)
+
+
+## Bàn giao Phase 11
+
+Rosters ghi `employee_id` và bảy ID ca. OrgRosters ghi `org_structure_id`, thời điểm hiệu lực và 14 ID ca. Cả hai đọc nhãn lưu trữ và kiểm ca mới qua Shifts. Shifts và OrgStructures giữ kiểm tham chiếu khi xóa. Bộ chọn V1 dùng WorkHistories theo ngày. Phase 11 bàn giao fixture và mapping cho consumer. [Quy tắc chọn ca](../business/roster-resolution-rules.md) · [Readiness Phase 12](phase-12-readiness-review.md)

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tree Dropdown trong Bootstrap Modal</title>
+<link rel="stylesheet" href="../../webroot/assets/admin/css/bootstrap.min.css">
+<link rel="stylesheet" href="../../webroot/assets/jqwidgets/style/jqx.base.css">
+<link rel="stylesheet" href="../../webroot/assets/jqwidgets/style/jqx.metro.css">
+<link rel="stylesheet" href="../../webroot/css/common/site.controls.css">
+<link rel="stylesheet" href="../../webroot/css/common/crud-ui.css">
+<body>
+<div class="crud-page">
+    <div class="modal fade crud-modal" id="test-modal" tabindex="-1" aria-labelledby="test-title">
+        <div class="modal-dialog modal-lg">
+            <form class="modal-content" id="test-form">
+                <div class="modal-header"><h1 class="modal-title" id="test-title">Lịch làm việc đơn vị</h1></div>
+                <div class="modal-body" style="max-height: 45vh">
+                    <div id="spacer" style="height: 20px"></div>
+                    <div class="crud-field col-7 col-sm-5">
+                        <div class="tree-dropdown-single" id="organization" data-field="org_structure_id" data-control="tree-dropdown">
+                            <div class="tree-dropdown-panel">
+                                <input class="crud-input mb-2" type="search" id="org-search" aria-label="Tìm đơn vị">
+                                <div class="d-flex flex-wrap gap-1 mb-2">
+                                    <button class="btn btn-outline-secondary btn-sm" type="button" id="expand">Mở rộng</button>
+                                    <button class="btn btn-outline-secondary btn-sm" type="button" id="collapse">Thu gọn</button>
+                                    <button class="btn btn-outline-secondary btn-sm" type="button" id="clear">Bỏ chọn</button>
+                                </div>
+                                <p id="status" role="status" hidden></p>
+                                <div id="tree"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="height: 80vh"></div>
+                </div>
+                <div class="modal-footer"><button class="btn btn-secondary" type="button" data-bs-dismiss="modal">Đóng</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+<output id="result">Đang chạy</output>
+<script src="../../webroot/assets/admin/js/jquery-3.7.1.min.js"></script>
+<script src="../../webroot/assets/admin/js/bootstrap.min.js"></script>
+<script src="../../webroot/assets/jqwidgets/js/jqxcore.js"></script>
+<script src="../../webroot/assets/jqwidgets/js/jqxbuttons.js"></script>
+<script src="../../webroot/assets/jqwidgets/js/jqxscrollbar.js"></script>
+<script src="../../webroot/assets/jqwidgets/js/jqxdropdownbutton.js"></script>
+<script src="../../webroot/assets/jqwidgets/js/jqxcheckbox.js"></script>
+<script src="../../webroot/assets/jqwidgets/js/jqxtree.js"></script>
+<script src="../../webroot/js/common/jqx-common.js"></script>
+<script src="../../webroot/js/common/form.js"></script>
+<script src="../../webroot/js/common/tree-dropdown.js"></script>
+<script>
+    (async () => {
+        'use strict';
+
+        const picker = '#organization';
+        const trigger = document.querySelector(picker);
+        const modalElement = document.querySelector('#test-modal');
+        const modal = new bootstrap.Modal(modalElement);
+        const content = modalElement.querySelector('.modal-body');
+        const search = document.querySelector('#org-search');
+        const form = '#test-form';
+        const errors = [];
+        window.addEventListener('error', event => errors.push(event.message));
+        function assert(condition, label) {
+            if (!condition) throw new Error(label);
+        }
+        function modalEvent(event) {
+            return new Promise(resolve => modalElement.addEventListener(event + '.bs.modal', resolve, { once: true }));
+        }
+        const wait = delay => new Promise(resolve => setTimeout(resolve, delay));
+        async function show() {
+            const shown = modalEvent('shown');
+            modal.show();
+            await shown;
+        }
+        const open = () => $(picker).jqxDropDownButton('open');
+        const isOpen = () => $(picker).jqxDropDownButton('isOpened');
+        const items = () => $('#tree').jqxTree('getItems');
+        const click = id => document.getElementById(id).click();
+
+        TreeDropdownSingle.init(picker, {
+            treeSelector: '#tree', searchSelector: '#org-search', clearSelector: '#clear',
+            expandSelector: '#expand', collapseSelector: '#collapse', statusSelector: '#status',
+            treeHeight: 230
+        });
+        TreeDropdownSingle.setData(picker, [
+            { id: 1, name: 'Khối' },
+            { id: 2, parent_id: 1, name: 'Phòng A' },
+            ...Array.from({ length: 30 }, (_, index) => ({ id: 10 + index, parent_id: 1, name: 'Đơn vị ' + index }))
+        ]);
+        const popup = search.closest('.jqx-listbox-container');
+
+        await show();
+        open();
+
+        const anchor = trigger.getBoundingClientRect();
+        const bounds = popup.getBoundingClientRect();
+        const coordinates = [anchor.left, anchor.bottom, bounds.left, bounds.top].map(Math.round).join('/');
+        assert(Math.abs(anchor.left - bounds.left) <= 1 && Math.abs(anchor.bottom - bounds.top) <= 1,
+            'Popup chưa căn dưới trigger (trigger left/bottom, popup left/top) ' + coordinates);
+        assert(modalElement.contains(popup) && !content.contains(popup), 'Popup nằm trong modal và ngoài vùng cuộn');
+        assert(bounds.right <= document.documentElement.clientWidth && bounds.bottom <= document.documentElement.clientHeight,
+            'Popup nằm trong viewport');
+        assert(document.elementFromPoint(bounds.left + bounds.width / 2, bounds.bottom - 3)?.closest('.tree-dropdown-popup') === popup,
+            'Đáy popup không bị cắt hoặc che bởi modal-body/footer');
+
+        await wait(30);
+        const button = trigger.querySelector('[tabindex="0"]');
+        button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+        assert(document.activeElement === search, 'Tab đi vào ô tìm kiếm trong focus trap');
+        search.value = 'Phòng A';
+        search.dispatchEvent(new Event('input', { bubbles: true }));
+        assert(items().filter(row => row.element.style.display !== 'none').length === 2, 'Tìm theo tên và giữ node cha');
+        click('collapse');
+        assert(items().find(row => Number(row.value) === 1).isExpanded === false, 'Thu gọn nhánh');
+        click('expand');
+        assert(items().find(row => Number(row.value) === 1).isExpanded === true, 'Mở rộng nhánh');
+        search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        assert(!isOpen() && modalElement.classList.contains('show') && document.activeElement === button, 'Escape đóng popup và trả focus');
+
+        open();
+        assert(items().every(row => !row.checkBoxElement), 'Single không có checkbox');
+        const child = items().find(row => Number(row.value) === 2);
+        $('#tree').jqxTree('selectItem', child.element);
+        assert(!isOpen() && FormCommon.getData(form).org_structure_id === '2' && trigger.textContent.includes('Phòng A'),
+            'Chọn một đơn vị, cập nhật tên và ID rồi đóng popup');
+        open();
+        click('clear');
+        assert(!isOpen() && FormCommon.getData(form).org_structure_id === '' && search.value === '', 'Bỏ chọn và xóa từ khóa');
+
+        FormCommon.setData(form, { org_structure_id: 2 });
+        assert(FormCommon.getData(form).org_structure_id === '2', 'Bind đơn vị đã lưu');
+        open();
+        search.value = 'Không có đơn vị này';
+        search.dispatchEvent(new Event('input', { bubbles: true }));
+        assert(!document.getElementById('status').hidden, 'Thông báo tìm trống vẫn hiện');
+        FormCommon.reset(form);
+        assert(!isOpen() && search.value === '' && FormCommon.getData(form).org_structure_id === '', 'Reset qua FormCommon');
+
+        open();
+        const originalScroll = content.scrollTop;
+        content.scrollTop = originalScroll === 0 ? 30 : 0;
+        assert(content.scrollTop !== originalScroll, 'Nội dung Modal thực sự cuộn');
+        await wait(150);
+        assert(!isOpen(), 'Cuộn modal-body đóng popup');
+
+        open();
+        const lastItem = items().at(-1).element;
+        const tree = document.getElementById('tree');
+        const treeBounds = tree.getBoundingClientRect();
+        assert(lastItem.getBoundingClientRect().bottom > treeBounds.bottom, 'Danh sách cao hơn vùng cây');
+        tree.scrollTop = tree.scrollHeight;
+        await wait(50);
+        assert(isOpen() && lastItem.getBoundingClientRect().bottom <= treeBounds.bottom + 1,
+            'Cuộn tới node cuối trong vùng cây và giữ popup');
+        $(picker).jqxDropDownButton('close');
+
+        for (let pass = 0; pass < 2; pass++) {
+            open();
+            const hidden = modalEvent('hidden');
+            modal.hide();
+            await hidden;
+            assert(!isOpen() && getComputedStyle(popup).visibility === 'hidden', 'Đóng Modal đóng popup');
+            await show();
+            assert(document.querySelectorAll('#' + popup.id).length === 1 && modalElement.contains(popup), 'Mở lại chỉ có một popup');
+        }
+
+        content.style.maxHeight = '82vh';
+        document.getElementById('spacer').style.height = '58vh';
+        open();
+        const higher = popup.getBoundingClientRect();
+        assert(Math.abs(higher.bottom - trigger.getBoundingClientRect().top) <= 1 && higher.top >= 0, 'Thiếu chỗ phía dưới thì mở lên');
+        window.dispatchEvent(new Event('resize'));
+        assert(!isOpen(), 'Resize đóng popup');
+        assert(errors.length === 0, 'Console không có lỗi JavaScript: ' + errors.join(', '));
+    })().then(() => {
+        document.querySelector('#result').textContent = 'PASS';
+    }).catch(error => {
+        document.querySelector('#result').textContent = 'FAIL: ' + (error.message || error);
+        throw error;
+    });
+</script>
+</body>
+</html>

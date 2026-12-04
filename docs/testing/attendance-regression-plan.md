@@ -33,3 +33,10 @@ Phase 9 định nghĩa fixture và kỳ vọng từ source. Các mục đầu ra
 | SYNC-01 · 14/16 | Nguồn log synthetic, bản ghi đến trễ, thẻ đổi chủ, retry sau lỗi, hai writer | **BLOCKED expected nghiệp vụ** cho tới khi có hợp đồng importer, cursor và khóa de-dup nguồn. Đối soát theo số lượng và loại lỗi, tránh dùng dữ liệu thật. |
 
 [Giờ ca và lịch](../../../hrm/src/Service/AttendanceLegacyRoster.php#L22) · [Kỳ](../../../hrm/src/Service/AttendanceLegacyPeriod.php#L13) · [Grade](../../../hrm/src/Service/AttendanceLegacyGrade.php#L14) · [Luồng Workday](../business/workday-analysis.md) · [Luồng Attendance](../business/attendance-calculation.md) · [Trực](../business/duty-management.md)
+
+
+## Fixture Phase 11
+
+- `tests/TestCase/Controller/RosterManagementTest.php` chạy routes, middleware và controller với SQLite trong bộ nhớ. Kiểm CRUD, quyền, mốc DATETIME, chồng lấn và trùng khóa, cây đơn vị chọn đơn, 7/14 ô ca, dữ liệu lịch sử, lỗi ghi và kiểm xóa Shift đang dùng.
+- `php tests/smoke/roster-v1-parity.php ../hrm` nạp class PHP V1 với đầu vào tổng hợp. Các ca gồm Off/Switch/Daily, ca thiếu, biên inclusive, WorkHistory chuyển đơn vị và hiệu lực tương lai, đơn vị cha, mốc trùng, ISO giao năm và ca qua tháng.
+- Ca runtime MySQL/MariaDB, kết quả Workday/Attendance và quy ước tuần C# giữ `NOT_TESTED`. [Báo cáo Phase 11](../migration/phase-11-roster-management-review.md)

@@ -33,6 +33,17 @@
     max-width: calc(100vw - 24px);
 }
 
+.tree-dropdown-popup-in-modal {
+    box-sizing: border-box;
+    max-width: none;
+    z-index: 1;
+}
+
+.tree-dropdown-popup-in-modal .tree-dropdown-panel {
+    max-height: inherit;
+    overflow-y: auto;
+}
+
 .tree-dropdown-panel input[type="search"] {
     width: 100%;
 }
@@ -44,7 +55,7 @@
 
 .tree-dropdown-panel .jqx-tree {
     max-width: 100%;
-    overflow: hidden;
+    overflow: auto;
 }
 
 .tree-dropdown-panel .jqx-tree-item {

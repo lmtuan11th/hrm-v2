@@ -1,6 +1,6 @@
 # Tiến độ chuyển đổi HRM V2
 
-Cập nhật ngày 03/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a762abf`, Starter `v1.0.0` tại `92db10f` và baseline phân tích HRM V2 `6141418`. Phase 6 bàn giao Employees trên kiến trúc tái sử dụng database `hrm`. Các phase tiếp theo dùng thứ tự được giao trong Phase 4.4.
+Cập nhật ngày 04/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a762abf`, Starter `v1.0.0` tại `92db10f` và baseline phân tích HRM V2 `6141418`. Phase 6 bàn giao Employees trên kiến trúc tái sử dụng database `hrm`. Các phase tiếp theo dùng thứ tự được giao trong Phase 4.4.
 
 ## Trạng thái phase
 
@@ -22,8 +22,10 @@ Cập nhật ngày 03/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a76
 | 8 — Contract Management | READY_FOR_MANUAL_ACCEPTANCE | Contracts và AppendixContracts, ngạch/bậc và lịch sử công tác qua lookup. PHPUnit 184 test, 1.938 assertion, Chrome fixture PASS. Tiền tệ chờ xác minh nguồn, runtime/MySQL chờ nghiệm thu. [Báo cáo](phase-08-contract-management-review.md) |
 | 8.9 — Contract Refinement & Currency Integration | COMPLETED theo xác nhận người dùng | CRUD tiền tệ, dropdown theo từng khoản và form ba tab. Xác nhận này không làm thay đổi trạng thái kiểm bảng/quyền runtime, mapping GUID/ID và chính sách mặc định. [Báo cáo](phase-08-09-contract-refinement-review.md) |
 | 9 — Employee Records Review & Attendance Readiness | READY_FOR_PHASE_10 | Rà 29 module, phụ thuộc và toàn vẹn dữ liệu. PHPUnit 187 test, 2.009 assertion. Readiness áp dụng cấu hình và kiểm thử ngoại tuyến. [Báo cáo Phase 9](phase-09-employee-records-review.md) |
-| 10 — Attendance Configuration | READY_FOR_MANUAL_ACCEPTANCE | AttGradeTypes, Shifts, AttGrades và LeaveTypes. Holidays giữ tham chiếu. PHPUnit 192 test, 2.150 assertion và sáu ca Chrome PASS. Runtime, quyền và khóa MySQL chờ nghiệm thu. [Báo cáo](phase-10-attendance-configuration-review.md) |
-| 11 — Roster Management | NOT_STARTED | Rosters, OrgRosters, lịch sử công tác và lookup ca theo consumer. [Readiness 11](phase-11-readiness-review.md) |
+| 10 — Attendance Configuration | COMPLETED theo xác nhận người dùng | AttGradeTypes, Shifts, AttGrades và LeaveTypes. PHPUnit 192 test, 2.150 assertion và sáu ca Chrome PASS. Runtime, quyền và khóa MySQL giữ trạng thái kiểm riêng. [Báo cáo](phase-10-attendance-configuration-review.md) |
+| 11 — Roster Management | READY_FOR_MANUAL_ACCEPTANCE | Rosters và OrgRosters. PHPUnit 197 test, 2.302 assertion, 23 ca resolver PHP V1 và Chrome mô phỏng PASS. Quyền, schema và ghi thử MySQL runtime chờ nghiệm thu. [Báo cáo](phase-11-roster-management-review.md) |
+| 11.9 — OrgRosters UI Refinement | READY_FOR_MANUAL_ACCEPTANCE | Sửa tọa độ và vòng đời popup cây trong Modal, giữ binding và cuộn nội dung. Chrome ngoại tuyến và PHPUnit hồi quy đạt. [Báo cáo](phase-11-09-org-roster-ui-refinement.md) |
+| 12 — Leave & Overtime | NOT_STARTED | Bàn giao phụ thuộc, mẫu thử lịch và điều kiện môi trường cho LeaveDays, Overtimes. [Readiness 12](phase-12-readiness-review.md) |
 | 13 — Duty | NOT_STARTED | Cấu hình trực, scope và dependencies tính công/nghỉ bù. |
 
 ## Phase 4 — Ethnics
@@ -100,6 +102,16 @@ Cập nhật ngày 03/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a76
 - Checkpoint 5. LeaveTypes có CRUD được yêu cầu, cờ mặc định 0, audit ID số, precision và chặn xóa theo tham chiếu hiệu lực. Holidays giữ phạm vi đọc, chưa có màn hình nguồn.
 - Checkpoint 6. Đăng ký OptionService cho shifts/leave_types/att_grade_types và giữ use case cũ của Employee Profile, WorkHistories. OvertimeTypes là lookup của Phase 12, ShiftOvertimes chờ nghiệp vụ. Patch 16 mã chuẩn bị sẵn, bốn mã LeaveTypes chưa có trong snapshot.
 - Checkpoint 7. PHPUnit ngoại tuyến PASS 192 test, 2.150 assertion. Sáu ca Chrome với API mô phỏng PASS. Phase 10 `READY_FOR_MANUAL_ACCEPTANCE`. Runtime, cạnh tranh MySQL và tác động khi tính lại còn chờ kiểm. Phase 11 vẫn `NOT_STARTED`. [Báo cáo](phase-10-attendance-configuration-review.md) · [Readiness 11](phase-11-readiness-review.md)
+
+### Phase 11 — Roster Management
+
+- Checkpoint 1 PASS. Baseline `66c24d0` sạch, đối chiếu 20 cột `rosters` và 25 cột `org_rosters`, enum, hai mốc hiệu lực và tám quyền. Cả hai form dùng Modal và nhóm ca đặt theo thứ. V1 lọc chính xác một đơn vị và chọn ca theo đúng ID WorkHistory. [Mapping](roster-field-mapping.md)
+- Checkpoint 2 PASS. API lịch cá nhân theo quyền CRUD, kiểm enum và khoảng thời gian, mã trùng và ca tham chiếu. PUT giữ ô không gửi và audit lịch sử. Ca tích hợp dùng SQLite trong bộ nhớ.
+- Checkpoint 3. Màn hình lịch cá nhân đã có grid, lọc nhân viên/loại và Modal bảy ô ca. Menu theo `rosters.view`. Nghiệm thu trình duyệt ở Checkpoint 7.
+- Checkpoint 4. Màn hình lịch đơn vị đã có grid, cây chọn đơn và Modal hai tuần. API lọc đúng ID, kiểm một đơn vị/thời điểm và giữ 14 ô độc lập. Hai module qua kiểm tích hợp với 5 test và 152 assertion.
+- Checkpoint 5 PASS. Fixture chạy 23 tình huống trên bộ chọn PHP V1, gồm Off/Switch/Daily, hai biên thời gian, điều chuyển, kỳ ISO giao năm, trùng mốc lịch sử và ca qua tháng. [Quy tắc](../business/roster-resolution-rules.md) · [Hiệu lực](../business/roster-effective-dates.md)
+- Checkpoint 6. Dùng Employee Lookup, OptionService, OrgStructureHierarchyService và các control chuẩn. Bổ sung đọc nhãn ca lưu trữ theo lô. Điều kiện mở Phase 12 được ghi riêng. [Readiness 12](phase-12-readiness-review.md)
+- Checkpoint 7 PASS ngoại tuyến. PHPUnit 197 test, 2.302 assertion. Hai màn hình đạt bốn lượt Chrome với API mô phỏng, fixture Common Tree PASS. Phase 11 sẵn sàng nghiệm thu thủ công. Runtime MySQL và việc tính lại kỳ đã qua giữ `NOT_TESTED`. [Báo cáo](phase-11-roster-management-review.md)
 
 ### Phase 5 — Organization Management
 

@@ -1,92 +1,32 @@
 # Rosters — Lịch làm việc nhân viên
 
-## Phạm vi
+Màn hình độc lập tại `/rosters`, dưới nhóm Chấm công. Lưới có phân trang, trạng thái tải/trống và cột Thao tác ghim đầu. Thêm, sửa và xem dùng cùng biểu mẫu Modal. Kiểm dữ liệu trên [schema tham chiếu](../../data/reference/hrm.sql) và [mapping trường](../migration/roster-field-mapping.md).
 
-**VERIFIED_FROM_SOURCE**. Template V1 `add`, `edit`, `index`. Lịch cá nhân hiệu lực, Off/Switch/Daily, bảy ô ca. Kiểm trùng tổ hợp và ưu tiên trong AttendanceLegacyRoster.
+| GET danh sách | Bộ lọc | Nội dung lưới sau cột thao tác |
+| --- | --- | --- |
+| `/rosters/get-list` | Mã lịch, nhân viên, loại lịch | Mã, tên nhân viên, loại lịch, ngày giờ bắt đầu/kết thúc, trạng thái |
 
-Trang riêng, form Full-page theo quy chuẩn Starter. [Nghiệp vụ](../business/roster-management.md) [Quy chuẩn giao diện](../development/hrm-ui-standard.md)
+## Biểu mẫu
 
-## Action, URL và permission V1
+Một nhân viên, loại `Daily`, `Switch` hoặc `Off`, giờ bắt đầu và kết thúc, bảy ô ca theo thứ. Bốn trường đầu bắt buộc khi tạo. Ngày giờ kết thúc phải bằng hoặc sau bắt đầu. Kiểm trùng đúng tổ hợp nhân viên, loại, bắt đầu và kết thúc. Lịch chồng lấn khác tổ hợp hợp lệ.
 
-| Action | URL qua route V1 | HTTP | Authorization | Nguồn |
-| --- | --- | --- | --- | --- |
-| `index` | `/rosters` | GET theo caller nếu là màn hình/lookup, action chưa khóa method | index | [src/Controller/Concern/AttendanceCatalogCrudTrait.php:82](../../../hrm/src/Controller/Concern/AttendanceCatalogCrudTrait.php#L82) |
-| `getList` | `/rosters/get-list` | GET | index | [src/Controller/Concern/AttendanceCatalogCrudTrait.php:89](../../../hrm/src/Controller/Concern/AttendanceCatalogCrudTrait.php#L89) |
-| `view` | `/rosters/view/{id}` | GET | view | [src/Controller/Concern/AttendanceCatalogCrudTrait.php:131](../../../hrm/src/Controller/Concern/AttendanceCatalogCrudTrait.php#L131) |
-| `add` | `/rosters/add` | GET, POST | add | [src/Controller/Concern/AttendanceCatalogCrudTrait.php:141](../../../hrm/src/Controller/Concern/AttendanceCatalogCrudTrait.php#L141) |
-| `edit` | `/rosters/edit/{id}` | GET, POST, PUT, PATCH | edit | [src/Controller/Concern/AttendanceCatalogCrudTrait.php:153](../../../hrm/src/Controller/Concern/AttendanceCatalogCrudTrait.php#L153) |
-| `delete` | `/rosters/delete/{id}` | DELETE | delete | [src/Controller/Concern/AttendanceCatalogCrudTrait.php:166](../../../hrm/src/Controller/Concern/AttendanceCatalogCrudTrait.php#L166) |
-| `getOptions` | `/rosters/get-options` | GET | index | [src/Controller/Concern/AttendanceCatalogCrudTrait.php:202](../../../hrm/src/Controller/Concern/AttendanceCatalogCrudTrait.php#L202) |
+Employee Lookup dùng `/employees/lookup?context=rosters` và kiểm quyền `rosters.view`. Khi mở lịch đã lưu, bản ghi liên kết cũ được gắn bằng ID/tên đã có. Giá trị NULL của ngày kết thúc lịch sử giữ nguyên khi PUT bỏ qua trường.
 
-Mã quyền trong Policy hoặc Controller `rosters.view`, `rosters.create`, `rosters.edit`, `rosters.delete`. [Mapping quyền](../migration/permission-mapping.md)
+Mã và trạng thái là chuỗi 32 ký tự. Ghi chú giới hạn 100 ký tự. Các trường này và ô ca là tùy chọn. Mã đã có hiệu lực bị từ chối nếu trùng. Ca mới phải còn hiệu lực. Xem và PUT giữ dữ liệu ca lịch sử đã lưu, kể cả ca đã xóa và ô có giá trị 0. Khi thực sự bỏ chọn, ô ca được lưu NULL. [Nghiệp vụ](../business/roster-management.md) · [Quy tắc hiệu lực](../business/roster-effective-dates.md)
 
-## Danh sách và thao tác
+## API và quyền
 
-- **Tìm kiếm** `employee_id`, `roster_type`.
-- **Cột grid** `code`, `employee_id`, `roster_type`, `date_start`, `date_end`, `status`.
-- **Nút** Tìm/làm mới, thêm/sửa/xóa theo quyền.
-- **Trang con** `add`, `edit`. Thêm/sửa V1 Full-page, dự kiến V2 Full-page.
+| Action | Method / URL | Quyền |
+| --- | --- | --- |
+| Màn hình | GET `/rosters` | `rosters.view` |
+| Danh sách, tùy chọn | GET `/rosters/get-list`, `/rosters/get-options` | `rosters.view` |
+| Chi tiết | GET `/rosters/view/{id}` | `rosters.view` |
+| Thêm | POST `/rosters/add` | `rosters.create` |
+| Sửa một phần | PUT `/rosters/edit/{id}` | `rosters.edit` |
+| Xóa mềm | DELETE `/rosters/delete/{id}` | `rosters.delete` |
 
-## Form và lookup
+Lỗi theo hợp đồng API V2 gồm 400 cho đầu vào/ID không hợp lệ, 403 quyền, 404 bản ghi không còn hiệu lực, 405 HTTP method, 409 mã trùng và 422 lỗi trường hoặc tham chiếu. PUT chỉ đổi trường nghiệp vụ xuất hiện trong request. Khi xóa, hệ thống lưu cờ và audit của chính bản ghi lịch. [Controller V2](../../src/Controller/RostersController.php) · [Policy V1](../../../hrm/src/Policy/RostersTablePolicy.php) · [Xử lý CRUD V1](../../../hrm/src/Controller/Concern/AttendanceCatalogCrudTrait.php)
 
-Cấu hình khai báo từng nhóm control. Dấu — ở cột mặc định chỉ trạng thái chưa khai báo ở control. Default vật lý cần DDL. [src/Service/AttendanceCatalogConfig.php](../../../hrm/src/Service/AttendanceCatalogConfig.php)
+## Nghiệm thu
 
-### Thông tin lịch cá nhân
-
-| Field | Control | Options | Bắt buộc | Giới hạn | Mặc định UI |
-| --- | --- | --- | --- | --- | --- |
-| `code` | text | — | — | 32 | — |
-| `employee_id` | dropdown | `employees` | Có | — | — |
-| `roster_type` | dropdown | `roster_types` | Có | — | — |
-| `status` | text | — | — | 32 | — |
-| `date_start` | datetime | — | Có | — | — |
-| `date_end` | datetime | — | Có | — | — |
-| `description` | textarea | — | — | 100 | — |
-
-### Ca theo từng thứ
-
-| Field | Control | Options | Bắt buộc | Giới hạn | Mặc định UI |
-| --- | --- | --- | --- | --- | --- |
-| `mon_shift_id` | dropdown | `shifts` | — | — | — |
-| `tue_shift_id` | dropdown | `shifts` | — | — | — |
-| `wed_shift_id` | dropdown | `shifts` | — | — | — |
-| `thu_shift_id` | dropdown | `shifts` | — | — | — |
-| `fri_shift_id` | dropdown | `shifts` | — | — | — |
-| `sat_shift_id` | dropdown | `shifts` | — | — | — |
-| `sun_shift_id` | dropdown | `shifts` | — | — | — |
-
-## Dữ liệu, validation và associations
-
-- **Bảng** [rosters](../migration/database-schema-evidence.md#rosters). NEEDS_DATABASE_SCHEMA cho kiểu vật lý, default, nullable, indexes và FK.
-- **Audit và cờ lưu trữ** —. Áp dụng điều kiện đọc/ghi tại action hoặc service nguồn.
-- **Associations ORM** belongsTo `Employee` className `Employees`, foreignKey `employee_id`, joinType `LEFT` L17.
-
-| Field | Validator trong Table |
-| --- | --- |
-| `date_start` | notEmptyString L26 |
-| `date_end` | notEmptyString L27 |
-
-Nguồn [src/Model/Table/RostersTable.php](../../../hrm/src/Model/Table/RostersTable.php).
-
-## Quy tắc ghi, transaction và lỗi
-
-Input và validation dựa vào metadata và Service, sau đó qua ORM. Kiểm trường bắt buộc, kiểu, liên kết còn hiệu lực và trùng theo rule ở nguồn. Trait thực thi ghi/xóa theo cấu hình. Lịch cá nhân hiệu lực, Off/Switch/Daily, bảy ô ca. Kiểm trùng tổ hợp và ưu tiên trong AttendanceLegacyRoster.
-
-Điểm kiểm dữ liệu `findActiveOrFail` [src/Controller/Concern/AttendanceCatalogCrudTrait.php:44](../../../hrm/src/Controller/Concern/AttendanceCatalogCrudTrait.php#L44) · `saveCatalog` [src/Controller/Concern/AttendanceCatalogCrudTrait.php:237](../../../hrm/src/Controller/Concern/AttendanceCatalogCrudTrait.php#L237).
-
-Các điểm gọi transaction/khóa `delete` [src/Controller/Concern/AttendanceCatalogCrudTrait.php:180](../../../hrm/src/Controller/Concern/AttendanceCatalogCrudTrait.php#L180) · `delete` [src/Controller/Concern/AttendanceCatalogCrudTrait.php:186](../../../hrm/src/Controller/Concern/AttendanceCatalogCrudTrait.php#L186) · `delete` [src/Controller/Concern/AttendanceCatalogCrudTrait.php:194](../../../hrm/src/Controller/Concern/AttendanceCatalogCrudTrait.php#L194) · `delete` [src/Controller/Concern/AttendanceCatalogCrudTrait.php:196](../../../hrm/src/Controller/Concern/AttendanceCatalogCrudTrait.php#L196) · `saveCatalog` [src/Controller/Concern/AttendanceCatalogCrudTrait.php:269](../../../hrm/src/Controller/Concern/AttendanceCatalogCrudTrait.php#L269) · `saveCatalog` [src/Controller/Concern/AttendanceCatalogCrudTrait.php:280](../../../hrm/src/Controller/Concern/AttendanceCatalogCrudTrait.php#L280) · `saveCatalog` [src/Controller/Concern/AttendanceCatalogCrudTrait.php:288](../../../hrm/src/Controller/Concern/AttendanceCatalogCrudTrait.php#L288) · `saveCatalog` [src/Controller/Concern/AttendanceCatalogCrudTrait.php:290](../../../hrm/src/Controller/Concern/AttendanceCatalogCrudTrait.php#L290).
-
-Status ghi tại nguồn 422 [src/Controller/Concern/AttendanceCatalogCrudTrait.php:175](../../../hrm/src/Controller/Concern/AttendanceCatalogCrudTrait.php#L175) · 422 [src/Controller/Concern/AttendanceCatalogCrudTrait.php:191](../../../hrm/src/Controller/Concern/AttendanceCatalogCrudTrait.php#L191) · 422 [src/Controller/Concern/AttendanceCatalogCrudTrait.php:253](../../../hrm/src/Controller/Concern/AttendanceCatalogCrudTrait.php#L253) · 422 [src/Controller/Concern/AttendanceCatalogCrudTrait.php:265](../../../hrm/src/Controller/Concern/AttendanceCatalogCrudTrait.php#L265) · 422 [src/Controller/Concern/AttendanceCatalogCrudTrait.php:285](../../../hrm/src/Controller/Concern/AttendanceCatalogCrudTrait.php#L285).
-
-Service liên quan [src/Service/AttendanceCatalogService.php](../../../hrm/src/Service/AttendanceCatalogService.php).
-
-## Ca kiểm thử và nghiệm thu
-
-1. Thử từng quyền và action, thiếu/sai kiểu, lỗi lookup, bản ghi hết hiệu lực và lỗi ghi/xóa theo nguồn.
-2. Thử danh sách, chi tiết, giữ trạng thái khi refresh và thông tin cũ trong dữ liệu liên kết.
-
-Ca nghiệp vụ, DB và trình duyệt **NOT_TESTED** trong đợt phân tích này. Nghiệm thu theo action, dữ liệu và quyền trong tài liệu này, cùng checklist Starter. Có [tests/TestCase/Model/Table/RostersTableTest.php](../../../hrm/tests/TestCase/Model/Table/RostersTableTest.php) để rà độ phủ, kiểm nội dung trước khi dùng làm bằng chứng. [Checklist](../development/starter-acceptance.md)
-
-## File tham chiếu
-
-[src/Controller/RostersController.php](../../../hrm/src/Controller/RostersController.php) · [src/Controller/Concern/AttendanceCatalogCrudTrait.php](../../../hrm/src/Controller/Concern/AttendanceCatalogCrudTrait.php) · [src/Policy/RostersTablePolicy.php](../../../hrm/src/Policy/RostersTablePolicy.php) · [templates/Rosters/add.php](../../../hrm/templates/Rosters/add.php) · [templates/Rosters/edit.php](../../../hrm/templates/Rosters/edit.php) · [templates/Rosters/index.php](../../../hrm/templates/Rosters/index.php) · [webroot/js/modules/attendance-catalog.js](../../../hrm/webroot/js/modules/attendance-catalog.js) · [src/Model/Table/RostersTable.php](../../../hrm/src/Model/Table/RostersTable.php) · [src/Model/Entity/Roster.php](../../../hrm/src/Model/Entity/Roster.php) · [tests/Fixture/RostersFixture.php](../../../hrm/tests/Fixture/RostersFixture.php)
+Kiểm quyền từng action, lọc theo mã và nhân viên/loại, xem thông tin lịch sử, sửa một trường và tải lại chi tiết. Thử trùng tổ hợp và khoảng chồng lấn khác tổ hợp, ca đã xóa, xóa mềm và lỗi lưu. Thực hiện thao tác ghi trên datasource test độc lập. [Kết quả Phase 11](../migration/phase-11-roster-management-review.md)

@@ -123,14 +123,14 @@ const FormCommon = (() => {
         'tree-dropdown': {
             get: $field => TreeDropdownSingle.getValue('#' + $field.attr('id')),
             set: ($field, value) => TreeDropdownSingle.setValue('#' + $field.attr('id'), value),
-            disabled: $field => $field.jqxDropDownButton('disabled'),
-            empty: null
+            clear: $field => TreeDropdownSingle.clear('#' + $field.attr('id')),
+            disabled: $field => $field.jqxDropDownButton('disabled')
         },
         'tree-dropdown-multi': {
             get: $field => TreeDropdownMulti.getValue('#' + $field.attr('id')),
             set: ($field, value) => TreeDropdownMulti.setValue('#' + $field.attr('id'), value),
-            disabled: $field => $field.jqxDropDownButton('disabled'),
-            empty: []
+            clear: $field => TreeDropdownMulti.clear('#' + $field.attr('id')),
+            disabled: $field => $field.jqxDropDownButton('disabled')
         },
         'jqx-dropdown': {
             get: $field => JqxCommon.getDropdown($field) ?? '',
@@ -216,6 +216,13 @@ const FormCommon = (() => {
         });
     }
 
+    function clearWidgets($form) {
+        eachControl($form, ($field, key, control) => {
+            if (control.clear) control.clear($field);
+            else control.set($field, control.empty);
+        });
+    }
+
     function clear(formSelector) {
         const $form = getForm(formSelector);
 
@@ -225,9 +232,7 @@ const FormCommon = (() => {
 
         $form.find('input[type="file"]').val('');
 
-        eachControl($form, ($field, key, control) => {
-            control.set($field, control.empty);
-        });
+        clearWidgets($form);
     }
 
     function reset(formSelector) {
@@ -241,9 +246,7 @@ const FormCommon = (() => {
         // Restore native HTML defaults; jqx widgets have their own state.
         HTMLFormElement.prototype.reset.call($form[0]);
 
-        eachControl($form, ($field, key, control) => {
-            control.set($field, control.empty);
-        });
+        clearWidgets($form);
     }
 
     function bindSearch(formSelector, callback) {

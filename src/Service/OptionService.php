@@ -92,6 +92,29 @@ final class OptionService
     }
 
     /**
+     * Resolve distinct IDs already stored on a record authorized by the consumer.
+     *
+     * @param array<array-key, int|null> $storedIds
+     * @return array<int, array{id: int, name: ?string, code: ?string, parent_id: ?int}>
+     */
+    public static function getStoredReferenceOptions(Connection $connection, string $type, array $storedIds): array
+    {
+        [$labelField, $parentField] = self::referenceFields($type);
+        $ids = array_values(array_unique(array_filter($storedIds, static fn(?int $id): bool => $id > 0)));
+        if ($ids === []) {
+            return [];
+        }
+
+        $table = new Table(['table' => $type, 'alias' => $type, 'connection' => $connection]);
+        return self::optionQuery($table, $labelField, $parentField, null, includeDeleted: true)
+            ->where([$type . '.id IN' => $ids])
+            ->all()
+            ->map(self::normalizeOption(...))
+            ->indexBy('id')
+            ->toArray();
+    }
+
+    /**
      * The consumer supplies a verified table and projection after checking its own permission.
      *
      * @return list<array{id: int, name: ?string, code: ?string, parent_id: ?int}>

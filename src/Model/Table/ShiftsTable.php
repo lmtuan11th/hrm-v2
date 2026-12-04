@@ -87,14 +87,9 @@ class ShiftsTable extends Table
     public function isReferenced(int $id): bool
     {
         $connection = $this->getConnection();
-        $days = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
-        $individual = array_map(static fn(string $day): string => $day . '_shift_id', $days);
-        $organization = [...array_map(static fn(string $key): string => $key . '1', $individual),
-            ...array_map(static fn(string $key): string => $key . '2', $individual)];
-
         return Rules::hasActiveReference($connection, 'att_grade_types', AttGradeTypesTable::SHIFT_FIELDS, $id)
-            || Rules::hasActiveReference($connection, 'rosters', $individual, $id)
-            || Rules::hasActiveReference($connection, 'org_rosters', $organization, $id)
+            || Rules::hasActiveReference($connection, 'rosters', RostersTable::SHIFT_FIELDS, $id)
+            || Rules::hasActiveReference($connection, 'org_rosters', OrgRostersTable::SHIFT_FIELDS, $id)
             || Rules::hasActiveReference($connection, 'workdays', ['shift_id'], $id);
     }
 }

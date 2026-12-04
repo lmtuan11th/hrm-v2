@@ -37,4 +37,6 @@ return [
     'Shifts' => ['getList', 'view', 'add', 'edit', 'delete'],
     'AttGrades' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete'],
     'LeaveTypes' => ['getList', 'view', 'add', 'edit', 'delete'],
+    'Rosters' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete'],
+    'OrgRosters' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete'],
 ];

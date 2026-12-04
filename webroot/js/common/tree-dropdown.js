@@ -114,8 +114,10 @@ const TreeDropdown = {
         }
 
         const multiple = options.multiple === true;
-        const insideModal = $dropdown.closest('.modal').length > 0;
+        const $modal = $dropdown.closest('.modal');
+        const insideModal = $modal.length > 0;
         const preferredWidth = options.dropDownWidth || 320;
+        const treeHeight = options.treeHeight || 300;
         const state = {
             dropdown: $dropdown,
             tree: $tree,
@@ -139,7 +141,7 @@ const TreeDropdown = {
             width: '100%',
             height: options.height || 34,
             dropDownWidth: preferredWidth,
-            dropDownHeight: options.dropDownHeight ?? null,
+            dropDownHeight: insideModal ? null : options.dropDownHeight ?? null,
             dropDownContainer: insideModal ? 'element' : 'default',
             animationType: 'none',
             enableBrowserBoundsDetection: !insideModal,
@@ -149,7 +151,7 @@ const TreeDropdown = {
         $tree.jqxTree({
             theme: JqxCommon.theme,
             width: '100%',
-            height: options.treeHeight || 300,
+            height: treeHeight,
             source: [],
             checkboxes: multiple,
             ...(multiple ? { hasThreeStates: true } : {}),
@@ -159,12 +161,18 @@ const TreeDropdown = {
         this.instances.set(selector, state);
         this.renderContent(selector);
 
-        $dropdown.on('opening.treeDropdown', () => {
-            const maxWidth = document.documentElement.clientWidth - 24;
-            const width = Math.min(maxWidth, Math.max(preferredWidth, $dropdown.outerWidth()));
-            $dropdown.jqxDropDownButton({ dropDownWidth: width });
-        });
-        $panel.closest('.jqx-listbox-container').addClass('tree-dropdown-popup');
+        const $popup = $panel.closest('.jqx-listbox-container').addClass('tree-dropdown-popup');
+        if (insideModal) {
+            this.bindModalPopup(selector, state, $modal, $popup, {
+                preferredWidth, treeHeight, maxHeight: options.dropDownHeight ?? Infinity
+            });
+        } else {
+            $dropdown.on('opening.treeDropdown', () => {
+                const maxWidth = document.documentElement.clientWidth - 24;
+                const width = Math.min(maxWidth, Math.max(preferredWidth, $dropdown.outerWidth()));
+                $dropdown.jqxDropDownButton({ dropDownWidth: width });
+            });
+        }
 
         $tree.on('select', event => {
             if (multiple || state.silent || !event.args?.element) {
@@ -199,7 +207,8 @@ const TreeDropdown = {
             });
         });
 
-        $dropdown.on('open', () => {
+        $dropdown.on('open.treeDropdown', () => {
+            state.positionPopup?.();
             $tree.jqxTree('refresh');
         });
         state.search.on('input.treeDropdown', () => this.filter(selector));
@@ -230,6 +239,72 @@ const TreeDropdown = {
                 $dropdown.jqxDropDownButton('close');
             });
         }
+    },
+
+    bindModalPopup(selector, state, $modal, $popup, size) {
+        const modal = $modal[0];
+        const popup = $popup[0];
+        const $dropdown = state.dropdown;
+
+        // jqx writes document coordinates even with dropDownContainer='element'.
+        // Keep its popup within the Bootstrap focus trap, outside the clipped dialog.
+        $popup.addClass('tree-dropdown-popup-in-modal').appendTo($modal);
+        const isOpen = () => $dropdown.jqxDropDownButton('isOpened');
+        const close = () => {
+            if (isOpen()) $dropdown.jqxDropDownButton('close');
+        };
+        state.positionPopup = () => this.positionModalPopup(state, modal, $popup, size);
+        $modal.on('shown.bs.modal.treeDropdown', () => this.refresh(selector));
+        $modal.on('hide.bs.modal.treeDropdown hidden.bs.modal.treeDropdown', close);
+        modal.addEventListener('scroll', event => {
+            if (!popup.contains(event.target)) close();
+        }, true);
+
+        const focusTrigger = () => $dropdown.find('[tabindex="0"]').first().trigger('focus');
+        $dropdown.on('open.treeDropdown', () => window.addEventListener('resize', close));
+        $dropdown.on('close.treeDropdown', () => {
+            window.removeEventListener('resize', close);
+            if (popup.contains(document.activeElement) && $modal.hasClass('show')) focusTrigger();
+        });
+        $dropdown.on('keydown.treeDropdown', event => {
+            // The portal sits after the dialog in DOM order. Enter it before tabbing to the next field.
+            if (event.key === 'Tab' && !event.shiftKey && isOpen()) {
+                event.preventDefault();
+                (state.search.length ? state.search : state.tree).trigger('focus');
+            }
+        });
+        $popup.on('keydown.treeDropdown', event => {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                event.stopPropagation();
+                close();
+            }
+        });
+    },
+
+    positionModalPopup(state, modal, $popup, { preferredWidth, treeHeight, maxHeight }) {
+        const trigger = state.dropdown[0].getBoundingClientRect();
+        const modalBounds = modal.getBoundingClientRect();
+        const viewport = document.documentElement;
+        const originX = modalBounds.left + modal.clientLeft;
+        const originY = modalBounds.top + modal.clientTop;
+        const left = Math.max(originX, 0, trigger.left);
+        const right = Math.min(originX + modal.clientWidth, viewport.clientWidth);
+        const width = Math.min(Math.max(preferredWidth, trigger.width), right - left);
+        $popup.css({ maxHeight: '', width });
+
+        // Measure the search, buttons and status after any wrapping at the fitted width.
+        const controlsHeight = Math.ceil($popup.outerHeight() - state.tree.outerHeight());
+        const preferredHeight = Math.min(controlsHeight + treeHeight, maxHeight);
+        const roomAbove = trigger.top - Math.max(originY, 0);
+        const roomBelow = Math.min(originY + modal.clientHeight, viewport.clientHeight) - trigger.bottom;
+        const opensAbove = roomBelow < preferredHeight && roomAbove > roomBelow;
+        const height = Math.max(0, Math.floor(Math.min(preferredHeight, opensAbove ? roomAbove : roomBelow)));
+        state.tree.jqxTree({ height: Math.max(1, height - controlsHeight) });
+        $popup.css('maxHeight', height);
+
+        const top = opensAbove ? trigger.top - $popup.outerHeight() : trigger.bottom;
+        $popup.css({ top: top - originY + modal.scrollTop, left: left - originX + modal.scrollLeft });
     },
 
     setData(selector, rows) {
@@ -393,6 +468,7 @@ const TreeDropdown = {
         const empty = keyword ? !visible.size : !state.labels.size;
         state.status.text(state.loading ? 'Đang tải…' : empty ? 'Không có đơn vị phù hợp.' : '')
             .prop('hidden', !state.loading && !empty);
+        if (state.positionPopup && state.dropdown.jqxDropDownButton('isOpened')) state.positionPopup();
     },
 
     renderContent(selector) {

@@ -2,6 +2,10 @@
 
 | Nguồn | Mức ảnh hưởng | Hạng mục | Mốc xem lại | Trạng thái |
 | --- | --- | --- | --- | --- |
+| Phase 11.9 | Popup cây trong Modal | Tọa độ popup lệch và bị cắt do jqx dùng tọa độ trang trong phần tử con. Đã sửa vị trí, vòng đời và reset Common. | Nghiệm thu trên trình duyệt sử dụng HRM V2 thực tế | READY_FOR_MANUAL_ACCEPTANCE |
+| Phase 11 | Nghiệm thu runtime | Xác nhận schema và tám quyền trên đích được duyệt. Kiểm lưu, xóa và cạnh tranh giữa roster, Shift và OrgStructure trên MySQL/MariaDB test độc lập. | Trước khi mở ghi `hrm` | NOT_TESTED |
+| Phase 11 | Lịch hồi tố và dữ liệu lịch sử | Chốt trạng thái văn bản, quy ước tuần C#, tie dữ liệu cũ, ca lưu trữ và chính sách sửa/khóa kỳ khi chạy tính lại. | Trước khi bật Workday/Attendance runtime | NEEDS_BUSINESS_CONFIRMATION |
+| Phase 11 | Ghi catalog quyền | Patch dự phòng khi xác minh thiếu mã quyền. Chuẩn bị backup và phê duyệt môi trường trước khi ghi. | Khi có kết quả metadata runtime | NEEDS_APPROVAL |
 | Phase 10 | Nghiệm thu runtime | Đối chiếu schema, dữ liệu giờ ca, 16 mã quyền và khóa ghi/cạnh tranh trên MySQL/MariaDB test độc lập. | Phase 10 theo môi trường đã xác minh | NOT_TESTED |
 | Phase 10 | Bảo toàn kỳ cũ | Type/ca/loại nghỉ đọc cấu hình hiện tại trong engine V1, không có versioning đã xác minh. Chốt điều kiện sửa, chốt kỳ và kiểm tính lại. | Trước mở Workday/Attendance runtime | NEEDS_BUSINESS_CONFIRMATION |
 | Phase 10 | Tham chiếu lịch sử | `canSoftDelete` V1 kiểm AttGrades cho type; Shifts kiểm type/lịch/Workdays. Tham chiếu type từ hồ sơ/công tác và shift từ chi tiết công/nguồn khác cần đặc tả chặn riêng nếu yêu cầu. | Trước khi duyệt ghi cấu hình dùng chung | NEEDS_APPROVAL |

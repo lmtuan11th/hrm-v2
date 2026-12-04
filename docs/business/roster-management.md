@@ -1,19 +1,18 @@
-# Ca, phương thức và lịch làm việc
+# Quản lý lịch làm việc
 
-| Nguồn | Vai trò nghiệp vụ | Kiểm tra khi chuyển |
-| --- | --- | --- |
-| Shifts | time_start/end, giờ nghỉ, giờ đêm, cửa sổ log, work_hours/paid_hours và cờ xử lý nửa ca/thai kỳ. | Bảo toàn ca qua nửa đêm, mốc bằng, giờ thiếu, kiểu TIME/DATETIME và liên kết khi xóa. |
-| AttGradeTypes | tracking_method_type, method_count_type, kỳ công/phép/OT, công thức và mã nghỉ tự động. | Đối chiếu số ngày tháng, biểu thức thật và 4 LeaveTypes liên quan. |
-| AttGrades | Gán loại phương thức cho nhân viên theo date_effective. | Thử hiệu lực trước/trong kỳ và trùng employee/date_effective. |
-| Rosters | Lịch cá nhân có date_start/date_end, Off/Switch/Daily và 7 ô ca. | Kiểm bỏ trống ca, trùng tổ hợp lịch, hết hiệu lực và chọn ca theo ngày. |
-| OrgRosters | Lịch đơn vị theo date_effective, 14 ô ca tuần lẻ/chẵn. | Kiểm trùng đơn vị/ngày, WorkHistories, năm mới/tuần ISO. |
+| Nguồn | Trách nhiệm |
+| --- | --- |
+| Rosters | Lịch cá nhân theo khoảng DATETIME, dạng Daily, Switch, Off và bảy ô ca tuần. |
+| OrgRosters | Lịch đơn vị theo mốc DATETIME và 14 ô ca, chia theo tuần ISO lẻ/chẵn. |
+| Shifts | Cung cấp ID, tên, giờ làm, giờ nghỉ, giờ đêm, cửa sổ log và thông số của ca. |
+| Employees | Hồ sơ và liên kết nhân viên của lịch cá nhân. `employees.org_structure_id` là đơn vị hiện tại. |
+| WorkHistories | Ảnh chụp đơn vị theo thời điểm. `work_histories.org_structure_id` và `date_effective` là đầu vào của nhánh chọn lịch đơn vị. |
+| AttGrades và AttGradeTypes | Phân công và cấu hình tính công độc lập với chọn lịch và slot ca. |
 
-Các danh mục có trang riêng. Field, filter và quyền từng trang xem [Shifts](../requirements/shifts.md) · [AttGradeTypes](../requirements/att-grade-types.md) · [AttGrades](../requirements/att-grades.md) · [Rosters](../requirements/rosters.md) · [OrgRosters](../requirements/org-rosters.md).
+Cả hai lịch lưu ca trong các cột của chính bản ghi. Một ngày có tối đa một slot được chọn. Chủ nhật dùng quy tắc như những ngày khác. OrgRoster liên kết trực tiếp với đơn vị và ca. Việc chọn đơn vị cha cho phép xem hoặc cấu hình lịch của đúng đơn vị đó. Bộ chọn ca lý giải dữ liệu hiện có ở tài liệu riêng. [Đặc tả Rosters](../requirements/rosters.md) · [Đặc tả OrgRosters](../requirements/org-rosters.md) · [Quy tắc chọn ca](roster-resolution-rules.md)
 
-## Chọn lịch trong engine
+## Ghi và lưu dữ liệu lịch sử
 
-1. Lọc lịch cá nhân có hiệu lực tại nửa đêm ngày tính. Có Off thì trả rỗng. Nếu không, thử Switch rồi Daily, trả ca đầu tiên có ô thứ tương ứng. Có lịch cá nhân nhưng thiếu ô ca thì trả rỗng. [AttendanceLegacyRoster::getShifts](../../../hrm/src/Service/AttendanceLegacyRoster.php#L22)
-2. Khi không có lịch cá nhân, tìm WorkHistory hiệu lực mới nhất theo ngày, lấy đơn vị, tìm OrgRoster gần nhất tính tới ngày. Tuần lẻ dùng hậu tố 1, chẵn dùng 2. Resolver có thể inject, mặc định PHP format W theo ISO. [getShifts](../../../hrm/src/Service/AttendanceLegacyRoster.php#L52) · [latestOnOrBefore](../../../hrm/src/Service/AttendanceLegacyRoster.php#L128)
-3. Bind time_start/end sang ngày quy chiếu. Đẩy end sang hôm sau nếu <= start. Break và night được gắn theo thứ tự mốc. Nếu thiếu break, hai mốc trùng ở giữa ca; nếu thiếu night, hai mốc bằng giờ vào. [AttendanceLegacyRoster::getShiftTimes](../../../hrm/src/Service/AttendanceLegacyRoster.php#L73)
+`AttendanceCatalogService::validate()` kiểm mã còn hiệu lực, các tham chiếu và khóa nghiệp vụ. `canSoftDelete()` kiểm những danh mục nguồn đang được sử dụng, gồm Shifts. Đối với hai bảng lịch, xóa mềm tác động vào một bản ghi; xét cờ 0 và NULL khi đọc. V2 dùng allowlist cho hai bảng, ghi audit chuỗi, giữ field vắng trong PUT, và kiểm ca mới qua quy tắc tham chiếu. Chỉnh lịch chỉ lưu bản ghi lịch. [Service V1](../../../hrm/src/Service/AttendanceCatalogService.php) · [Mapping](../migration/roster-field-mapping.md)
 
-AttendanceCatalogService kiểm metadata, tham chiếu, loại enum, khoảng ngày và khả năng xóa khi được sử dụng. Giữ riêng chọn grade theo ngày của Workday và theo cuối kỳ của Attendance. Cần xác nhận tie cùng thời điểm, quy ước tuần C# và writer WorkHistories trước khi chạy hồi quy ISO, Off, ca thiếu và ca qua tháng. **NOT_TESTED**. [CatalogService](../../../hrm/src/Service/AttendanceCatalogService.php#L51) · [Workday](workday-analysis.md) · [Attendance](attendance-calculation.md)
+Màn hình dùng tên ca/nhân viên/đơn vị, giữ các liên kết lưu trữ đã có khi mở bản ghi. Slot chưa gán có thể NULL hoặc 0 trong dữ liệu cũ. Một lựa chọn ca mới dùng ID dương còn hiệu lực; thao tác bỏ chọn ghi NULL. `status` là mã văn bản tự nhập, độc lập với cờ xóa mềm. [Lịch sử công tác](work-history-management.md) · [Cách xử lý giờ ca](shift-time-handling.md)

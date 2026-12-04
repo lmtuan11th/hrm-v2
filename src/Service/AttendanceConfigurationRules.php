@@ -18,7 +18,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use PDOException;
 
-/** Storage and cross-table rules used by the four attendance configuration tables. */
+/** Storage and cross-table rules for attendance configuration and rosters. */
 final class AttendanceConfigurationRules
 {
     public const MAX_UNSIGNED_ID = 4294967295;
@@ -104,9 +104,15 @@ final class AttendanceConfigurationRules
         }
     }
 
-    public static function uniqueActive(RulesChecker $rules, Table $table, array $fields, string $name, string $message): void
-    {
-        $rules->add(static function (EntityInterface $row) use ($table, $fields): bool {
+    public static function uniqueActive(
+        RulesChecker $rules,
+        Table $table,
+        array $fields,
+        string $name,
+        string $message,
+        array $nullableFields = [],
+    ): void {
+        $rules->add(static function (EntityInterface $row) use ($table, $fields, $nullableFields): bool {
             if (!$row->isNew() && array_intersect($fields, $row->getDirty()) === []) {
                 return true;
             }
@@ -114,6 +120,10 @@ final class AttendanceConfigurationRules
             $conditions = self::active($alias);
             foreach ($fields as $field) {
                 $value = $row->get($field);
+                if ($value === null && in_array($field, $nullableFields, true)) {
+                    $conditions[$alias . '.' . $field . ' IS'] = null;
+                    continue;
+                }
                 if ($value === null || $value === '') {
                     return true;
                 }
@@ -163,7 +173,7 @@ final class AttendanceConfigurationRules
             return $connection->transactional($callback);
         }
 
-        // Serialize Phase 10 duplicate checks and deletes against writes to referenced catalogs.
+        // Coordinate duplicate checks and deletes with writes to linked attendance catalogs.
         $lock = 'hrm_v2_att_config_' . substr(hash('sha256', (string)$driver->config()['database']), 0, 32);
         $acquired = $connection->execute('SELECT GET_LOCK(:lock_name, 5) AS acquired', ['lock_name' => $lock])->fetch('assoc');
         if ((int)($acquired['acquired'] ?? 0) !== 1) {
