@@ -25,6 +25,7 @@ final class OptionService
         'att_grade_types' => ['att_grade_name', null],
         'shifts' => ['shift_name', null],
         'leave_types' => ['name', null],
+        'overtime_types' => ['overtime_type_name', null],
         'companies' => ['company_name', null],
         'locations' => ['location_name', null],
     ];
@@ -33,6 +34,7 @@ final class OptionService
      * Read reference options after the consumer has authorized the use case.
      * Provinces also support an unfiltered list for birthplace and similar fields.
      * Code and name, when supplied, are exact filters and may match several rows.
+     * Historical filters can include and label archived options.
      *
      * @return list<array{id: int, name: ?string, code: ?string, parent_id: ?int}>
      */
@@ -42,6 +44,8 @@ final class OptionService
         ?int $parentId = null,
         ?string $code = null,
         ?string $name = null,
+        bool $includeDeleted = false,
+        bool $nullIsActive = true,
     ): array {
         [$labelField, $parentField] = self::referenceFields($type);
         if ($parentId !== null) {
@@ -54,15 +58,25 @@ final class OptionService
         }
 
         $table = new Table(['table' => $type, 'alias' => $type, 'connection' => $connection]);
-        $query = self::optionQuery($table, $labelField, $parentField, $parentId);
+        $query = self::optionQuery($table, $labelField, $parentField, $parentId, $includeDeleted, $nullIsActive);
         if ($code !== null) {
             $query->where([$type . '.code' => $code]);
         }
         if ($name !== null) {
             $query->where([$type . '.' . $labelField => $name]);
         }
+        if ($includeDeleted) {
+            $query->select(['is_deleted' => $type . '.is_deleted']);
+        }
 
-        return $query->all()->map(self::normalizeOption(...))->toList();
+        return $query->all()->map(static function (array $row): array {
+            if (!empty($row['is_deleted'])) {
+                $label = $row['name'] ?: ($row['code'] ?: 'Bản ghi #' . $row['id']);
+                $row['name'] = $label . ' (đã xóa)';
+            }
+
+            return self::normalizeOption($row);
+        })->toList();
     }
 
     /**
@@ -179,6 +193,7 @@ final class OptionService
         ?string $parentField,
         ?int $parentId,
         bool $includeDeleted = false,
+        bool $nullIsActive = true,
     ): SelectQuery {
         $alias = $table->getAlias();
         $label = $alias . '.' . $labelField;
@@ -187,7 +202,7 @@ final class OptionService
             ->orderBy([$label => 'ASC', $alias . '.id' => 'ASC'])
             ->enableHydration(false);
         if (!$includeDeleted) {
-            $query->where(['OR' => [$alias . '.is_deleted' => 0, $alias . '.is_deleted IS' => null]]);
+            $query->where($nullIsActive ? AttendanceConfigurationRules::active($alias) : [$alias . '.is_deleted' => 0]);
         }
         if ($parentField !== null) {
             $parent = $alias . '.' . $parentField;

@@ -152,3 +152,8 @@ Snapshot và Controller V1 xác nhận `rewards.view/create/edit/delete` và `di
 ### Phase 11 — Lịch làm việc
 
 Snapshot xác nhận tám mã `rosters.view/create/edit/delete` (ID 69–72) và `org_rosters.view/create/edit/delete` (ID 73–76). Hai Policy V2 tiếp tục dùng các mã đó. `.view` bảo vệ mục menu, danh sách, chi tiết, options và cây đơn vị của module tương ứng. Employee Lookup context `rosters` kiểm `rosters.view` và trả ID/mã/tên tối thiểu. Kiểm mỗi quyền ghi tại action tương ứng. Catalog và gán quyền runtime giữ `NOT_TESTED`. [Catalog tham chiếu](../../data/reference/hrm.sql#L2554) · [Patch có điều kiện](../../data/phase_11_permissions.sql)
+
+
+### Phase 12 — Nghỉ phép và tăng ca
+
+DDL tham chiếu có đủ ID 36–43 cho `leave_days.view/create/edit/delete` và `overtimes.view/create/edit/delete`. Hai Policy V2 giữ đúng tiền tố. Employee Lookup context `leave-days` và `overtimes` cùng options kiểm quyền xem consumer. V1 dùng quyền sửa cho các trường duyệt. Mã quyền runtime chờ xác minh. [Catalog tham chiếu](../../data/reference/hrm.sql#L2521)

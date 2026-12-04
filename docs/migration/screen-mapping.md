@@ -75,3 +75,8 @@ Phase 4.4 giữ lookup nội bộ và dùng action theo consumer khi tích hợp
 ## Employees Phase 6
 
 Trang Add/Edit/Profile dùng cùng template và tám tab theo form V1. Danh sách phân trang server với tree filter đã chọn ID trực tiếp. [Mapping Employees](employee-screen-mapping.md) · [Chuẩn Full-page](../development/employee-profile-standard.md)
+
+
+## Triển khai Phase 12
+
+`LeaveDays::getList` và `Overtimes::getList` là API danh sách V2. Hai module dùng ngày riêng cho lọc và DateTime trên Modal. Grid đặt cột Thao tác trước các cột nguồn. Dùng Employee Lookup cho cả người được ghi nhận và hai người duyệt. [Báo cáo](phase-12-leave-overtime-review.md)

@@ -208,6 +208,8 @@ class EmployeesController extends AppController
             'appendix-contracts' => 'AppendixContracts',
             'att-grades' => 'AttGrades',
             'rosters' => 'Rosters',
+            'leave-days' => 'LeaveDays',
+            'overtimes' => 'Overtimes',
             default => throw new ApiProblemException('Mục đích tra cứu nhân viên không hợp lệ.', 400),
         };
         $this->Authorization->authorize($this->fetchTable($consumer), 'view');

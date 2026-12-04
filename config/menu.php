@@ -308,6 +308,18 @@ return [
                 'url' => ['controller' => 'OrgRosters', 'action' => 'index'],
                 'permission' => 'org_rosters.view',
             ],
+            [
+                'title' => 'Nghỉ phép',
+                'icon' => 'feather icon-calendar',
+                'url' => ['controller' => 'LeaveDays', 'action' => 'index'],
+                'permission' => 'leave_days.view',
+            ],
+            [
+                'title' => 'Tăng ca',
+                'icon' => 'feather icon-clock',
+                'url' => ['controller' => 'Overtimes', 'action' => 'index'],
+                'permission' => 'overtimes.view',
+            ],
         ],
     ],
 

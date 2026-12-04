@@ -141,3 +141,8 @@ Shifts có lookup ID/mã/tên, dependency cho lịch Phase 11. AttGradeTypes dù
 ## Bàn giao Phase 11
 
 Rosters ghi `employee_id` và bảy ID ca. OrgRosters ghi `org_structure_id`, thời điểm hiệu lực và 14 ID ca. Cả hai đọc nhãn lưu trữ và kiểm ca mới qua Shifts. Shifts và OrgStructures giữ kiểm tham chiếu khi xóa. Bộ chọn V1 dùng WorkHistories theo ngày. Phase 11 bàn giao fixture và mapping cho consumer. [Quy tắc chọn ca](../business/roster-resolution-rules.md) · [Readiness Phase 12](phase-12-readiness-review.md)
+
+
+## Bàn giao Phase 12
+
+LeaveDays đọc Employees và LeaveTypes. Overtimes đọc Employees, Shifts và OvertimeTypes. Hai approver của mỗi module cũng dùng Employees. Runtime Workday/Attendance đọc Approved từ nguồn khác với bộ lọc quản trị. Phase 12 bàn giao liên kết schema và dữ liệu fixture cho các consumer, gồm WorkHistory/roster để xác định ca của D. [Nghiệp vụ](../business/leave-overtime-attendance-dependencies.md)

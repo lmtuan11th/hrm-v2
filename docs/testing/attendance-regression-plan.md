@@ -40,3 +40,9 @@ Phase 9 định nghĩa fixture và kỳ vọng từ source. Các mục đầu ra
 - `tests/TestCase/Controller/RosterManagementTest.php` chạy routes, middleware và controller với SQLite trong bộ nhớ. Kiểm CRUD, quyền, mốc DATETIME, chồng lấn và trùng khóa, cây đơn vị chọn đơn, 7/14 ô ca, dữ liệu lịch sử, lỗi ghi và kiểm xóa Shift đang dùng.
 - `php tests/smoke/roster-v1-parity.php ../hrm` nạp class PHP V1 với đầu vào tổng hợp. Các ca gồm Off/Switch/Daily, ca thiếu, biên inclusive, WorkHistory chuyển đơn vị và hiệu lực tương lai, đơn vị cha, mốc trùng, ISO giao năm và ca qua tháng.
 - Ca runtime MySQL/MariaDB, kết quả Workday/Attendance và quy ước tuần C# giữ `NOT_TESTED`. [Báo cáo Phase 11](../migration/phase-11-roster-management-review.md)
+
+
+## Fixture Phase 12
+
+- `LeaveOvertimeManagementTest` dùng SQLite trong bộ nhớ. Kiểm ngày bắt đầu nghỉ và ngày công OT, phép qua ngày, OT nửa đêm, decimal, trạng thái, quyền CRUD và giữ lịch sử. Browser chạy trên HTML render từ CakePHP và API giả lập.
+- Khi thu golden runner, thử Approved/Pending, hai nửa ca, MiddleShift giao break, loại nghỉ có lương, remove_holiday, nhiều đơn cùng ngày công, lệch giây, giờ duyệt thấp/hơn đăng ký và dữ liệu đã xóa. Expected theo từng consumer. [Mapping](../business/leave-overtime-attendance-dependencies.md)

@@ -43,3 +43,8 @@ Bốn module cấu hình có code và kiểm thử ngoại tuyến. AttGrades gi
 ## Trạng thái sau Phase 11
 
 Rosters và OrgRosters đã có CRUD ngoại tuyến. `OptionService::getStoredReferenceOptions()` trả nhãn ID ca đã lưu trên bản ghi được phép xem. Workday dùng ca để tách ngày có lịch, nghỉ và tăng ca. Nhánh `NoInOut` dùng cùng phép chọn khi thiếu Workday. Cả hai đọc đơn vị lịch sử cho lookup ca của D, còn header Attendance giữ mốc cuối kỳ. Ưu tiên lịch, ISO giao năm và chuyển đơn vị đã được ghi thành fixture PHP V1. [Quy tắc](../business/roster-resolution-rules.md) · [Readiness Phase 12](phase-12-readiness-review.md)
+
+
+## Bàn giao Phase 12
+
+Đơn Approved là đầu vào của các consumer được ghi trong mapping riêng. Workday đọc phép theo khoảng và xử lý tăng ca theo log/ca/lịch. Attendance dùng cửa sổ grade và khớp DATETIME của Workday để phân bổ giờ duyệt qua các ID catalog. Bảo toàn NULL, 0, giờ đến giây và thang decimal. [Mapping consumer](../business/leave-overtime-attendance-dependencies.md)

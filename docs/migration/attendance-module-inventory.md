@@ -42,3 +42,8 @@ Phase 10 đã hoàn thành theo xác nhận người dùng. V2 dùng các URL `/
 ## Cập nhật triển khai Phase 11
 
 `READY_FOR_MANUAL_ACCEPTANCE` cho `/rosters` và `/org-rosters`. Hai Modal V2 chứa số ô ca của mô hình nguồn. Các dòng inventory phía trên mô tả Full-page của source V1. Các nghiệp vụ Phase 12–15 giữ `NOT_STARTED`. [Review Phase 11](phase-11-roster-management-review.md)
+
+
+## Cập nhật triển khai Phase 12
+
+LeaveDays và Overtimes có danh sách và Modal, mở riêng trong Chấm công. Read-only OvertimeTypes dùng để ghi bốn ID trên đơn tăng ca. Phạm vi Duty và các runner giữ `NOT_STARTED`. [Review Phase 12](phase-12-leave-overtime-review.md)

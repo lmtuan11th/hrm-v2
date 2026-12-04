@@ -18,8 +18,12 @@ const AttendanceConfigurationFields = (() => {
             });
         });
         $(container).find('[data-control="jqx-date"]').each(function () {
+            const dateTime = this.dataset.format === 'datetime';
             JqxCommon.initDate(this, {
-                height: 38, formatString: 'dd/MM/yyyy HH:mm:ss', showTimeButton: true, showDeleteButton: true
+                height: 38,
+                formatString: dateTime ? 'dd/MM/yyyy HH:mm:ss' : 'dd/MM/yyyy',
+                showTimeButton: dateTime,
+                showDeleteButton: true
             });
             $(this).find('input').attr({
                 'aria-labelledby': this.getAttribute('aria-labelledby'),

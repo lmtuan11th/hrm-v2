@@ -39,4 +39,6 @@ return [
     'LeaveTypes' => ['getList', 'view', 'add', 'edit', 'delete'],
     'Rosters' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete'],
     'OrgRosters' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete'],
+    'LeaveDays' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete'],
+    'Overtimes' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete'],
 ];

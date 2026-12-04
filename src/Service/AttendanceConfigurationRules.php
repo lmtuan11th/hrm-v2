@@ -60,9 +60,9 @@ final class AttendanceConfigurationRules
         self::required($validator, $field, $required);
     }
 
-    public static function decimal(Validator $validator, string $field, int $precision): void
+    public static function decimal(Validator $validator, string $field, int $precision, bool $signed = true): void
     {
-        $pattern = '/\A-?0*\d{1,' . ($precision - 2) . '}(?:\.\d{1,2})?\z/';
+        $pattern = '/\A' . ($signed ? '-?' : '') . '0*\d{1,' . ($precision - 2) . '}(?:\.\d{1,2})?\z/';
         $validator->add($field, 'decimalPrecision', [
             'rule' => static fn(mixed $value): bool => (is_int($value) || is_string($value))
                 && preg_match($pattern, (string)$value) === 1,
@@ -137,23 +137,66 @@ final class AttendanceConfigurationRules
         }, $name, ['errorField' => end($fields), 'message' => $message]);
     }
 
-    public static function references(RulesChecker $rules, Table $table, array $references): void
-    {
+    public static function references(
+        RulesChecker $rules,
+        Table $table,
+        array $references,
+        bool $activeOnly = true,
+        bool $nullIsActive = true,
+    ): void {
         foreach ($references as $field => $target) {
-            $rules->add(static function (EntityInterface $row) use ($table, $field, $target): bool {
+            $rules->add(static function (EntityInterface $row) use ($table, $field, $target, $activeOnly, $nullIsActive): bool {
                 $id = $row->get($field);
+                if ($id === null || (!$row->isNew() && !$row->isDirty($field))) {
+                    return true;
+                }
+                $connection = $table->getConnection();
+                if ($activeOnly) {
+                    return self::hasActiveReference($connection, $target, ['id'], (int)$id, $nullIsActive);
+                }
 
-                return $id === null || (!$row->isNew() && !$row->isDirty($field))
-                    || self::hasActiveReference($table->getConnection(), $target, ['id'], (int)$id);
-            }, 'active_' . $field, ['errorField' => $field, 'message' => 'Bản ghi liên kết không tồn tại hoặc đã bị xóa.']);
+                return $connection->selectQuery()->from($target)->select(['id'])->useWriteRole()
+                    ->where(['id' => (int)$id])->limit(1)->execute()->fetch('assoc') !== false;
+            }, ($activeOnly ? 'active_' : 'reference_') . $field, [
+                'errorField' => $field,
+                'message' => $activeOnly ? 'Bản ghi liên kết không tồn tại hoặc đã bị xóa.' : 'Bản ghi liên kết không tồn tại.',
+            ]);
         }
     }
 
-    public static function hasActiveReference(Connection $connection, string $table, array $columns, int $id): bool
-    {
+    public static function hasActiveReference(
+        Connection $connection,
+        string $table,
+        array $columns,
+        int $id,
+        bool $nullIsActive = true,
+    ): bool {
         return $connection->selectQuery()->from($table)->select(['id'])->useWriteRole()
-            ->where(self::active($table))->andWhere(['OR' => array_fill_keys($columns, $id)])
+            ->where($nullIsActive ? self::active($table) : [$table . '.is_deleted' => 0])
+            ->andWhere(['OR' => array_fill_keys($columns, $id)])
             ->limit(1)->execute()->fetch('assoc') !== false;
+    }
+
+    public static function filterDateRange(SelectQuery $query, string $field, string $from, string $to): void
+    {
+        foreach ([$from, $to] as $value) {
+            if ($value === '') {
+                continue;
+            }
+            $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+            if ($date === false || $date->format('Y-m-d') !== $value) {
+                throw new ApiProblemException('Ngày tìm kiếm phải đúng định dạng YYYY-MM-DD.', 422);
+            }
+        }
+        if ($from !== '' && $to !== '' && $from > $to) {
+            throw new ApiProblemException('Từ ngày không được lớn hơn đến ngày.', 422);
+        }
+        if ($from !== '') {
+            $query->where([$field . ' >=' => $from . ' 00:00:00']);
+        }
+        if ($to !== '') {
+            $query->where([$field . ' <=' => $to . ' 23:59:59']);
+        }
     }
 
     public static function locked(SelectQuery $query, Connection $connection): SelectQuery

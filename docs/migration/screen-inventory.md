@@ -205,3 +205,13 @@ Không có màn hình bổ sung từ khảo sát V1. Địa chỉ, quốc tịch
 | --- | --- | --- |
 | Khen thưởng | `/rewards` | Grid, mã/nhân viên/loại/khoảng ngày, modal thêm/sửa/xem, tệp quyết định. |
 | Kỷ luật | `/disciplines` | Grid, mã/nhân viên/loại/khoảng ngày, modal có loại vi phạm và người ký riêng, tệp quyết định. |
+
+
+## Màn hình V2 Phase 12
+
+| Module | URL | Menu | UI | Tra cứu |
+| --- | --- | --- | --- | --- |
+| LeaveDays | `/leave-days` | Chấm công → Nghỉ phép | jqxGrid độc lập và Modal chung | Employees, LeaveTypes |
+| Overtimes | `/overtimes` | Chấm công → Tăng ca | jqxGrid độc lập và Modal chung | Employees, Shifts, OvertimeTypes |
+
+V1 không có trường hoặc bộ lọc OrgStructure cho hai màn hình. [Báo cáo](phase-12-leave-overtime-review.md)

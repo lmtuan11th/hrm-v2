@@ -243,3 +243,8 @@ Phase 10 đã hoàn thành theo xác nhận người dùng. Kiểm MySQL và quy
 | OrgRosters | `/org-rosters` | Grid và Modal hai tuần, OrgStructureTree chọn đơn | `READY_FOR_MANUAL_ACCEPTANCE` |
 
 [Báo cáo Phase 11](phase-11-roster-management-review.md)
+
+
+## Phase 12 — Nghỉ phép và tăng ca
+
+`LeaveDays` tại `/leave-days` và `Overtimes` tại `/overtimes` có CRUD Modal độc lập, `READY_FOR_MANUAL_ACCEPTANCE`. OvertimeTypes chỉ là nguồn lookup từ catalog hiện có. [Báo cáo](phase-12-leave-overtime-review.md)

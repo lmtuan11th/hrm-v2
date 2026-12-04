@@ -24,9 +24,9 @@ Cập nhật ngày 04/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a76
 | 9 — Employee Records Review & Attendance Readiness | READY_FOR_PHASE_10 | Rà 29 module, phụ thuộc và toàn vẹn dữ liệu. PHPUnit 187 test, 2.009 assertion. Readiness áp dụng cấu hình và kiểm thử ngoại tuyến. [Báo cáo Phase 9](phase-09-employee-records-review.md) |
 | 10 — Attendance Configuration | COMPLETED theo xác nhận người dùng | AttGradeTypes, Shifts, AttGrades và LeaveTypes. PHPUnit 192 test, 2.150 assertion và sáu ca Chrome PASS. Runtime, quyền và khóa MySQL giữ trạng thái kiểm riêng. [Báo cáo](phase-10-attendance-configuration-review.md) |
 | 11 — Roster Management | READY_FOR_MANUAL_ACCEPTANCE | Rosters và OrgRosters. PHPUnit 197 test, 2.302 assertion, 23 ca resolver PHP V1 và Chrome mô phỏng PASS. Quyền, schema và ghi thử MySQL runtime chờ nghiệm thu. [Báo cáo](phase-11-roster-management-review.md) |
-| 11.9 — OrgRosters UI Refinement | READY_FOR_MANUAL_ACCEPTANCE | Sửa tọa độ và vòng đời popup cây trong Modal, giữ binding và cuộn nội dung. Chrome ngoại tuyến và PHPUnit hồi quy đạt. [Báo cáo](phase-11-09-org-roster-ui-refinement.md) |
-| 12 — Leave & Overtime | NOT_STARTED | Bàn giao phụ thuộc, mẫu thử lịch và điều kiện môi trường cho LeaveDays, Overtimes. [Readiness 12](phase-12-readiness-review.md) |
-| 13 — Duty | NOT_STARTED | Cấu hình trực, scope và dependencies tính công/nghỉ bù. |
+| 11.9 — OrgRosters UI Refinement | COMPLETED theo xác nhận người dùng | Sửa tọa độ và vòng đời popup cây trong Modal. Chrome ngoại tuyến và PHPUnit hồi quy đạt. [Báo cáo](phase-11-09-org-roster-ui-refinement.md) |
+| 12 — Leave & Overtime | READY_FOR_MANUAL_ACCEPTANCE | Hai màn hình độc lập. PHPUnit 201 test, 2.454 assertion và Chrome ngoại tuyến PASS. Quyền, schema và MySQL runtime chờ nghiệm thu. [Báo cáo](phase-12-leave-overtime-review.md) |
+| 13 — Duty | NOT_STARTED | Cấu hình trực, scope và dependencies tính công/nghỉ bù. [Readiness 13](phase-13-readiness-review.md) |
 
 ## Phase 4 — Ethnics
 
@@ -112,6 +112,16 @@ Cập nhật ngày 04/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a76
 - Checkpoint 5 PASS. Fixture chạy 23 tình huống trên bộ chọn PHP V1, gồm Off/Switch/Daily, hai biên thời gian, điều chuyển, kỳ ISO giao năm, trùng mốc lịch sử và ca qua tháng. [Quy tắc](../business/roster-resolution-rules.md) · [Hiệu lực](../business/roster-effective-dates.md)
 - Checkpoint 6. Dùng Employee Lookup, OptionService, OrgStructureHierarchyService và các control chuẩn. Bổ sung đọc nhãn ca lưu trữ theo lô. Điều kiện mở Phase 12 được ghi riêng. [Readiness 12](phase-12-readiness-review.md)
 - Checkpoint 7 PASS ngoại tuyến. PHPUnit 197 test, 2.302 assertion. Hai màn hình đạt bốn lượt Chrome với API mô phỏng, fixture Common Tree PASS. Phase 11 sẵn sàng nghiệm thu thủ công. Runtime MySQL và việc tính lại kỳ đã qua giữ `NOT_TESTED`. [Báo cáo](phase-11-roster-management-review.md)
+
+### Phase 12 — Leave & Overtime Management
+
+- Checkpoint 1. Xác minh baseline sạch `5ac22da`, 23 cột `leave_days`, 31 cột `overtimes`, tám mã quyền và hai liên kết người duyệt tới Employees. V1 lọc `date_start` hoặc `work_date` theo module. Bốn loại OT là bốn ID thuộc danh mục. Giao diện V1 dùng quyền CRUD và không có workflow duyệt riêng.
+- Checkpoint 2 PASS. LeaveDays kiểm ngày, loại nghỉ và người duyệt, giữ trường vắng khi PUT và xóa mềm có audit.
+- Checkpoint 3. LeaveDays có grid độc lập, bộ lọc theo V1 và Modal. Dùng Employee Lookup và LeaveTypes. Lượt Chrome ở checkpoint nghiệm thu.
+- Checkpoint 4 PASS. Overtimes kiểm bốn cặp giờ/loại, DATETIME qua ngày và liên kết ca cũ. Bộ API của cả hai module qua 4 test và 145 assertion trên SQLite trong bộ nhớ.
+- Checkpoint 5. Overtimes có grid lọc theo ca và loại bất kỳ trong bốn ô, cùng Modal dùng DateTime và số giờ DECIMAL. Lượt Chrome ở checkpoint nghiệm thu.
+- Checkpoint 6. Employee Lookup kiểm quyền của từng consumer và hai người duyệt dùng Employees. Catalog OT là lookup chỉ đọc, các trường duyệt ghi qua quyền CRUD V1. Đã ghi mapping cho Workday, Attendance và rủi ro kỳ cũ. [Consumer](../business/leave-overtime-attendance-dependencies.md)
+- Checkpoint 7 PASS. PHPUnit 201 test, 2.454 assertion. Bốn lượt Chrome trên hai màn hình với API mô phỏng và hai fixture Common Tree đạt. Chờ nghiệm thu runtime trên môi trường độc lập. [Báo cáo](phase-12-leave-overtime-review.md) · [Readiness 13](phase-13-readiness-review.md)
 
 ### Phase 5 — Organization Management
 
