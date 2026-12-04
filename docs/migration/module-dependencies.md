@@ -151,3 +151,7 @@ LeaveDays đọc Employees và LeaveTypes. Overtimes đọc Employees, Shifts v�
 ## Bàn giao Phase 13
 
 DutyTypes và DutyPolicies cung cấp lựa chọn cho EmployeeDuties. DutyCreditRules dùng khóa của DutyPolicies. Scope policy tra WorkHistories và AttGrades theo ngày trực. DutyRests dùng lịch đêm Approved và ngày D+1, DutyDailyAdjustments đọc dữ liệu do Attendance ghi. [Mapping consumer](../business/duty-attendance-dependencies.md)
+
+## Phase 14 — phân tích và bàn giao Workdays
+
+Runner đọc hồ sơ/lịch sử, ca, grade, roster, leave, ngày lễ, thai kỳ, thai sản, công tác và log theo cửa sổ. Trực/ra trực chỉ thống kê theo cờ. Lớp tương thích roster, Workday, formula và period chia sẻ qua hợp đồng Phase 15. Chưa có nguồn ghi SQL Server hoặc luồng Attendance chính thức. [Call graph](workday-analysis-call-graph.md) · [Readiness 15](phase-15-readiness-review.md)

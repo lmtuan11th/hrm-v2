@@ -271,6 +271,12 @@ return [
         'label' => 'CHẤM CÔNG',
         'items' => [
             [
+                'title' => 'Phân tích ngày công',
+                'icon' => 'feather icon-clock',
+                'url' => ['controller' => 'Workdays', 'action' => 'index'],
+                'permission' => 'attendances.calculate',
+            ],
+            [
                 'title' => 'Cấu hình',
                 'icon' => 'feather icon-clock',
                 'children' => [

@@ -253,3 +253,7 @@ Phase 10 đã hoàn thành theo xác nhận người dùng. Kiểm MySQL và quy
 ## Phase 13 — Trực và ra trực
 
 DutyTypes, DutyPolicies, DutyCreditRules, EmployeeDuties và DutyRests có CRUD Modal. EmployeeDuties có lịch tháng từ V1. DutyDailyAdjustments xem snapshot chỉ đọc. Trạng thái triển khai là `READY_FOR_MANUAL_ACCEPTANCE`. Điều chỉnh công do runner Attendance ở phase sau. [Báo cáo](phase-13-duty-management-review.md)
+
+## Triển khai Phase 14
+
+Workdays có màn hình độc lập, API đọc, preview và phân tích có lưu và CLI. AttendanceLogs có Table/Entity nội bộ cho reader; source V1 thiếu màn hình/log writer. Holidays, Pregnancies, Maternities và BusinessTrips được đọc như nguồn engine. Đồng bộ SQL Server đang BLOCKED. Attendances, AttendanceItems và snapshot Duty vẫn ở Phase 15. [Review Phase 14](phase-14-workday-analysis-review.md)

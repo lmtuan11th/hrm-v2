@@ -162,3 +162,12 @@ DDL tham chiếu có đủ ID 36–43 cho `leave_days.view/create/edit/delete` v
 ### Phase 13 — Duty
 
 Có đủ 29 mã trong snapshot ID 105–133. Ba catalog dùng nhóm CRUD. EmployeeDuties và DutyRests có thêm `.submit/.approve/.reject/.cancel`. Lịch tháng và API calendar kiểm `employee_duties.view`. Đối soát chỉ có `duty_daily_adjustments.view`. Employee Lookup kiểm quyền xem consumer. Grant runtime cần nghiệm thu. [Snapshot](../../data/reference/hrm.sql#L2566)
+
+## Phân tích ngày công Phase 14
+
+| V2 | Quyền V1 dùng lại | Bằng chứng và triển khai |
+| --- | --- | --- |
+| Workdays index, getList, view, getOptions, analyse; Employee lookup context workdays | `attendances.calculate` | V1 `canCalculate`, mã có trong snapshot permissions. Menu và Policy cùng điều kiện. |
+| AttendanceLogs reader, AnalyseWorkdays CLI | Quyền của action Workdays / quyền chạy console trên host | Không thêm mã `attendance_logs.*` hoặc `workdays.*`. Ghi CLI/web cần gate riêng áp dụng khi cutover được duyệt. |
+
+Snapshot chưa thiếu mã cho phạm vi chuyển đổi, không cần SQL patch. Hiệu lực quyền và grant của từng tài khoản tại runtime chưa được xác minh. Quyền tác vụ V1 có phạm vi toàn cục; nếu cần ACL theo tổ chức, chốt mapping rồi mới cấp cho nhóm có phạm vi hạn chế. [Policy](../../src/Policy/WorkdaysTablePolicy.php) · [Controller V1](../../../hrm/src/Controller/AttendancesController.php#L344)

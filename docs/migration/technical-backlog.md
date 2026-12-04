@@ -34,3 +34,16 @@
 | Phase 8.9 | Dữ liệu | C03_Currency đã đối chiếu. Cần số liệu runtime và bảng nối GUID nguồn sang ID tiền tệ lịch sử trước khi nạp dữ liệu. | Nghiệm thu Phase 8.9 | NEEDS_APPROVAL |
 | Phase 8 | Nghiệp vụ | Chốt trạng thái/điều khoản hiệu lực theo kỳ, nhiều phụ lục, chuẩn parse VARCHAR tiền và đơn vị hệ số/phụ cấp. | Payroll Phase 17 | NEEDS_BUSINESS_CONFIRMATION |
 | Phase 8 | Tệp | Xác minh nguồn tham chiếu tệp, kho lưu trữ và quyền truy cập nếu có nghiệp vụ tải tệp hợp đồng. | Trước khi đặc tả luồng tệp hợp đồng | NEEDS_BUSINESS_CONFIRMATION |
+
+## Bổ sung Phase 14
+
+| Mục | Trạng thái và bằng chứng cần có |
+| --- | --- |
+| Ingress SQL Server | BLOCKED. Thiếu nguồn thực thi, key nguồn/thiết bị, cursor, task đã bỏ bí mật, đồng bộ replay và lock cross-host. Đọc task không lấy được metadata. |
+| Workday runtime | NEEDS_APPROVAL cho MySQL test độc lập và kế hoạch một writer, backup/cutover. Endpoint hiệu lực hiện không loopback. Bộ dữ liệu tổng hợp đã kiểm rollback và re-entry. |
+| Chu kỳ và tie lịch sử | NEEDS_BUSINESS_CONFIRMATION cho tuần C#, RedExpress, bản ghi cùng effective timestamp, ca trùng ngày nghỉ và policy chốt/ghi Manual. Giữ PHP V1 trên các ca hiện tại. |
+| Kỳ qua biên | LEGACY_BEHAVIOR. Log tháng trước bị cắt cả khi cửa ca đầu tháng có đệm; kỳ sau chỉ lấy ngày đầu. Xác minh dữ liệu thực trước khi đề xuất cửa truy vấn khác. |
+| Data scope | Chưa có mapping tổ chức theo tài khoản từ tác vụ V1. Dùng quyền toàn cục đã xác minh, bộ lọc hiện tại không thay ACL. Vai trò live NOT_TESTED. |
+| Phản hồi duty | VERIFIED fixture. `duty_analysis_enabled` không có trong payload cuối của V1. Night dates giữ định dạng Date của engine PHP theo locale. |
+
+[Review Phase 14](phase-14-workday-analysis-review.md) · [Đối soát](../testing/workday-analysis-parity-report.md)

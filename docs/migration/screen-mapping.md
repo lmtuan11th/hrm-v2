@@ -85,3 +85,7 @@ Trang Add/Edit/Profile dùng cùng template và tám tab theo form V1. Danh sác
 ## Triển khai giao diện Phase 13
 
 Form Full-page của các module trực V1 được bố trí theo nhóm trong Modal V2. EmployeeDuties giữ đường vào lịch tháng, ô lịch mở chi tiết từ danh sách. Cấu hình policy dùng cây ở cả filter ID chính xác và form chọn đơn vị. [Giao diện](../requirements/duty-management.md)
+
+## Phân tích ngày công Phase 14
+
+`Attendances::analyseWorkdays` (popup V1) được chuyển thành `Workdays::analyse` trên trang `/workdays`. Giữ tháng, Employee scope, preview và tổng hợp sau thao tác. V2 có thêm list/detail của dữ liệu trung gian đã lưu. Chức năng phân tích dùng quyền V1; menu raw log chờ xác nhận màn hình nguồn nếu có. [Spec](../requirements/workday-analysis.md)

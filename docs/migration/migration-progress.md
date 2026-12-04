@@ -27,7 +27,7 @@ Cập nhật ngày 04/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a76
 | 11.9 — OrgRosters UI Refinement | COMPLETED theo xác nhận người dùng | Sửa tọa độ và vòng đời popup cây trong Modal. Chrome ngoại tuyến và PHPUnit hồi quy đạt. [Báo cáo](phase-11-09-org-roster-ui-refinement.md) |
 | 12 — Leave & Overtime | COMPLETED theo xác nhận người dùng | Hai màn hình độc lập. PHPUnit 201 test, 2.454 assertion và Chrome ngoại tuyến PASS. Kiểm runtime theo dõi riêng. [Báo cáo](phase-12-leave-overtime-review.md) |
 | 13 — Duty | READY_FOR_MANUAL_ACCEPTANCE | Sáu màn hình và lịch tháng. PHPUnit 207 test, 2.591 assertion. Chrome ngoại tuyến PASS. Quyền, schema và ghi thử runtime theo dõi riêng. [Báo cáo](phase-13-duty-management-review.md) |
-| 14 — Workday Analysis | NOT_STARTED | Bàn giao input, golden harness và điều kiện xác minh nguồn log. [Readiness 14](phase-14-readiness-review.md) |
+| 14 — Workday Analysis | Workday READY_FOR_MANUAL_ACCEPTANCE, ingress BLOCKED | 214 PHPUnit, 2.690 assertions, 25/25 golden PHP V1/V2 và 34 kiểm tra Chrome. SQL Server, runtime MySQL và readiness Phase 15 còn mở. [Báo cáo](phase-14-workday-analysis-review.md) · [Checkpoints](phase-14-checkpoints.md) |
 
 ## Phase 4 — Ethnics
 

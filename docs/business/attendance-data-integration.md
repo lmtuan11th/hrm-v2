@@ -1,0 +1,9 @@
+# Tiếp nhận dữ liệu máy chấm công
+
+Reader đã xác minh là `WorkdayAnalysisService::analyse` trên MySQL `attendance_logs`. Entity/Table V1 thuộc app, chưa có Controller, Policy, menu, API ghi hoặc danh sách raw log trong repo. `code` là mã log tùy chọn, `card_code` là định danh thẻ, `machine_no`/location mô tả thiết bị. ID cục bộ UNSIGNED tự tăng là PK duy nhất. Chưa có bằng chứng cột ID sự kiện bên SQL Server, verification type, khóa ghép hay watermark. Các index `(employee_id,time_log)`, `(card_code,time_log)`, `(machine_no,time_log)` đều thường. `created`/audit nullable có thể phản ánh writer cũ; DDL chưa quy định chúng là mốc đồng bộ. [DDL](../../data/reference/hrm.sql#L283)
+
+Workday nhận log đã map theo `employee_id`. Log NULL employee tồn tại theo schema, bên phân tích được chọn theo nhóm ID nên không lấy chúng; không suy ra thẻ dựa vào Employees hiện tại. Cùng timestamp vẫn có thể là nhiều dòng thiết bị và tham gia phép chọn lượt của V1. Manual là `workdays.status`, chưa xác minh writer tạo Manual hay writer gốc của log.
+
+**14.3 BLOCKED.** Người dùng xác nhận SQL Server và Windows Task Scheduler. Source PHP V1 tại `a762abf` thiếu implementation nguồn. Cần script/binary hoặc mã nguồn + export task đã bỏ bí mật, datasource name/driver, schema-only SQL Server, câu query và fixtures của ít nhất hai lần chạy. Các mục source table, danh tính sự kiện, mapping nhiều thẻ, cursor/reset, batch/transaction, retry/timeout, logging, exit code và khóa chéo tiến trình chờ đối chiếu. Chưa có căn cứ thử command sync hay đo late/equal-timestamp. [Bàn giao vận hành](../setup/attendance-sync-scheduler.md)
+
+Asia/Ho_Chi_Minh là timezone mặc định của V2. DATETIME địa phương giữ chuỗi đến giây theo V1 cùng vị trí trong lịch. Semantics time của SQL Server, driver/date conversion và UTC/session TZ bên vận hành cần kiểm bằng ví dụ đã ẩn danh trước cutover.

@@ -1,46 +1,18 @@
-# AttendanceLogs — Log thiết bị
+# AttendanceLogs — dữ liệu máy chấm công
 
-## Phạm vi
+**Reader VERIFIED trên SQLite cô lập. Ingress BLOCKED.** V1 có Table/Entity và consumer Workday; chưa thấy màn hình/Controller, permission, export hoặc CRUD raw log. V2 thêm Table và Entity nội bộ để đọc bằng ORM; giữ giao diện Workday riêng. [Tích hợp nguồn log](../business/attendance-data-integration.md)
 
-**NEEDS_BUSINESS_CONFIRMATION**. Consumer đã thấy gồm WorkdayAnalysisService. Workday Analysis đọc theo employee_id/time_log. Chưa thấy writer thiết bị, lịch chạy, watermark, dedup hay màn hình quản trị.
-
-Nguồn đọc cho Workday Analysis, chờ xác minh tích hợp thiết bị. [Nghiệp vụ](../business/workday-analysis.md) [Quy chuẩn giao diện](../development/hrm-ui-standard.md)
-
-## Dữ liệu, validation và associations
-
-- **Bảng** [attendance_logs](../migration/database-schema-evidence.md#attendance_logs). NEEDS_DATABASE_SCHEMA cho kiểu vật lý, default, nullable, indexes và FK.
-- **Audit và cờ lưu trữ** `created_by`, `modified_by`, `created`, `modified`, `is_deleted`. Áp dụng điều kiện đọc/ghi tại action hoặc service nguồn.
-- **Associations ORM** belongsTo `Employees` foreignKey `employee_id` L50.
-
-| Field | Validator trong Table |
+| Dữ liệu lưu | Kiểu |
 | --- | --- |
-| `code` | scalar L64, maxLength L65, allowEmptyString L66 |
-| `employee_id` | nonNegativeInteger L69, allowEmptyString L70 |
-| `card_code` | scalar L73, maxLength L74, allowEmptyString L75 |
-| `machine_no` | scalar L78, maxLength L79, allowEmptyString L80 |
-| `location` | scalar L83, maxLength L84, allowEmptyString L85 |
-| `time_log` | dateTime L88, allowEmptyDateTime L89 |
-| `log_type` | scalar L92, maxLength L93, allowEmptyString L94 |
-| `status_type` | scalar L97, maxLength L98, allowEmptyString L99 |
-| `miss_scan_reason_id` | nonNegativeInteger L102, allowEmptyString L103 |
-| `description` | scalar L106, maxLength L107, allowEmptyString L108 |
-| `created_by` | scalar L111, maxLength L112, allowEmptyString L113 |
-| `modified_by` | scalar L116, maxLength L117, allowEmptyString L118 |
-| `is_deleted` | boolean L121, allowEmptyString L122 |
+| `id` | INT UNSIGNED AUTO_INCREMENT và PK duy nhất |
+| `code`, `machine_no`, `log_type`, `status_type` | VARCHAR(32) NULL |
+| `employee_id`, `miss_scan_reason_id` | INT UNSIGNED NULL |
+| `card_code`, `location` | VARCHAR(50) NULL |
+| `time_log` | DATETIME NULL đến giây |
+| `description` | VARCHAR(100) NULL |
+| `created_by`, `modified_by` | VARCHAR(32) NULL |
+| `created`, `modified`, `is_deleted` | DATETIME NULL và TINYINT(1) NULL default 0 |
 
-Nguồn [src/Model/Table/AttendanceLogsTable.php](../../../hrm/src/Model/Table/AttendanceLogsTable.php).
+Các index thường theo employee/time, card/time, máy/time, lý do và cờ xóa. FK ORM Employees theo employee_id; DDL chưa có constraint FK hoặc khóa nguồn. Màn hình và sync đang theo dõi riêng. [DDL](../../data/reference/hrm.sql#L283)
 
-RulesChecker hoặc rules khai báo tại [src/Model/Table/AttendanceLogsTable.php:136](../../../hrm/src/Model/Table/AttendanceLogsTable.php#L136).
-
-Service liên quan [src/Service/WorkdayAnalysisService.php](../../../hrm/src/Service/WorkdayAnalysisService.php).
-
-## Ca kiểm thử và nghiệm thu
-
-1. Xác minh các cột và khóa trên schema-only, kiểm dữ liệu null/đã xóa và các bản ghi chưa có tham chiếu.
-2. Kiểm dữ liệu ở consumer, tránh tự bổ sung nghiệp vụ ghi hoặc màn hình khi chưa được duyệt.
-
-Ca nghiệp vụ, DB và trình duyệt **NOT_TESTED** trong đợt phân tích này. Có [tests/TestCase/Model/Table/AttendanceLogsTableTest.php](../../../hrm/tests/TestCase/Model/Table/AttendanceLogsTableTest.php) để rà độ phủ, kiểm nội dung trước khi dùng làm bằng chứng. [Checklist](../development/starter-acceptance.md)
-
-## File tham chiếu
-
-[src/Model/Table/AttendanceLogsTable.php](../../../hrm/src/Model/Table/AttendanceLogsTable.php) · [src/Model/Entity/AttendanceLog.php](../../../hrm/src/Model/Entity/AttendanceLog.php) · [tests/Fixture/AttendanceLogsFixture.php](../../../hrm/tests/Fixture/AttendanceLogsFixture.php)
+`findForAnalysis` chọn `employee_id,time_log,log_type` cho tập Employee đã xác định và nửa khoảng `start ≤ time_log < stop`. Cờ xóa 0/NULL hợp lệ. Bảo toàn số dòng cùng timestamp. Không lấy raw log chưa map employee theo điều kiện này. Quyền nằm ở tác vụ Workdays; không có truy cập log ngoài engine. [Reader V2](../../src/Model/Table/AttendanceLogsTable.php) · [Cửa giờ và chuẩn hóa](../business/workday-analysis-time-handling.md) · [Đối soát](../testing/workday-analysis-parity-report.md)

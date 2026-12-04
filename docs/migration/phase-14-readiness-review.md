@@ -1,6 +1,6 @@
 # Phase 14 — Readiness Workday Analysis
 
-**NOT_STARTED.** Phase 13 bàn giao cấu hình trực, workflow và các dữ liệu đầu vào đã xác minh. [Báo cáo Phase 13](phase-13-duty-management-review.md)
+**Mốc bàn giao trước triển khai.** Trạng thái hiện tại tại [Checkpoints Phase 14](phase-14-checkpoints.md). Phase 13 bàn giao cấu hình trực, workflow và các dữ liệu đầu vào đã xác minh. [Báo cáo Phase 13](phase-13-duty-management-review.md)
 
 | Nguồn | Trạng thái và điều kiện |
 | --- | --- |

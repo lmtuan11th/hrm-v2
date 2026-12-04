@@ -227,3 +227,12 @@ V1 không có trường hoặc bộ lọc OrgStructure cho hai màn hình. [Báo
 | DutyDailyAdjustments | /duty-daily-adjustments | Grid và chi tiết chỉ đọc. |
 
 [Báo cáo](phase-13-duty-management-review.md)
+
+## Màn hình V2 Phase 14
+
+| Màn hình | URL/action | Quyền | Giao diện và trạng thái |
+| --- | --- | --- | --- |
+| Phân tích ngày công | `/workdays` → Workdays::index; getList/getOptions/view/analyse | `attendances.calculate` | FormSearch, jqxDate, Employee Lookup, cây chọn nhiều, grid phân trang, modal detail/summary. READY_FOR_MANUAL_ACCEPTANCE. |
+| Log thiết bị | Reader nội bộ `AttendanceLogsTable::findForAnalysis` | Quyền tác vụ Workdays | V1 chưa có màn hình. Không mở menu hoặc action riêng. |
+
+[Spec](../requirements/workday-analysis.md)

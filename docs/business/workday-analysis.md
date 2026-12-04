@@ -19,21 +19,8 @@ Preview dựng kết quả nhưng không ghi. Ghi thực xóa mềm Machine hi�
 
 HRM.dutyAnalysisEnabled mặc định false. Khi bật, nạp thống kê Approved duty/rest trong tháng, giữ thuật toán Workdays. duty_analysis_enabled được gán trước khi mảng result bị khởi tạo lại, nên cần test payload khi port. [Cờ phân tích](../../../hrm/src/Service/WorkdayAnalysisService.php#L56) · [Nghiệp vụ trực](duty-management.md)
 
-## Hồi quy Workday
+## Triển khai V2 và hồi quy
 
-| Ca | Fixture và đầu ra cần khóa |
-| --- | --- |
-| WD-01 | Nhiều roster, Off + Switch/Daily, lịch cá nhân thiếu ca, fallback WorkHistory/OrgRosters tuần lẻ/chẵn. So shift_id từng ngày. |
-| WD-02 | Đổi đơn vị/grade đúng ngày và trong ngày, hàng không còn hoạt động. So grade, shift và ngày hiệu lực. |
-| WD-03 | Ca ngày/ca đêm qua tháng, log ở hai biên, break vắt ngày. So raw IN/OUT, anchor và hours. |
-| WD-04 | 0/1/nhiều log, log đúng midpoint, Out sớm, hai log cùng giờ. So data_type và root. |
-| WD-05 | Không có roster, không log, log khớp một ca hoặc hai ca đồng hạng. So Weekend/Holiday và lỗi. |
-| WD-06 | NoInOut có/không phép, công tác, thai sản, lễ. So mốc được gán và trường null. |
-| WD-07 | Phép Full/nửa ca/giữa ca, hai nửa cùng ngày, break thiếu, phép trùng break. So late/early và leave_type. |
-| WD-08 | Thai kỳ Late/Early/ShiftLateEarly, pregnancy_priority, first_half_as_full, WDeposit đúng và ngoài biên. So mốc root/điều chỉnh. |
-| WD-09 | Ca qua lễ/ngày nghỉ, holiday đúng và khác nửa đêm, công thức LateMin/EarlyMin hợp lệ/lỗi. So bucket và phút. |
-| WD-10 | Ngày vào/nghỉ việc và Manual 0/null. Chạy lại để kiểm không thay Manual và chỉ thay Machine cùng tháng. |
-| WD-11 | 100/101 nhân viên, ID không có, ca thiếu, rollback một nhân viên, preview và chạy cạnh tranh. So counters và DB trước/sau. |
-| WD-12 | Cả hai trạng thái cờ duty analysis, có trực/ra trực Approved và Pending. So thống kê và dữ liệu Workdays giống nhau. |
+V2 mở trang riêng tại `/workdays`, giữ quyền `attendances.calculate`, preview tổng hợp theo nhân viên và command `analyse_workdays`. Khi chạy ghi, khóa Employee và đọc lại Manual trong cùng transaction trước khi thay Machine; `HRM.workdayWriteEnabled` mặc định false. Dữ liệu đầu vào và kết quả được đối soát trong SQLite cô lập. [Spec](../requirements/workday-analysis.md) · [Đối soát](../testing/workday-analysis-parity-report.md)
 
-Ca hồi quy thuật toán **NOT_TESTED**. Snapshot đã xác minh có DDL Workdays và AttendanceLogs. Metadata runtime, writer thiết bị, timezone, log dedup và đường ghi Manual còn thiếu bằng chứng. Chốt fixture giả lập, đầu ra từng dòng và error theo nhân viên từ PHP cũ trước khi chuyển. [Mapping DDL](../migration/attendance-database-mapping.md) · [Regression](../testing/attendance-regression-plan.md) · [Giai đoạn 2](attendance-calculation.md)
+Cách chọn nguồn theo ngày, biên giờ và ưu tiên khi lệch nhau có tài liệu riêng. [Resolve](workday-analysis-resolution-rules.md) · [Giờ](workday-analysis-time-handling.md) · [Xung đột](workday-analysis-conflict-rules.md) · [Giai đoạn 2](attendance-calculation.md)

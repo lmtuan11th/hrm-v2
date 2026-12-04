@@ -23,3 +23,7 @@ Các giá trị dưới đây đến từ khai báo hoặc nhánh đang được
 - HRM.dutyAnalysisEnabled dùng Configure::read với fallback false trong WorkdayAnalysisService. Khi bật, nạp thống kê duyệt trực/ra trực.
 - HRM.dutyCreditEnabled có fallback false trong AttendanceCalculationService. Khi bật, áp dụng quy đổi và ghi snapshot cùng transaction. Hai cờ độc lập. Giữ key và mặc định khi port từng service. Foundation chưa có các service công tiêu thụ các key này. [Workday V1](../../../hrm/src/Service/WorkdayAnalysisService.php#L56) · [Attendance V1](../../../hrm/src/Service/AttendanceCalculationService.php#L97)
 - App V2 mặc định Asia/Ho_Chi_Minh. Múi giờ kết nối DB mặc định vẫn UTC theo Starter. Chốt cách diễn giải DATETIME, log nguồn và kỳ công theo input/fixture trước khi chuyển thuật toán. [Cấu hình](../../config/app.php) · [Hồi quy Workday](../business/workday-analysis.md)
+
+## Phase 14
+
+`HRM.dutyAnalysisEnabled` giữ mặc định false trong Workday. Cờ `HRM.dutyCreditEnabled` giữ mặc định false cho Attendance tương lai. `HRM.workdayWriteEnabled` là gate V2 mặc định false. Chỉ cấu hình boolean true theo môi trường đã được duyệt. Mở gate áp dụng cả web lẫn CLI; chỉ web còn kiểm `attendances.calculate`. [Spec](../requirements/workday-analysis.md) · [Bàn giao](../setup/attendance-sync-scheduler.md)

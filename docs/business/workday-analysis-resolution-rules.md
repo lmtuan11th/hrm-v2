@@ -1,0 +1,13 @@
+# Nhân viên, lịch sử và lịch làm việc trong Workday
+
+| Bước | Quy tắc V1 chuyển sang V2 |
+| --- | --- |
+| Tuyển tập | Active gồm `is_deleted=0/NULL`, explicit IDs nếu có. CLI có thể chọn toàn bộ hồ sơ active. Vòng đời theo ngày, vào làm inclusive và nghỉ việc exclusive. Không phụ thuộc `employees.status`, thẻ, thử việc hay chức danh. [Runner](../../../hrm/src/Service/WorkdayAnalysisService.php#L34) · [Lifecycle](../../../hrm/src/Service/AttendanceLegacyWorkday.php#L427) |
+| Lịch cá nhân | Khoảng chứa D 00:00:00 inclusive và NULL end mở. Thứ tự Off → Switch có ca → Daily có ca. Khi đã có lịch cá nhân hiệu lực mà thiếu ca, kết quả rỗng. [Resolver](../../../hrm/src/Service/AttendanceLegacyRoster.php#L22) |
+| WorkHistory | Chọn ngày hiệu lực mới nhất ≤ D 00:00:00, dùng `org_structure_id`. Mốc cùng ngày sau 0h được dùng từ ngày sau. Không dùng expiry, position, job title hoặc grade trong lịch sử ở bước này. Đơn vị NULL/no history dẫn tới không có OrgRoster. [Resolver](../../../hrm/src/Service/AttendanceLegacyRoster.php#L53) |
+| OrgRoster | Cùng đơn vị lịch sử, newest effective ≤ D 00:00:00. Thứ trong tuần và slot 1 khi tuần ISO lẻ, slot 2 khi chẵn. Không kế thừa đơn vị cha; ID slot NULL/0 không có ca. [Chi tiết chu kỳ](roster-resolution-rules.md) |
+| Grade | Assignment active trước đầu tháng sau, sort `date_effective` giảm dần. Ngày D chọn bản đầu đạt ≤ D 00:00:00 và type active. Không có assignment nào thì skip cả người. Có assignment nhưng không có type hiệu lực trả cấu hình rỗng và engine dùng nhánh log V1. [gradeOnDay](../../../hrm/src/Service/WorkdayAnalysisService.php#L324) |
+| Shift | Từ lịch đã resolve. Ca cấu hình bị xóa/mất thì skip nhân viên. Ngày không ca chạy nhận dạng log theo ca active, mặc định nhãn Weekend hoặc Holiday. Nhiều ca tie thời lượng phát sinh lỗi yêu cầu chỉ định thủ công theo V1. [detectUnscheduledLogs](../../../hrm/src/Service/WorkdayAnalysisService.php#L274) |
+| Phạm vi giao diện | Bộ lọc nhóm hiện tại dùng `Employees.org_structure_id` và cây server kiểm ID active/descendants. Bộ lọc này không đổi WorkHistory hay lookup ca của bất kỳ ngày nào. Mã quyền tác vụ V1 là phạm vi toàn cục. [Policy](../../src/Policy/WorkdaysTablePolicy.php) · [Hierarchy](../../src/Service/OrgStructureHierarchyService.php) |
+
+`LEGACY_BEHAVIOR` bảo toàn thứ tự nguồn khi lịch sử/grade cùng timestamp và roster cá nhân cùng loại chồng nhau. V1 PHP chưa có tie-break theo ID; thứ tự từ MySQL khi trùng có thể không xác định. Cần benchmark và quyết định nghiệp vụ trước khi đổi query hoặc tie-break. C# `GetWeekOfYear` extension gốc vẫn chưa có. Đối soát Phase 14 dùng mặc định ISO của PHP V1.

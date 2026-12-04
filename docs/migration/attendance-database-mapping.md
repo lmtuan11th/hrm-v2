@@ -25,3 +25,7 @@ Nguồn vật lý là `data/reference/hrm.sql`. DDL snapshot có các bảng dư
 - Đếm ID tham chiếu dương thiếu bảng đích, ID âm/0/NULL, đích đã xóa, sai cha của phụ lục, sai nhân viên của WorkHistory, sai bậc/ngạch, cây tự trỏ, các mốc không hợp lệ và các nhóm khóa lặp. Một hàng lịch sử trỏ tới danh mục đã xóa là tín hiệu phân loại; quyết định sửa thuộc đợt đối soát nghiệp vụ.
 - Script currency chạy riêng sau khi xác minh bảng thật. Trả số lượng theo nguồn trường, không xuất mã thẻ, ID nhân viên, giá trị thu nhập hoặc tiền tệ cá nhân. Các nhóm log lặp là ứng viên điều tra, chưa có hợp đồng de-dup của importer.
 - Phase 9 xác nhận cấu hình đích driver MySQL, database `hrm` nhưng host không loopback. Dừng trước kết nối. Kết quả số lượng runtime là `NOT_TESTED`. [SQL hồ sơ/chấm công](../../data/phase_09_integrity.sql) · [SQL tiền tệ tùy chọn](../../data/phase_09_currency_integrity.sql)
+
+## Checkpoint Phase 14
+
+[Mapping field-level](workday-analysis-field-mapping.md) chốt các input và output thực tế. DDL gốc tiếp tục là nguồn chính, không thêm unique theo thời gian hoặc thiết bị. SQL Server upstream, key/cursor và delta còn BLOCKED. MySQL runtime chưa kết nối vì cấu hình hiệu lực không phải loopback. Workday writer được thử trên SQLite trong transaction từng nhân viên. [Nguồn log](../business/attendance-data-integration.md)

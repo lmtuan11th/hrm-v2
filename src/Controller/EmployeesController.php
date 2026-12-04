@@ -213,6 +213,7 @@ class EmployeesController extends AppController
             'employee-duties' => 'EmployeeDuties',
             'duty-rests' => 'DutyRests',
             'duty-daily-adjustments' => 'DutyDailyAdjustments',
+            'workdays' => 'Workdays',
             default => throw new ApiProblemException('Mục đích tra cứu nhân viên không hợp lệ.', 400),
         };
         $this->Authorization->authorize($this->fetchTable($consumer), 'view');

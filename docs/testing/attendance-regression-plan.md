@@ -51,3 +51,9 @@ Phase 9 định nghĩa fixture và kỳ vọng từ source. Các mục đầu ra
 ## Phase 13 — Fixture Duty
 
 IntegrationTestTrait với SQLite trong bộ nhớ kiểm policy và scope lịch sử, mask, thời điểm 00:00, audit, quyền CRUD/workflow, giữ field và transaction duyệt/gợi ý. Browser kiểm các màn hình V2 và cây chính sách Modal. Các golden Workday/Attendance dùng approved sources, nghỉ lễ, overlap, ca giao tháng và hai cờ độc lập vẫn chờ các phase runner. [Mapping Duty](../business/duty-attendance-dependencies.md)
+
+## Phase 14 — Workday và raw log
+
+[Golden dataset WD-01…WD-25](workday-analysis-test-cases.md) được chạy qua PHP V1 và V2 trên hai SQLite in-memory. Đối chiếu raw selection, summary và từng kết quả Workday. [Parity](workday-analysis-parity-report.md) · [Hiệu năng](workday-analysis-performance-report.md)
+
+PHPUnit dùng datasource được cấu hình trực tiếp trong fixture, không nạp runtime. Test thêm route/menu quyền, dữ liệu 0/NULL, vòng đời, cửa truy vấn, ghi cô lập, lỗi insert, rollback một nhân viên, chạy lại và cờ trực. Chỉ tiêu MySQL, C# / cấu hình RedExpress, runtime khóa chéo tiến trình và sync còn mở. Attendance Calculation sẽ tiêu thụ fixture này và thêm kỳ grade, OT đã duyệt, snapshot và các ca tổng hợp Workdays riêng. [Readiness 15](../migration/phase-15-readiness-review.md)

@@ -47,4 +47,5 @@ return [
     'EmployeeDuties' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete', 'submit', 'approve', 'reject', 'cancel', 'getCalendar'],
     'DutyRests' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete', 'submit', 'approve', 'reject', 'cancel'],
     'DutyDailyAdjustments' => ['getList', 'getOptions', 'view'],
+    'Workdays' => ['getList', 'getOptions', 'view', 'analyse'],
 ];

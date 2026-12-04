@@ -52,3 +52,7 @@ LeaveDays và Overtimes có danh sách và Modal, mở riêng trong Chấm công
 ## Triển khai Phase 13
 
 `/duty-types`, `/duty-policies`, `/duty-credit-rules`, `/employee-duties`, `/duty-rests` và `/duty-daily-adjustments` đã có màn hình. Lịch tháng là đường vào chỉ đọc thuộc EmployeeDuties. Snapshot đang ở chế độ đọc. Các runner Phase 14–15 giữ trạng thái riêng. [Review](phase-13-duty-management-review.md)
+
+## Bàn giao Phase 14
+
+`AttendanceLogs` VERIFIED cho reader nội bộ; ingress SQL Server và Scheduler BLOCKED. `Workdays` có trang `/workdays`, summary, preview, bước ghi có gate và CLI `analyse_workdays`, READY_FOR_MANUAL_ACCEPTANCE. Không có CRUD cho raw log/Manual. Tái sử dụng calculator dependencies đã port khi bắt đầu Phase 15 được duyệt. [Review](phase-14-workday-analysis-review.md)

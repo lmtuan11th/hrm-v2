@@ -53,3 +53,7 @@ Rosters và OrgRosters đã có CRUD ngoại tuyến. `OptionService::getStoredR
 ## Phase 13 — Nguồn trực
 
 CRUD trực/ra trực sẵn sàng nghiệm thu độc lập. Workday dùng riêng cờ thống kê, Attendance dùng riêng cờ credit và ghi snapshot. Chuyển Workday/Attendance cần dữ liệu đối chứng Approved, ca đêm qua tháng, giờ log, kỳ công và rule. Kiểm khác biệt về scope đầu ngày và cuối ngày. [Duty dependencies](../business/duty-attendance-dependencies.md)
+
+## Bàn giao Phase 14
+
+Workday đọc đúng các trường tiêu thụ từ snapshot, giữ log trong tháng và ngày đầu tháng sau. Lịch giải theo WorkHistory tại đầu ngày; bộ lọc nhóm giao diện dùng phòng ban hiện tại. Phép Approved và ngoại lệ thai sản/công tác tham gia giai đoạn này. Overtimes đăng ký, duty credit và Attendance persistence thuộc bước sau. So fixture 25/25, còn xác minh SQL Server, chạy MySQL thật và dữ liệu lịch sử. [Resolution](../business/workday-analysis-resolution-rules.md) · [Parity](../testing/workday-analysis-parity-report.md) · [Readiness 15](phase-15-readiness-review.md)
