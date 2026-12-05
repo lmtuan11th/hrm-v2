@@ -38,10 +38,6 @@
 
     function initGrid() {
         const columns = [
-            GridCommon.numberColumn(54),
-            { text: 'Mã', datafield: 'code', width: 120, cellsrenderer: GridCommon.textCell },
-            { text: 'Tên loại khen thưởng', datafield: 'reward_type_name', minwidth: 190, cellsrenderer: GridCommon.textCell },
-            { text: 'Ghi chú', datafield: 'description', minwidth: 180, cellsrenderer: GridCommon.textCell },
             {
                 text: 'Thao tác',
                 datafield: 'actions',
@@ -52,7 +48,11 @@
                     const record = $(gridSelector).jqxGrid('getrowdata', row);
                     return CrudUI.actionButtons(record?.id, permissions);
                 }
-            }
+            },
+            GridCommon.numberColumn(54),
+            { text: 'Mã', datafield: 'code', width: 120, cellsrenderer: GridCommon.textCell },
+            { text: 'Tên loại khen thưởng', datafield: 'reward_type_name', minwidth: 190, cellsrenderer: GridCommon.textCell },
+            { text: 'Ghi chú', datafield: 'description', minwidth: 180, cellsrenderer: GridCommon.textCell }
         ];
         const datafields = [
             { name: 'id', type: 'number' },
@@ -217,10 +217,10 @@
 
     async function remove(id) {
         if (!permissions.delete || pendingDeletes.has(id)) return;
-        if (!window.confirm('Bạn có muốn xóa loại khen thưởng này?')) return;
 
         pendingDeletes.add(id);
         try {
+            if (!await CrudCommon.confirmDelete('Bạn có muốn xóa loại khen thưởng này?')) return;
             const { data: response } = await axios.delete(api.delete + '/' + id);
             if (!response?.success) {
                 showError(response?.message || 'Không thể xóa loại khen thưởng.');

@@ -30,3 +30,25 @@ Bảng công hiện có gồm header tháng `attendances`, item theo ngày `atte
 ## Điều kiện bổ sung sau Phase 15.11
 
 Trước Phase 17 cần xác nhận quy tắc nhận bảng công theo người/kỳ và ràng buộc tham chiếu khi V1 thay Attendance ID. Cần dữ liệu đã kiểm DECIMAL trên MySQL và quy trình chốt/giữ sửa tay. Kiểm dữ liệu OT Approved có slot âm vì legacy có thể phân bổ giờ vượt approved trong case đã tái hiện. Chưa có phép tính Payroll và chưa xác nhận kết quả công đã dùng/chốt từ source. [Findings](../migration/phase-15-11-findings.md) · [An toàn tính lại](attendance-recalculation-safety.md)
+
+## Phase 16.1 — Đánh giá sơ bộ các nguồn
+
+**NEEDS_BUSINESS_CONFIRMATION**. Đã xác định source và DDL tham chiếu. Completeness, orphan, effective dating trên dữ liệu đã ẩn danh và precision MySQL chưa nghiệm thu.
+
+| Nguồn | Bảng | Ý nghĩa | Hiệu lực và precision | Completeness và verification | Quyết định cần có |
+| --- | --- | --- | --- | --- | --- |
+| Employees | employees, employee_bank_accounts | Danh tính, lifecycle, điểm vào payroll_group_id/payroll_table_id và tài khoản liên quan | date_effective DATETIME, ngày vào/nghỉ; ID cũ | V2 có profile và bank CRUD, completeness/role thật NOT_TESTED | Chốt nguồn nhân viên và tài khoản nhận lương, quyền PII |
+| WorkHistories | work_histories | Tổ chức, vị trí, chức danh, type chấm công theo thời điểm | date_effective DATETIME; index theo employee/date | LOOKUP_ONLY; tie, orphan và writer chưa duyệt | Quy tắc hiệu lực, tie và khóa lịch sử trong kỳ |
+| Contracts | contracts, contract_types | Số/loại, trạng thái, kỳ hiệu lực, salary/ins salary | date_start/date_end/date_signed DATETIME, personal_rate DECIMAL(12,4), amount VARCHAR | 43 cột DDL; source CRUD có, dữ liệu completeness và choice kỳ NOT_VERIFIED | Chốt contract hợp lệ và overlapping; định nghĩa parse NULL/0/chuỗi |
+| AppendixContracts | appendix_contracts, app_contract_types | Phụ lục đổi mức, điều khoản lịch sử | date_effect/date_end/date_signed DATETIME và từng amount chuỗi, personal_rate DECIMAL(12,4) | 42 cột DDL; tham chiếu cha/same employee, lookup đã có | Chọn ưu tiên khi trùng, biên giữa kỳ, NULL kế thừa hay thay thế |
+| SalaryRanks + Details | salary_ranks, salary_rank_details | Ngạch, bậc, mức danh mục | 3 mức tiền DECIMAL(20,4), giữ liên kết bậc–ngạch | Lookup đã có; dữ liệu mới/cũ cần đối chứng | Chốt dùng mức đã ghi hợp đồng hay mức danh mục theo kỳ |
+| Currencies | currencies DDL Phase 8.9 | 11 ID currency theo cặp khoản, mã tiền tệ | ID số bên HRM; GUID C03_Currency cần map | V2 CRUD và lookup; table ngoài dump hrm.sql; ID runtime chưa xác minh | Approve preflight, kiểm mapping/đơn vị và mức lưu; tỷ giá nếu đặc tả yêu cầu |
+| Allowances | contracts, appendix_contracts | 9 khoản phụ cấp và 9 ID tiền tệ, cùng đơn vị tiền lương và bảo hiểm | Chuỗi amount và ID theo khoản | Field mapping tĩnh; chưa biết độ đầy đủ/phân bổ theo tháng | Chốt ý nghĩa khoản, quy tắc nhập/đơn vị, hiệu lực và làm tròn |
+| LeaveDays | leave_days, leave_types | Khoảng nghỉ, paid/unpaid và policy quota | date_start/date_end/date_inform DATETIME, giờ/ngày/half-day theo form/DDL | Nguồn CRUD và reader đã có; giờ ranh giới và overlap thực chưa kiểm | Chốt paid/unpaid, priority khi chồng, cutoff |
+| Overtimes | overtimes, overtime_types, shifts | 4 slots register, approved_hours và type/ca | DECIMAL(10,2), work_date, status và approver | Có source và fixture; F04 slot âm historical | Chốt xử lý âm, chồng, làm tròn và kỳ khóa |
+| Duty | employee_duties, duty_rests, duty_daily_adjustments, duty_types, duty_policies, duty_credit_rules | Trực/ra trực và phần điều chỉnh công hưởng | duty_date/rest_date/work_date; snapshot DECIMAL(6,2)/(7,2) | Cờ Duty credit độc lập; nguồn gián tiếp paid_work_day | Chốt approver, priority, làm tròn và thời điểm snapshot |
+| Workdays | workdays, attendance_logs | Dòng ca/ngày, Machine/Manual và giờ thô/đã làm tròn | Date/time, DECIMAL(10,2) ở chỉ số giờ/phút | 25/25 synthetic; raw ingress, Manual và locks chưa đủ runtime evidence | Chốt dedup, cutoff, freeze nguồn và time window |
+| Attendances | attendances, attendance_items | Header người/kỳ và từng ngày; công chuẩn/thực/hưởng, OT, nghỉ, duty | DECIMAL(10,2); header ID đổi khi replace; kỳ và local dates | 25/25 ISO synthetic; scale MySQL, closed period và provenance chưa xác nhận | Chốt snapshot Payroll và giữ Manual/ID; gates P16-01/03/04 |
+| Cấu hình Payroll | payroll_groups, payroll_tables | Catalog phân nhóm, bảng lương và config export | ID theo Employees, metadata kỳ cần xác định | Tham chiếu/ kế hoạch, thiếu evidence consumer hoàn chỉnh | Xác nhận output, owner, ngày cắt kỳ và ký nghiệm thu trước Phase 17 |
+
+Mở đặc tả Phase 17 khi có owner dữ liệu/kỳ lương, quyết định ID và manual, nguồn kỳ chốt, quy tắc salary/allowance/currency, quyền và dữ liệu đối chứng. Dữ liệu công chỉ dùng sau khi các điều kiện an toàn ghi được nghiệm thu riêng. [Schema](../migration/database-table-inventory.md) · [Backlog](../migration/technical-backlog.md)

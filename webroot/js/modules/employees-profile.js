@@ -60,10 +60,9 @@
     }
 
     function initControls() {
-        const renderLabel = (index, value) => $('<span>').text(value).prop('outerHTML');
         $(form).find('[data-control="jqx-dropdown"]').each(function () {
             JqxCommon.initDropdown(this, [], {
-                placeHolder: this.dataset.placeholder, renderer: renderLabel, selectionRenderer: renderLabel
+                placeHolder: this.dataset.placeholder
             });
         });
         $(form).find('[data-control="jqx-date"]').each(function () {

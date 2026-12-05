@@ -170,6 +170,9 @@ final class WorkdaysTest extends TestCase
         }
         $this->post('/workdays/analyse', $valid + ['preview' => 'false']);
         $this->assertResponseCode(403);
+        Configure::delete('HRM.workdayWriteEnabled');
+        $this->post('/workdays/analyse', $valid + ['preview' => false]);
+        $this->assertResponseCode(403);
         $this->post('/workdays/analyse', $valid + ['id' => 501, 'user_id' => 77]);
         $this->assertResponseOk();
         self::assertTrue($this->body()['data']['preview']);
@@ -298,6 +301,10 @@ final class WorkdaysTest extends TestCase
         ] as $invalid) {
             self::assertSame(1, $command->execute(new Arguments([Fixture::MONTH], $invalid + $options, ['month']), $io));
         }
+        Configure::delete('HRM.workdayWriteEnabled');
+        self::assertSame(1, $command->execute(new Arguments(
+            [Fixture::MONTH], ['preview' => false] + $options, ['month']
+        ), $io));
         self::assertSame(0, $this->countRows('workdays'));
     }
 

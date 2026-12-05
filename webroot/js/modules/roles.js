@@ -295,13 +295,10 @@ async function deleteRole(id) {
         return;
     }
 
-    if (!window.confirm('Bạn có chắc muốn xóa vai trò này?')) {
-        return;
-    }
-
     roleBusy = true;
 
     try {
+        if (!await CrudCommon.confirmDelete('Bạn có chắc muốn xóa vai trò này?')) return;
         const res = await axios.delete(roleApi.delete(id));
 
         if (!res.data.success) {

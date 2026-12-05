@@ -11,6 +11,7 @@
     const calculationEmployee = '#calculateAttendanceEmployee';
     const dayTypes = { Workday: 'Ngày làm việc', Weekend: 'Ngày nghỉ', Holiday: 'Ngày lễ' };
     const selected = new Map();
+    const pendingDeletes = new Set();
     let api;
     let permissions;
     let grid;
@@ -201,8 +202,10 @@
     }
 
     async function deleteAttendance(id, button) {
-        if (button.disabled || !window.confirm('Xóa mềm bảng công và các dòng chi tiết của kỳ này?')) return;
+        if (button.disabled || pendingDeletes.has(id)) return;
+        pendingDeletes.add(id);
         try {
+            if (!await CrudCommon.confirmDelete('Xóa mềm bảng công và các dòng chi tiết của kỳ này?')) return;
             await CrudCommon.withButton(button, async () => {
                 const { data } = await axios.delete(api.delete + '/' + id);
                 if (!data?.success) throw new Error(data?.message || 'Không thể xóa bảng công.');
@@ -211,6 +214,8 @@
             });
         } catch (error) {
             showError(error.response?.data?.message || error.message || 'Không thể xóa bảng công.');
+        } finally {
+            pendingDeletes.delete(id);
         }
     }
 
@@ -373,10 +378,12 @@
         if (payload === null) return;
         const key = JSON.stringify(payload);
         if (!preview) {
-            if (previewReport?.key !== key || !previewReport.calculated) return;
+            const reviewed = previewReport;
+            if (reviewed?.key !== key || !reviewed.calculated) return;
             const scope = { selected: 'Nhân viên đã chọn', organization: 'Đơn vị hiện tại', all: 'Tất cả nhân viên trong kỳ' }[payload.scope];
-            const message = `Tính và lưu công tháng ${displayMonth(payload.month)}? Phạm vi ${scope}, ${previewReport.requested} nhân viên theo kết quả xem trước. Kỳ đã có bảng công có thể bị thay thế nếu đủ điều kiện ghi.`;
-            if (!window.confirm(message)) return;
+            const message = `Tính và lưu công tháng ${displayMonth(payload.month)}? Phạm vi ${scope}, ${reviewed.requested} nhân viên theo kết quả xem trước. Kỳ đã có bảng công có thể bị thay thế nếu đủ điều kiện ghi.`;
+            const confirmed = await CrudCommon.confirmAction(message, { icon: 'warning', focusCancel: true });
+            if (!confirmed || calculationPending || previewReport !== reviewed || button.disabled || !button.closest('.modal.show')) return;
         }
 
         calculationPending = true;

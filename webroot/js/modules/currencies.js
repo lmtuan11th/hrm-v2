@@ -152,9 +152,10 @@
     }
 
     async function remove(id) {
-        if (!permissions.delete || pendingDeletes.has(id) || !window.confirm('Bạn có muốn xóa tiền tệ này?')) return;
+        if (!permissions.delete || pendingDeletes.has(id)) return;
         pendingDeletes.add(id);
         try {
+            if (!await CrudCommon.confirmDelete('Bạn có muốn xóa tiền tệ này?')) return;
             const { data } = await axios.delete(api.delete + '/' + id);
             if (!data?.success) throw new Error(data?.message || 'Không thể xóa tiền tệ.');
             showSuccess(data.message || 'Đã xóa tiền tệ.');

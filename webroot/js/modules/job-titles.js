@@ -57,13 +57,11 @@
     }
 
     function initOptions() {
-        const renderLabel = (index, label) => $('<span>').text(label).prop('outerHTML');
-        const settings = { renderer: renderLabel, selectionRenderer: renderLabel };
         for (const field of optionFields) {
-            JqxCommon.initDropdown(formOption(field), [], settings);
+            JqxCommon.initDropdown(formOption(field));
         }
         for (const field of filterFields) {
-            JqxCommon.initDropdown($('#JobTitle-filter-' + field), [], { ...settings, placeHolder: 'Tất cả' });
+            JqxCommon.initDropdown($('#JobTitle-filter-' + field), [], { placeHolder: 'Tất cả' });
         }
     }
 
@@ -325,10 +323,10 @@
 
     async function remove(id) {
         if (!permissions.delete || pendingDeletes.has(id)) return;
-        if (!window.confirm('Bạn có muốn xóa chức danh công việc này?')) return;
 
         pendingDeletes.add(id);
         try {
+            if (!await CrudCommon.confirmDelete('Bạn có muốn xóa chức danh công việc này?')) return;
             const { data: response } = await axios.delete(api.delete + '/' + id);
             if (!response?.success) {
                 showError(response?.message || 'Không thể xóa chức danh công việc.');

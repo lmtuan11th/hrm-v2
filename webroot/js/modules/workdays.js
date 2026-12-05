@@ -203,13 +203,15 @@
             showWarning('Chọn tháng và nhân viên hoặc đơn vị cần phân tích.');
             return;
         }
-        if (!payload.preview && !window.confirm('Thay kết quả từ máy trong tháng đã chọn? Các ngày công thủ công được giữ nguyên.')) {
-            return;
-        }
-
         analysisPending = true;
-        const other = $(search).find('[data-workday-analysis]').not(button).prop('disabled', true);
+        let other;
         try {
+            if (!payload.preview && !await CrudCommon.confirmAction(
+                'Thay kết quả từ máy trong tháng đã chọn? Các ngày công thủ công được giữ nguyên.',
+                { icon: 'warning', focusCancel: true }
+            )) return;
+
+            other = $(search).find('[data-workday-analysis]').not(button).prop('disabled', true);
             await CrudCommon.withButton(button, async () => {
                 const { data } = await axios.post(api.analyse, payload);
                 if (!data?.success) throw new Error(data?.message || 'Không thể phân tích ngày công.');
@@ -223,7 +225,7 @@
             showError(error.response?.data?.message || error.message || 'Không thể phân tích ngày công.');
         } finally {
             analysisPending = false;
-            other.prop('disabled', false);
+            other?.prop('disabled', false);
         }
     }
 

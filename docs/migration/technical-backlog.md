@@ -65,3 +65,53 @@
 - F01 đã sửa và có test. Ghi Attendance/Workday chỉ tiếp tục khi khóa được Employee còn active trên cùng write connection.
 - Giữ BLOCKED ghi runtime đến khi kiểm MySQL độc lập, mô hình một writer và dữ liệu/phiên bản đầu vào trong các kỳ bị ghi lại.
 - NEEDS_BUSINESS_CONFIRMATION cho OT Approved có slot âm, provenance Manual, tie hiệu lực và quy tắc giữ kỳ đã dùng trong Payroll. Hành vi slot âm được tái hiện trong PHP V1; chưa có bằng chứng dữ liệu live chứa case này. [Findings](phase-15-11-findings.md)
+
+## Phase 16.1 — Kiểm kê theo source ngày 2026-12-05
+
+Không quan sát P0. Bảng dưới hợp nhất các mục cũ theo root cause và giữ nguyên bằng chứng lịch sử phía trên. P16-01 cập nhật nhận định gate mặc định của Phase 15/15.11 theo b8b8d43. Mức ảnh hưởng theo đường dữ liệu thực tế, chưa quan sát mutation runtime.
+
+| ID | Mức | Module | Trạng thái | Nguồn | Bằng chứng / mô tả | Ảnh hưởng nghiệp vụ, dữ liệu, bảo mật, Payroll | Hướng xử lý | Mốc |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| P16-01 | P1 | Attendance gate | RESOLVED ngoại tuyến | b8b8d43, AttendanceCalculationService::writesEnabled, Phase 16.2 | Test đỏ tái hiện 4 HTTP 200 và CLI exit 0 khi thiếu cờ. Khôi phục fallback false, 5/5 PASS và không đổi row fixture. Probe config-only thiếu key trả false. | Bảo vệ ghi bảng công khi thiếu config. Các điều kiện thay thế và runtime khác vẫn mở | Xác minh cấu hình hiệu lực khi triển khai trên môi trường đã phê duyệt | 16.5 / 16.6 / 16.9 |
+| P16-02 | P1 | SQL Server ingress | BLOCKED | Phase 14, 15.11, attendance-sync-scheduler.md | Writer/task/cursor/key/thẻ/thiết bị chưa có, query task cũ CimException | Thiếu/trùng raw logs, replay lệch công; tránh mở dữ liệu thiết bị hoặc bí mật | Owner cung cấp source/task export đã bỏ bí mật, snapshot, one writer và replay test | 16.4 / 16.6 / 16.7 |
+| P16-03 | P1 | Attendance replacement | NEEDS_BUSINESS_CONFIRMATION | F02, AttendanceCalculationService::assertReplaceable | V1 archive rồi thay ID. Gate replace V2 mặc định false, thiếu provenance và khóa kỳ | Manual/ID lịch sử và downstream Payroll có thể mất liên tục | Chốt phạm vi replace, closed period/Manual, reference strategy và backup | 16.6 / 16.8 |
+| P16-04 | P1 | Concurrency và kỳ chốt | BLOCKED | F03, Workday/Attendance writers, V1 lock pattern | Transaction theo Employee, kiểm lại một số nguồn; V1 không theo cùng lock contract, chưa có InnoDB concurrency | Hai writer, thay lịch/grade/OT giữa đọc/ghi, snapshot không nhất quán ảnh hưởng kỳ công | Mô hình một writer, chốt nguồn kỳ và hai tiến trình MySQL test cô lập | 16.4 / 16.6 / 16.7 |
+| P16-05 | P1 | Môi trường datasource | BLOCKED · NEEDS_APPROVAL | Phase 3 database reuse, config-only probe 16.1 | MySQL default hrm non-loopback; test alias chưa trỏ hrm_v2_test | Chạy nhầm target ghi dữ liệu thật; runtime coverage và phát hành bị chặn | DBA xác nhận test endpoint tách biệt, charset/TZ/sql_mode, credentials, backup và DB guard | 16.4 / 16.9 |
+| P16-06 | P1 | Scope/PII và grants | NOT_TESTED | Phase 6/7/12–15, Employees.lookup, permission mapping | Role thực, bank/ID/tài liệu, data scope tổ chức/employee, grants runtime chưa xác minh | Lộ PII, phạm vi đọc/ghi quá rộng, xuyên parent | Role matrix positive/negative/API direct. Owner chốt scope khi cần; kiểm storage và no-store | 16.5 / 16.8 |
+| P16-07 | P2 | OT Approved slot âm | NEEDS_BUSINESS_CONFIRMATION | F04, AttendanceLegacyEngine, OvertimesTable | Approved 1 h, slot -1 và 2 cho bucket 2 h trên PHP V1 và V2 | Có thể tăng giờ Payroll; mức hiện diện live chưa biết | Kiểm mẫu đã ẩn danh, chốt giữ/loại/chặn fixture | 16.6 |
+| P16-08 | P2 | Precision và lịch sử null | NOT_TESTED | F05, Phase 8/10/12/13 DDL | SQLite không ép DECIMAL scale/MySQL; DATE/TIME/DATETIME, audit chuỗi và NULL/0 cần xác minh | Giờ/tiền sai ở biên, audit, ID cũ và tương thích lịch sử | Round trip MySQL, sát biên 0, ±scale và phiên bản driver | 16.4 / 16.6 |
+| P16-09 | P2 | Hiệu lực/roster/grade | NEEDS_BUSINESS_CONFIRMATION | Phase 9/10/11 và F06 | Cùng effective timestamp, RedExpress/C# ngoài grammar PHP, cắt Workday đầu tháng | Chọn sai context/ca hoặc bỏ ca qua biên, sai công | Thu dữ liệu ẩn danh, chốt tie và hồi tố, week/RedExpress, chồng ca/ngày nghỉ | 16.6 |
+| P16-10 | P2 | Hiệu năng writer | OPEN | F07, reports performance 14/15 | SQLite 500×31 ghi 18.722 SQL, 11,79 s; thiếu lock/writers trên MySQL | Timeout và khóa kéo dài; công tháng có thể xử lý dở theo từng người | Budget với owner, đo 500/1000+, p95/lock/memory/query, thử lỗi không đổi công thức | 16.7 |
+| P16-11 | P2 | Nhân sự / WorkHistories | NEEDS_BUSINESS_CONFIRMATION | Phase 6.10, 9, resolver | V2 đọc lookup/bối cảnh lịch sử; writer, thời điểm hiệu lực và địa chỉ hai cấp chưa chốt | Di chuyển/phương thức tính công có thể thiếu lịch sử, ảnh hưởng Payroll | Owner chốt luồng, địa chỉ/schema và lưu lịch sử trước khi mở writer | 16.4 / 16.8 |
+| P16-12 | P2 | Hợp đồng / Currency | NEEDS_APPROVAL · NEEDS_BUSINESS_CONFIRMATION | Phase 8/8.9 và contract field mapping | Map GUID C03_Currency → ID lịch sử chưa xác nhận; string amounts, nhiều phụ lục trùng ngày | Sai currency hoặc điều khoản hiệu lực của kỳ, orphan | Xác minh schema/ID theo môi trường, yêu cầu đối soát mẫu ẩn danh, chốt parse/ưu tiên | 16.4 / 16.8 |
+| P16-13 | P2 | Documents / ảnh / tệp | NEEDS_BUSINESS_CONFIRMATION | Phase 6.10/7/7.7/8, attachment service | Quyền ngân hàng, upload/storage, dữ liệu file cũ, expiry và tài khoản nhận lương cần owner | Rủi ro dữ liệu cá nhân, tệp lạc tham chiếu và nghiệp vụ profile thiếu | Chốt scope storage, test ownership/file download và dữ liệu do test tự tạo | 16.3 / 16.5 / 16.8 |
+| P16-14 | P2 | Duty/Leave/OT workflow | NEEDS_BUSINESS_CONFIRMATION | Phase 12/13, source mapping | Approved_by V1 Users.id, sửa sau duyệt, overlap, kỳ khóa; một số action trait V1 không port qua catalog | Giờ công/phép, approval audit và snapshot thiếu nhất quán | Chốt người duyệt, enum, phase/role transition, negative OT liên hệ P16-07 | 16.5 / 16.6 / 16.8 |
+| P16-15 | P2 | Master Data lịch sử | NOT_TESTED · NEEDS_APPROVAL | Phase 4/10/11/12 permission patches và schema | Grant/precision/lock/xóa tham chiếu runtime nhiều module chưa chạy, unique khác theo bảng | Mã tham chiếu orphan hoặc sai rule .create; chặn thao tác hợp lệ | Đọc metadata đích được duyệt, test role và archive với DB test; patch nếu có code thiếu được duyệt | 16.4 / 16.5 |
+| P16-16 | P3 | UI và Common | READY_FOR_MANUAL_ACCEPTANCE | Phases 6.10, 9, 11.9; tree modal fixtures | Selection renderer/label và thứ tự thao tác cũ; kiểm tree popup/reset, responsive, loading | Sai hiểu label/ID kỹ thuật hoặc thao tác, không có chứng cứ mất dữ liệu | Browser checklist theo role/test DB; ghi finding riêng theo màn hình, tránh refactor rộng | 16.3 |
+| P16-17 | P3 | Legacy API | PARTIALLY_VERIFIED | Phase 9/14, API route manifest và audit | V1 raw exception ở analysis/calculate; duty_analysis_enabled bị mất từ payload cuối V1 đã xác minh, V2 dùng envelope | API/payload đổi qua migration, lỗi cần kiểm để không lộ stack/SQL | Verify ApiErrorMiddleware opt-in, fallback, status/headers, add tests cho mọi shape trực tiếp | 16.2 / 16.5 |
+| P16-18 | P2 | Employee archived giữa read và lock | RESOLVED ngoại tuyến | F01 hai test trước FAIL/sau PASS, DutyFields::lockEmployee(activeOnly: true) | Cần InnoDB multi-connection ở P16-04 | Hai writer bỏ qua người đã archive trên fixture; giữ header/item và Machine cũ | Replay cả Workday và Attendance trên MySQL test | 16.4 / 16.7 |
+| P16-19 | P2 | Payroll readiness | DEFERRED · NEEDS_BUSINESS_CONFIRMATION | Phase 8/9/15.11, payroll-source-data.md | Thiếu source kỳ đã chốt, policy Manual/replace, currency/allowance và completeness | Số công hoặc base salary bị diễn giải sai khi tính lương | Chốt effective dating, precision và provenance dữ liệu rồi mới đặc tả Phase 17 | 16.8 / 16.9 |
+| P16-20 | P3 | Baselines Core / instance | PARTIALLY_VERIFIED offline | Phase 0–3.5, starter-version.md, ApplicationConfigurationTest | Kiểm instance isolation, quyền DemoCategories, session và cache/log sau migration | Lẫn phiên hoặc cấu hình test/runtime; lỗi hợp đồng API | Offline config + integration theo role; xác minh biến không lộ giá trị bí mật | 16.2 / 16.5 |
+
+P16-02 đến P16-06 là các mục P1 còn mở. P16-01 và P16-18 đã có chứng cứ sửa ngoại tuyến. Ghi dùng chung treo đến khi clear P16-01–05, quyền đã xác minh và chủ nghiệp vụ phê duyệt. [Readiness](phase-16-02-readiness-review.md)
+
+## Phase 16.2 — Regression findings
+
+| ID | Mức | Module | Trạng thái | Nguồn và bằng chứng | Tác động | Bước tiếp |
+| --- | --- | --- | --- | --- | --- | --- |
+| P16-21 | P2 | Roles và Permissions | RESOLVED ngoại tuyến | Controllers dùng empty() bỏ chuỗi "0". AdministrativeRolesTest 3/3 đỏ trước sửa và 3/3 xanh sau khi tái sử dụng helper lọc chuỗi. | Danh sách quản trị trả thêm role, quyền API và bản ghi giữ hợp đồng hiện hành. | Browser filter và reset tại 16.3. |
+| P16-22 | P3 | Harness PHPUnit | RESOLVED môi trường | Bật pdo_mysql chỉ cho các ca SQL compile sau khi rà call sites. Baseline chạy lại 227/227. | Lượt sàng lọc driver tắt gây 12 lỗi constructor. | Ghi yêu cầu driver compiler trong [baseline](../testing/backend-regression-baseline.md). |
+
+[Findings và issue đang mở](../testing/backend-regression-findings.md). Quyền thật, concurrency, Manual/closed period, ingress và môi trường MySQL vẫn xử lý tại gate tương ứng.
+
+
+## Phase 16.3 — Frontend findings
+
+| ID | Mức | Trạng thái | Bằng chứng và mốc tiếp |
+| --- | --- | --- | --- |
+| P16-16 | P3 | PARTIALLY_VERIFIED | Popup OrgRosters, date/time, role mock, reset modal và nhãn dropdown có chứng cứ Chrome. Nghiệm thu real browser profile, vai trò và dữ liệu trên môi trường test vẫn mở. |
+| P16-23 | P1 | RESOLVED fixture | Nhãn plain text từng tạo node HTML ở jqxDropDownList/jqxListBox. Hai renderer v14 đã sửa tối thiểu, fixture Chrome PASS. Audit quyền và các HTML sink khác ở 16.5. |
+| P16-24 | P2 | RESOLVED fixture | Callback selectionRenderer nhận sai tham số. Bỏ callback trùng ở sáu consumer, Chrome giữ label, ID và placeholder. |
+| P16-25 | P3 | RESOLVED fixture | Cột Thao tác Ethnics và RewardTypes đặt đầu. Grid contracts giữ nguyên. |
+
+[Form và browser evidence](../testing/browser-regression-report.md) · [Findings](../testing/frontend-regression-findings.md)

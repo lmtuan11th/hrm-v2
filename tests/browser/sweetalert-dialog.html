@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<title>Hộp thoại SweetAlert2 trong Bootstrap Modal</title>
+<link rel="stylesheet" href="../../webroot/assets/admin/css/bootstrap.min.css">
+<link rel="stylesheet" href="../../webroot/css/pnotify/pnotify.css">
+<body>
+<div class="modal fade" id="fixture-modal" tabindex="-1" aria-labelledby="fixture-title">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header"><h1 class="modal-title h5" id="fixture-title">Form tổng hợp</h1></div>
+            <div class="modal-body">
+                <label for="draft">Nội dung đang nhập</label>
+                <input id="draft" value="Giữ dữ liệu đang nhập">
+                <button id="origin" type="button" class="btn btn-danger">Xóa</button>
+            </div>
+        </div>
+    </div>
+</div>
+<output id="result">Đang chạy</output>
+<script src="../../webroot/assets/admin/js/jquery-3.7.1.min.js"></script>
+<script src="../../webroot/assets/admin/js/bootstrap.min.js"></script>
+<script src="../../webroot/assets/sweetalert2/sweetalert2.js"></script>
+<script src="../../webroot/js/common/crud.js"></script>
+<script src="../../webroot/js/pnotify/pnotify.js"></script>
+<script src="../../webroot/js/common/notify-common.js"></script>
+<script>
+    (async () => {
+        const modalElement = document.querySelector('#fixture-modal');
+        const origin = document.querySelector('#origin');
+        const output = document.querySelector('#result');
+        const modal = new bootstrap.Modal(modalElement);
+        const checks = [];
+        const wait = delay => new Promise(resolve => setTimeout(resolve, delay));
+        const modalEvent = event => new Promise(resolve => modalElement.addEventListener(
+            event + '.bs.modal', resolve, { once: true }
+        ));
+        function check(condition, label) {
+            if (!condition) throw new Error(label);
+            checks.push(label);
+        }
+
+        try {
+            const shown = modalEvent('shown');
+            modal.show();
+            await shown;
+            origin.focus();
+            const draft = document.querySelector('#draft');
+            const marker = '<b data-test-marker>Dữ liệu mẫu</b>';
+            let pending = CrudCommon.confirmDelete(marker);
+            await wait(80);
+            const popup = Swal.getPopup();
+            const box = popup.getBoundingClientRect();
+            check(modalElement.contains(popup), 'Hộp thoại trong focus trap của modal');
+            check(popup.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)),
+                'Popup nằm trên backdrop');
+            check(Swal.getTitle().textContent === 'Xác nhận xóa'
+                && Swal.getConfirmButton().textContent === 'Đồng ý xóa'
+                && Swal.getCancelButton().textContent === 'Hủy bỏ', 'Nhãn xóa chuẩn');
+            check(popup.classList.contains('swal2-icon-warning')
+                && getComputedStyle(Swal.getConfirmButton()).backgroundColor === 'rgb(220, 53, 69)'
+                && getComputedStyle(Swal.getCancelButton()).backgroundColor === 'rgb(108, 117, 125)',
+                'Icon và màu nút xóa chuẩn');
+            check(Swal.getHtmlContainer().textContent === marker && !popup.querySelector('[data-test-marker]'),
+                'Thông điệp giữ dạng text');
+            check(document.activeElement === Swal.getCancelButton(), 'Focus mặc định vào Hủy bỏ');
+            check(await CrudCommon.confirmDelete() === false, 'Chặn mở hai xác nhận cùng lúc');
+            Swal.getCancelButton().click();
+            check(await pending === false, 'Cancel trả false');
+            await wait(260);
+            check(modalElement.classList.contains('show') && draft.value === 'Giữ dữ liệu đang nhập'
+                && document.activeElement === origin, 'Giữ modal, dữ liệu và trả focus');
+
+            pending = CrudCommon.confirmDelete();
+            await wait(55);
+            Swal.getCancelButton().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+            check(await pending === false, 'Escape trả false');
+            await wait(250);
+            check(modalElement.classList.contains('show'), 'Escape không đóng Bootstrap Modal');
+
+            pending = CrudCommon.confirmAction('Thực hiện tác vụ tổng hợp?', {
+                title: 'Tác vụ tổng hợp',
+                icon: 'warning',
+                confirmButtonText: 'Tiếp tục',
+                cancelButtonText: 'Quay lại'
+            });
+            await wait(55);
+            check(Swal.getTitle().textContent === 'Tác vụ tổng hợp'
+                && Swal.getConfirmButton().textContent === 'Tiếp tục'
+                && Swal.getCancelButton().textContent === 'Quay lại', 'Tùy chọn xác nhận nghiệp vụ');
+            Swal.getContainer().click();
+            check(await pending === false, 'Dismiss ngoài popup trả false');
+            await wait(250);
+
+            pending = CrudCommon.confirmDelete();
+            await wait(55);
+            Swal.getConfirmButton().click();
+            check(await pending === true, 'Confirm trả true');
+            await wait(250);
+            const hidden = modalEvent('hidden');
+            modal.hide();
+            await hidden;
+            check(!document.querySelector('.modal-backdrop, .swal2-container'), 'Backdrop được dọn');
+            showSuccess('PNotify tổng hợp');
+            check(document.querySelector('.ui-pnotify-text')?.textContent === 'PNotify tổng hợp', 'PNotify hoạt động');
+            output.textContent = 'PASS ' + checks.length + ' checks';
+        } catch (error) {
+            output.textContent = 'FAIL: ' + error.message + ' [' + checks.join(', ') + ']';
+        }
+    })();
+</script>
+</body>
+</html>

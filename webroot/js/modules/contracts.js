@@ -142,9 +142,10 @@
     }
 
     async function remove(url, noun, reload) {
-        if (pendingDeletes.has(url) || !window.confirm('Bạn có muốn xóa ' + noun + ' này?')) return;
+        if (pendingDeletes.has(url)) return;
         pendingDeletes.add(url);
         try {
+            if (!await CrudCommon.confirmDelete('Bạn có muốn xóa ' + noun + ' này?')) return;
             const { data } = await axios.delete(url);
             if (!data?.success) throw new Error(data?.message || 'Không thể xóa ' + noun + '.');
             showSuccess(data.message || 'Đã xóa ' + noun + '.');

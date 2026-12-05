@@ -219,10 +219,10 @@
 
     async function remove(id) {
         if (!permissions.delete || pendingDeletes.has(id)) return;
-        if (!window.confirm('Bạn có muốn xóa tôn giáo này?')) return;
 
         pendingDeletes.add(id);
         try {
+            if (!await CrudCommon.confirmDelete('Bạn có muốn xóa tôn giáo này?')) return;
             const { data: response } = await axios.delete(api.delete + '/' + id);
             if (!response?.success) {
                 showError(response?.message || 'Không thể xóa tôn giáo.');

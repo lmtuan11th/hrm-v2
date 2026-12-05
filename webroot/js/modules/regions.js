@@ -220,10 +220,10 @@
 
     async function remove(id) {
         if (!permissions.delete || pendingDeletes.has(id)) return;
-        if (!window.confirm('Bạn có muốn xóa vùng này?')) return;
 
         pendingDeletes.add(id);
         try {
+            if (!await CrudCommon.confirmDelete('Bạn có muốn xóa vùng này?')) return;
             const { data: response } = await axios.delete(api.delete + '/' + id);
             if (!response?.success) {
                 showError(response?.message || 'Không thể xóa vùng.');

@@ -93,3 +93,59 @@ Form Full-page của các module trực V1 được bố trí theo nhóm trong M
 ## Phase 15
 
 Màn hình V1 Attendances chuyển sang V2 ở `/attendances`. Menu, grid và modal xem/chỉnh header, chi tiết và tính công giữ cấu trúc nghiệp vụ. Nút phân tích Workday điều hướng đến trang riêng đã bàn giao. [Review](phase-15-attendance-calculation-review.md)
+
+## Phase 16.1 — Kiểm kê theo source ngày 2026-12-05
+
+| Module V1 | Templates V1 | Điểm vào V2 | Pattern V2 | Verification |
+| --- | --- | --- | --- | --- |
+| AttGradeTypes | `templates/AttGradeTypes/add.php`, `templates/AttGradeTypes/edit.php`, `templates/AttGradeTypes/index.php` | `templates/AttGradeTypes/index.php` | Configuration Screen | NOT_TESTED Phase 16.3 |
+| AttGrades | `templates/AttGrades/add.php`, `templates/AttGrades/edit.php`, `templates/AttGrades/index.php` | `templates/AttGrades/index.php` | Configuration Screen | NOT_TESTED Phase 16.3 |
+| Attendances | `templates/Attendances/index.php` | `templates/Attendances/index.php` | Report + thao tác kỳ | NOT_TESTED Phase 16.3 |
+| Contracts | `templates/Contracts/add.php`, `templates/Contracts/edit.php`, `templates/Contracts/index.php` | `templates/Contracts/index.php`, `templates/Contracts/profile.php` | Business CRUD | NOT_TESTED Phase 16.3 |
+| Dashboard | `templates/Dashboard/index.php` | `templates/Dashboard/index.php` | Dashboard | NOT_TESTED Phase 16.3 |
+| DisciplineTypes | `templates/DisciplineTypes/index.php` | `templates/DisciplineTypes/index.php` | Standard CRUD | NOT_TESTED Phase 16.3 |
+| Disciplines | `templates/Disciplines/add.php`, `templates/Disciplines/edit.php`, `templates/Disciplines/index.php`, `templates/Disciplines/view.php` | `templates/Disciplines/index.php` | Business CRUD | NOT_TESTED Phase 16.3 |
+| DutyCreditRules | `templates/DutyCreditRules/add.php`, `templates/DutyCreditRules/edit.php`, `templates/DutyCreditRules/index.php` | `templates/DutyCreditRules/index.php` | Standard CRUD | NOT_TESTED Phase 16.3 |
+| DutyDailyAdjustments | `templates/DutyDailyAdjustments/index.php` | `templates/DutyDailyAdjustments/index.php` | Read-only Grid | NOT_TESTED Phase 16.3 |
+| DutyPolicies | `templates/DutyPolicies/add.php`, `templates/DutyPolicies/edit.php`, `templates/DutyPolicies/index.php` | `templates/DutyPolicies/index.php` | Standard CRUD | NOT_TESTED Phase 16.3 |
+| DutyRests | `templates/DutyRests/add.php`, `templates/DutyRests/edit.php`, `templates/DutyRests/index.php` | `templates/DutyRests/index.php` | Business CRUD | NOT_TESTED Phase 16.3 |
+| DutyTypes | `templates/DutyTypes/add.php`, `templates/DutyTypes/edit.php`, `templates/DutyTypes/index.php` | `templates/DutyTypes/index.php` | Standard CRUD | NOT_TESTED Phase 16.3 |
+| Educations | `templates/Educations/add.php`, `templates/Educations/edit.php`, `templates/Educations/index.php` | `templates/Educations/index.php` | Standard CRUD | NOT_TESTED Phase 16.3 |
+| EmployeeBankAccounts | `templates/EmployeeBankAccounts/add.php`, `templates/EmployeeBankAccounts/details.php`, `templates/EmployeeBankAccounts/edit.php`, `templates/EmployeeBankAccounts/index.php` | `templates/EmployeeBankAccounts/index.php` | Business CRUD | NOT_TESTED Phase 16.3 |
+| EmployeeCertificates | `templates/EmployeeCertificates/add.php`, `templates/EmployeeCertificates/details.php`, `templates/EmployeeCertificates/edit.php`, `templates/EmployeeCertificates/index.php` | `templates/EmployeeCertificates/index.php` | Business CRUD | NOT_TESTED Phase 16.3 |
+| EmployeeDocumentRequests | `templates/EmployeeDocumentRequests/add.php`, `templates/EmployeeDocumentRequests/details.php`, `templates/EmployeeDocumentRequests/edit.php`, `templates/EmployeeDocumentRequests/index.php` | `templates/EmployeeDocumentRequests/index.php` | Business CRUD | NOT_TESTED Phase 16.3 |
+| EmployeeDuties | `templates/EmployeeDuties/add.php`, `templates/EmployeeDuties/calendar.php`, `templates/EmployeeDuties/edit.php`, `templates/EmployeeDuties/index.php` | `templates/EmployeeDuties/calendar.php`, `templates/EmployeeDuties/index.php` | Business CRUD | NOT_TESTED Phase 16.3 |
+| EmployeeGroups | `templates/EmployeeGroups/add.php`, `templates/EmployeeGroups/edit.php`, `templates/EmployeeGroups/index.php` | `templates/EmployeeGroups/index.php` | Standard CRUD | NOT_TESTED Phase 16.3 |
+| EmployeeLevels | `templates/EmployeeLevels/add.php`, `templates/EmployeeLevels/edit.php`, `templates/EmployeeLevels/index.php` | `templates/EmployeeLevels/index.php` | Standard CRUD | NOT_TESTED Phase 16.3 |
+| EmployeeQualifications | `templates/EmployeeQualifications/add.php`, `templates/EmployeeQualifications/details.php`, `templates/EmployeeQualifications/edit.php`, `templates/EmployeeQualifications/index.php` | `templates/EmployeeQualifications/index.php` | Business CRUD | NOT_TESTED Phase 16.3 |
+| EmployeeTypes | `templates/EmployeeTypes/add.php`, `templates/EmployeeTypes/edit.php`, `templates/EmployeeTypes/index.php` | `templates/EmployeeTypes/index.php` | Standard CRUD | NOT_TESTED Phase 16.3 |
+| Employees | `templates/Employees/add.php`, `templates/Employees/edit.php`, `templates/Employees/index.php` | `templates/Employees/index.php`, `templates/Employees/profile.php` | Business CRUD | NOT_TESTED Phase 16.3 |
+| Ethnics | `templates/Ethnics/index.php` | `templates/Ethnics/index.php` | Standard CRUD | NOT_TESTED Phase 16.3 |
+| FaultTypes | `templates/FaultTypes/index.php` | `templates/FaultTypes/index.php` | Standard CRUD | NOT_TESTED Phase 16.3 |
+| Graduations | `templates/Graduations/add.php`, `templates/Graduations/edit.php`, `templates/Graduations/index.php` | `templates/Graduations/index.php` | Standard CRUD | NOT_TESTED Phase 16.3 |
+| JobTitles | `templates/JobTitles/add.php`, `templates/JobTitles/edit.php`, `templates/JobTitles/index.php` | `templates/JobTitles/index.php` | Standard CRUD | NOT_TESTED Phase 16.3 |
+| LaborForms | `templates/LaborForms/add.php`, `templates/LaborForms/edit.php`, `templates/LaborForms/index.php` | `templates/LaborForms/index.php` | Standard CRUD | NOT_TESTED Phase 16.3 |
+| LaborTypes | `templates/LaborTypes/add.php`, `templates/LaborTypes/edit.php`, `templates/LaborTypes/index.php` | `templates/LaborTypes/index.php` | Standard CRUD | NOT_TESTED Phase 16.3 |
+| LeaveDays | `templates/LeaveDays/index.php` | `templates/LeaveDays/index.php` | Business CRUD | NOT_TESTED Phase 16.3 |
+| OrgRosters | `templates/OrgRosters/add.php`, `templates/OrgRosters/edit.php`, `templates/OrgRosters/index.php` | `templates/OrgRosters/index.php` | Configuration Screen | NOT_TESTED Phase 16.3 |
+| OrgStructures | `templates/OrgStructures/add.php`, `templates/OrgStructures/edit.php`, `templates/OrgStructures/index.php` | `templates/OrgStructures/index.php` | Master–Detail/cây | NOT_TESTED Phase 16.3 |
+| Overtimes | `templates/Overtimes/index.php` | `templates/Overtimes/index.php` | Business CRUD | NOT_TESTED Phase 16.3 |
+| Pages | `templates/Pages/home.php` | `templates/Dashboard/index.php` | Dashboard | NOT_TESTED Phase 16.3 |
+| Permissions | `templates/Permissions/index.php` | `templates/Permissions/index.php` | Matrix | NOT_TESTED Phase 16.3 |
+| Positions | `templates/Positions/add.php`, `templates/Positions/edit.php`, `templates/Positions/index.php` | `templates/Positions/index.php` | Standard CRUD | NOT_TESTED Phase 16.3 |
+| ReasonResigns | `templates/ReasonResigns/add.php`, `templates/ReasonResigns/edit.php`, `templates/ReasonResigns/index.php` | `templates/ReasonResigns/index.php` | Standard CRUD | NOT_TESTED Phase 16.3 |
+| Regions | `templates/Regions/add.php`, `templates/Regions/edit.php`, `templates/Regions/index.php` | `templates/Regions/index.php` | Standard CRUD | NOT_TESTED Phase 16.3 |
+| Religions | `templates/Religions/add.php`, `templates/Religions/edit.php`, `templates/Religions/index.php` | `templates/Religions/index.php` | Standard CRUD | NOT_TESTED Phase 16.3 |
+| RewardTypes | `templates/RewardTypes/index.php` | `templates/RewardTypes/index.php` | Standard CRUD | NOT_TESTED Phase 16.3 |
+| Rewards | `templates/Rewards/add.php`, `templates/Rewards/edit.php`, `templates/Rewards/index.php`, `templates/Rewards/view.php` | `templates/Rewards/index.php` | Business CRUD | NOT_TESTED Phase 16.3 |
+| Roles | `templates/Roles/index.php` | `templates/Roles/index.php` | Standard CRUD | NOT_TESTED Phase 16.3 |
+| Rosters | `templates/Rosters/add.php`, `templates/Rosters/edit.php`, `templates/Rosters/index.php` | `templates/Rosters/index.php` | Configuration Screen | NOT_TESTED Phase 16.3 |
+| Shifts | `templates/Shifts/add.php`, `templates/Shifts/edit.php`, `templates/Shifts/index.php` | `templates/Shifts/index.php` | Configuration Screen | NOT_TESTED Phase 16.3 |
+| Users | `templates/Users/index.php`, `templates/Users/login.php` | `templates/Users/index.php`, `templates/Users/login.php` | Standard CRUD | NOT_TESTED Phase 16.3 |
+
+Employees/Contracts giữ form full-page và chi tiết theo profile. Các danh mục và hồ sơ con chuyển form riêng vào modal. Workday Analysis tách thành màn hình riêng. Danh sách đường dẫn và các template V2 bổ sung ở [inventory](screen-inventory.md).
+
+
+## Phase 16.3 — Kiểm tra giao diện đã chuyển
+
+Giữ mapping form full-page của Employees/Contracts, phụ lục theo parent, trang riêng cho hồ sơ/Leave/OT/Duty và pipeline Workdays/Attendances. Fixture dùng người/role tổng hợp, smoke trên từng template, kiểm tương tác theo nhóm đã xác minh. Ethnics và RewardTypes theo chuẩn cột Thao tác đầu grid. Phiên này không thêm screen hoặc thay đổi route. [Bằng chứng theo route](../testing/browser-regression-report.md) · [Findings](../testing/frontend-regression-findings.md)

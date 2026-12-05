@@ -141,9 +141,8 @@
     }
 
     function initForm() {
-        const label = (index, value) => $('<span>').text(value).prop('outerHTML');
         for (const field of Object.keys(dropdowns)) {
-            JqxCommon.initDropdown(fieldSelector(field), [], { renderer: label, selectionRenderer: label });
+            JqxCommon.initDropdown(fieldSelector(field));
         }
         TreeDropdownSingle.init(parentPicker, {
             treeSelector: '#OrgParentTree',
@@ -369,9 +368,10 @@
     }
 
     async function remove(id) {
-        if (!permissions.delete || deleting.has(id) || !window.confirm('Bạn có muốn xóa đơn vị này?')) return;
+        if (!permissions.delete || deleting.has(id)) return;
         deleting.add(id);
         try {
+            if (!await CrudCommon.confirmDelete('Bạn có muốn xóa đơn vị này?')) return;
             const { data: response } = await axios.delete(api.delete + '/' + id);
             if (!response?.success) {
                 throw new Error(response?.message || 'Không thể xóa đơn vị tổ chức.');

@@ -159,3 +159,28 @@ Runner đọc hồ sơ/lịch sử, ca, grade, roster, leave, ngày lễ, thai k
 ## Phase 15 — Attendance Calculation
 
 `AttendanceCalculationService` nhận Workdays và ngữ cảnh kỳ, sử dụng chính helper Phase 14 đã có, tính `Attendances/AttendanceItems` và có thể đồng bộ snapshot trực cùng transaction. Manual header là luồng riêng, gate ghi và thay thế cần phê duyệt. Phần nối với Payroll mới là bàn giao dữ liệu. [Call graph](attendance-calculation-call-graph.md)
+
+## Phase 16.1 — Kiểm kê theo source ngày 2026-12-05
+
+| Nguồn | Consumer và hợp đồng | Rủi ro hoặc mốc |
+| --- | --- | --- |
+| Users / Roles / Permissions | Authentication, PermissionService, BasePolicy/CrudTablePolicy; menu, action và options đồng bộ quyền | 16.5 role matrix / scope |
+| Options và cây | OptionService, Employee Lookup, historical stored ID, cây OrgStructures và địa chỉ | Options V1 chuyển vào consumer. Kiểm PII, quyền field và null/archived |
+| OrgStructures → Employees/WorkHistories | Cây, tổ chức hiện hành và bối cảnh theo ngày | Tie effective_date và policy luân chuyển |
+| Employees → hồ sơ, hợp đồng/phụ lục | Parent, same-employee, ngạch bậc, amount và tiền tệ | Writer WorkHistories, GUID và locked period cần dữ liệu hoặc quyết định |
+| Grade/Shift/Roster + Leave/OT/Duty | Ca, lịch, ngày nghỉ, approval, conflict và duty flags | 16.4/16.6 verify historical, scale và TIME |
+| Thiết bị → SQL Server → Scheduler → attendance_logs | Định danh raw source, cursor, thẻ, máy và retry | Thiếu writer/task, không chạy scheduler. P16-02 |
+| attendance_logs → Workdays → Attendances/items/snapshot | AnalyseWorkdaysCommand/web → Machine Workdays. CalculateAttendancesCommand/web → AttendanceCalculationService → engine port → header/items khi ghi | Giữ Manual Workdays, kiểm Attendance replacement, one writer và staleness |
+| Common PHP | AppController helpers, PermissionService, OptionService, BasePolicy/CrudTablePolicy, OrgStructureHierarchyService, ApiErrorMiddleware, HrmRecordAttachmentService | Kiểm scope, fallback policy, error envelope ở 16.2/16.5 |
+| Common JS | JqxCommon Date/DateTime/Time, FormCommon/FormSearch, GridCommon/GridLayout, CrudCommon/CrudUI, OrgStructureTree và Employee Lookup | Modal tree lifecycle, null/0/empty, dữ liệu lịch sử, chống double submit ở 16.3 |
+| Common template/CSS | page_header, crud_toolbar, search_panel, grid_container, modal_form; form profile riêng, Common CSS/Crud UI | Kiểm padding, filter, thứ tự cột và placeholder |
+| Payroll | Attendance, Contracts, work history, payroll catalogs, phép/OT/trực | NEEDS_BUSINESS_CONFIRMATION trước Phase 17 |
+
+V1 có Controller concerns cho master catalog, attendance và duty. V2 dùng Table/Policy/Common và Controller riêng. AttendanceLegacyFormula/Grade/Period/Roster/Workday là thành phần của AttendanceLegacyEngine. Các điểm vào tính công V2 cùng dùng AttendanceCalculationService. Workday Analysis chạy bước trước đó. Kiểm cạnh tranh liên bước ở 16.7.
+
+
+#### Các điểm dùng Common cần xác minh
+
+- Cơ chế mapping cũ của JqxCommon và FormCommon cùng tồn tại theo hợp đồng tương thích. Rà flow đã port trước khi coi phần giao nhau là helper trùng. Tại checkpoint này chưa có chứng cứ đủ để bỏ implementation hoặc đổi shared APIs. [JqxCommon](../../webroot/js/common/jqx-common.js) · [FormCommon](../../webroot/js/common/form.js)
+- Module roster/cây, profile, Duty calendar và Attendance report có rendering/scan ngày riêng theo nghiệp vụ. Review frontend tập trung việc lặp lifecycle/search/date controls, dữ liệu 0/NULL, label enum, vị trí cột hành động và error contract qua browser. [Chuẩn UI](../development/hrm-ui-standard.md)
+- Kiểm từng dependency qua policy/consumer ở 16.2 và 16.5. Không chuẩn hóa diện rộng trong đợt lập inventory.

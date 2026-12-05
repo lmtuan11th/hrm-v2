@@ -268,10 +268,10 @@
         if (!permissions.change_status || id === currentUserId || pendingStatus.has(id)) return;
 
         const message = isActive ? 'Bạn muốn mở khóa tài khoản này?' : 'Bạn muốn khóa tài khoản này?';
-        if (!window.confirm(message)) return;
         pendingStatus.add(id);
 
         try {
+            if (!await CrudCommon.confirmAction(message)) return;
             const { data: response } = await axios.patch(api.changeStatus(id), { is_active: isActive });
 
             if (!response?.success) {

@@ -47,3 +47,12 @@ Kiểm method, quyền, status và envelope trước khi opt-in lỗi JSON. Ki�
 Layout tải Axios với cấu hình CSRF, JqxCommon, FormCommon/FormSearch, GridLayout, GridCommon, CrudCommon và Notification. DemoCategories/Ethnics nạp CrudUI/CSS ở block của trang, dùng modal/toolbar/search/grid Common và khóa nút lưu qua CrudCommon.withButton(). Layout và card hiện tại phục vụ Dashboard cơ bản. [Layout](../../templates/layout/default.php) · [DemoCategories](../../templates/DemoCategories/index.php)
 
 Khi chuyển Employees hoặc OrgStructures, kiểm tree-dropdown.js đã có và contract single/multi cùng quyền/scope trước khi dùng. Các nhu cầu chờ module gồm nạp lookup theo cha và dữ liệu lịch sử, grid server paging cho Attendances, lỗi theo tab của Full-page Profile, Grid Detail, tệp và lịch trực. Thiết kế trong từng use case và trích dùng chung khi các consumer có cùng contract. [Tree dropdown](../../webroot/js/common/tree-dropdown.js) · [Lookup](option-service-plan.md) · [Menu](hrm-menu-structure.md)
+
+
+### Nhãn dropdown dạng văn bản
+
+Label danh mục và lookup là dữ liệu hiển thị dạng text. Giữ nguyên raw ID, kể cả 0, và để jqx render label an toàn. Chỉ dùng renderer riêng khi cần formatting. Với jqxWidgets 14.0.0, chữ ký renderer là (index, label, value) và selectionRenderer là (element, index, label, value). Chạy fixture label bắt cả DOM tạm và label được chọn khi cập nhật thư viện hoặc Common. [Fixture Chrome](../../tests/browser/dropdown-label.html)
+
+### Hộp thoại xác nhận
+
+Mã ứng dụng dùng CrudCommon.confirmDelete hoặc CrudCommon.confirmAction cho thao tác tương tác qua SweetAlert2 cục bộ. Truyền thông điệp dạng text và chờ Promise trả về true rồi mới gửi request. Cancel, Escape và dismiss giữ dữ liệu đang nhập và không gọi API. Giữ khóa chống lặp từ lúc mở hộp thoại đến khi request kết thúc. Khi mở từ Bootstrap Modal giữ focus và vòng đời modal. Dùng PNotify cho trạng thái thường qua showSuccess, showError, showWarning và showInfo. Luồng cảnh báo cần người dùng đóng cần chờ SweetAlert2 qua Common. Native alert()/confirm() và cấu hình dialog riêng lặp ở từng module không nằm trong chuẩn. [Phase 16.3.1](../migration/phase-16-03-01-sweetalert2-dialog-standardization.md)

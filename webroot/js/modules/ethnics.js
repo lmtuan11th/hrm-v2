@@ -43,13 +43,6 @@
 
     function initGrid() {
         const columns = [
-            GridCommon.numberColumn(54),
-            { text: 'Mã dân tộc', datafield: 'code', width: 120, cellsrenderer: GridCommon.textCell },
-            { text: 'Tên dân tộc', datafield: 'name', width: 190, cellsrenderer: GridCommon.textCell },
-            { text: 'Mô tả', datafield: 'description', minwidth: 180, cellsrenderer: GridCommon.textCell },
-            { text: 'Thứ tự', datafield: 'order_no', width: 80, cellsrenderer: GridCommon.textCell },
-            { text: 'Ngày tạo', datafield: 'created', width: 165, cellsrenderer: GridCommon.textCell },
-            { text: 'Ngày cập nhật', datafield: 'modified', width: 165, cellsrenderer: GridCommon.textCell },
             {
                 text: 'Thao tác',
                 datafield: 'actions',
@@ -60,7 +53,14 @@
                     const record = $(gridSelector).jqxGrid('getrowdata', row);
                     return CrudUI.actionButtons(record?.id, permissions);
                 }
-            }
+            },
+            GridCommon.numberColumn(54),
+            { text: 'Mã dân tộc', datafield: 'code', width: 120, cellsrenderer: GridCommon.textCell },
+            { text: 'Tên dân tộc', datafield: 'name', width: 190, cellsrenderer: GridCommon.textCell },
+            { text: 'Mô tả', datafield: 'description', minwidth: 180, cellsrenderer: GridCommon.textCell },
+            { text: 'Thứ tự', datafield: 'order_no', width: 80, cellsrenderer: GridCommon.textCell },
+            { text: 'Ngày tạo', datafield: 'created', width: 165, cellsrenderer: GridCommon.textCell },
+            { text: 'Ngày cập nhật', datafield: 'modified', width: 165, cellsrenderer: GridCommon.textCell }
         ];
         const datafields = [
             { name: 'id', type: 'number' },
@@ -228,10 +228,10 @@
 
     async function remove(id) {
         if (!permissions.delete || pendingDeletes.has(id)) return;
-        if (!window.confirm('Bạn có muốn xóa dân tộc này?')) return;
 
         pendingDeletes.add(id);
         try {
+            if (!await CrudCommon.confirmDelete('Bạn có muốn xóa dân tộc này?')) return;
             const { data: response } = await axios.delete(api.delete + '/' + id);
             if (!response?.success) {
                 showError(response?.message || 'Không thể xóa dân tộc.');

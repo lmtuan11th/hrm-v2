@@ -47,10 +47,8 @@
     }
 
     function initOptions() {
-        const renderLabel = (index, label) => $('<span>').text(label).prop('outerHTML');
-        const settings = { renderer: renderLabel, selectionRenderer: renderLabel };
         for (const field of optionFields) {
-            JqxCommon.initDropdown(formOption(field), [], settings);
+            JqxCommon.initDropdown(formOption(field));
         }
     }
 
@@ -307,10 +305,10 @@
 
     async function remove(id) {
         if (!permissions.delete || pendingDeletes.has(id)) return;
-        if (!window.confirm('Bạn có muốn xóa loại hợp đồng này?')) return;
 
         pendingDeletes.add(id);
         try {
+            if (!await CrudCommon.confirmDelete('Bạn có muốn xóa loại hợp đồng này?')) return;
             const { data: response } = await axios.delete(api.delete + '/' + id);
             if (!response?.success) {
                 showError(response?.message || 'Không thể xóa loại hợp đồng.');

@@ -84,6 +84,25 @@ class StarterCoreTest extends TestCase
         $this->assertRedirectContains('/starter/');
     }
 
+    public function testIncorrectPasswordDoesNotStartAnAuthenticatedSession(): void
+    {
+        $user = new User(['username' => 'example']);
+        $user->set('password', (new DefaultPasswordHasher())->hash('example only password'), ['setter' => false]);
+        $user->set('id', 5);
+
+        $query = $this->createMock(SelectQuery::class);
+        $query->expects(self::once())->method('find')->with('active')->willReturnSelf();
+        $query->method('where')->willReturnSelf();
+        $query->method('first')->willReturn($user);
+        $this->users->expects(self::once())->method('selectQuery')->willReturn($query);
+
+        $this->enableCsrfToken();
+        $this->post('/users/login', ['username' => 'example', 'password' => 'incorrect fixture password']);
+        $this->assertResponseOk();
+        $this->assertResponseContains('Tên đăng nhập hoặc mật khẩu không chính xác.');
+        $this->assertSession(null, 'Auth');
+    }
+
     public function testRevokedSessionRedirectsPageAndReturnsJsonOnOptedInApi(): void
     {
         $this->users->expects(self::exactly(2))->method('exists')

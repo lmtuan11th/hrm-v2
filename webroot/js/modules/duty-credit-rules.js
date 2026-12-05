@@ -166,9 +166,10 @@
     }
 
     async function remove(id) {
-        if (!permissions.delete || pendingDeletes.has(id) || !window.confirm('Bạn có muốn xóa bản ghi này?')) return;
+        if (!permissions.delete || pendingDeletes.has(id)) return;
         pendingDeletes.add(id);
         try {
+            if (!await CrudCommon.confirmDelete()) return;
             const { data } = await axios.delete(api.delete + '/' + id);
             if (!data?.success) throw new Error(data?.message || 'Không thể xóa bản ghi.');
             showSuccess(data.message || 'Đã xóa bản ghi.');

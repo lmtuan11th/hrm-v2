@@ -34,10 +34,9 @@
             event.stopImmediatePropagation();
             $(orgPicker + '-search').val('').trigger('input');
         }, true);
-        const renderLabel = (index, label) => $('<span>').text(label).prop('outerHTML');
         $(searchForm).find('[data-control="jqx-dropdown"]').each(function () {
             JqxCommon.initDropdown(this, [], {
-                placeHolder: allOptions.name, renderer: renderLabel, selectionRenderer: renderLabel
+                placeHolder: allOptions.name
             });
             $(this).on('select.employees', event => {
                 if (event.args?.item?.value === allOptions.id) {
@@ -162,12 +161,11 @@
     }
 
     async function deleteEmployee(id) {
-        if (!permissions.delete || pendingDeletes.has(id) || !window.confirm('Bạn có muốn xóa hồ sơ nhân viên này?')) {
-            return;
-        }
+        if (!permissions.delete || pendingDeletes.has(id)) return;
 
         pendingDeletes.add(id);
         try {
+            if (!await CrudCommon.confirmDelete('Bạn có muốn xóa hồ sơ nhân viên này?')) return;
             const { data: response } = await axios.delete(api.delete + '/' + id);
             if (!response?.success) {
                 throw new Error(response?.message || 'Không thể xóa nhân viên.');

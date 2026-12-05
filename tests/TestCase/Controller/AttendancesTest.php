@@ -19,6 +19,7 @@ use Cake\Datasource\FactoryLocator;
 use Cake\ORM\Locator\TableLocator;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 require_once dirname(__DIR__, 2) . '/Support/AttendanceFixture.php';
 
@@ -135,6 +136,50 @@ final class AttendancesTest extends TestCase
         foreach (['attendances', 'attendance_items', 'duty_daily_adjustments'] as $table) {
             self::assertSame(0, $this->countRows($table));
         }
+    }
+
+    public function testMissingWriteFlagAllowsHttpPreviewButBlocksCalculationSave(): void
+    {
+        Configure::delete('HRM.attendanceWriteEnabled');
+        $this->grant('calculate');
+        $request = ['month' => Fixture::MONTH, 'scope' => 'selected', 'employee_ids' => [1]];
+
+        $this->post('/attendances/calculate', $request);
+        $this->assertResponseOk();
+        self::assertTrue($this->body()['data']['preview']);
+        self::assertSame(1, $this->body()['data']['calculated']);
+
+        $this->post('/attendances/calculate', $request + ['preview' => false]);
+        $this->assertResponseCode(403);
+        foreach (['attendances', 'attendance_items', 'duty_daily_adjustments'] as $table) {
+            self::assertSame(0, $this->countRows($table));
+        }
+    }
+
+    public static function manualWriteActions(): array
+    {
+        return [['add', 'post'], ['edit', 'put'], ['delete', 'delete']];
+    }
+
+    #[DataProvider('manualWriteActions')]
+    public function testMissingWriteFlagBlocksManualSave(string $action, string $method): void
+    {
+        Configure::delete('HRM.attendanceWriteEnabled');
+        $this->grant('create', 'edit', 'delete');
+        $id = $this->oldHeader(1);
+        $original = $this->byId('attendances', $id);
+        $url = '/attendances/' . $action . ($action === 'add' ? '' : '/' . $id);
+        $payload = match ($action) {
+            'add' => ['attendance_month' => Fixture::MONTH, 'employee_id' => 2, 'paid_work_day' => '0.00'],
+            'edit' => ['paid_work_day' => '0.00'],
+            'delete' => [],
+        };
+
+        $this->{$method}($url, $payload);
+        $this->assertResponseCode(403);
+        self::assertSame(1, $this->countRows('attendances'));
+        self::assertSame($original, $this->byId('attendances', $id));
+        self::assertSame(1, $this->countRows('attendance_items', ['attendance_id' => $id, 'is_deleted' => 0]));
     }
 
     public function testListAndDetailKeepHistoryDatePrecisionAndServerPagination(): void
@@ -368,6 +413,24 @@ final class AttendancesTest extends TestCase
         }
         self::assertSame(1, $command->execute(new Arguments(['2025-99'], $selection, ['month']), $io));
         self::assertSame(0, $this->countRows('attendances'));
+    }
+
+    public function testMissingWriteFlagAllowsCliPreviewButBlocksCalculationSave(): void
+    {
+        Configure::delete('HRM.attendanceWriteEnabled');
+        $command = (new CalculateAttendancesCommand())->setTableLocator($this->tables);
+        $io = $this->createMock(ConsoleIo::class);
+        $options = ['employee-id' => '1', 'user-id' => '42'];
+
+        self::assertSame(0, $command->execute(new Arguments([Fixture::MONTH], $options + [
+            'preview' => true,
+        ], ['month']), $io));
+        self::assertSame(1, $command->execute(new Arguments([Fixture::MONTH], $options + [
+            'preview' => false,
+        ], ['month']), $io));
+        foreach (['attendances', 'attendance_items', 'duty_daily_adjustments'] as $table) {
+            self::assertSame(0, $this->countRows($table));
+        }
     }
 
     private function oldHeader(int $employee, string $month = '2025-12-01 00:00:00'): int

@@ -300,3 +300,25 @@ Số liệu của mốc phân tích source trước khi nhận snapshot. Trạng
 **Cần chủ nghiệp vụ hoặc DBA xác nhận.** DDL schema-only, liên kết Users–Employees, actor/audit, 0/null soft delete, quyền theo đơn vị và field nhạy cảm, workflow nghỉ/OT, chốt/sửa tay bảng công, tie hiệu lực WorkHistory/roster, công thức và đầu ra PHP/C#, nguồn thiết bị, hai cờ duty và cách xử lý snapshot kỳ khác. [Rủi ro và quyết định](migration-plan.md#rủi-ro-và-quyết-định-cần-xác-nhận)
 
 **Thứ tự đề xuất sau review.** Đối chiếu Foundation/Core và DDL → nghiệm thu Ethnics trên DB test được duyệt → danh mục và tổ chức → Employees/lịch sử và hợp đồng/phụ lục → lịch/đơn/trực → đối chiếu Workdays và Attendance từng bước → tích hợp thiết bị đã xác minh → payroll sau nghiệm thu công. Phase sau cần duyệt theo môi trường trước thao tác SQL, nhập, tính công hoặc đồng bộ.
+
+## Phase 16.1 — Kiểm kê theo source ngày 2026-12-05
+
+**Phase 16.1 COMPLETE — READY_FOR_PHASE_16_2 (offline)**. A–F hoàn thành với inventory source V1/V2, parity, schema, permission, UI/coverage và kế hoạch A–J. Baseline b8b8d43, phát hiện P16-01 ghi Attendance default true khi thiếu key. Các mốc 16.2–16.9 NOT_TESTED. Runtime write BLOCKED, Payroll NEEDS_BUSINESS_CONFIRMATION. Chưa chạy test mới hoặc kết nối database. [Checkpoints](phase-16-checkpoints.md) · [Báo cáo](phase-16-01-system-inventory-review.md) · [16.2 readiness](phase-16-02-readiness-review.md)
+
+
+## Phase 16.2 — Backend regression ngày 2026-12-05
+
+**COMPLETE — READY_FOR_PHASE_16_3** cho phạm vi có thể thực hiện offline. V2 b8b8d43 cộng patch tối thiểu, sửa P16-01 fail-open khi thiếu cờ ghi Attendance và P16-21 lọc chuỗi "0" ở Roles/Permissions. Baseline 227 tests / 2.810 assertions. Final 238 tests / 2.874 assertions. Golden Workday 25/25, Attendance 25/25 ISO, resolver roster 23/23 mỗi checkout. Cấu hình chỉ được đọc ở probe riêng, không kết nối runtime.
+
+MySQL/MariaDB và SQL Server test chưa được duyệt, Scheduler chưa chạy, Manual/kỳ chốt/one writer vẫn mở. Ghi runtime BLOCKED. 16.3–16.9 NOT_TESTED. Phase 16.10 Project Knowledge Base & AI Handover chờ sau 16.9. Phase 17 Payroll WAITING_FOR_BUSINESS_REQUIREMENTS. [Báo cáo](phase-16-02-backend-regression-review.md) · [Checkpoints](phase-16-checkpoints.md) · [Readiness 16.3](phase-16-03-readiness-review.md)
+
+
+## Phase 16.3 — Frontend và UI regression ngày 2026-12-05
+
+**COMPLETE — READY_FOR_PHASE_16_4** cho bắt đầu rà soát database integrity theo schema tham chiếu. Chrome render/cô lập với fixture và API mock. Final 60/60 lượt smoke trên 53 template hoạt động, 83/83 assertions tương tác, 12/12 responsive ở 390 px và 3/3 fixture Common. Sửa P16-23 nhãn dropdown dạng text, P16-24 chữ ký renderer và P16-25 vị trí cột Thao tác. Không đổi backend, theme, schema hoặc dữ liệu.
+
+Nghiệm thu browser với session/role thật NOT_TESTED. MySQL/SQL Server test chưa được duyệt. Ingress, Scheduler, manual/closed period và ghi runtime vẫn BLOCKED. Dừng ở Phase 16.3. Phase 16.10 chờ sau 16.9 và Phase 17 Payroll WAITING_FOR_BUSINESS_REQUIREMENTS. [Frontend review](phase-16-03-frontend-ui-regression-review.md) · [Browser evidence](../testing/browser-regression-report.md) · [Readiness 16.4](phase-16-04-readiness-review.md)
+
+## Phase 16.3.1 — SweetAlert2 Dialog Standardization ngày 2026-12-05
+
+**COMPLETE**. SweetAlert2 11.26.25 có sẵn và tiếp tục nạp từ local asset. Chuyển 47/47 native confirm sang Common, gồm 44 xác nhận xóa và 3 xác nhận nghiệp vụ. Không có native alert. Kết quả 69/69 assertions Chrome, 42/42 luồng xóa Node VM và kiểm cú pháp đạt. Giữ PNotify, hợp đồng API, cờ ghi và kết quả Phase 16.3. Dừng ở Phase 16.3.1. Phase 16.4 chờ chỉ định. [Báo cáo](phase-16-03-01-sweetalert2-dialog-standardization.md)

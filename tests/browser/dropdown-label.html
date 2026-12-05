@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<title>Nhãn văn bản trong jqxDropDownList</title>
+<link rel="stylesheet" href="../../webroot/assets/jqwidgets/style/jqx.base.css">
+<body>
+<div id="option-label" style="width: 220px"></div>
+<output id="result">Đang chạy</output>
+<script src="../../webroot/assets/admin/js/jquery-3.7.1.min.js"></script>
+<script src="../../webroot/assets/jqwidgets/js/jqxcore.js"></script>
+<script src="../../webroot/assets/jqwidgets/js/jqxbuttons.js"></script>
+<script src="../../webroot/assets/jqwidgets/js/jqxscrollbar.js"></script>
+<script src="../../webroot/assets/jqwidgets/js/jqxlistbox.js"></script>
+<script src="../../webroot/assets/jqwidgets/js/jqxdropdownlist.js"></script>
+<script src="../../webroot/js/common/jqx-common.js"></script>
+<script>
+    $(async function () {
+        const picker = '#option-label';
+        const marker = '[data-fixture-label]';
+        const name = '<b data-fixture-label>Danh mục 0 & mẫu</b>';
+        const output = document.querySelector('#result');
+        let interpreted = false;
+        const observer = new MutationObserver(records => {
+            for (const record of records) {
+                for (const el of record.addedNodes) {
+                    if (el.nodeType === 1 && (el.matches(marker) || el.querySelector(marker))) interpreted = true;
+                }
+            }
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+        try {
+            JqxCommon.initDropdown(picker, [{ id: 0, name }]);
+            JqxCommon.setDropdown(picker, 0);
+            $(picker).jqxDropDownList('open');
+            await new Promise(resolve => setTimeout(resolve, 80));
+            if (interpreted || document.querySelector(marker)) throw new Error('Nhãn đã tạo phần tử HTML.');
+            if (!$(picker).text().includes(name)) throw new Error('Nhãn đã chọn không còn nguyên văn.');
+            if (String(JqxCommon.getDropdown(picker)) !== '0') throw new Error('Giá trị 0 bị thay đổi.');
+            JqxCommon.setDropdown(picker, null);
+            if (JqxCommon.getDropdown(picker) !== null) throw new Error('Không bỏ được lựa chọn.');
+            output.textContent = 'PASS';
+        } catch (error) {
+            output.textContent = 'FAIL: ' + error.message;
+        } finally {
+            observer.disconnect();
+        }
+    });
+</script>
+</body>
+</html>

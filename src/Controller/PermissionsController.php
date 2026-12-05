@@ -37,14 +37,13 @@ class PermissionsController extends AppController
         $table = $this->fetchTable('Permissions');
         $this->Authorization->authorize($table, 'getRoles');
 
-        $params = $this->request->getQuery();
+        $keyword = $this->getStringQueryFilters(['keyword'])['keyword'];
         $where = [];
 
-        if (!empty($params['keyword'])) {
-            $keyword = '%' . trim((string)$params['keyword']) . '%';
+        if ($keyword !== '') {
             $where['OR'] = [
-                'Roles.code LIKE' => $keyword,
-                'Roles.name LIKE' => $keyword
+                'Roles.code LIKE' => '%' . $keyword . '%',
+                'Roles.name LIKE' => '%' . $keyword . '%'
             ];
         }
 

@@ -46,19 +46,20 @@ class RolesController extends AppController
         $table = $this->fetchTable('Roles');
         $this->Authorization->authorize($table, 'getRoles');
 
-        $params = $this->request->getQuery();
+        $filters = $this->getStringQueryFilters(['code', 'name']);
+        $status = $this->request->getQuery('is_active');
         $where = [];
 
-        if (!empty($params['code'])) {
-            $where['Roles.code LIKE'] = '%' . trim((string)$params['code']) . '%';
+        if ($filters['code'] !== '') {
+            $where['Roles.code LIKE'] = '%' . $filters['code'] . '%';
         }
 
-        if (!empty($params['name'])) {
-            $where['Roles.name LIKE'] = '%' . trim((string)$params['name']) . '%';
+        if ($filters['name'] !== '') {
+            $where['Roles.name LIKE'] = '%' . $filters['name'] . '%';
         }
 
-        if (isset($params['is_active']) && $params['is_active'] !== '') {
-            $where['Roles.is_active'] = (int)$params['is_active'];
+        if ($status !== null && $status !== '') {
+            $where['Roles.is_active'] = (int)$status;
         }
 
         $data = $table->find()

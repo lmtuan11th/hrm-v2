@@ -251,9 +251,10 @@
     }
 
     async function remove(id) {
-        if (!permissions.delete || pendingDeletes.has(id) || !window.confirm('Bạn có muốn xóa hồ sơ này?')) return;
+        if (!permissions.delete || pendingDeletes.has(id)) return;
         pendingDeletes.add(id);
         try {
+            if (!await CrudCommon.confirmDelete('Bạn có muốn xóa hồ sơ này?')) return;
             const { data: response } = await axios.delete(api.delete + '/' + id);
             if (!response?.success) throw new Error(response?.message || 'Không thể xóa hồ sơ.');
             showSuccess(response.message || 'Đã xóa hồ sơ.');
