@@ -8,9 +8,6 @@ use Cake\Command\Command;
 use Cake\Console\Arguments;
 use Cake\Console\ConsoleIo;
 use Cake\Console\ConsoleOptionParser;
-use Cake\Datasource\FactoryLocator;
-use Cake\ORM\TableRegistry;
-use Cake\Console\ConsoleInput;
 use Throwable;
 
 
@@ -79,7 +76,7 @@ class CreateAdminCommand extends Command
             return static::CODE_ERROR;
         }
 
-        // Nhập mật khẩu không hiển thị
+        // ConsoleIo::ask uses the terminal's input echo settings.
         $password = $io->ask('Nhập mật khẩu Admin:');
         $confirmPassword = $io->ask('Nhập lại mật khẩu:');
 
@@ -126,7 +123,7 @@ class CreateAdminCommand extends Command
             return static::CODE_SUCCESS;
         } catch (Throwable $e) {
             $io->err('Không thể tạo tài khoản Admin.');
-            $io->err($e->getMessage());
+            $io->err('Loại lỗi: ' . $e::class);
 
             return static::CODE_ERROR;
         }

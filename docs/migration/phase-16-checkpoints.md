@@ -17,14 +17,14 @@ Baseline V2: `b8b8d43`. Ngày rà soát 2026-12-05. Bảng A–F dưới đây l
 | 16.2 | READY_FOR_PHASE_16_3 | [Backend regression](phase-16-02-backend-regression-review.md) |
 | 16.3 | READY_FOR_PHASE_16_4 | [Frontend regression](phase-16-03-frontend-ui-regression-review.md) |
 | 16.3.1 | COMPLETE | [SweetAlert2 dialog standardization](phase-16-03-01-sweetalert2-dialog-standardization.md) |
-| 16.4 | NOT_TESTED | Database integrity |
-| 16.5 | NOT_TESTED | Permission và security |
+| 16.4 | READY_FOR_PHASE_16_5 | [Database integrity audit](phase-16-04-database-integrity-review.md) |
+| 16.5 | READY_FOR_PHASE_16_6 | [Permission & Security review](phase-16-05-permission-security-review.md) |
 | 16.6 | NOT_TESTED | Attendance acceptance |
 | 16.7 | NOT_TESTED | Performance và concurrency |
 | 16.8 | NOT_TESTED | UAT |
 | 16.9 | NOT_TESTED | Release Candidate |
 
-Mốc resume: chờ chỉ định Phase 16.4 theo [readiness](phase-16-04-readiness-review.md).
+Phase 16.4 và 16.5 đã hoàn thành phạm vi audit an toàn. Phase 16.6 chờ chỉ định. Runtime data integrity và MySQL integration vẫn BLOCKED.
 
 Ghi dùng chung bị chặn bởi các điều kiện tại [technical backlog](technical-backlog.md).
 
@@ -59,3 +59,27 @@ Chrome 60/60 lượt smoke, 83/83 assertions tương tác, 12/12 responsive và 
 ## Phase 16.3.1 — SweetAlert2 dialog standardization
 
 COMPLETE. Đã chuyển 47/47 xác nhận qua SweetAlert2 cục bộ v11.26.25. Không có native alert(). Chrome fixture 69/69 assertions và Node VM 42/42 luồng xóa. Phase 16.3 giữ nguyên trạng thái. Nghiệm thu runtime theo gate riêng. [Inventory và bằng chứng](phase-16-03-01-sweetalert2-dialog-standardization.md)
+
+## Phase 16.4 — Database integrity
+
+| Bước | Phạm vi | Trạng thái | Bằng chứng |
+| --- | --- | --- | --- |
+| 16.4.A | Schema reference và an toàn datasource | VERIFIED static · BLOCKED runtime | [Schema matrix](database-schema-compatibility-matrix.md) |
+| 16.4.B | Table, Entity, field mapping và datatype | VERIFIED static · PARTIALLY_VERIFIED semantics | [Field matrix](database-field-mapping-matrix.md) |
+| 16.4.C | Quan hệ logic, tổ chức, Employees, history, hồ sơ, hợp đồng | VERIFIED static · NOT_TESTED data | [Relationships](database-relationship-inventory.md) |
+| 16.4.D | Cấu hình công, Leave/OT/Duty, logs và kết quả | PARTIALLY_VERIFIED · NOT_TESTED data | [Review Attendance](phase-16-04-database-integrity-review.md#d-attendance-integrity) |
+| 16.4.E | Business keys, NULL, audit, ngày giờ, precision và index | VERIFIED static · NOT_TESTED data | [Duplicate/orphan](../testing/database-duplicate-orphan-report.md) |
+| 16.4.F | Persistence, tương thích V1/V2, SQL, remediation và Payroll | PARTIALLY_VERIFIED · BLOCKED MySQL integration | [Shared compatibility](../business/shared-database-compatibility.md) · [SQL](../../data/audit/README.md) · [Remediation](database-remediation-proposals.md) |
+| 16.4.G | Kết luận, findings, regression và readiness | VERIFIED safe scope · READY_FOR_PHASE_16_5 | [Database integrity review](phase-16-04-database-integrity-review.md) · [Test report](../testing/database-integrity-audit-report.md) |
+
+## Phase 16.5 — Permission & Security
+
+| Bước | Phạm vi | Trạng thái | Bằng chứng |
+| --- | --- | --- | --- |
+| 16.5.A | Kiến trúc, middleware, datasource | VERIFIED static · BLOCKED live DB | [Kiến trúc](security-architecture-inventory.md) |
+| 16.5.B | Login/logout, session, cookie, password và abuse | VERIFIED static · runtime NOT_TESTED | [Authentication](phase-16-05-permission-security-review.md#b-authentication-và-session) |
+| 16.5.C | Precedence, delegation, cache và quản trị | VERIFIED fixtures · NOT_TESTED live grants | [Permission Core](phase-16-05-permission-security-review.md#c-permission-core) |
+| 16.5.D | Module policies, routes/API, UI, IDOR và công | VERIFIED static · PARTIALLY_VERIFIED fixtures | [Action matrix](permission-coverage-matrix.md) |
+| 16.5.E | SQL, XSS, CSRF, file, PII và lỗi | PARTIALLY_VERIFIED · offline | [Security review](phase-16-05-permission-security-review.md#e-bảo-mật-ứng-dụng) |
+| 16.5.F | Secrets, webroot, dependencies, CLI, external và payroll | PARTIALLY_VERIFIED · NOT_VERIFIED advisory coverage | [Cấu hình](phase-16-05-permission-security-review.md#f-cấu-hình-dependencies-và-tích-hợp) |
+| 16.5.G | Final tests, findings, sửa nhỏ và readiness | VERIFIED safe scope · READY_FOR_PHASE_16_6 | [Security review](phase-16-05-permission-security-review.md) · [Regression](../testing/security-regression-report.md) |

@@ -501,3 +501,7 @@ Các action con dùng DashedRoute và route explicit trong [routes](../../config
 | `analyse_workdays` | [AnalyseWorkdaysCommand.php](../../src/Command/AnalyseWorkdaysCommand.php) | WorkdayAnalysisService, run tháng/scope/preview, Machine rows. |
 | `calculate_attendances` | [CalculateAttendancesCommand.php](../../src/Command/CalculateAttendancesCommand.php) | AttendanceCalculationService, run tháng/scope/preview; blocker P16-01 khi cờ thiếu. |
 | `create_admin` | [CreateAdminCommand.php](../../src/Command/CreateAdminCommand.php) | CLI tạo tài khoản quản trị theo guard kết nối, dùng stub/DB test. |
+
+## Phase 16.4 — Database compatibility evidence
+
+Phạm vi dữ liệu V2 có 77 bảng gồm 60 Table ORM và 17 dependencies đọc/guard. 1.422 cột và 240 relationships đã đối chiếu tĩnh. 67 mục CONDITIONALLY_COMPATIBLE và 13 NOT_VERIFIED trong 80 mục kiểm kê, gồm 3 bảng ngoài scope · chưa có kiểm thử cross-write thật. WorkHistories và SalaryRanks/SalaryRankDetails giữ reader, Currencies DDL tách riêng. Workdays và Attendances giữ runtime write guard. [Theo module](../business/shared-database-compatibility.md) · [Schema scope](database-schema-compatibility-matrix.md).

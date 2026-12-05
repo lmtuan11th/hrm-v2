@@ -282,7 +282,7 @@ class PermissionsController extends AppController
 
         $this->Authorization->authorize($this->fetchTable('Permissions'), 'getUsers');
 
-        $keyword = trim((string)$this->request->getQuery('keyword', ''));
+        $keyword = $this->getStringQueryFilters(['keyword'])['keyword'];
         $usersTable = $this->fetchTable('Users');
         $query = $usersTable->find()
             ->select(['id', 'username']);

@@ -115,3 +115,31 @@ P16-02 đến P16-06 là các mục P1 còn mở. P16-01 và P16-18 đã có ch�
 | P16-25 | P3 | RESOLVED fixture | Cột Thao tác Ethnics và RewardTypes đặt đầu. Grid contracts giữ nguyên. |
 
 [Form và browser evidence](../testing/browser-regression-report.md) · [Findings](../testing/frontend-regression-findings.md)
+
+## Phase 16.4 — Database integrity
+
+| ID | Mức | Trạng thái | Bằng chứng và việc còn lại |
+| --- | --- | --- | --- |
+| P16-02–05 | P1 | BLOCKED hoặc NEEDS_BUSINESS_CONFIRMATION | SQL Server identity, provenance/kỳ, InnoDB/concurrent writers và endpoint test vẫn mở. Phase 16.4 rà config và 240 quan hệ tĩnh. |
+| P16-07–09, P16-11–12, P16-15, P16-19 | P2 | PARTIALLY_VERIFIED | Source/DDL và SQLite đã audit. Cần MySQL độc lập, hoàn chỉnh history, actor, currency crosswalk, OT âm và collation/scale. 16.6/16.7/16.8. |
+| P16-26 | P2 | NEEDS_APPROVAL | App.defaultTimezone config CLI UTC, mặc định nghiệp vụ Asia/Ho_Chi_Minh. Xác nhận web/CLI/scheduler, timezone DB và biên kỳ với fixture trước đổi cấu hình. |
+| P16-27 | P2 | NEEDS_BUSINESS_CONFIRMATION | V2 guard contract_no dùng named lock theo schema, V1 Controller không cùng lock. Chỉ mục contract_no thường. Chốt one writer hoặc guard phù hợp trước shared write. |
+| P16-28 | P3 | NOT_TESTED | user_permissions table collation 0900 ai ci trong snapshot, khác các bảng còn lại. Kiểm runtime metadata và portability · pivot hiện dùng khóa số. |
+
+[Findings](../testing/database-integrity-findings.md) · [Remediation](database-remediation-proposals.md).
+
+## Phase 16.5 — Permission & Security
+
+| Finding | Mức | Trạng thái | Tiếp theo |
+| --- | --- | --- | --- |
+| P16-06 | P1 | NEEDS_BUSINESS_CONFIRMATION | Chốt data scope và field access PII/lương/ngân hàng trước release |
+| P16-29 | P2 | RESOLVED synthetic | Validation filter Users/Permissions, giữ 0 và data projection |
+| P16-30 | P2 | RESOLVED synthetic | CreateAdmin báo loại lỗi, loại message persistence thô |
+| P16-31–32 | P2 | NEEDS_APPROVAL | Login abuse controls, secure cookies và timeout trong effective production config |
+| P16-33 | P1 | BLOCKED deployment | Xác minh effective webroot/rewrite cho dữ liệu tham chiếu, nội bộ và vùng private |
+| P16-34 | P2 | NEEDS_APPROVAL | Duyệt dependency advisory sweep và remediation CakePHP/Axios theo applicability |
+| P16-35 | P2 | NEEDS_APPROVAL | Duyệt echo và độ dài mật khẩu CLI setup |
+| P16-36 | P3 | OPEN | Route legacy Pages không có controller, kiểm consumer trước dọn |
+| P16-37 | P2 | NEEDS_BUSINESS_CONFIRMATION | Revocation khi quản trị reset mật khẩu |
+
+[Findings và nguồn](../testing/security-audit-findings.md). P16-02–05, P16-13, P16-17 và P16-20 vẫn mở theo phạm vi cũ.

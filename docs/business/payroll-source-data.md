@@ -52,3 +52,23 @@ Trước Phase 17 cần xác nhận quy tắc nhận bảng công theo người/
 | Cấu hình Payroll | payroll_groups, payroll_tables | Catalog phân nhóm, bảng lương và config export | ID theo Employees, metadata kỳ cần xác định | Tham chiếu/ kế hoạch, thiếu evidence consumer hoàn chỉnh | Xác nhận output, owner, ngày cắt kỳ và ký nghiệm thu trước Phase 17 |
 
 Mở đặc tả Phase 17 khi có owner dữ liệu/kỳ lương, quyết định ID và manual, nguồn kỳ chốt, quy tắc salary/allowance/currency, quyền và dữ liệu đối chứng. Dữ liệu công chỉ dùng sau khi các điều kiện an toàn ghi được nghiệm thu riêng. [Schema](../migration/database-table-inventory.md) · [Backlog](../migration/technical-backlog.md)
+
+## Phase 16.4 — Integrity của nguồn Payroll
+
+**WAITING_FOR_BUSINESS_REQUIREMENTS**. Mọi dòng dưới đây được xác minh tĩnh về mapping hoặc DDL. Độ đầy đủ, sức khỏe dữ liệu thật và khả năng round trip MySQL còn NOT_TESTED. Chốt input theo thời điểm, vai trò read-only, kỳ đã đóng, provenance và tiền tệ từng khoản trước khi thiết kế tính lương.
+
+| Nguồn | Quan hệ đã xác minh | Hiệu lực và precision | Giới hạn và tình trạng |
+| --- | --- | --- | --- |
+| Employees / WorkHistories | employee_id, org, job/grade, hiệu lực và trạng thái | ID số, code chuỗi. WorkHistory effective/expiry và date_quit. | Chưa có writer V2, tie/active flags và completeness theo người/kỳ. P16-09/11 |
+| Contracts / AppendixContracts | employee_id, contract_id, work_history_id, salary ranks và currency | Ngày ký, ngày bắt đầu/hiệu lực, hết hạn. Salary/insurance và allowance 1–9 VARCHAR · personal_rate DECIMAL(12,4). | Chốt ưu tiên phụ lục và tiền tệ legacy · đối soát với snapshot. P16-12/27 |
+| SalaryRanks / SalaryRankDetails | salary_rank_id và rank detail thuộc rank | Các amount DECIMAL(20,4). Có user_create/user_update và date_create/date_update legacy. | Hoàn chỉnh ngạch/bậc theo kỳ và tham chiếu currency cần owner xác nhận. P16-08/12 |
+| Currencies | ID INT UNSIGNED theo DDL riêng, ID số của các khoản | Giữ currency theo khoản, code và marker default có thể NULL. | DDL và crosswalk GUID runtime cần xác nhận trước mọi lookup/ghi. P16-12 |
+| LeaveDays / Overtimes | Employee, approver, LeaveType, OT slot và shift | DATETIME interval, Approved status, OT DECIMAL(10,2) theo slot. | Negative slot, ngày qua kỳ và luồng approval cần nghiệm thu. P16-07/14 |
+| EmployeeDuties / DutyRests / DutyDailyAdjustments | Employee, duty/rest, policy và attendance_id | Ngày hạch toán DATE, adjustment DECIMAL(7,2), khóa nguồn duty_rest_id. | Tách cờ phân tích và cờ cộng công, snapshot còn phụ thuộc attendance ID. P16-03/04 |
+| Workdays / Attendances / AttendanceItems | Employee, tháng, grade/history, shift, item/rows | Giờ và số công DECIMAL(10,2), DATETIME mốc ca và tháng. | Manual/closed period, nguồn idempotency và tính liên tục ID chưa chốt. P16-03/04/08/26 |
+
+[DDL](../migration/database-schema-compatibility-matrix.md) · [Findings](../testing/database-integrity-findings.md) · [Read-only audit](../../data/audit/README.md).
+
+## Phase 16.5 — Payroll security dependency
+
+**WAITING_FOR_BUSINESS_REQUIREMENTS**. Nguồn hiện có dùng function-level permissions và audit. Cần chủ nghiệp vụ chốt ai xem/tính/duyệt/điều chỉnh/xuất lương, phạm vi Employee/Org, payslip, mức hiển thị lương/tài khoản, least privilege cho cấu hình lương, separation of duties và audit phòng ngừa. [Security review](../migration/phase-16-05-permission-security-review.md) · [Readiness](../migration/phase-16-06-readiness-review.md).

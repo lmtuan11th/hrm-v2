@@ -62,3 +62,15 @@ Phase 16.2 kiểm các case O/P khả thi trên fixture. PASS offline hoặc PAS
 | I-02 | Cây trong OrgRosters, Employee Lookup chống stale, profile 8 tab, hợp đồng/phụ lục, Date/Time và quyền/cờ Attendance. Viewport hẹp đã smoke kiểm bố cục. | PARTIALLY_VERIFIED trên Chrome mock, runtime NOT_TESTED |
 
 [Browser report](browser-regression-report.md) · [Nghiệm thu thủ công](ui-regression-checklist.md)
+
+## Phase 16.4 — Checkpoint database
+
+- O / offline thực hiện 238/238 PHPUnit và 2.874 assertions. Rà mô hình schema/ORM/keys tĩnh. SQLite dữ liệu tự tạo xác minh 200 SELECT mới và 6 statements Phase 9, 11 assertions SQL.
+- M / MySQL integration **BLOCKED**. Alias test không trỏ hrm_v2_test. Khi DBA xác nhận đích, dùng DI-A01–A05 để kiểm metadata trước, DI-C cho FK logic, DI-E cho keys và DI-D cho integrity theo lát dữ liệu độc lập. Rà scan/index, chọn từng statement, dành case DB engine, rollback và concurrency cho test độc lập.
+- S / SQL Server **BLOCKED**. Tiếp tục khi có nguồn/identity/cursor và fixture cô lập. Phase 16.5 bắt đầu sau chỉ định, có thể dùng Policy/route/role fixtures hiện hữu.
+
+[Kết quả](database-integrity-audit-report.md) · [SQL](../../data/audit/README.md).
+
+## Phase 16.5 — Security regression scope
+
+Phase 16.5 đã hoàn thành phần static/offline với 248 PHPUnit và 2.919 assertions. Trên target cô lập đã xác minh, bổ sung role/actor scope theo nghiệp vụ, session duration/cookies và TLS, deployment document root/logs, MySQL transaction/revocation và dependency report. Không mở gate ghi công để chuẩn bị Phase 16.6. [Security plan](security-regression-test-plan.md) · [Readiness](../migration/phase-16-06-readiness-review.md).

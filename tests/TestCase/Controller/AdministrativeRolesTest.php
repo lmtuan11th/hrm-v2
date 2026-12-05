@@ -5,6 +5,7 @@ namespace App\Test\TestCase\Controller;
 
 use App\Application;
 use App\Command\CreateAdminCommand;
+use App\Model\Table\UsersTable;
 use Authentication\PasswordHasher\DefaultPasswordHasher;
 use Cake\Console\Arguments;
 use Cake\Console\ConsoleIo;
@@ -34,7 +35,7 @@ final class AdministrativeRolesTest extends TestCase
         $this->tables = (new TableLocator())->allowFallbackClass(false);
         foreach ([
             'Users' => ['users', 'id INTEGER PRIMARY KEY, username TEXT UNIQUE, password TEXT, email TEXT UNIQUE,
-                full_name TEXT, is_active BOOLEAN DEFAULT 1, created DATETIME, modified DATETIME'],
+                full_name TEXT, is_active BOOLEAN DEFAULT 1, last_login DATETIME, created DATETIME, modified DATETIME'],
             'Roles' => ['roles', 'id INTEGER PRIMARY KEY, code TEXT, name TEXT, description TEXT,
                 is_active BOOLEAN, created DATETIME, modified DATETIME'],
             'Permissions' => ['permissions', 'id INTEGER PRIMARY KEY, code TEXT'],
@@ -106,6 +107,103 @@ final class AdministrativeRolesTest extends TestCase
         self::assertSame(1, (int)$this->db->execute('SELECT COUNT(*) FROM user_permissions')->fetchColumn(0));
     }
 
+    public function testLoginAndLogoutUseTheProtectedSessionFlow(): void
+    {
+        $password = 'synthetic authentication fixture';
+        $this->db->update('users', [
+            'username' => 'fixture-operator',
+            'password' => (new DefaultPasswordHasher())->hash($password),
+        ], ['id' => 42]);
+
+        $this->session(['Auth' => null]);
+        $this->get('/roles/get-roles');
+        $this->assertRedirectContains('/users/login');
+
+        $this->post('/users/login', ['username' => 'fixture-operator', 'password' => $password]);
+        $this->assertRedirect('/');
+        $this->assertSession(42, 'Auth.id');
+
+        $this->session(['Auth' => ['id' => 42]]);
+        $this->get('/users/logout');
+        $this->assertResponseCode(405);
+        $this->post('/users/logout');
+        $this->assertRedirect('/users/login');
+        $this->assertSessionNotHasKey('Auth');
+    }
+
+    public static function rejectedLoginCredentials(): array
+    {
+        return [
+            'incorrect password' => ['fixture-operator', 'different fixture password', true],
+            'unknown username' => ['missing-operator', 'synthetic authentication fixture', true],
+            'empty username' => ['', 'synthetic authentication fixture', true],
+            'empty password' => ['fixture-operator', '', true],
+            'inactive user' => ['fixture-operator', 'synthetic authentication fixture', false],
+        ];
+    }
+
+    #[DataProvider('rejectedLoginCredentials')]
+    public function testLoginRejectsInvalidCredentialsWithoutDisclosingAccountState(
+        string $username,
+        string $password,
+        bool $active,
+    ): void {
+        $this->db->update('users', [
+            'username' => 'fixture-operator',
+            'password' => (new DefaultPasswordHasher())->hash('synthetic authentication fixture'),
+            'is_active' => $active,
+        ], ['id' => 42]);
+        $this->session(['Auth' => null]);
+        $this->enableRetainFlashMessages();
+
+        $this->post('/users/login', ['username' => $username, 'password' => $password]);
+        $this->assertResponseOk();
+        $this->assertSessionNotHasKey('Auth.id');
+        $this->assertFlashMessage('Tên đăng nhập hoặc mật khẩu không chính xác.');
+    }
+
+    public function testDisabledAndMissingAccountsLoseAccessWithExistingSessionData(): void
+    {
+        $this->db->update('users', ['is_active' => 0], ['id' => 42]);
+        $this->get('/roles/get-roles');
+        $this->assertRedirectContains('/users/login');
+        $this->assertSessionNotHasKey('Auth');
+
+        $this->session(['Auth' => ['id' => 999]]);
+        $this->get('/roles/get-roles');
+        $this->assertRedirectContains('/users/login');
+        $this->assertSessionNotHasKey('Auth');
+    }
+
+    public function testLogoutWithoutCsrfLeavesTheSessionIntact(): void
+    {
+        $this->_csrfToken = false;
+        $this->post('/users/logout');
+
+        $this->assertResponseCode(403);
+        $this->assertSession(42, 'Auth.id');
+    }
+
+    public function testAdminSearchValidatesFilterTypesAndKeepsInactiveSelection(): void
+    {
+        $this->db->insert('permissions', ['id' => 3, 'code' => 'users.view']);
+        $this->db->insert('role_permissions', ['role_id' => 1, 'permission_id' => 3]);
+        $this->db->insert('users', ['id' => 77, 'is_active' => 0, 'username' => 'inactive-fixture']);
+
+        $this->get('/users/get-users?is_active=0&role_id=0');
+        $this->assertResponseOk();
+        $users = json_decode((string)$this->_response->getBody(), true, flags: JSON_THROW_ON_ERROR)['data'];
+        self::assertSame([77], array_column($users, 'id'));
+        self::assertArrayNotHasKey('password', $users[0]);
+
+        foreach (['username', 'is_active', 'role_id', 'date_from'] as $field) {
+            $this->get('/users/get-users?' . http_build_query([$field => ['0']]));
+            $this->assertResponseCode(400);
+        }
+        $this->get('/permissions/get-users?' . http_build_query(['keyword' => ['0']]));
+        $this->assertResponseCode(400);
+    }
+
     public function testCreateAdminCommandUsesTheIsolatedLocatorAndHashesThePassword(): void
     {
         $command = (new CreateAdminCommand())->setTableLocator($this->tables);
@@ -131,6 +229,39 @@ final class AdministrativeRolesTest extends TestCase
 
         self::assertSame(1, $command->execute($input, $io));
         self::assertSame(2, (int)$this->db->execute('SELECT COUNT(*) FROM users')->fetchColumn(0));
+    }
+
+    public function testCreateAdminFailureKeepsStorageDetailsOutOfConsole(): void
+    {
+        $this->db->insert('roles', ['id' => 3, 'code' => 'ADMIN', 'name' => 'Admin', 'is_active' => 1]);
+        $users = $this->getMockBuilder(UsersTable::class)
+            ->setConstructorArgs([[
+                'alias' => 'Users',
+                'connection' => $this->db,
+                'entityClass' => \App\Model\Entity\User::class,
+            ]])
+            ->onlyMethods(['saveOrFail'])
+            ->getMock();
+        $users->expects(self::once())->method('saveOrFail')
+            ->willThrowException(new \RuntimeException('Synthetic storage failure details'));
+        $this->tables->set('Users', $users);
+
+        $command = (new CreateAdminCommand())->setTableLocator($this->tables);
+        [$options, $arguments] = $command->getOptionParser()->parse(['--username', 'fixture-cli-user']);
+        $io = $this->createMock(ConsoleIo::class);
+        $io->expects(self::exactly(2))->method('ask')->willReturn('synthetic fixture password');
+        $errors = [];
+        $io->expects(self::exactly(2))->method('err')->willReturnCallback(
+            static function (string $message) use (&$errors): int {
+                $errors[] = $message;
+
+                return 0;
+            }
+        );
+
+        self::assertSame(1, $command->execute(new Arguments($arguments, $options, []), $io));
+        self::assertSame(['Không thể tạo tài khoản Admin.', 'Loại lỗi: RuntimeException'], $errors);
+        self::assertSame(1, (int)$this->db->execute('SELECT COUNT(*) FROM users')->fetchColumn(0));
     }
 
     private function roleIds(): array

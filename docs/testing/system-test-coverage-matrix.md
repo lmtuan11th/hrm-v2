@@ -124,3 +124,18 @@ Nguồn [audit test](attendance-algorithm-audit-report.md), [parity](attendance-
 ## Phase 16.3 — Frontend và Chrome
 
 Smoke toàn bộ template hoạt động qua CakePHP fixture render và API mock. Smoke form login và kiểm tương tác Core catalog, FormCommon/JqxCommon/GridCommon, OrgStructureTree, Employee Lookup, Employees/Contracts, Attendance configuration, Leave/OT/Duty, Workdays và Attendances theo bằng chứng riêng. Có fixture dropdown label mới và dùng lại hai fixture cây. Không sửa PHP hoặc chạy lại suite backend. Kết quả Phase 16.2 vẫn là 238/238 tests, 2.874 assertions. Đối chiếu browser role thực, dữ liệu đầy đủ, round trip MySQL và session/tệp runtime tiếp tục NOT_TESTED. [Browser report](browser-regression-report.md) · [Common](common-frontend-component-review.md)
+
+## Phase 16.4 — Database integrity
+
+| Nhóm | Kết quả mới | Phạm vi còn mở |
+| --- | --- | --- |
+| ORM/DDL/relations | 60 Table, 77 scope tables, 1.422 columns, 240 relations static VERIFIED | Runtime schema/constraints metadata, permissions và actual data NOT_TESTED |
+| Duplicate/orphan/organization | 200 SQL SELECT mới chạy trên SQLite synthetic, 11 kiểm giá trị kể cả SQL Phase 9 | Count trên approved snapshot bằng [SQL audit](../../data/audit/README.md) |
+| Thao tác ghi/rollback | 238/238 PHPUnit, 2.874 assertions. Mock và SQLite :memory: | Cross-version MySQL integration, concurrency, integrity snapshot/Precision, App TZ P16-26 |
+| SQL Server/công | 5 gate false từ probe config CLI, engine không kết nối | Actual SQL Server ingress, Workday/Attendance và khóa kỳ P16-02–05 |
+
+[Báo cáo Phase 16.4](database-integrity-audit-report.md).
+
+## Phase 16.5 — Security
+
+248/248 PHPUnit, 2.919 assertions, 10 ca mới. Auth/Policy fixtures kiểm login và stale user, role/override, direct API denial, logout method/CSRF, sanitization của bộ lọc và CLI failure. Toàn bộ action guards rà tĩnh. MySQL, grants/HTTPS web runtime và SQL Server chưa chạy. [Security regression](security-regression-report.md) · [Action matrix](../migration/permission-coverage-matrix.md).

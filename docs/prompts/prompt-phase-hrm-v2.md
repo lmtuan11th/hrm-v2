@@ -29633,5 +29633,3699 @@ Không tự chuyển sang Phase 16.4.
 
 COMPLETE ngày 2026-12-05. 47/47 native confirm đã chuyển sang SweetAlert2, 69/69 assertions Chrome và 42/42 luồng xóa Node VM. Phase 16.3 giữ nguyên và Phase 16.4 chờ chỉ định. [Báo cáo](../migration/phase-16-03-01-sweetalert2-dialog-standardization.md)
 
+# Phase 16.4 — Database Integrity Audit & Data Compatibility Verification
+
+## 1. Project Context
+
+HRM V2 đã triển khai Phase 0 đến Phase 15.11.
+
+Các checkpoint đã hoàn thành:
+
+- Phase 16.1 — Full Module Inventory Review.
+- Phase 16.2 — Backend Regression Testing.
+- Phase 16.3 — Frontend & UI Regression.
+- Phase 16.3.1 — SweetAlert2 Dialog Standardization.
+
+Tiếp tục Phase 16.4 — Database Integrity Audit.
+
+HRM V1 và HRM V2 đang sử dụng chung database hrm.
+
+Người dùng đã xác nhận sử dụng lại cấu trúc database hiện tại thay vì thiết kế lại toàn bộ database.
+
+Mục tiêu Phase 16.4 là xác minh tính tương thích, tính toàn vẹn và an toàn dữ liệu.
+
+Không thực hiện lại các Phase đã hoàn thành.
+
+Không chỉnh sửa Frontend.
+
+Không tự thay đổi database.
+
+Không triển khai Payroll.
+
+Phase 16.10 — Project Knowledge Base & AI Handover sẽ thực hiện sau Phase 16.9.
+
+Phase 17 — Payroll Management vẫn ở trạng thái WAITING_FOR_BUSINESS_REQUIREMENTS.
+
+## 2. Objectives
+
+1. Kiểm kê schema database đang sử dụng.
+2. Đối chiếu schema với HRM V1 và HRM V2.
+3. Kiểm tra đầy đủ Table và Entity mapping.
+4. Kiểm tra associations và logical relationships.
+5. Kiểm tra orphan records.
+6. Kiểm tra duplicate records.
+7. Kiểm tra NULL và default values.
+8. Kiểm tra soft-delete semantics.
+9. Kiểm tra audit fields.
+10. Kiểm tra dữ liệu lịch sử.
+11. Kiểm tra date/time compatibility.
+12. Kiểm tra decimal precision.
+13. Kiểm tra transaction và persistence safety.
+14. Kiểm tra dữ liệu Workdays và Attendances.
+15. Đánh giá khả năng tương thích khi V1 và V2 sử dụng chung database.
+16. Kiểm tra nguồn dữ liệu phục vụ Payroll.
+17. Tạo các SQL audit queries read-only.
+18. Lập đề xuất xử lý các vấn đề dữ liệu nếu phát hiện.
+19. Chuẩn bị Phase 16.5 — Permission & Security Audit.
+
+Nguyên tắc:
+
+- Existing Database First.
+- Data Integrity First.
+- Read-only Audit First.
+- Business Compatibility First.
+- No Destructive Changes.
+- No Automatic Data Repair.
+- Evidence-based Findings.
+
+## 3. Source and Database
+
+Source đích:
+
+C:/xampp8_2/htdocs/hrm-v2
+
+Source tham chiếu:
+
+C:/xampp8_2/htdocs/hrm
+
+Application Starter:
+
+C:/xampp8_2/htdocs/cakephp-app-starter
+
+Database runtime:
+
+hrm
+
+Database test độc lập dự kiến:
+
+hrm_v2_test
+
+Schema reference:
+
+data/reference/hrm.sql
+
+Xác minh đường dẫn và datasource thực tế.
+
+Không mặc định database test đã tồn tại hoặc đã được cấu hình an toàn.
+
+HRM V1 và Application Starter là nguồn tham chiếu read-only.
+
+Chỉ chỉnh sửa source và tài liệu HRM V2 trong phạm vi được phép.
+
+## 4. Mandatory References
+
+Đọc:
+
+- AGENTS.md.
+- Skill cakephp-crud.
+- docs/requirements/hrm-v2.md.
+- docs/requirements/phase-16.md.
+- docs/migration/phase-16-checkpoints.md.
+- docs/migration/phase-16-01-system-inventory-review.md.
+- docs/migration/phase-16-02-backend-regression-review.md.
+- docs/migration/phase-16-03-frontend-ui-regression-review.md.
+- docs/migration/phase-16-03-01-sweetalert2-dialog-standardization.md.
+- docs/migration/phase-16-04-readiness-review.md.
+- docs/migration/module-inventory.md.
+- docs/migration/module-dependencies.md.
+- docs/migration/system-feature-parity-matrix.md.
+- docs/migration/attendance-database-mapping.md.
+- docs/migration/attendance-result-field-mapping.md.
+- docs/migration/phase-15-11-deep-algorithm-review.md.
+- docs/migration/technical-backlog.md.
+- docs/migration/migration-progress.md.
+- docs/testing/backend-regression-report.md.
+- docs/testing/master-regression-test-plan.md.
+- docs/testing/system-test-coverage-matrix.md.
+- docs/business/work-history-management.md.
+- docs/business/attendance-result-persistence.md.
+- docs/business/attendance-recalculation-safety.md.
+- docs/business/payroll-source-data.md.
+- data/reference/hrm.sql.
+
+Xác minh tên và đường dẫn thực tế.
+
+Sử dụng tài liệu tương đương nếu đã tồn tại.
+
+Không tạo tài liệu trùng lặp.
+
+Không đọc lại toàn bộ source nhiều lần khi đã có mapping đáng tin cậy.
+
+## 5. Pre-audit Review
+
+Kiểm tra:
+
+- git status.
+- git diff --stat.
+- git diff --check.
+- Các thay đổi chưa được Git tracking.
+- Kết quả Phase 16.2.
+- Kết quả Phase 16.3.
+- Kết quả Phase 16.3.1.
+- Các database findings từ Phase trước.
+- Technical backlog.
+- Các blocker liên quan Attendance.
+- NEEDS_APPROVAL.
+- NEEDS_BUSINESS_CONFIRMATION.
+
+Xác định phạm vi database thực tế theo module inventory.
+
+Không giả định tất cả bảng trong schema đều thuộc phạm vi HRM V2.
+
+Không ghi đè thay đổi của người dùng.
+
+## 6. Database Access Safety
+
+Trước khi kết nối database, xác minh:
+
+- Datasource name.
+- Database host.
+- Database name.
+- MySQL hoặc MariaDB version.
+- Database connection configuration.
+- Runtime datasource.
+- Test datasource.
+- SQL Server datasource.
+- Các datasource phụ.
+
+Ưu tiên kiểm tra bằng:
+
+- INFORMATION_SCHEMA.
+- SHOW TABLES.
+- SHOW CREATE TABLE.
+- SHOW INDEX.
+- SELECT.
+- Các metadata queries read-only phù hợp.
+
+Ưu tiên database account chỉ có quyền đọc nếu đã được cấu hình.
+
+Không tự tạo account hoặc cấp quyền.
+
+Không sử dụng các thao tác có khả năng thay đổi dữ liệu hoặc cấu trúc.
+
+Tuyệt đối không chạy:
+
+- INSERT.
+- UPDATE.
+- DELETE.
+- REPLACE.
+- TRUNCATE.
+- DROP.
+- ALTER.
+- CREATE TABLE.
+- CREATE INDEX.
+- GRANT.
+- REVOKE.
+- Stored procedure chưa xác minh side effects.
+- Database migrations.
+- Data repair scripts.
+
+Không sử dụng SELECT FOR UPDATE hoặc locking reads trên runtime.
+
+Không tự chạy các truy vấn gây khóa bảng hoặc ảnh hưởng lớn đến production.
+
+Không in credentials ra terminal logs hoặc tài liệu.
+
+Nếu không xác minh được quyền truy cập runtime an toàn, chỉ audit schema reference và source code.
+
+Ghi rõ runtime data audit là NOT_TESTED hoặc BLOCKED.
+
+Không tuyên bố đã audit dữ liệu thực tế nếu chỉ kiểm tra file hrm.sql.
+
+## 7. Checkpoint 16.4.A — Database Schema Inventory
+
+Kiểm kê schema reference và runtime metadata nếu có quyền truy cập an toàn.
+
+Đối với từng bảng:
+
+- Table name.
+- Business purpose.
+- Storage engine.
+- Primary key.
+- Columns.
+- Datatypes.
+- Length.
+- Precision.
+- Scale.
+- Nullable.
+- Default values.
+- Auto increment.
+- Indexes.
+- Unique constraints.
+- Existing foreign keys nếu có.
+- Character set.
+- Collation.
+- Audit fields.
+- Soft-delete fields.
+
+Phân loại:
+
+- SYSTEM_CORE.
+- MASTER_DATA.
+- EMPLOYEE_DATA.
+- ORGANIZATION_DATA.
+- CONTRACT_DATA.
+- ATTENDANCE_CONFIGURATION.
+- ATTENDANCE_TRANSACTION.
+- ATTENDANCE_RESULT.
+- LOOKUP_ONLY.
+- LEGACY_TABLE.
+- FUTURE_MODULE.
+- UNKNOWN_PURPOSE.
+
+Không tự xóa bảng không tìm thấy consumer.
+
+Không tự đổi tên bảng hoặc columns.
+
+Không tự chuẩn hóa schema legacy.
+
+## 8. Schema Reference vs Runtime Schema
+
+Đối chiếu:
+
+- data/reference/hrm.sql.
+- Runtime schema hrm nếu được phép đọc metadata.
+- HRM V1 models.
+- HRM V2 models.
+
+Phát hiện:
+
+- Missing table.
+- Extra table.
+- Missing column.
+- Extra column.
+- Datatype mismatch.
+- Length mismatch.
+- Decimal precision mismatch.
+- Nullable mismatch.
+- Default mismatch.
+- Primary key mismatch.
+- Index mismatch.
+- Character set mismatch.
+- Collation mismatch.
+
+Đối với mỗi khác biệt:
+
+- Table.
+- Column.
+- Reference definition.
+- Runtime definition.
+- V1 usage.
+- V2 usage.
+- Business impact.
+- Severity.
+- Proposed action.
+
+Phân biệt schema reference đã cũ với schema runtime thực tế.
+
+Không tự import lại hrm.sql.
+
+Không tự đồng bộ schema.
+
+Không tự tạo SQL patch để chạy ngay.
+
+Nếu cần cập nhật schema reference, chỉ đề xuất hoặc tạo bản cập nhật schema-only đã loại bỏ dữ liệu cá nhân và được xác nhận phạm vi phù hợp.
+
+## 9. Checkpoint 16.4.B — Table and Entity Mapping
+
+Kiểm tra toàn bộ HRM V2 Table và Entity theo module inventory.
+
+Đối với mỗi Table:
+
+- setTable().
+- setPrimaryKey().
+- setDisplayField().
+- Associations.
+- Foreign key mapping.
+- Conditions.
+- Validation.
+- RulesChecker nếu sử dụng.
+- Timestamp behavior.
+- Custom finders.
+- Soft-delete behavior.
+
+Đối với mỗi Entity:
+
+- Accessible fields.
+- Hidden fields.
+- Virtual fields.
+- Getters.
+- Setters.
+- Field transformations.
+- System-managed fields.
+
+Kiểm tra tất cả columns được sử dụng trong:
+
+- select().
+- where().
+- join().
+- contain().
+- orderBy().
+- groupBy().
+- insert().
+- update().
+- patchEntity().
+- save().
+- Raw SQL.
+
+Đảm bảo columns thực sự tồn tại trong schema tương ứng.
+
+Không tạo field mới chỉ vì Entity đang khai báo field đó.
+
+Không tự thay đổi tên columns trong database.
+
+Nếu phát hiện lỗi mapping đã chứng minh, được phép sửa tối thiểu source HRM V2 và bổ sung regression test.
+
+Không thay đổi nghiệp vụ.
+
+## 10. Field Mapping Matrix
+
+Lập matrix cho các bảng trong phạm vi HRM V2.
+
+Mỗi field gồm:
+
+- Database table.
+- Database column.
+- Database datatype.
+- Nullable.
+- Default.
+- V1 usage.
+- V2 Table.
+- V2 Entity.
+- Controller hoặc Service consumer.
+- Form field nếu có.
+- Read behavior.
+- Write behavior.
+- Business meaning.
+- Mapping status.
+- Evidence.
+
+Phân loại:
+
+- FULLY_MAPPED.
+- READ_ONLY.
+- WRITE_ONLY.
+- SYSTEM_MANAGED.
+- LEGACY_COMPATIBILITY.
+- NOT_USED_IN_CURRENT_SCOPE.
+- MISSING_MAPPING.
+- NEEDS_BUSINESS_CONFIRMATION.
+
+Không coi field không xuất hiện trên UI là field không được sử dụng.
+
+Kiểm tra Service, Command, báo cáo và các dependency gián tiếp.
+
+Đặc biệt kiểm tra việc lưu partial payload có làm mất những field không được gửi từ client hay không.
+
+## 11. Datatype Compatibility
+
+Review:
+
+- INT.
+- BIGINT.
+- TINYINT.
+- BOOLEAN semantics.
+- VARCHAR.
+- CHAR.
+- TEXT.
+- DECIMAL.
+- FLOAT.
+- DOUBLE.
+- DATE.
+- TIME.
+- DATETIME.
+- TIMESTAMP.
+- Các datatype thực tế khác.
+
+Kiểm tra CakePHP ORM casting.
+
+Đặc biệt:
+
+- ID không bị cast sai.
+- Mã nhân viên có leading zero.
+- Mã danh mục có leading zero.
+- Số tài khoản ngân hàng không bị chuyển sang numeric.
+- Số điện thoại không bị mất số 0 đầu.
+- Dữ liệu decimal không bị chuyển đổi mất precision.
+- Boolean legacy không bị hiểu sai.
+- NULL không bị biến thành 0 ngoài nghiệp vụ.
+- Chuỗi rỗng không bị tự đổi thành NULL ngoài nghiệp vụ.
+
+Không tự thay đổi datatype database.
+
+Không tự sửa dữ liệu hiện có.
+
+## 12. NULL and Default Value Audit
+
+Đối chiếu nullable và default values của từng field quan trọng.
+
+Kiểm tra:
+
+- NULL.
+- 0.
+- Empty string.
+- False.
+- -1.
+- Missing field.
+- Legacy sentinel values.
+- Database default.
+- ORM default.
+- Form default.
+
+Không mặc định các giá trị trên tương đương nhau.
+
+Đặc biệt review:
+
+- Employee status.
+- Organization ID.
+- Parent ID.
+- Shift ID.
+- Attendance Grade ID.
+- Roster ID.
+- Currency ID.
+- is_deleted.
+- Numeric salary fields.
+- Attendance calculated fields.
+- Date/time fields.
+
+Kiểm tra code sử dụng:
+
+- empty().
+- isset().
+- Null coalescing.
+- Integer casting.
+- Boolean casting.
+- Default value assignment.
+
+Không sửa hàng loạt NULL thành 0.
+
+Không chuẩn hóa dữ liệu legacy khi chưa có quyết định nghiệp vụ.
+
+## 13. Soft Delete Integrity
+
+Kiểm tra từng bảng có trường is_deleted hoặc cơ chế xóa mềm tương ứng.
+
+Xác minh chính xác:
+
+- Giá trị active.
+- Giá trị deleted.
+- Nullable semantics.
+- Default value.
+- V1 query conditions.
+- V2 query conditions.
+- Association conditions.
+- Lookup conditions.
+- Historical access.
+
+Đặc biệt kiểm tra trường hợp NULL và 0 đều có thể đại diện cho bản ghi đang hoạt động.
+
+Không áp dụng cùng một soft-delete condition cho tất cả bảng khi chưa xác minh.
+
+Kiểm tra:
+
+- Search loại bỏ đúng bản ghi đã xóa.
+- Edit không thao tác sai bản ghi đã xóa.
+- Lookup hiển thị đúng dữ liệu lịch sử khi cần.
+- Association không làm mất dữ liệu lịch sử.
+- Duplicate checks đúng phạm vi.
+- Reference checks đúng nghiệp vụ.
+
+Không tự chuyển soft delete sang hard delete.
+
+Không tự cập nhật toàn bộ is_deleted.
+
+## 14. Audit Field Integrity
+
+Kiểm tra các audit fields thực tế:
+
+- created.
+- modified.
+- created_by.
+- modified_by.
+- deleted_by nếu có.
+- deleted_at nếu có.
+- Các audit fields legacy khác.
+
+Xác minh datatype và semantics từng bảng.
+
+Không mặc định created_by hoặc modified_by luôn là user ID.
+
+Có thể là username hoặc chuỗi legacy tùy schema.
+
+Kiểm tra:
+
+- Create audit.
+- Update audit.
+- Delete audit.
+- Audit field preservation.
+- Existing historical audit values.
+- System-managed fields.
+- Client mass assignment.
+
+Không tự chuyển audit username thành user ID.
+
+Không tự backfill audit fields.
+
+Không tự cập nhật audit timestamps lịch sử.
+
+## 15. Checkpoint 16.4.C — Logical Referential Integrity
+
+HRM sử dụng các logical relationships theo schema và nghiệp vụ hiện tại.
+
+Kiểm tra associations thực tế.
+
+Không mặc định database có foreign key constraints.
+
+Không tự bổ sung foreign keys.
+
+Đối với mỗi relationship:
+
+- Child table.
+- Child reference column.
+- Parent table.
+- Parent key.
+- Association type.
+- Nullable semantics.
+- Active/deleted behavior.
+- Historical behavior.
+- V1 usage.
+- V2 usage.
+- Orphan audit query.
+
+Phân biệt:
+
+- VALID_REFERENCE.
+- NULL_ALLOWED.
+- LEGACY_SENTINEL.
+- PARENT_SOFT_DELETED.
+- PARENT_NOT_FOUND.
+- INVALID_REFERENCE.
+- NEEDS_BUSINESS_CONFIRMATION.
+
+Không tự coi tất cả parent đã xóa mềm là orphan.
+
+Không tự xóa child records.
+
+Không tự gán lại reference IDs.
+
+## 16. Organization Integrity
+
+Kiểm tra OrgStructures và các bảng liên quan.
+
+Review:
+
+- Primary key.
+- Parent ID.
+- Root nodes.
+- Parent-child relationships.
+- Organization levels.
+- Self-parent.
+- Circular references.
+- Missing parent.
+- Duplicate business keys.
+- Deleted parents.
+- Historical organizations.
+
+Kiểm tra relationships với:
+
+- Employees.
+- WorkHistories.
+- OrgRosters.
+- Các bảng sử dụng organization ID thực tế.
+
+Đối với hierarchy cycle:
+
+- Phát hiện bằng phương pháp read-only phù hợp.
+- Có giới hạn traversal an toàn.
+- Không chạy thuật toán vô hạn.
+- Không tự thay đổi parent ID.
+
+Không tự di chuyển đơn vị tổ chức.
+
+Không tự chuẩn hóa cấp tổ chức.
+
+## 17. Employee Data Integrity
+
+Kiểm tra employees và các bảng hồ sơ liên quan.
+
+Review:
+
+- Employee primary key.
+- Employee code.
+- Employee status.
+- Organization references.
+- Position references.
+- Job title references.
+- Attendance Grade references.
+- Roster references.
+- Nationality.
+- Ethnic.
+- Religion.
+- Education.
+- Address references.
+- Employee lifecycle dates.
+- Các foreign reference fields thực tế.
+
+Kiểm tra:
+
+- Duplicate employee code theo quy tắc nghiệp vụ.
+- Missing required data.
+- Invalid reference.
+- Invalid status.
+- Date anomalies.
+- Inactive employees có dữ liệu lịch sử.
+- Employees không có WorkHistory.
+- Employees có nhiều WorkHistories.
+
+Không tự kết luận nhân viên thiếu một danh mục là dữ liệu lỗi nếu nghiệp vụ cho phép NULL.
+
+Không tự sửa hồ sơ nhân viên.
+
+Không đưa dữ liệu cá nhân thật vào báo cáo.
+
+## 18. WorkHistories Integrity
+
+Đây là hạng mục trọng yếu.
+
+Kiểm tra:
+
+- Employee reference.
+- Organization reference.
+- Position reference.
+- Job title reference.
+- Attendance Grade reference.
+- Roster reference.
+- Effective date.
+- End date nếu có.
+- Historical sequence.
+- Audit.
+- Soft delete.
+
+Phát hiện:
+
+- Missing employee.
+- Missing organization.
+- Invalid references.
+- Invalid effective dates.
+- Duplicate effective dates theo quy tắc thực tế.
+- Overlapping periods nếu mô hình sử dụng khoảng hiệu lực.
+- Invalid period ordering.
+- Missing historical context.
+
+Kiểm tra quy tắc resolve WorkHistory tại từng ngày trong quá khứ.
+
+Không mặc định nhiều WorkHistories là dữ liệu trùng.
+
+Không mặc định mọi khoảng trống thời gian là lỗi.
+
+Không tự tạo WorkHistory để lấp khoảng trống.
+
+Không tự xóa WorkHistory cũ.
+
+Không đồng bộ toàn bộ WorkHistories theo Employees hiện tại.
+
+## 19. Employee Records Integrity
+
+Kiểm tra các bảng thực tế:
+
+- EmployeeQualifications.
+- EmployeeCertificates.
+- EmployeeBankAccounts.
+- EmployeeDocumentRequests.
+- Rewards.
+- Disciplines.
+- Các bảng hồ sơ khác.
+
+Kiểm tra:
+
+- Employee references.
+- Master data references.
+- Business dates.
+- Duplicate records.
+- Nullable semantics.
+- Historical records.
+- Audit.
+- Soft-delete semantics.
+
+Đối với dữ liệu tài khoản ngân hàng:
+
+- Không hiển thị số tài khoản thật.
+- Không chuyển đổi account number sang numeric.
+- Không tự chuẩn hóa hoặc sửa thông tin ngân hàng.
+
+Chỉ báo cáo số lượng vấn đề và loại lỗi.
+
+## 20. Contract and Appendix Integrity
+
+Kiểm tra:
+
+- Contracts.
+- AppendixContracts.
+- Contract types.
+- SalaryRanks.
+- SalaryRankDetails.
+- Currencies.
+- Các bảng hợp đồng liên quan thực tế.
+
+Kiểm tra:
+
+- Employee references.
+- Contract references.
+- Parent-child relationships.
+- Contract number.
+- Duplicate contract number theo quy tắc thực tế.
+- Effective date.
+- Expiry date.
+- Appendix effective date.
+- Currency references.
+- Salary-related fields.
+- Decimal precision.
+- Nullable values.
+- Historical terms.
+- Audit.
+- Soft delete.
+
+Đặc biệt:
+
+- Phụ lục không có hợp đồng cha.
+- Hợp đồng tham chiếu nhân viên không tồn tại.
+- Bản ghi bậc lương không thuộc ngạch lương tương ứng nếu schema và nghiệp vụ quy định.
+- Currency ID không hợp lệ.
+- Ngày kết thúc trước ngày bắt đầu.
+
+Không mặc định mọi hợp đồng chồng lấn đều không hợp lệ.
+
+Không tự sửa mức lương.
+
+Không tự quy đổi tiền tệ.
+
+Không tự cập nhật hợp đồng theo phụ lục.
+
+Không triển khai Payroll.
+
+## 21. Checkpoint 16.4.D — Attendance Configuration Integrity
+
+Kiểm tra:
+
+- AttGradeTypes.
+- AttGrades.
+- Shifts.
+- Rosters.
+- OrgRosters.
+- LeaveTypes.
+- Holidays nếu có.
+- Các cấu hình chấm công thực tế khác.
+
+Kiểm tra:
+
+- Primary keys.
+- Business keys.
+- Attendance Grade relationships.
+- Shift relationships.
+- Roster relationships.
+- Organization relationships.
+- Effective dates.
+- Week cycles.
+- Multi-week cycles.
+- Date/time fields.
+- Decimal fields.
+- Business enums.
+- Soft-delete semantics.
+
+Không mặc định một ca bắt đầu muộn hơn giờ kết thúc là dữ liệu lỗi.
+
+Có thể là ca qua ngày hợp lệ.
+
+Không mặc định mọi ngày thứ Bảy và Chủ nhật là ngày nghỉ.
+
+Không tự thay đổi cấu hình tính công.
+
+## 22. Leave, Overtime and Duty Integrity
+
+Kiểm tra các bảng thực tế:
+
+- LeaveDays.
+- Overtimes.
+- Duty records.
+- Post-duty records.
+- Các bảng dependency liên quan.
+
+Kiểm tra:
+
+- Employee references.
+- LeaveType references.
+- Approver references.
+- Shift references.
+- Overtime type mapping.
+- OvertimeTypeID1234 hoặc field tương ứng.
+- Date range.
+- Time range.
+- Quantities.
+- Units.
+- Business statuses.
+- Nullable values.
+- Audit.
+- Soft delete.
+
+Phát hiện:
+
+- Invalid employee references.
+- Invalid lookup references.
+- Invalid date/time ranges.
+- Unexpected enum values.
+- Unexpected negative quantities.
+- Duplicate records theo business key thực tế.
+
+Không mặc định mọi khoảng tăng ca chồng lấn đều là dữ liệu lỗi.
+
+Không tự trừ phép.
+
+Không tự xóa tăng ca.
+
+Không tự chỉnh sửa bản ghi trực hoặc ra trực.
+
+Không chạy tính công sau audit.
+
+## 23. AttendanceLogs Integrity
+
+Kiểm tra schema và source xử lý raw attendance logs.
+
+Xác minh:
+
+- Source identity.
+- Employee attendance code.
+- Device reference nếu có.
+- Attendance timestamp.
+- Raw event type nếu có.
+- Synchronization identity.
+- Duplicate detection rules.
+- Source mapping.
+- Late-arriving records.
+- Audit fields nếu có.
+
+Kiểm tra:
+
+- Missing timestamp.
+- Invalid timestamps.
+- Duplicate source identity.
+- Missing employee mapping.
+- Unexpected values.
+- Orphan references nếu có.
+- SQL Server/MySQL datatype compatibility.
+
+Không mặc định hai lượt công cùng nhân viên và timestamp là duplicate nếu hệ thống có thể ghi nhận nhiều thiết bị hoặc event types khác nhau.
+
+Không tự xóa raw logs.
+
+Không tự tạo dữ liệu máy công.
+
+Không tự sửa giờ chấm công.
+
+Không chạy đồng bộ SQL Server thật.
+
+## 24. Workdays Integrity
+
+Sử dụng kết quả Phase 14, Phase 15 và Phase 15.11.
+
+Kiểm tra chính xác cấu trúc Workdays.
+
+Xác minh:
+
+- Primary key.
+- Business key.
+- Employee mapping.
+- Work date.
+- Shift mapping.
+- Attendance Grade mapping.
+- WorkHistory context.
+- Check-in.
+- Check-out.
+- Calculated fields.
+- Adjustment fields nếu có.
+- Audit fields.
+- Related tables.
+
+Phát hiện:
+
+- Missing employee.
+- Invalid work date.
+- Invalid reference.
+- Duplicate business key.
+- Unexpected NULL.
+- Unexpected numeric values.
+- Date/time anomalies.
+- Historical context anomalies.
+
+Không mặc định employee_id + work_date luôn là khóa duy nhất.
+
+Xác minh hệ thống có hỗ trợ nhiều ca trong một ngày hay không.
+
+Không tự tạo lại Workdays.
+
+Không tự phân tích lại ngày công.
+
+Không tự sửa dữ liệu trung gian.
+
+## 25. Attendances Integrity
+
+Kiểm tra toàn bộ bảng kết quả tính công.
+
+Xác minh:
+
+- Primary key.
+- Business key.
+- Employee reference.
+- Attendance period.
+- Workdays dependencies.
+- Calculated fields.
+- Manual fields.
+- Decimal precision.
+- Audit.
+- Related records.
+- Historical references.
+
+Đặc biệt kiểm tra các findings Phase 15.11:
+
+- Tính công lại có thể thay thế ID bảng công.
+- Khả năng mất dữ liệu liên kết khi thay thế bản ghi.
+- Schema thiếu dấu hiệu đáng tin cậy để nhận diện điều chỉnh thủ công.
+- Cơ chế chặn ghi đè hiện tại.
+- Runtime write guards.
+- Transaction safety.
+- Idempotency.
+- Concurrency risks.
+
+Không tự tính lại bảng công để sửa dữ liệu.
+
+Không tự xóa duplicate records.
+
+Không tự mở khóa ghi đè.
+
+Không tự suy đoán bảng công đã sửa thủ công dựa vào created, modified hoặc username.
+
+Không tự tạo bảng mới để quản lý manual adjustments.
+
+Chỉ lập findings và đề xuất nếu cần.
+
+## 26. Workdays and Attendances Consistency
+
+Phân tích quan hệ thực tế giữa Workdays và Attendances.
+
+Kiểm tra:
+
+- Employee scope.
+- Period scope.
+- Calculation source.
+- Required input fields.
+- Record existence.
+- Historical context.
+- Result field mapping.
+
+Không mặc định Workdays và Attendances phải có quan hệ 1:1.
+
+Không mặc định mọi nhân viên có Workdays đều phải có Attendances.
+
+Không mặc định tổng một field Workdays luôn bằng một field Attendances.
+
+Đối chiếu công thức thực tế trước khi kết luận dữ liệu không nhất quán.
+
+Nếu chỉ có thể kiểm tra một phần, ghi rõ giới hạn.
+
+Không thực hiện lại toàn bộ Deep Algorithm Review.
+
+Attendance Business Acceptance chuyên sâu sẽ thực hiện tại Phase 16.6.
+
+## 27. Checkpoint 16.4.E — Duplicate and Business Key Audit
+
+Xác định business key thực tế của từng bảng quan trọng.
+
+Không chỉ sử dụng primary key để đánh giá duplicate.
+
+Kiểm tra:
+
+- Master data codes.
+- Employee codes.
+- User identifiers.
+- Role identifiers.
+- Permission codes.
+- Organization codes nếu có.
+- Contract numbers.
+- Roster keys.
+- Attendance configuration keys.
+- AttendanceLogs source identities.
+- Workdays business keys.
+- Attendances business keys.
+
+Mỗi duplicate audit phải có:
+
+- Table.
+- Business key.
+- V1 source reference.
+- V2 source reference.
+- Active/deleted conditions.
+- Duplicate count.
+- Number of affected groups.
+- Impact.
+- Severity.
+
+Phân biệt:
+
+- TRUE_DUPLICATE.
+- HISTORICAL_RECORD.
+- SOFT_DELETED_RECORD.
+- VALID_MULTI_RECORD.
+- NEEDS_BUSINESS_CONFIRMATION.
+
+Không tự thêm unique constraint.
+
+Không tự chọn bản ghi nào được giữ lại.
+
+Không tự merge dữ liệu.
+
+Không tự xóa bản ghi trùng.
+
+## 28. Date and Time Integrity
+
+Kiểm tra fields DATE, TIME, DATETIME và TIMESTAMP.
+
+Review:
+
+- Valid dates.
+- Zero dates.
+- NULL dates.
+- Legacy sentinel dates.
+- Invalid period ordering.
+- Effective dates.
+- Date/time precision.
+- Timezone semantics.
+- Overnight shifts.
+- Month boundaries.
+- Year boundaries.
+
+Kiểm tra khả năng HRM V2 làm mất phần giờ hoặc giây khi đọc/ghi.
+
+Không tự chuyển tất cả DATETIME về DATE.
+
+Không tự chuyển TIME thành DATETIME.
+
+Không tự chuẩn hóa timezone.
+
+Không tự thay thế ngày legacy bằng ngày hiện tại.
+
+Chỉ báo cáo anomalies theo nghiệp vụ đã xác minh.
+
+## 29. Decimal and Financial Data Integrity
+
+Review toàn bộ các field số liên quan:
+
+- Lương hợp đồng.
+- Lương đóng bảo hiểm.
+- Phụ cấp.
+- Tiền tệ.
+- Salary ranks.
+- Salary rank details.
+- Số công.
+- Số ngày nghỉ.
+- Giờ tăng ca.
+- Thời gian làm việc.
+- Công trực.
+- Các trường numeric khác.
+
+Xác minh:
+
+- Datatype.
+- Precision.
+- Scale.
+- Nullable.
+- Default.
+- PHP numeric casting.
+- ORM serialization.
+- Read/write behavior.
+
+Không tự chuyển DECIMAL thành FLOAT.
+
+Không tự làm tròn lại dữ liệu hiện có.
+
+Không tự quy đổi đơn vị.
+
+Không tự áp dụng công thức lương.
+
+Không xuất dữ liệu lương thật vào báo cáo hoặc repository.
+
+## 30. Character Set and Collation Audit
+
+Kiểm tra:
+
+- Database character set.
+- Table character set.
+- Column character set.
+- Database collation.
+- Table collation.
+- Column collation.
+- Connection encoding.
+
+Đặc biệt kiểm tra khả năng:
+
+- Lưu tiếng Việt có dấu.
+- Tìm kiếm tiếng Việt.
+- So sánh code.
+- So sánh tên danh mục.
+- Case sensitivity.
+- Accent sensitivity.
+- Unique matching.
+
+Không tự chuyển toàn bộ database sang utf8mb4 hoặc collation khác.
+
+Nếu phát hiện inconsistency, ghi rõ consumer và ảnh hưởng.
+
+Đề xuất phương án riêng nếu cần.
+
+## 31. Index and Constraint Inventory
+
+Kiểm kê index hiện có.
+
+Đối với từng index:
+
+- Table.
+- Index name.
+- Columns.
+- Column order.
+- Unique hoặc non-unique.
+- Existing consumer queries.
+- Integrity relevance.
+
+Xác định:
+
+- Primary key coverage.
+- Business key constraints.
+- Duplicate protection.
+- Reference lookup support.
+- Existing unique constraints.
+
+Không tự tạo index.
+
+Không tự xóa index.
+
+Không tự thêm foreign key.
+
+Không tự thêm unique constraint.
+
+Nếu phát hiện index hoặc constraint cần thiết, lập đề xuất NEEDS_APPROVAL.
+
+Performance Audit chuyên sâu và tối ưu index sẽ thực hiện tại Phase 16.7.
+
+## 32. Checkpoint 16.4.F — Persistence and Transaction Integrity
+
+Review các thao tác ghi dữ liệu trong HRM V2.
+
+Ưu tiên:
+
+- Employees và WorkHistories.
+- Contracts và AppendixContracts.
+- Rosters.
+- OrgRosters.
+- Workdays.
+- Attendances.
+- Các nghiệp vụ lưu nhiều bảng.
+- Users, Roles và Permissions nếu có quan hệ nhiều bảng.
+
+Kiểm tra:
+
+- Transaction boundaries.
+- Save failures.
+- Exception handling.
+- Rollback.
+- Partial update.
+- Delete scope.
+- Update scope.
+- System-managed fields.
+- Related record preservation.
+
+Review các query:
+
+- deleteAll().
+- updateAll().
+- saveMany().
+- Raw SQL.
+- Bulk insert.
+- Bulk update.
+- Delete and insert.
+- Upsert.
+
+Đảm bảo không ghi dữ liệu ngoài phạm vi nghiệp vụ.
+
+Không sửa dữ liệu runtime để kiểm thử.
+
+Chỉ chạy integration tests ghi dữ liệu trên datasource test độc lập đã xác minh.
+
+Không tự thay đổi cơ chế persistence của Attendance.
+
+## 33. Shared Database Compatibility — V1 and V2
+
+Đây là nội dung đặc biệt quan trọng.
+
+HRM V1 và HRM V2 đang sử dụng chung database hrm.
+
+Kiểm tra:
+
+- V2 có sử dụng thêm columns chưa tồn tại hay không.
+- V2 có ghi enum không tương thích V1 hay không.
+- V2 có thay đổi audit format hay không.
+- V2 có thay đổi soft-delete semantics hay không.
+- V2 có ghi NULL tại vị trí V1 không hỗ trợ hay không.
+- V2 có thay đổi business key hay không.
+- V2 có tạo dữ liệu V1 không thể đọc hay không.
+- V1 có tạo dữ liệu V2 không thể đọc hay không.
+- Các thay đổi dữ liệu lịch sử.
+- Record identity replacement.
+- Cross-version write conflicts.
+- Shared database locking.
+- Concurrent operations.
+
+Phân loại theo module:
+
+- COMPATIBLE.
+- CONDITIONALLY_COMPATIBLE.
+- INCOMPATIBLE.
+- NOT_VERIFIED.
+
+Nếu không có môi trường cô lập để kiểm thử ghi và đọc chéo V1/V2, không đánh dấu full compatibility.
+
+Không kích hoạt đồng thời các tiến trình ghi bảng công của V1 và V2 trên runtime để kiểm thử.
+
+Không tự dừng Scheduler V1.
+
+Không tự thay đổi cấu hình production.
+
+## 34. Read-only SQL Audit Scripts
+
+Tạo bộ SQL audit queries phục vụ kiểm tra lại trong tương lai.
+
+Đề xuất thư mục:
+
+database/audit/
+
+Hoặc sử dụng thư mục SQL hiện có trong project.
+
+Xác minh conventions trước khi tạo.
+
+Các nhóm SQL:
+
+- Schema inventory.
+- Master data integrity.
+- Organization integrity.
+- Employee integrity.
+- WorkHistory integrity.
+- Contract integrity.
+- Attendance configuration integrity.
+- Attendance business data integrity.
+- AttendanceLogs integrity.
+- Workdays integrity.
+- Attendances integrity.
+- Duplicate detection.
+- Orphan detection.
+
+Mỗi query cần có comment:
+
+- Audit ID.
+- Business purpose.
+- Expected result.
+- Source reference.
+- Preconditions.
+- Potential performance impact.
+- Interpretation of results.
+
+Chỉ chứa câu lệnh read-only đã xác minh.
+
+Không chứa INSERT, UPDATE, DELETE, ALTER hoặc DROP.
+
+Không đưa dữ liệu cá nhân thật vào SQL file.
+
+Không sử dụng SELECT * nếu không cần thiết.
+
+Ưu tiên aggregate counts trong các báo cáo.
+
+Không chạy truy vấn lớn trên runtime nếu chưa đánh giá chi phí.
+
+Nếu query có khả năng gây tải đáng kể, chỉ lưu script và ghi NEEDS_CONTROLLED_EXECUTION.
+
+## 35. Data Repair Proposal
+
+Nếu phát hiện dữ liệu lỗi, chỉ lập đề xuất xử lý.
+
+Mỗi đề xuất gồm:
+
+- Finding ID.
+- Table.
+- Affected field.
+- Affected record count.
+- Root cause.
+- Business impact.
+- Expected data state.
+- Proposed correction.
+- Risks.
+- Preconditions.
+- Backup requirements.
+- Rollback strategy.
+- Verification query.
+- Approval status.
+
+Không tự xác định cách sửa dữ liệu khi nghiệp vụ chưa rõ.
+
+Không tự cập nhật dữ liệu.
+
+Nếu có SQL patch đề xuất:
+
+- Tách khỏi read-only audit scripts.
+- Đặt tên rõ ràng PROPOSED hoặc NOT_APPROVED.
+- Không tích hợp vào automatic migrations.
+- Không tự chạy.
+- Ghi NEEDS_APPROVAL.
+
+Không tạo patch phá hủy dữ liệu khi chưa có phương án và tiêu chí xử lý được xác nhận.
+
+## 36. Payroll Data Readiness
+
+Chỉ kiểm kê dữ liệu đầu vào phục vụ Payroll trong tương lai.
+
+Kiểm tra các nguồn dữ liệu thực tế:
+
+- Employees.
+- WorkHistories.
+- Contracts.
+- AppendixContracts.
+- SalaryRanks.
+- SalaryRankDetails.
+- Currencies.
+- Salary-related fields.
+- Allowance-related fields.
+- LeaveDays.
+- Overtimes.
+- Duty records.
+- Workdays.
+- Attendances.
+
+Đối với từng nguồn:
+
+- Table.
+- Required business references đã xác minh.
+- Data completeness.
+- Effective dates.
+- Precision.
+- Historical context.
+- Integrity issues.
+- Verification status.
+- Known limitations.
+
+Không tự xác định toàn bộ field bắt buộc của Payroll khi chưa có yêu cầu nghiệp vụ.
+
+Không tự tính lương.
+
+Không tự tạo bảng Payroll.
+
+Không thiết kế công thức thuế, bảo hiểm hoặc phụ cấp.
+
+Phase 17 chờ người dùng cung cấp nghiệp vụ.
+
+## 37. Checkpoint 16.4.G — Findings and Severity
+
+Phân loại findings:
+
+- SCHEMA_MISMATCH.
+- TABLE_MAPPING_BUG.
+- ENTITY_MAPPING_BUG.
+- DATATYPE_MISMATCH.
+- NULL_SEMANTICS_BUG.
+- SOFT_DELETE_BUG.
+- AUDIT_FIELD_BUG.
+- ORPHAN_RECORD.
+- DUPLICATE_RECORD.
+- INVALID_REFERENCE.
+- HISTORICAL_DATA_RISK.
+- PRECISION_RISK.
+- DATE_TIME_RISK.
+- PERSISTENCE_RISK.
+- SHARED_DATABASE_COMPATIBILITY_RISK.
+- PAYROLL_DATA_GAP.
+- TEST_COVERAGE_GAP.
+- NEEDS_BUSINESS_CONFIRMATION.
+- NEEDS_APPROVAL.
+
+Severity:
+
+P0 — Critical:
+
+- Có thể làm mất dữ liệu.
+- Có thể ghi sai dữ liệu hàng loạt.
+- Có thể gây sai nghiêm trọng kết quả công.
+- Có thể làm hỏng database dùng chung.
+
+P1 — High:
+
+- Sai mapping nghiệp vụ.
+- Sai historical context.
+- Sai association.
+- Duplicate hoặc orphan có ảnh hưởng trực tiếp nghiệp vụ.
+- Mất precision quan trọng.
+
+P2 — Medium:
+
+- Data inconsistencies cần xử lý.
+- Thiếu index hoặc constraint cần đánh giá.
+- Thiếu kiểm thử.
+- Rủi ro tương thích chưa nghiêm trọng.
+
+P3 — Low:
+
+- Documentation mismatch.
+- Naming inconsistency.
+- Các vấn đề không ảnh hưởng trực tiếp dữ liệu.
+
+Không tạo findings giả.
+
+Không kết luận dữ liệu lỗi khi chưa xác minh business rules.
+
+## 38. Fix Policy
+
+Được phép sửa tối thiểu HRM V2 khi chứng minh được:
+
+- Table mapping sai.
+- Association mapping sai.
+- Entity accessibility sai.
+- Datatype casting sai.
+- Query sử dụng field không tồn tại.
+- Soft-delete condition sai so với nghiệp vụ đã xác nhận.
+- Audit handling sai.
+- Persistence bug rõ ràng.
+
+Đối với mỗi lỗi source:
+
+1. Ghi nhận root cause.
+2. Ghi source reference.
+3. Tạo regression test nếu khả thi.
+4. Sửa tối thiểu.
+5. Chạy lại test liên quan.
+6. Kiểm tra consumer bị ảnh hưởng.
+7. Cập nhật technical backlog.
+
+Không sửa dữ liệu database thật.
+
+Không tự thay đổi business rules.
+
+Không sửa Frontend đã hoàn thành.
+
+Không thực hiện lại Backend Regression diện rộng ngoài các test cần thiết.
+
+Không thay đổi các cơ chế bảo vệ Attendance.
+
+Nếu cần sửa schema hoặc dữ liệu, chỉ lập đề xuất NEEDS_APPROVAL.
+
+## 39. Final Regression Testing
+
+Sau khi hoàn thành audit và các source fixes được phép:
+
+- Chạy PHP syntax checks.
+- Chạy Table và Entity tests liên quan.
+- Chạy Service tests liên quan.
+- Chạy persistence tests an toàn.
+- Chạy PHPUnit regression suite đã xác minh an toàn.
+- Kiểm tra database isolation.
+- Kiểm tra git diff --check.
+
+Báo cáo:
+
+- Total tests.
+- Assertions.
+- Passed.
+- Failed.
+- Errors.
+- Skipped.
+- Blocked.
+- Not tested.
+
+Không chạy integration tests có nguy cơ fallback sang runtime hrm.
+
+Không đánh dấu PASS cho test chưa chạy.
+
+Phân biệt:
+
+- Static schema verification.
+- Runtime metadata verification.
+- Actual data integrity verification.
+- Isolated database integration testing.
+
+## 40. Documentation Deliverables
+
+Tạo hoặc cập nhật:
+
+- docs/migration/phase-16-04-database-integrity-review.md.
+- docs/migration/database-schema-compatibility-matrix.md.
+- docs/migration/database-field-mapping-matrix.md.
+- docs/migration/database-relationship-inventory.md.
+- docs/testing/database-integrity-audit-report.md.
+- docs/testing/database-integrity-findings.md.
+- docs/testing/database-duplicate-orphan-report.md.
+- docs/business/shared-database-compatibility.md.
+- docs/migration/database-remediation-proposals.md.
+- docs/migration/phase-16-05-readiness-review.md.
+
+Cập nhật:
+
+- docs/migration/phase-16-checkpoints.md.
+- docs/migration/migration-progress.md.
+- docs/migration/technical-backlog.md.
+- docs/migration/module-inventory.md.
+- docs/testing/system-test-coverage-matrix.md.
+- docs/testing/master-regression-test-plan.md.
+- docs/business/payroll-source-data.md.
+
+Sử dụng tài liệu tương đương nếu đã tồn tại.
+
+Không tạo tài liệu trùng lặp.
+
+Không đưa credentials, thông tin lương hoặc dữ liệu nhân viên thật vào repository.
+
+## 41. Execution Strategy
+
+Thực hiện tuần tự theo checkpoint.
+
+### 16.4.A — Schema Inventory
+
+- Database access safety.
+- Schema inventory.
+- Reference vs runtime schema.
+- Schema discrepancies.
+
+### 16.4.B — ORM Compatibility
+
+- Table mappings.
+- Entity mappings.
+- Field mapping.
+- Datatypes.
+- NULL.
+- Defaults.
+- Soft delete.
+- Audit fields.
+
+### 16.4.C — Referential Integrity
+
+- Organization.
+- Employees.
+- WorkHistories.
+- Employee records.
+- Contracts.
+- AppendixContracts.
+- Logical relationships.
+- Orphan detection.
+
+### 16.4.D — Attendance Integrity
+
+- Attendance configuration.
+- LeaveDays.
+- Overtimes.
+- Duty.
+- AttendanceLogs.
+- Workdays.
+- Attendances.
+- Historical context.
+- Attendance safety blockers.
+
+### 16.4.E — Data Quality
+
+- Business keys.
+- Duplicate detection.
+- Date/time.
+- Precision.
+- Character set.
+- Collation.
+- Index inventory.
+
+### 16.4.F — Persistence and Compatibility
+
+- Transaction integrity.
+- Shared database compatibility.
+- Read-only SQL scripts.
+- Data repair proposals.
+- Payroll data readiness.
+
+### 16.4.G — Final Review
+
+- Findings.
+- Minimal source fixes nếu cần.
+- Regression testing.
+- Documentation.
+- Phase 16.5 readiness.
+
+Cập nhật checkpoint ngay sau mỗi nhóm.
+
+Không thực hiện lại nhóm đã hoàn thành và có bằng chứng.
+
+Hạn chế tạo nhiều subagents song song.
+
+Nếu gặp Usage Limit, tiếp tục từ checkpoint gần nhất.
+
+## 42. Strict Constraints
+
+- Không sửa HRM V1.
+- Không sửa Application Starter.
+- Không thực hiện lại Phase 16.1.
+- Không thực hiện lại Phase 16.2.
+- Không thực hiện lại Phase 16.3.
+- Không thực hiện lại Phase 16.3.1.
+- Không thay đổi Frontend.
+- Không thay đổi SweetAlert2.
+- Không thay đổi database schema.
+- Không import lại database.
+- Không chạy database migrations.
+- Không thêm foreign key.
+- Không thêm unique constraint.
+- Không thêm hoặc xóa index.
+- Không tự cấp quyền.
+- Không tự tạo database account.
+- Không tự sửa dữ liệu runtime.
+- Không tự xóa dữ liệu trùng.
+- Không tự xóa orphan records.
+- Không tự chuẩn hóa NULL.
+- Không tự cập nhật audit fields.
+- Không tự thay đổi ID.
+- Không tự merge dữ liệu.
+- Không sửa WorkHistories thật.
+- Không sửa Workdays thật.
+- Không sửa Attendances thật.
+- Không mở khóa ghi đè bảng công.
+- Không chạy tính công thật.
+- Không chạy phân tích ngày công thật.
+- Không chạy Scheduler.
+- Không chạy đồng bộ SQL Server thật.
+- Không tự thay đổi thuật toán.
+- Không tự thay đổi nghiệp vụ.
+- Không triển khai Payroll.
+- Không nâng cấp dependencies.
+- Không refactor diện rộng.
+- Không tự commit hoặc push.
+
+Chỉ thực hiện Database Integrity Audit và các source fixes tối thiểu đã được chứng minh trong phạm vi cho phép.
+
+## 43. Final Report
+
+Báo cáo cuối Phase 16.4 theo các nhóm:
+
+### A. Audit Environment
+
+- Database engine và version.
+- Schema reference.
+- Runtime metadata access status.
+- Runtime read-only data access status.
+- Test datasource status.
+- Các giới hạn kiểm thử.
+
+### B. Schema Inventory
+
+- Tổng số bảng trong phạm vi.
+- Tổng số columns đã kiểm tra.
+- Schema mismatches.
+- Datatype mismatches.
+- Missing mappings.
+- Default và nullable differences.
+
+### C. Referential Integrity
+
+- Relationships đã kiểm tra.
+- Orphan records.
+- Invalid references.
+- Deleted parent references.
+- Historical reference issues.
+- Organization hierarchy findings.
+
+### D. Data Quality
+
+- Duplicate business keys.
+- NULL/default findings.
+- Soft-delete findings.
+- Audit findings.
+- Date/time findings.
+- Decimal precision findings.
+- Character set và collation findings.
+
+### E. Attendance Integrity
+
+- Attendance configuration.
+- AttendanceLogs.
+- Workdays.
+- Attendances.
+- Historical context.
+- Manual adjustment protection.
+- Recalculation safety.
+- Existing runtime write blockers.
+
+### F. Shared Database Compatibility
+
+- V1/V2 schema compatibility.
+- Cross-version read compatibility.
+- Cross-version write compatibility.
+- Concurrent write risks.
+- Modules fully verified.
+- Modules partially verified.
+- Modules not verified.
+
+### G. Findings and Remediation
+
+- P0.
+- P1.
+- P2.
+- P3.
+- Các lỗi source đã sửa.
+- Các lỗi chưa sửa.
+- SQL audit scripts.
+- Data repair proposals.
+- NEEDS_APPROVAL.
+- NEEDS_BUSINESS_CONFIRMATION.
+
+### H. Testing
+
+- Static checks.
+- Read-only runtime checks.
+- Unit tests.
+- Regression tests.
+- Isolated integration tests.
+- Tests chưa thực hiện.
+- Kết quả PHPUnit thực tế.
+
+### I. Payroll Readiness
+
+- Data sources hiện có.
+- Integrity issues.
+- Data limitations.
+- Dependencies.
+- Các vấn đề cần xác nhận khi phân tích Payroll.
+
+### J. Final Readiness
+
+- Danh sách file tạo mới.
+- Danh sách file chỉnh sửa.
+- Các tài liệu đã cập nhật.
+- Remaining blockers.
+- Technical backlog.
+- Database changes: NONE nếu thực tế không có thay đổi.
+- Runtime data changes: NONE nếu thực tế không có thay đổi.
+- Điều kiện bắt đầu Phase 16.5.
+
+Trạng thái kiểm tra:
+
+- VERIFIED.
+- PARTIALLY_VERIFIED.
+- NOT_TESTED.
+- FAILED.
+- BLOCKED.
+- NEEDS_APPROVAL.
+- NEEDS_BUSINESS_CONFIRMATION.
+
+Chỉ đánh dấu READY_FOR_PHASE_16_5 khi hoàn thành phạm vi audit có thể thực hiện an toàn và không còn blocker ngăn cản Permission & Security Audit.
+
+Không coi READY_FOR_PHASE_16_5 là production ready.
+
+Không tuyên bố toàn bộ database sạch nếu chưa kiểm tra dữ liệu thực tế.
+
+Dừng lại sau Phase 16.4.
+
+Không tự chuyển sang Phase 16.5.
+
+# Phase 16.5 — Permission & Security Audit
+
+## 1. Project Context
+
+HRM V2 đã triển khai Phase 0 đến Phase 15.11.
+
+Các checkpoint đã hoàn thành:
+
+- Phase 16.1 — Full Module Inventory Review.
+- Phase 16.2 — Backend Regression Testing.
+- Phase 16.3 — Frontend & UI Regression.
+- Phase 16.3.1 — SweetAlert2 Dialog Standardization.
+- Phase 16.4 — Database Integrity Audit.
+
+Tiếp tục Phase 16.5 — Permission & Security Audit.
+
+HRM V2 hiện có nền tảng Authentication, Authorization, Users, Roles, Permissions, RolePermissions, UserPermissions, PermissionService, BasePolicy và CrudTablePolicy.
+
+Xác minh kiến trúc thực tế từ source.
+
+Mục tiêu là kiểm chứng và hoàn thiện bảo mật của hệ thống hiện tại.
+
+Không xây dựng lại hệ thống phân quyền.
+
+Không thực hiện lại các Phase đã hoàn thành.
+
+Không thay đổi giao diện đã ổn định ngoài các lỗi bảo mật liên quan trực tiếp.
+
+Phase 16.10 — Project Knowledge Base & AI Handover sẽ thực hiện sau Phase 16.9.
+
+Phase 17 — Payroll Management vẫn ở trạng thái WAITING_FOR_BUSINESS_REQUIREMENTS.
+
+Không triển khai Payroll.
+
+## 2. Objectives
+
+1. Kiểm tra Authentication.
+2. Kiểm tra Authorization.
+3. Kiểm tra Users, Roles và Permissions.
+4. Kiểm tra RolePermissions và UserPermissions override.
+5. Kiểm tra PermissionService.
+6. Kiểm tra BasePolicy và CrudTablePolicy.
+7. Kiểm tra toàn bộ Module Policies.
+8. Kiểm tra Controller authorization.
+9. Kiểm tra Routes và API endpoints.
+10. Kiểm tra menu và quyền thao tác trên UI.
+11. Kiểm tra phạm vi dữ liệu.
+12. Kiểm tra Session và Password Security.
+13. Kiểm tra SQL Injection, XSS, CSRF, IDOR và Mass Assignment.
+14. Kiểm tra bảo mật file upload/download nếu có.
+15. Kiểm tra bảo mật Commands và external integrations.
+16. Bảo vệ thông tin nhân viên và dữ liệu nhạy cảm.
+17. Bổ sung Security Regression Tests.
+18. Sửa các lỗi bảo mật đã được chứng minh.
+19. Đánh giá sơ bộ Payroll Security Readiness.
+20. Chuẩn bị Phase 16.6.
+
+Nguyên tắc:
+
+- Security First.
+- Deny by Default.
+- Least Privilege.
+- Server-side Authorization.
+- Business Compatibility.
+- Evidence-based Fixes.
+- Minimal Refactoring.
+- No Production Data Mutation.
+
+## 3. Source and Database
+
+Source đích:
+
+C:/xampp8_2/htdocs/hrm-v2
+
+Source nghiệp vụ tham chiếu:
+
+C:/xampp8_2/htdocs/hrm
+
+Application Starter:
+
+C:/xampp8_2/htdocs/cakephp-app-starter
+
+Database runtime:
+
+hrm
+
+Database test độc lập dự kiến:
+
+hrm_v2_test
+
+Schema reference:
+
+data/reference/hrm.sql
+
+Xác minh đường dẫn và datasource thực tế.
+
+Chỉ chỉnh sửa HRM V2.
+
+HRM V1 và Application Starter là nguồn tham chiếu read-only.
+
+Không tự thay đổi dữ liệu runtime.
+
+## 4. Mandatory References
+
+Đọc:
+
+- AGENTS.md.
+- Skill cakephp-crud.
+- docs/requirements/hrm-v2.md.
+- docs/requirements/phase-16.md.
+- docs/migration/phase-16-checkpoints.md.
+- docs/migration/module-inventory.md.
+- docs/migration/module-dependencies.md.
+- docs/migration/permission-mapping.md.
+- docs/migration/system-feature-parity-matrix.md.
+- docs/migration/phase-16-02-backend-regression-review.md.
+- docs/migration/phase-16-03-frontend-ui-regression-review.md.
+- docs/migration/phase-16-03-01-sweetalert2-dialog-standardization.md.
+- docs/migration/phase-16-04-database-integrity-review.md.
+- docs/migration/phase-16-05-readiness-review.md.
+- docs/migration/phase-15-11-deep-algorithm-review.md.
+- docs/migration/technical-backlog.md.
+- docs/migration/migration-progress.md.
+- docs/testing/master-regression-test-plan.md.
+- docs/testing/system-test-coverage-matrix.md.
+- docs/testing/backend-regression-report.md.
+- docs/testing/database-integrity-audit-report.md.
+- docs/business/shared-database-compatibility.md.
+- docs/business/attendance-recalculation-safety.md.
+- docs/business/payroll-source-data.md.
+
+Xác minh tên và đường dẫn thực tế.
+
+Sử dụng tài liệu tương đương nếu đã có.
+
+Không tạo tài liệu trùng lặp.
+
+## 5. Pre-audit Review
+
+Kiểm tra:
+
+- git status.
+- git diff --stat.
+- git diff --check.
+- Các file chưa được Git tracking.
+- Kết quả Phase 16.4.
+- Các database findings chưa xử lý.
+- Các security findings từ Phase trước.
+- Technical backlog.
+- Các blocker.
+- NEEDS_APPROVAL.
+- NEEDS_BUSINESS_CONFIRMATION.
+- Kết quả kiểm thử gần nhất.
+
+Không giả định tất cả findings Phase 16.4 đã được xử lý.
+
+Không ghi đè thay đổi của người dùng.
+
+Xác định security audit scope dựa trên module inventory hiện có.
+
+## 6. Checkpoint 16.5.A — Security Architecture Inventory
+
+Kiểm kê kiến trúc bảo mật thực tế.
+
+Review:
+
+- Application.php.
+- Middleware configuration.
+- AuthenticationService configuration.
+- AuthorizationService configuration.
+- AppController.
+- Routes.
+- Session configuration.
+- Cookie configuration.
+- CSRF middleware.
+- Authentication plugin.
+- Authorization plugin.
+- UsersController.
+- RolesController.
+- PermissionsController.
+- PermissionService.
+- BasePolicy.
+- CrudTablePolicy.
+- Module Policies.
+- Menu configuration.
+- Common APIs.
+- Các authentication hoặc authorization helpers khác.
+
+Lập Security Call Graph:
+
+Request → Middleware → Authentication → Controller → Authorization → Policy → PermissionService → Business Logic → Response.
+
+Xác minh thứ tự thực tế.
+
+Đối với mỗi thành phần:
+
+- File.
+- Class.
+- Method.
+- Responsibility.
+- Input.
+- Output.
+- Dependencies.
+- Failure behavior.
+- Existing tests.
+
+Không tạo kiến trúc Authentication hoặc Authorization mới.
+
+## 7. Test Environment Safety
+
+Trước khi thực hiện security testing, xác minh:
+
+- Application URL.
+- Test datasource.
+- Authentication test environment.
+- Test accounts.
+- Test permissions.
+- API mocks.
+- External integrations.
+- Runtime write guards.
+
+Chỉ thực hiện security tests trên môi trường cục bộ hoặc môi trường test độc lập đã xác minh an toàn.
+
+Không thực hiện active security scanning trên production.
+
+Không brute-force tài khoản thật.
+
+Không đăng nhập bằng tài khoản người dùng thật để thử quyền ngoài phạm vi.
+
+Không tự tạo Users, Roles hoặc Permissions trong database hrm.
+
+Không tự cấp quyền.
+
+Không ghi dữ liệu test vào runtime database.
+
+Không chạy các security tests có side effects nếu chưa xác minh datasource.
+
+Nếu thiếu môi trường an toàn:
+
+- Chỉ thực hiện static review.
+- Chạy các offline tests đã xác minh.
+- Sử dụng mock hoặc synthetic fixtures.
+- Ghi NOT_TESTED hoặc BLOCKED cho integration tests chưa thực hiện.
+
+## 8. Checkpoint 16.5.B — Authentication Audit
+
+Review Authentication implementation hiện hành.
+
+Kiểm tra:
+
+- Login.
+- Logout.
+- Identity resolution.
+- Login identifier.
+- Password verification.
+- User status.
+- Deleted user handling.
+- Disabled user handling.
+- Session authentication.
+- Authentication middleware.
+- Unauthenticated request handling.
+- Login redirect.
+- Session expiration.
+- Logout invalidation.
+
+Kiểm thử:
+
+- Đăng nhập hợp lệ.
+- Sai mật khẩu.
+- Username không tồn tại.
+- Username rỗng.
+- Password rỗng.
+- Tài khoản không hoạt động.
+- Tài khoản đã xóa.
+- Request không có session.
+- Session hết hạn.
+- Session sau khi logout.
+- Truy cập protected URL khi chưa đăng nhập.
+
+Không thay đổi business rules về trạng thái tài khoản nếu chưa xác nhận.
+
+Không tự tạo cơ chế Authentication thứ hai.
+
+## 9. Password Security
+
+Review:
+
+- Password hashing.
+- Password verification.
+- Password update.
+- Password reset nếu có.
+- Password validation.
+- Legacy password compatibility.
+- Password fields trong Entity.
+- Password fields trong API responses.
+
+Xác minh không lưu mật khẩu dạng plaintext.
+
+Kiểm tra:
+
+- Password có bị log hay không.
+- Password có bị trả về JSON hay không.
+- Password hash có bị trả về API hay không.
+- Mật khẩu rỗng khi Edit có ghi đè password hiện tại hay không.
+- Hash mới có bị hash lại ngoài ý muốn hay không.
+- Password update có yêu cầu quyền phù hợp hay không.
+
+Không tự đổi toàn bộ mật khẩu người dùng.
+
+Không tự thay đổi thuật toán hash nếu ảnh hưởng compatibility với HRM V1.
+
+Nếu phát hiện legacy password risk, lập remediation proposal riêng.
+
+Không đưa password hoặc hash thực tế vào báo cáo.
+
+## 10. Session and Cookie Security
+
+Kiểm tra configuration và behavior thực tế:
+
+- Session lifetime.
+- Session ID regeneration.
+- Session fixation protection.
+- Login session.
+- Logout session.
+- Session timeout.
+- Cookie HttpOnly.
+- Cookie Secure.
+- Cookie SameSite.
+- Cookie path.
+- Cookie domain.
+- HTTPS behavior.
+
+Đặc biệt kiểm tra HRM V1 và HRM V2 có nguy cơ dùng chung hoặc xung đột session cookie hay không nếu được triển khai trên cùng domain.
+
+Không tự thay đổi production domain hoặc HTTPS configuration.
+
+Không bật cấu hình khiến môi trường local không thể đăng nhập.
+
+Phân biệt cấu hình Development và Production.
+
+Nếu cần production configuration changes, ghi NEEDS_APPROVAL và hướng dẫn cụ thể.
+
+## 11. Login Abuse Protection
+
+Kiểm tra hệ thống hiện có cơ chế:
+
+- Rate limiting.
+- Login attempt monitoring.
+- Account lockout.
+- Generic authentication error message.
+- Security logging.
+
+Không tự xây dựng Redis hoặc rate-limit infrastructure mới.
+
+Không tự thay đổi policy khóa tài khoản.
+
+Không chạy brute-force tests trên tài khoản thật.
+
+Nếu thiếu cơ chế bảo vệ phù hợp, lập security finding và đề xuất giải pháp tương thích kiến trúc hiện tại.
+
+Không tự thêm nghiệp vụ xác thực OTP hoặc MFA ngoài phạm vi.
+
+## 12. Checkpoint 16.5.C — Permission Architecture Audit
+
+Review toàn bộ hệ thống:
+
+- Users.
+- Roles.
+- Permissions.
+- RolePermissions.
+- UserPermissions.
+- Các bảng quan hệ thực tế.
+- PermissionService.
+- Permission resolution.
+- Permission cache nếu có.
+- Policy integration.
+- Menu integration.
+
+Xác định:
+
+- Cách một User được gán Role.
+- Cách Role nhận Permissions.
+- Cách User nhận quyền riêng.
+- Quy tắc override.
+- Quy tắc từ chối quyền.
+- Quy tắc xử lý permission không tồn tại.
+- Quy tắc xử lý Role bị xóa hoặc vô hiệu hóa.
+- Quy tắc xử lý Permission không còn hợp lệ.
+- Cơ chế cập nhật quyền có hiệu lực.
+
+Không tự thay đổi quy tắc phân quyền hiện tại.
+
+Không mặc định RolePermissions và UserPermissions chỉ được cộng quyền với nhau.
+
+Xác minh chính xác precedence từ source.
+
+## 13. PermissionService Audit
+
+Review implementation thực tế của PermissionService.
+
+Đặc biệt:
+
+hasPermission(userId, permissionCode)
+
+Kiểm tra:
+
+- Valid user.
+- Invalid user.
+- Missing user.
+- Disabled user.
+- Valid permission code.
+- Invalid permission code.
+- Missing permission code.
+- Role permissions.
+- User overrides.
+- Deleted roles nếu có.
+- Deleted permissions nếu có.
+- Duplicate permission assignments.
+- Permission code case sensitivity.
+- Cached permission results.
+- Exception handling.
+
+Kiểm tra fail-closed behavior.
+
+Nếu permission lookup thất bại, không được tự động cho phép thao tác ghi dữ liệu.
+
+Không tạo PermissionService thứ hai.
+
+Không tạo Generic Authorization Engine mới.
+
+Nếu phát hiện lỗi, sửa tối thiểu và kiểm thử toàn bộ consumer liên quan.
+
+## 14. Permission Resolution Matrix
+
+Lập test matrix dựa trên business semantics hiện hành.
+
+Các tình huống khảo sát:
+
+- Role có quyền, User không có override.
+- Role không có quyền, User được cấp quyền riêng.
+- Role có quyền, User có deny override nếu hỗ trợ.
+- Role không có quyền, User không có quyền riêng.
+- User có nhiều Roles nếu hỗ trợ.
+- Role bị xóa.
+- Permission bị xóa.
+- User bị vô hiệu hóa.
+- Permission code không tồn tại.
+- Quyền vừa được cấp.
+- Quyền vừa bị thu hồi.
+
+Đối với mỗi case:
+
+- Role permissions.
+- User permissions.
+- Effective permission.
+- Expected result.
+- Actual result.
+- Source reference.
+- Test evidence.
+
+Không tự phát minh cơ chế explicit deny nếu schema hiện tại không hỗ trợ.
+
+Nếu UserPermissions chỉ hỗ trợ cấp thêm quyền, ghi nhận chính xác semantics đó.
+
+Không thay đổi schema để phục vụ test matrix.
+
+## 15. Permission Cache and Invalidation
+
+Nếu PermissionService sử dụng cache, kiểm tra:
+
+- Cache scope.
+- Cache key.
+- User ID.
+- Role ID nếu liên quan.
+- Permission code.
+- Cache lifetime.
+- Cache invalidation.
+- Session interaction.
+
+Kiểm tra trường hợp:
+
+- Cấp thêm quyền.
+- Thu hồi quyền.
+- Thay đổi Role.
+- Vô hiệu hóa User.
+- Xóa Role.
+- Cập nhật UserPermissions.
+
+Không để dữ liệu cache của User A được sử dụng cho User B.
+
+Không để quyền đã bị thu hồi tồn tại ngoài thời gian được chính sách cho phép.
+
+Nếu hệ thống không có permission cache, không tự bổ sung persistent cache trong Phase này.
+
+Performance Audit sẽ thực hiện ở Phase 16.7.
+
+## 16. System Administration Security
+
+Kiểm tra:
+
+- UsersController.
+- RolesController.
+- PermissionsController.
+- RolePermissions.
+- UserPermissions.
+- Các API quản lý tài khoản và phân quyền.
+
+Đặc biệt kiểm tra privilege escalation.
+
+Người dùng không có quyền phù hợp không được:
+
+- Tạo tài khoản quản trị.
+- Tự nâng quyền.
+- Tự gán Role.
+- Tự cấp UserPermissions.
+- Chỉnh sửa quyền của Role ngoài phạm vi cho phép.
+- Chỉnh sửa tài khoản khác trái quyền.
+- Vô hiệu hóa tài khoản trái quyền.
+- Thay đổi password của tài khoản khác trái quyền.
+
+Review mass assignment và request field whitelist.
+
+Không tự tạo quy tắc mới về cấp quyền nếu nghiệp vụ quản trị chưa xác nhận.
+
+Nếu phát hiện policy gap, ghi NEEDS_BUSINESS_CONFIRMATION và giữ hành vi an toàn.
+
+Không tự thay đổi Role hoặc Permission IDs hiện có.
+
+## 17. BasePolicy and CrudTablePolicy Audit
+
+Review:
+
+- BasePolicy.
+- CrudTablePolicy.
+- Các policy helpers.
+- Identity extraction.
+- Current user resolution.
+- Permission mapping.
+
+Kiểm tra các methods thực tế:
+
+- canView().
+- canCreate().
+- canEdit().
+- canDelete().
+- Các methods nghiệp vụ khác.
+
+Xác minh:
+
+- Permission prefix.
+- Permission suffix.
+- Module mapping.
+- User ID mapping.
+- Default allow/deny behavior.
+- Invalid identity behavior.
+- Missing permission behavior.
+
+Không mặc định tất cả methods trên đều tồn tại với đúng tên.
+
+Đối chiếu implementation thực tế.
+
+Kiểm tra các Module Policies có kế thừa đúng BasePolicy hoặc CrudTablePolicy.
+
+Không tạo nhiều implementation phân quyền trùng lặp.
+
+## 18. Checkpoint 16.5.D — Full Module Permission Audit
+
+Sử dụng module inventory và permission mapping từ Phase 16.1.
+
+Kiểm tra tất cả module thực tế:
+
+- System Core.
+- Master Data.
+- OrgStructures.
+- Employees.
+- WorkHistories.
+- Employee Records.
+- Rewards.
+- Disciplines.
+- Contracts.
+- AppendixContracts.
+- Currencies.
+- SalaryRanks.
+- SalaryRankDetails.
+- AttGradeTypes.
+- AttGrades.
+- Shifts.
+- Rosters.
+- OrgRosters.
+- LeaveTypes.
+- LeaveDays.
+- Overtimes.
+- Duty Management.
+- Post-duty Management.
+- AttendanceLogs.
+- Workday Analysis.
+- Workdays.
+- Attendances.
+- Các Reports và APIs hiện có.
+
+Đối với từng module:
+
+- Controller.
+- Policy.
+- Route.
+- Action.
+- HTTP method.
+- Permission code.
+- Authorization call.
+- UI action.
+- Existing test.
+- Verification status.
+
+Không chỉ kiểm tra index().
+
+Kiểm tra toàn bộ public actions có thể truy cập.
+
+## 19. Controller Authorization Audit
+
+Đối với mỗi Controller, kiểm tra:
+
+- index().
+- getList() hoặc search().
+- view().
+- add().
+- edit().
+- delete().
+- save().
+- export().
+- import().
+- lookup().
+- Các AJAX actions.
+- Các business actions thực tế.
+
+Kiểm tra việc sử dụng:
+
+- authorize().
+- authorizeModel().
+- hasPermission().
+- skipAuthorization().
+- allowUnauthenticated().
+- Các cơ chế authorization thực tế khác.
+
+Không mặc định mọi action đều sử dụng cùng một authorization pattern.
+
+Đặc biệt xác minh các trường hợp bỏ qua authorization.
+
+Mỗi trường hợp bypass phải có lý do hợp lệ và được ghi nhận.
+
+Không cho phép skipAuthorization chỉ để tránh framework exception.
+
+Không coi việc menu bị ẩn là bằng chứng Controller đã được bảo vệ.
+
+## 20. CRUD Permission Matrix
+
+Kiểm tra các permissions hiện hành:
+
+- module.view.
+- module.create.
+- module.edit.
+- module.delete.
+
+Và các permissions nghiệp vụ bổ sung thực tế.
+
+Đối với mỗi action, kiểm thử:
+
+- Unauthenticated.
+- Authenticated without permission.
+- Authenticated with view only.
+- Authenticated with required permission.
+- User override.
+- Disabled user nếu phù hợp.
+
+Kiểm tra cả:
+
+- Truy cập trực tiếp URL.
+- Gọi AJAX endpoint.
+- Form submit.
+- API request.
+
+Xác minh unauthorized requests không thay đổi database.
+
+Không chỉ kiểm tra HTTP status code.
+
+Kiểm tra response và side effects khi môi trường test cho phép.
+
+Không tự cấp permission mới nếu chưa có approval.
+
+## 21. Data Scope and IDOR Audit
+
+Kiểm tra nguy cơ Insecure Direct Object Reference.
+
+Đối với các endpoints nhận:
+
+- User ID.
+- Employee ID.
+- Organization ID.
+- Contract ID.
+- Appendix ID.
+- WorkHistory ID.
+- LeaveDay ID.
+- Overtime ID.
+- Duty ID.
+- Workday ID.
+- Attendance ID.
+- File ID.
+- Các record identifiers khác.
+
+Xác minh:
+
+- Record có tồn tại không.
+- User có quyền chức năng không.
+- User có quyền truy cập bản ghi cụ thể không, nếu hệ thống có data scope.
+- Record thuộc đúng parent context không.
+- ID trong URL và request payload có mâu thuẫn không.
+- Child record thuộc đúng parent record không.
+
+Đặc biệt:
+
+- AppendixContracts phải được kiểm tra quan hệ với Contract thực tế.
+- Employee-related records phải thuộc đúng Employee.
+- Không tin tưởng Organization IDs do frontend truyền lên.
+- Không để thay đổi record ID vượt qua các giới hạn hiện hành.
+
+Nếu HRM V2 hiện chỉ phân quyền theo chức năng mà chưa có data scope theo chi nhánh, đơn vị hoặc nhân viên:
+
+- Ghi nhận trạng thái thực tế.
+- Đánh giá rủi ro.
+- Không tự phát minh data scope mới.
+- Đề xuất policy cần người dùng xác nhận.
+
+Không tự áp dụng giới hạn dữ liệu làm thay đổi nghiệp vụ hiện hành.
+
+## 22. Attendance Permission and Safety
+
+Review toàn bộ quyền liên quan:
+
+- AttendanceLogs.
+- Workday Analysis.
+- Workdays.
+- CalculateAttendance.
+- Attendances.
+- Các Commands liên quan.
+
+Phân biệt quyền:
+
+- Xem dữ liệu.
+- Phân tích ngày công.
+- Tính công.
+- Tính công lại.
+- Điều chỉnh công nếu có.
+- Export nếu có.
+
+Không mặc định tất cả các quyền trên đã tồn tại.
+
+Xác minh permission codes thực tế.
+
+Đặc biệt bảo toàn:
+
+- Runtime write guards.
+- Recalculation protection.
+- Manual adjustment safety.
+- Overwrite protection.
+- Employee scope validation.
+- Date range validation.
+
+Không để người dùng chỉ có quyền xem thực hiện tính công.
+
+Không để CLI hoặc API trở thành đường đi bypass cơ chế bảo vệ dữ liệu.
+
+Không mở khóa ghi đè bảng công.
+
+Không chạy tính công thật.
+
+## 23. Common API and Lookup Security
+
+Review:
+
+- OptionService endpoints.
+- CommonApiController nếu có.
+- Employee Lookup.
+- Organization Tree APIs.
+- Address lookup.
+- Dropdown endpoints.
+- Các APIs dùng chung khác.
+
+Kiểm tra:
+
+- Authentication requirements.
+- Authorization requirements.
+- Data scope nếu có.
+- Request filters.
+- Pagination.
+- Response fields.
+- Data minimization.
+- Error handling.
+
+Không trả toàn bộ hồ sơ nhân viên chỉ để hiển thị mã và tên trong Dropdown.
+
+Không trả password hash.
+
+Không trả thông tin tài khoản ngân hàng không cần thiết.
+
+Không trả mức lương hoặc thông tin hợp đồng nhạy cảm ngoài mục đích API.
+
+Không tự thay đổi OptionService response contract nếu ảnh hưởng consumer.
+
+Chỉ sửa lỗi lộ dữ liệu đã được chứng minh.
+
+## 24. Menu and UI Permission Consistency
+
+Kiểm tra consistency giữa:
+
+- Menu configuration.
+- Page access.
+- Toolbar.
+- Add button.
+- Edit button.
+- Delete button.
+- Export button.
+- Calculate button.
+- API authorization.
+- Module Policy.
+
+Phân biệt:
+
+- UI visibility.
+- Actual server-side authorization.
+
+Nếu người dùng không có quyền:
+
+- UI không hiển thị action theo quy chuẩn hiện tại.
+- Backend vẫn từ chối direct requests.
+
+Giữ nguyên giao diện đã hoàn thành ở Phase 16.3.
+
+Giữ nguyên SweetAlert2 ở Phase 16.3.1.
+
+Không redesign hệ thống menu.
+
+Chỉ sửa lỗi hiển thị quyền đã được chứng minh.
+
+## 25. Checkpoint 16.5.E — Application Security Audit
+
+Review các nhóm rủi ro bảo mật:
+
+- Broken Access Control.
+- Authentication failures.
+- SQL Injection.
+- Cross-site Scripting.
+- Cross-site Request Forgery.
+- Mass Assignment.
+- Insecure Direct Object Reference.
+- Sensitive Data Exposure.
+- Security Misconfiguration.
+- File handling risks.
+- Vulnerable dependencies.
+- Unsafe external integrations.
+
+Sử dụng các nhóm rủi ro OWASP làm khung kiểm tra.
+
+Không tuyên bố chứng nhận OWASP compliance nếu không có phạm vi và bằng chứng phù hợp.
+
+Chỉ kiểm thử trên môi trường được phép và cô lập.
+
+Không thực hiện destructive security tests.
+
+## 26. SQL Injection Audit
+
+Review toàn bộ:
+
+- ORM queries.
+- Query Builder.
+- Raw SQL.
+- Dynamic conditions.
+- Search filters.
+- Sorting.
+- Grouping.
+- Dynamic column names.
+- Dynamic table names.
+- IN conditions.
+- Date range filters.
+
+Kiểm tra user input có được parameter binding hoặc xử lý an toàn không.
+
+Đặc biệt kiểm tra:
+
+- Keyword.
+- Employee IDs.
+- Organization IDs.
+- Sort column.
+- Sort direction.
+- Date filters.
+- Report parameters.
+- Export parameters.
+
+Đối với dynamic identifiers, sử dụng whitelist phù hợp.
+
+Không tự nối user input vào SQL.
+
+Không chạy payload có khả năng sửa hoặc xóa dữ liệu production.
+
+Sử dụng static review và isolated regression tests.
+
+## 27. XSS Audit
+
+Review:
+
+- PHP templates.
+- HTML output.
+- jqxGrid cell renderers.
+- Tooltip.
+- Dropdown item rendering.
+- Notification.
+- SweetAlert2.
+- PNotify.
+- Dynamic HTML.
+- JavaScript string interpolation.
+
+Kiểm tra dữ liệu do người dùng nhập được hiển thị an toàn.
+
+Đặc biệt:
+
+- Tên nhân viên.
+- Tên danh mục.
+- Tên đơn vị.
+- Ghi chú.
+- Nội dung hợp đồng.
+- Lỗi trả về từ API.
+- Tên file.
+
+Ưu tiên escaping phù hợp ngữ cảnh.
+
+Không thay đổi toàn bộ renderer ngoài phạm vi lỗi.
+
+Không sử dụng SweetAlert2 html option với dữ liệu chưa được xử lý an toàn.
+
+Không làm mất tiếng Việt hoặc nội dung nghiệp vụ hợp lệ.
+
+Không thực hiện XSS tests trên dữ liệu thật.
+
+## 28. CSRF and HTTP Method Audit
+
+Review:
+
+- CSRF middleware.
+- CSRF token.
+- AJAX requests.
+- Axios configuration.
+- Form submit.
+- SweetAlert2 confirmation actions.
+- CakePHP FormHelper.
+- Delete links.
+- postLink nếu có.
+
+Kiểm tra các thao tác ghi sử dụng HTTP method phù hợp.
+
+Không cho phép GET thực hiện:
+
+- Add.
+- Edit.
+- Delete.
+- Permission changes.
+- CalculateAttendance.
+- Recalculate.
+- Các thao tác ghi khác.
+
+Kiểm tra request không có CSRF token hoặc token không hợp lệ bị từ chối theo cơ chế hiện hành.
+
+Không tự disable CSRF để sửa lỗi AJAX.
+
+Không thay đổi toàn bộ API authentication architecture.
+
+Nếu API riêng có cơ chế xác thực khác, xác minh và tài liệu hóa chính xác.
+
+## 29. Mass Assignment Audit
+
+Review:
+
+- Entity accessible fields.
+- patchEntity().
+- newEntity().
+- Request payload.
+- Field whitelist.
+- Hidden fields.
+- Audit fields.
+- System-managed fields.
+
+Đặc biệt kiểm tra người dùng không thể tự truyền:
+
+- Primary key ngoài trường hợp được phép.
+- Role ID trái quyền.
+- Permission assignments trái quyền.
+- created_by.
+- modified_by.
+- is_deleted.
+- System-managed timestamps.
+- Attendance protection flags nếu có.
+- Các calculated fields được bảo vệ.
+
+Không tự thay đổi toàn bộ Entity accessibility mà chưa phân tích consumer.
+
+Chỉ sửa các field có nguy cơ ghi trái phép đã được chứng minh.
+
+Không làm hỏng partial update semantics.
+
+## 30. Request Validation and Resource Limits
+
+Kiểm tra:
+
+- Invalid IDs.
+- Negative IDs.
+- Missing parameters.
+- Unexpected arrays.
+- Unexpected strings.
+- Invalid dates.
+- Oversized requests.
+- Large pagination limits.
+- Large employee ID arrays.
+- Large organization ID arrays.
+- Excessive date ranges.
+
+Kiểm tra khả năng gây tải bất thường cho:
+
+- Employee Lookup.
+- Reports.
+- Workday Analysis.
+- Attendances.
+- Export.
+- Các endpoints truy vấn lớn.
+
+Không tự giới hạn kỳ công hoặc số nhân viên làm thay đổi nghiệp vụ nếu chưa có quyết định.
+
+Nếu cần request limits mới, đề xuất phạm vi phù hợp và ghi NEEDS_APPROVAL.
+
+Không thực hiện load testing trên runtime trong Phase này.
+
+## 31. File Upload and Download Security
+
+Kiểm tra các chức năng file thực tế nếu tồn tại:
+
+- Employee profile images.
+- Employee documents.
+- Contract attachments.
+- Import files.
+- Export files.
+- Các file nghiệp vụ khác.
+
+Review:
+
+- Authentication.
+- Authorization.
+- File type validation.
+- File size.
+- Extension.
+- MIME type.
+- File naming.
+- Storage path.
+- Path traversal.
+- Executable upload risk.
+- File download authorization.
+- Direct URL access.
+
+Không tự xây dựng file storage architecture mới.
+
+Không xóa hoặc di chuyển file thật.
+
+Không đọc file cá nhân ngoài phạm vi kiểm thử.
+
+Không thực hiện upload payload nguy hiểm trên production.
+
+Nếu file nghiệp vụ được lưu dưới webroot và có nguy cơ truy cập không qua authorization, đánh giá tác động và lập phương án bảo vệ phù hợp.
+
+## 32. Sensitive Data Protection
+
+Kiểm kê các nhóm dữ liệu nhạy cảm:
+
+- Thông tin cá nhân nhân viên.
+- Thông tin định danh.
+- Ngày sinh.
+- Địa chỉ.
+- Số điện thoại.
+- Email.
+- Tài khoản ngân hàng.
+- Hồ sơ nhân viên.
+- Hợp đồng.
+- Mức lương hợp đồng.
+- Phụ cấp.
+- Dữ liệu chấm công.
+- Authentication credentials.
+
+Kiểm tra các vị trí dữ liệu xuất hiện:
+
+- Controller response.
+- JSON API.
+- Grid.
+- Lookup.
+- Export.
+- Logs.
+- Exceptions.
+- Browser console.
+- Debug toolbar.
+- Test fixtures.
+- Documentation.
+- Screenshots.
+
+Áp dụng data minimization theo mục đích thực tế.
+
+Không tự ẩn các fields nghiệp vụ mà người dùng có quyền cần sử dụng.
+
+Không đưa dữ liệu cá nhân thật vào security report.
+
+Không đưa password hashes hoặc credentials vào logs.
+
+## 33. Export and Report Security
+
+Review các chức năng export hiện có.
+
+Kiểm tra:
+
+- Permission.
+- Data scope nếu có.
+- Filter scope.
+- Employee scope.
+- Organization scope.
+- Date range.
+- File generation.
+- Temporary files.
+- Download access.
+- Sensitive fields.
+- Spreadsheet formula injection nếu xuất dữ liệu do người dùng nhập.
+
+Không để export trả nhiều dữ liệu hơn phạm vi người dùng được phép xem.
+
+Không tự tạo export permissions mới nếu chưa có approval.
+
+Không thực hiện export dữ liệu nhân viên thật để làm test fixtures.
+
+Không tự phát triển báo cáo mới.
+
+## 34. Error Handling and Debug Security
+
+Review:
+
+- ErrorHandler.
+- Exception handling.
+- debug configuration.
+- DebugKit nếu có.
+- JSON errors.
+- HTTP status codes.
+- Application logs.
+- SQL logs.
+- Stack traces.
+
+Đảm bảo production responses không expose:
+
+- Database credentials.
+- Internal configuration.
+- Full stack traces.
+- Local filesystem paths không cần thiết.
+- SQL queries chứa thông tin nhạy cảm.
+- Password hashes.
+- API tokens.
+- Session identifiers.
+
+Giữ nguyên JSON Response Contract hiện hành.
+
+Không chuyển tất cả lỗi sang success response.
+
+Không che giấu lỗi bảo mật trong log nội bộ.
+
+Phân biệt development configuration và production configuration.
+
+## 35. Checkpoint 16.5.F — Configuration and Integration Security
+
+Review:
+
+- config/app.php.
+- config/app_local.php nếu có.
+- .env configuration.
+- .gitignore.
+- Application bootstrap.
+- Datasource configuration.
+- SQL Server connection.
+- External integration configuration.
+- Security salt.
+- Session settings.
+- Debug configuration.
+
+Kiểm tra secret management.
+
+Không in giá trị credentials ra terminal.
+
+Không đưa secret values vào báo cáo.
+
+Chỉ báo cáo vị trí và loại thông tin nhạy cảm nếu phát hiện.
+
+Không tự xoay vòng credentials.
+
+Không tự thay đổi production configuration.
+
+Nếu phát hiện secret đã được Git tracking, lập remediation proposal và yêu cầu người dùng xử lý phù hợp.
+
+Không tự rewrite Git history.
+
+## 36. Repository and Webroot Security
+
+Kiểm tra cấu trúc triển khai thực tế.
+
+Xác minh document root trỏ đúng webroot hoặc cơ chế bảo vệ tương đương.
+
+Review khả năng exposure của:
+
+- .env.
+- config/.
+- logs/.
+- tmp/.
+- tests/.
+- docs/.
+- data/reference/.
+- database/audit/.
+- Prompt Archive.
+- SQL files.
+- Backup files.
+- Git metadata.
+
+Không để tài liệu nội bộ hoặc database dump có thể tải xuống công khai.
+
+Chỉ kiểm tra trên local hoặc môi trường test được phép.
+
+Không thử truy cập trái phép vào production.
+
+Không tự xóa schema reference hoặc Prompt Archive.
+
+Nếu deployment configuration chưa an toàn, ghi finding và hướng dẫn remediation.
+
+## 37. Dependency Security Review
+
+Kiểm tra dependencies thực tế:
+
+- composer.json.
+- composer.lock.
+- CakePHP.
+- Authentication plugin.
+- Authorization plugin.
+- Các PHP libraries.
+- jQuery.
+- Bootstrap.
+- jqxWidgets.
+- SweetAlert2.
+- Axios.
+- Các frontend libraries khác.
+
+Có thể sử dụng audit tools hiện có nếu môi trường hỗ trợ và không làm thay đổi dependencies.
+
+Không tự chạy composer update.
+
+Không nâng cấp package trong Phase này nếu chưa được phê duyệt.
+
+Không coi dependency đã cũ đồng nghĩa có lỗ hổng nếu chưa có bằng chứng.
+
+Đối với mỗi advisory được xác minh:
+
+- Package.
+- Installed version.
+- Advisory reference.
+- Affected versions.
+- Severity.
+- Applicability.
+- Recommended remediation.
+- Approval status.
+
+Nếu không truy cập được advisory database, ghi NOT_VERIFIED.
+
+Không tự tạo kết quả security scan.
+
+## 38. CLI and Scheduler Security
+
+Kiểm tra các Command thực tế:
+
+- Attendance synchronization.
+- Workday processing.
+- Attendance calculation.
+- System setup.
+- Các Commands nghiệp vụ khác.
+
+Review:
+
+- Arguments.
+- Options.
+- Input validation.
+- Runtime datasource protection.
+- File permissions.
+- Credential exposure.
+- Console logging.
+- Exit codes.
+- Error handling.
+- Write safeguards.
+
+Phân biệt web user permissions với operating-system execution privileges của CLI.
+
+Không giả định CLI tự động được áp dụng web Authentication middleware.
+
+Không để Command bypass các cơ chế bảo vệ bảng công.
+
+Không tự chạy Scheduler.
+
+Không chạy SQL Server synchronization thật.
+
+Không tự sửa Windows Task Scheduler hoặc Cron.
+
+## 39. External Integration Security
+
+Review các integration hiện có.
+
+Đặc biệt SQL Server → MySQL attendance synchronization.
+
+Kiểm tra:
+
+- Connection configuration.
+- Credentials handling.
+- Query parameterization.
+- Connection timeout.
+- Error handling.
+- Logging.
+- Source identity.
+- Runtime guards.
+- Datasource privileges nếu có thể xác minh an toàn.
+
+Không tự mở rộng database permissions.
+
+Không tự tạo SQL Server user.
+
+Không thay đổi firewall hoặc remote database configuration.
+
+Không chạy external integrations thật trong quá trình security testing.
+
+Không in connection strings chứa credentials.
+
+## 40. Payroll Security Readiness
+
+Chỉ đánh giá nền tảng bảo mật phục vụ Payroll tương lai.
+
+Kiểm tra khả năng mở rộng hiện tại cho:
+
+- Payroll view permissions.
+- Payroll calculation permissions.
+- Salary information access.
+- Payroll adjustment permissions.
+- Payslip access.
+- Export permissions.
+- Salary configuration permissions.
+- Audit requirements.
+- Data scope.
+- Separation of responsibilities.
+
+Các mục trên chỉ là phạm vi phân tích rủi ro và dependency.
+
+Không tạo Payroll permission codes.
+
+Không tạo Payroll Roles.
+
+Không tạo bảng Payroll.
+
+Không xây dựng workflow duyệt lương.
+
+Không tự xác định ai được xem lương của ai.
+
+Không tự thiết kế nghiệp vụ phân quyền tiền lương trước khi người dùng cung cấp requirements.
+
+Cập nhật các vấn đề cần xác nhận cho Phase 17.
+
+## 41. Checkpoint 16.5.G — Security Regression Testing
+
+Review existing security tests.
+
+Bổ sung tests cho các findings đã xác minh.
+
+Nhóm test:
+
+### Authentication
+
+- Invalid credentials.
+- Disabled users.
+- Unauthenticated requests.
+- Logout.
+- Session behavior.
+
+### Authorization
+
+- Missing permission.
+- Required permission.
+- Role permissions.
+- User overrides.
+- Direct API requests.
+- Invalid identity.
+
+### Data Access
+
+- Invalid record ID.
+- Parent-child mismatch.
+- Unauthorized record access nếu có data scope.
+- Unauthorized exports.
+
+### Application Security
+
+- CSRF.
+- HTTP methods.
+- SQL parameterization.
+- XSS escaping.
+- Mass assignment.
+- Invalid input.
+- Sensitive response fields.
+
+### Attendance Safety
+
+- Unauthorized calculation.
+- Unauthorized recalculation.
+- Runtime guard protection.
+- Overwrite protection.
+- Invalid scope.
+
+Chỉ sử dụng synthetic fixtures, mocks hoặc test database độc lập đã xác minh.
+
+Không thực hiện các test ghi dữ liệu trên hrm.
+
+Không thực hiện security tests trên production.
+
+Không đánh dấu PASS nếu chỉ kiểm tra static source mà chưa chạy behavior test.
+
+## 42. Security Findings Classification
+
+Phân loại findings:
+
+- AUTHENTICATION_BUG.
+- AUTHORIZATION_BUG.
+- PERMISSION_MAPPING_BUG.
+- USER_OVERRIDE_BUG.
+- PRIVILEGE_ESCALATION.
+- BROKEN_ACCESS_CONTROL.
+- IDOR_RISK.
+- SQL_INJECTION_RISK.
+- XSS_RISK.
+- CSRF_RISK.
+- MASS_ASSIGNMENT_RISK.
+- SESSION_SECURITY_RISK.
+- SENSITIVE_DATA_EXPOSURE.
+- FILE_ACCESS_RISK.
+- SECRET_EXPOSURE.
+- DEPENDENCY_VULNERABILITY.
+- SECURITY_MISCONFIGURATION.
+- TEST_COVERAGE_GAP.
+- NEEDS_APPROVAL.
+- NEEDS_BUSINESS_CONFIRMATION.
+
+Severity:
+
+P0 — Critical:
+
+- Authentication bypass.
+- Privilege escalation nghiêm trọng.
+- Truy cập trái phép dữ liệu nhạy cảm diện rộng.
+- Ghi hoặc xóa dữ liệu nghiêm trọng trái phép.
+- Lỗ hổng có thể dẫn đến mất quyền kiểm soát hệ thống.
+
+P1 — High:
+
+- Missing server-side authorization.
+- Unauthorized record access có tác động đáng kể.
+- SQL Injection hoặc XSS có ảnh hưởng nghiêm trọng đã được xác minh.
+- Mass Assignment làm thay đổi quyền hoặc dữ liệu được bảo vệ.
+- Bypass Attendance runtime guards.
+
+P2 — Medium:
+
+- Security misconfiguration có phạm vi hạn chế.
+- Thiếu test bảo mật.
+- Data exposure có tác động hạn chế.
+- Các hardening gaps cần đánh giá.
+
+P3 — Low:
+
+- Documentation gaps.
+- Minor security consistency issues.
+- Các cải tiến phòng thủ không có ảnh hưởng trực tiếp nghiêm trọng.
+
+Mỗi finding cần có:
+
+- Finding ID.
+- Module.
+- File.
+- Class hoặc method.
+- Route hoặc endpoint nếu có.
+- Evidence.
+- Expected behavior.
+- Actual behavior.
+- Impact.
+- Severity.
+- Recommended fix.
+- Verification status.
+
+Không tạo findings giả.
+
+Không phóng đại severity khi chưa có bằng chứng.
+
+## 43. Security Fix Policy
+
+Được phép sửa lỗi đã được chứng minh:
+
+- Missing authorization.
+- Sai permission mapping.
+- Sai identity handling.
+- Sai UserPermissions override.
+- Unsafe query construction.
+- Thiếu output escaping.
+- Mass assignment.
+- Sensitive response exposure.
+- Unsafe request handling.
+- File handling errors.
+- Các lỗi bảo mật rõ ràng khác trong HRM V2.
+
+Quy trình:
+
+1. Xác định root cause.
+2. Ghi source reference.
+3. Tạo test tái hiện nếu khả thi.
+4. Sửa lỗi tối thiểu.
+5. Chạy lại test.
+6. Kiểm tra consumer bị ảnh hưởng.
+7. Cập nhật tài liệu.
+8. Cập nhật technical backlog.
+
+Không tự thay đổi business permission semantics.
+
+Không tự tạo data scope policy mới.
+
+Không tự thay đổi kiến trúc Authentication hoặc Authorization.
+
+Không tự thực hiện schema changes.
+
+Nếu cần permission records hoặc SQL patch mới:
+
+- Chuẩn bị đề xuất riêng.
+- Ghi NEEDS_APPROVAL.
+- Không thực thi.
+- Không tự cấp quyền cho User hoặc Role.
+
+Không tạm bỏ security guard để làm test PASS.
+
+## 44. Final Regression Testing
+
+Sau khi hoàn thành các security fixes được phép:
+
+- Chạy PHP syntax checks.
+- Chạy JavaScript syntax checks nếu có thay đổi liên quan.
+- Chạy Authentication tests.
+- Chạy Authorization tests.
+- Chạy PermissionService tests.
+- Chạy Policy tests.
+- Chạy Controller tests.
+- Chạy Security regression tests.
+- Chạy targeted browser tests nếu sửa UI permissions hoặc escaping.
+- Chạy toàn bộ PHPUnit suite đã xác minh an toàn.
+- Kiểm tra git diff --check.
+
+So sánh kết quả trước và sau.
+
+Báo cáo:
+
+- Total tests.
+- Assertions.
+- Passed.
+- Failed.
+- Errors.
+- Skipped.
+- Blocked.
+- Not tested.
+
+Không tuyên bố toàn bộ hệ thống an toàn tuyệt đối.
+
+Không coi offline tests là bằng chứng đầy đủ cho production security.
+
+## 45. Documentation Deliverables
+
+Tạo hoặc cập nhật:
+
+- docs/migration/phase-16-05-permission-security-review.md.
+- docs/migration/security-architecture-inventory.md.
+- docs/migration/permission-coverage-matrix.md.
+- docs/testing/security-audit-report.md.
+- docs/testing/security-audit-findings.md.
+- docs/testing/security-regression-test-plan.md.
+- docs/testing/security-regression-report.md.
+- docs/development/security-standard.md.
+- docs/setup/production-security-checklist.md.
+- docs/migration/phase-16-06-readiness-review.md.
+
+Cập nhật:
+
+- docs/migration/permission-mapping.md.
+- docs/migration/phase-16-checkpoints.md.
+- docs/migration/migration-progress.md.
+- docs/migration/technical-backlog.md.
+- docs/testing/system-test-coverage-matrix.md.
+- docs/testing/master-regression-test-plan.md.
+- docs/business/payroll-source-data.md nếu có dependency bảo mật liên quan.
+
+Không tạo tài liệu trùng lặp.
+
+Ưu tiên cập nhật tài liệu tương đương đã tồn tại.
+
+Không đưa credentials hoặc dữ liệu nhân viên thật vào repository.
+
+Các security findings phải có bằng chứng cụ thể.
+
+## 46. Execution Strategy
+
+Thực hiện tuần tự:
+
+### 16.5.A — Security Architecture
+
+- Recover context.
+- Security inventory.
+- Middleware.
+- Authentication configuration.
+- Authorization configuration.
+- Test environment safety.
+
+### 16.5.B — Authentication
+
+- Login.
+- Logout.
+- Password security.
+- Session.
+- Cookies.
+- Login abuse protection.
+
+### 16.5.C — Permission Core
+
+- Users.
+- Roles.
+- Permissions.
+- RolePermissions.
+- UserPermissions.
+- PermissionService.
+- Permission cache.
+- BasePolicy.
+- CrudTablePolicy.
+
+### 16.5.D — Module Authorization
+
+- Controllers.
+- Policies.
+- Routes.
+- APIs.
+- Permission matrix.
+- Data scope.
+- IDOR.
+- Attendance safety.
+- UI permission consistency.
+
+### 16.5.E — Application Security
+
+- SQL Injection.
+- XSS.
+- CSRF.
+- HTTP methods.
+- Mass Assignment.
+- File security.
+- Sensitive data.
+- Export security.
+- Error handling.
+
+### 16.5.F — Configuration and Integrations
+
+- Secrets.
+- Repository security.
+- Webroot.
+- Dependencies.
+- CLI.
+- Scheduler.
+- SQL Server integration.
+- Payroll security readiness.
+
+### 16.5.G — Final Security Review
+
+- Findings.
+- Minimal security fixes.
+- Regression testing.
+- Documentation.
+- Remaining risks.
+- Phase 16.6 readiness.
+
+Cập nhật tiến độ ngay sau mỗi checkpoint.
+
+Không thực hiện lại checkpoint đã có bằng chứng.
+
+Hạn chế sử dụng nhiều subagents song song.
+
+Nếu gặp Usage Limit, tiếp tục từ checkpoint gần nhất.
+
+## 47. Strict Constraints
+
+- Không sửa HRM V1.
+- Không sửa Application Starter.
+- Không thực hiện lại Phase 16.1.
+- Không thực hiện lại Phase 16.2.
+- Không thực hiện lại Phase 16.3.
+- Không thực hiện lại Phase 16.3.1.
+- Không thực hiện lại Phase 16.4.
+- Không redesign Frontend.
+- Không thay đổi SweetAlert2 ngoài lỗi bảo mật đã xác minh.
+- Không xây dựng lại Authentication.
+- Không xây dựng lại Authorization.
+- Không tạo Permission Engine mới.
+- Không tự thay đổi permission precedence.
+- Không tự phát minh data scope.
+- Không thay đổi database schema.
+- Không tự thực hiện SQL patch.
+- Không tự cấp quyền.
+- Không tự tạo User hoặc Role trên runtime.
+- Không tự reset mật khẩu.
+- Không tự xoay vòng credentials.
+- Không ghi dữ liệu test vào database hrm.
+- Không sửa dữ liệu nhân viên thật.
+- Không sửa Workdays thật.
+- Không sửa Attendances thật.
+- Không mở khóa ghi đè bảng công.
+- Không chạy tính công thật.
+- Không chạy Scheduler.
+- Không chạy đồng bộ SQL Server thật.
+- Không thực hiện active security attacks trên production.
+- Không tự thay đổi production server configuration.
+- Không nâng cấp dependencies.
+- Không refactor diện rộng.
+- Không triển khai Payroll.
+- Không tự commit hoặc push.
+
+Chỉ thực hiện Permission & Security Audit và sửa các lỗi bảo mật tối thiểu đã được chứng minh trong phạm vi cho phép.
+
+## 48. Final Report
+
+Báo cáo theo các nhóm:
+
+### A. Security Architecture
+
+- Authentication architecture.
+- Authorization architecture.
+- Middleware.
+- PermissionService.
+- BasePolicy.
+- CrudTablePolicy.
+- Permission resolution.
+- Security dependencies.
+
+### B. Authentication
+
+- Login security.
+- Password handling.
+- Session security.
+- Cookie configuration.
+- Logout.
+- Disabled user handling.
+- Remaining authentication risks.
+
+### C. Permissions
+
+- Tổng số permission codes đã kiểm tra.
+- Tổng số Controllers.
+- Tổng số Policies.
+- Tổng số actions.
+- Tổng số routes và endpoints đã kiểm tra.
+- Missing authorization.
+- Permission mapping differences.
+- RolePermissions behavior.
+- UserPermissions override behavior.
+- Permission cache behavior.
+- Data scope status.
+
+### D. Application Security
+
+- SQL Injection findings.
+- XSS findings.
+- CSRF findings.
+- IDOR findings.
+- Mass Assignment findings.
+- File security findings.
+- Sensitive data findings.
+- Export security findings.
+- Error handling findings.
+
+### E. Configuration Security
+
+- Secret management.
+- Repository exposure.
+- Webroot configuration.
+- Debug configuration.
+- Dependency advisories.
+- CLI protection.
+- External integration security.
+
+### F. Findings and Fixes
+
+- P0.
+- P1.
+- P2.
+- P3.
+- Findings đã sửa.
+- Findings chưa sửa.
+- Root causes.
+- Evidence.
+- Regression results.
+- NEEDS_APPROVAL.
+- NEEDS_BUSINESS_CONFIRMATION.
+
+### G. Tests
+
+- Static review.
+- Offline tests.
+- Authorization tests.
+- Security tests.
+- Integration tests.
+- Browser tests.
+- Tests passed.
+- Tests failed.
+- Tests blocked.
+- Tests not executed.
+- Datasource isolation status.
+
+### H. Attendance Security
+
+- CalculateAttendance permissions.
+- Workday Analysis permissions.
+- Runtime write guards.
+- Overwrite protection.
+- Manual adjustment safety.
+- CLI safety.
+- Remaining production write blockers.
+
+### I. Payroll Security Readiness
+
+- Các nền tảng bảo mật hiện có.
+- Các hạn chế.
+- Các nghiệp vụ phân quyền cần xác nhận.
+- Các vấn đề cần giải quyết trước Payroll production.
+
+### J. Final Readiness
+
+- Danh sách file tạo mới.
+- Danh sách file chỉnh sửa.
+- Các tài liệu cập nhật.
+- Technical backlog.
+- Security blockers.
+- Database changes: NONE nếu thực tế không có.
+- Runtime data changes: NONE nếu thực tế không có.
+- Điều kiện bắt đầu Phase 16.6.
+
+Trạng thái:
+
+- VERIFIED.
+- PARTIALLY_VERIFIED.
+- NOT_TESTED.
+- FAILED.
+- BLOCKED.
+- NEEDS_APPROVAL.
+- NEEDS_BUSINESS_CONFIRMATION.
+
+Chỉ đánh dấu READY_FOR_PHASE_16_6 khi hoàn thành phạm vi audit có thể thực hiện an toàn và không còn blocker ngăn cản Attendance Business Acceptance.
+
+Phân biệt readiness để tiếp tục kiểm thử với production security readiness.
+
+Không tự tuyên bố production ready.
+
+Dừng lại sau Phase 16.5.
+
+Không tự chuyển sang Phase 16.6.
+
 ========================================
 Phase 17 — Payroll Management đang phân tích thêm chưa thực hiện

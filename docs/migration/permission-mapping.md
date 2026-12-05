@@ -539,3 +539,7 @@ Mapping tĩnh cho 343 action V2. Policy lookup lấy authorize action từ body 
 ### Endpoint JSON Core ngoài opt-in ApiErrorMiddleware
 
 `Permissions.getRoles`, `Permissions.getRolePermissions`, `Permissions.assignRolePermissions`, `Permissions.getUsers`, `Permissions.getUserPermissions`, `Permissions.assignUserPermissions`, `Roles.getRoles`, `Roles.view`, `Roles.add`, `Roles.edit`, `Roles.delete`, `Roles.getPermissions`, `Roles.assignPermissions`, `Users.getUsers`, `Users.view`, `Users.add`, `Users.edit`, `Users.changeStatus`, `Users.resetPassword`, `Users.getRoles`. Kiểm khác biệt envelope/status với route opt-in ở A-03 và H-02. Source xác nhận đường trả JSON, runtime contract chưa chạy tại baseline.
+
+## Phase 16.5 — Permission and security coverage
+
+197 mã từ 343 actions, 49 concrete policies và 265 opt-in API. 49 menu items có index/entrypoint phù hợp. Runtime grants chưa đối chiếu. Giữ precedence ADMIN active → user override → role active → deny sau kiểm user active. users.delete là legacy Policy chưa có action. Workdays Analyse và Attendance Calculate tách view grants. Data scope và quyền Payroll còn chờ yêu cầu. [Ma trận](permission-coverage-matrix.md) · [Security review](phase-16-05-permission-security-review.md).

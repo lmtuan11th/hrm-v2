@@ -94,12 +94,14 @@ class UsersController extends AppController
         $table = $this->fetchTable('Users');
         $this->Authorization->authorize($table, 'getUsers');
 
-        $params = $this->request->getQuery();
+        $filters = $this->getStringQueryFilters([
+            'username', 'full_name', 'email', 'is_active', 'date_from', 'date_to', 'role_id',
+        ]);
         $where = [];
 
-        $username = trim((string)($params['username'] ?? ''));
-        $fullName = trim((string)($params['full_name'] ?? ''));
-        $email = trim((string)($params['email'] ?? ''));
+        $username = $filters['username'];
+        $fullName = $filters['full_name'];
+        $email = $filters['email'];
 
         if ($username !== '') {
             $where['Users.username LIKE'] = '%' . $username . '%';
@@ -113,12 +115,15 @@ class UsersController extends AppController
             $where['Users.email LIKE'] = '%' . $email . '%';
         }
 
-        if (isset($params['is_active']) && $params['is_active'] !== '') {
-            $where['Users.is_active'] = (int)$params['is_active'];
+        if ($filters['is_active'] !== '') {
+            if (!in_array($filters['is_active'], ['0', '1'], true)) {
+                throw new BadRequestException('Trạng thái tài khoản không hợp lệ.');
+            }
+            $where['Users.is_active'] = (int)$filters['is_active'];
         }
 
-        $dateFrom = trim((string)($params['date_from'] ?? ''));
-        $dateTo = trim((string)($params['date_to'] ?? ''));
+        $dateFrom = $filters['date_from'];
+        $dateTo = $filters['date_to'];
 
         $from = $dateFrom !== '' ? $this->parseDate($dateFrom) : null;
         $to = $dateTo !== '' ? $this->parseDate($dateTo) : null;
@@ -136,7 +141,11 @@ class UsersController extends AppController
             $where['Users.created <'] = $nextDay . ' 00:00:00';
         }
 
-        $roleId = (int)($params['role_id'] ?? 0);
+        $roleId = $filters['role_id'];
+        if ($roleId !== '' && !$this->isValidIntegerId($roleId, min: 0, max: PHP_INT_MAX)) {
+            throw new BadRequestException('ID vai trò không hợp lệ.');
+        }
+        $roleId = (int)$roleId;
 
         $query = $table->find()
             ->select([

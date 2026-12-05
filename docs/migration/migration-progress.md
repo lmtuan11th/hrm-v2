@@ -322,3 +322,11 @@ Nghiệm thu browser với session/role thật NOT_TESTED. MySQL/SQL Server test
 ## Phase 16.3.1 — SweetAlert2 Dialog Standardization ngày 2026-12-05
 
 **COMPLETE**. SweetAlert2 11.26.25 có sẵn và tiếp tục nạp từ local asset. Chuyển 47/47 native confirm sang Common, gồm 44 xác nhận xóa và 3 xác nhận nghiệp vụ. Không có native alert. Kết quả 69/69 assertions Chrome, 42/42 luồng xóa Node VM và kiểm cú pháp đạt. Giữ PNotify, hợp đồng API, cờ ghi và kết quả Phase 16.3. Dừng ở Phase 16.3.1. Phase 16.4 chờ chỉ định. [Báo cáo](phase-16-03-01-sweetalert2-dialog-standardization.md)
+
+## Phase 16.4 — Database Integrity Audit
+
+**READY_FOR_PHASE_16_5** khi được chỉ định, cho phạm vi permission/security audit. 16.4 A–G hoàn thành phần tĩnh, 77 bảng/1.422 cột trong scope và 240 quan hệ. PHPUnit 238/238, 2.874 assertions. SQL chỉ đọc được chuẩn bị và kiểm bằng SQLite tổng hợp. Runtime metadata, actual data integrity, MySQL/MariaDB integration và SQL Server NOT_TESTED/BLOCKED. Schema/runtime data changes NONE. Không thay đổi source ứng dụng hoặc các write gate. Phase 17 **WAITING_FOR_BUSINESS_REQUIREMENTS**. [Báo cáo](phase-16-04-database-integrity-review.md) · [Readiness](phase-16-05-readiness-review.md).
+
+## Phase 16.5 — Permission & Security Audit
+
+**READY_FOR_PHASE_16_6** khi được chỉ định cho Attendance acceptance ngoại tuyến. 343 actions, 197 permission codes, 265 registered API actions và 49 concrete policies. Hai vấn đề đã sửa ở filter quản trị và CLI diagnostics. PHPUnit 248/248, 2.919 assertions. MySQL, SQL Server, runtime grants, production vhost và advisory sweep toàn phần còn mở. Không đổi schema, runtime data, frontend hoặc guard chấm công. [Security audit](phase-16-05-permission-security-review.md) · [Readiness](phase-16-06-readiness-review.md).
