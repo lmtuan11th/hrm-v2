@@ -78,3 +78,7 @@ Phase 16.5 đã hoàn thành phần static/offline với 248 PHPUnit và 2.919 a
 ## Phase 16.6 — Business acceptance phạm vi đã chạy
 
 O/P offline có 248 PHPUnit, 2.919 assertions và actual PHP V1/V2 đối chiếu 25 Workday, 32 Attendance ISO và 23 resolver. Blockers M/S cho MariaDB/MySQL lock hoặc source SQL Server không thay đổi. Mapping policy cấp role, provenance Manual và đóng kỳ cần chốt trên bộ dữ liệu đã ẩn danh. [Acceptance](attendance-business-acceptance-report.md) · [Readiness 16.7](../migration/phase-16-07-readiness-review.md).
+
+## Phase 16.7 — Benchmark và acceptance gate
+
+Phase 16.7 benchmark process cold/cặp xen kẽ trên SQLite. Giảm median preview 12,17–18,54% ở 100–1000 × 31, số query và xuất field unchanged. Nhánh write mới cùng scope trên fixture giữ 18.722 SQL tại 500 × 31. Sau UAT cần nhắm đúng MySQL clone, dữ liệu đại diện, SLAs đã duyệt và quyền/lock/response scope. [Baseline](performance-baseline-report.md) · [Before/after](performance-benchmark-report.md).

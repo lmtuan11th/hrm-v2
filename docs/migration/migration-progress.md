@@ -334,3 +334,7 @@ Nghiệm thu browser với session/role thật NOT_TESTED. MySQL/SQL Server test
 ## Phase 16.6 — Attendance Business Acceptance
 
 **PARTIALLY_VERIFIED** về nghiệm thu nghiệp vụ. **READY_FOR_PHASE_16_7** cho performance audit cô lập khi được chỉ định. Workday 25/25, Attendance 32/32 ISO và resolver 23/23 mỗi checkout. 1.065 record observations, 30.470 field comparisons. Còn 2 sai lệch locale V1 đã biết. PHPUnit 248/248, 2.919 assertions. Không thay production source, DB, schema, gates hoặc workflow. MySQL, SQL Server, concurrent writes và manual acceptance còn mở. [Review](phase-16-06-attendance-business-acceptance-review.md) · [Readiness](phase-16-07-readiness-review.md).
+
+## Phase 16.7 — Performance Audit & Optimization
+
+**READY_FOR_PHASE_16_8** cho UAT cô lập khi được chỉ định. OPT-01 group dữ liệu Attendance theo Employee, preview 500 × 31 giảm trung vị 15,81%, 1000 × 31 giảm 18,54%, query count không đổi. 248/248 PHPUnit, 2.919 assertions và exact V1/V2 ISO parity. MySQL, SQL Server, concurrent writer và production SLA vẫn BLOCKED/NOT_TESTED. IDX-01 NEEDS_APPROVAL. Không có schema hoặc runtime data changes. [Review](phase-16-07-performance-audit-review.md) · [Readiness](phase-16-08-readiness-review.md).

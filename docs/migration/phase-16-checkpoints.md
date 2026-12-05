@@ -20,11 +20,11 @@ Baseline V2: `b8b8d43`. Ngày rà soát 2026-12-05. Bảng A–F dưới đây l
 | 16.4 | READY_FOR_PHASE_16_5 | [Database integrity audit](phase-16-04-database-integrity-review.md) |
 | 16.5 | READY_FOR_PHASE_16_6 | [Permission & Security review](phase-16-05-permission-security-review.md) |
 | 16.6 | READY_FOR_PHASE_16_7 | [Attendance Business Acceptance](phase-16-06-attendance-business-acceptance-review.md) |
-| 16.7 | NOT_TESTED | Performance và concurrency |
+| 16.7 | READY_FOR_PHASE_16_8 | [Performance audit](phase-16-07-performance-audit-review.md) |
 | 16.8 | NOT_TESTED | UAT |
 | 16.9 | NOT_TESTED | Release Candidate |
 
-Phase 16.6 đã hoàn thành phạm vi nghiệm thu cô lập. Phase 16.7 chờ chỉ định. Runtime data integrity, MySQL integration và ghi chấm công thật vẫn BLOCKED.
+Phase 16.7 đã hoàn thành audit cô lập. Phase 16.8 chờ chỉ định. Runtime data integrity, MySQL integration và ghi chấm công thật vẫn BLOCKED.
 
 Ghi dùng chung bị chặn bởi các điều kiện tại [technical backlog](technical-backlog.md).
 
@@ -96,3 +96,15 @@ COMPLETE. Đã chuyển 47/47 xác nhận qua SweetAlert2 cục bộ v11.26.25. 
 | 16.6.F | Persistence, Manual, scope, rollback và quyền | VERIFIED fixtures · BLOCKED concurrent MySQL | [Persistence evidence](phase-16-06-attendance-business-acceptance-review.md#f-persistence-rollback-scope-và-guards) |
 | 16.6.G | Nguồn Payroll và sổ quyết định nghiệp vụ | PARTIALLY_VERIFIED source · production BLOCKED | [Payroll source readiness](../business/attendance-payroll-data-readiness.md) |
 | 16.6.H | Final regression, findings và readiness | PARTIALLY_VERIFIED · READY_FOR_PHASE_16_7 | [Review](phase-16-06-attendance-business-acceptance-review.md) · [Regression](../testing/attendance-business-acceptance-report.md) |
+
+## Phase 16.7 — Performance Audit
+
+| Bước | Phạm vi | Trạng thái | Bằng chứng |
+| --- | --- | --- | --- |
+| 16.7.A | Môi trường, cách ly và baseline | VERIFIED SQLite · BLOCKED MySQL/runtime | [Performance baseline](../testing/performance-baseline-report.md) |
+| 16.7.B | SQL, ORM, query plans và index | PARTIALLY_VERIFIED SQLite · MySQL BLOCKED | [Index proposals](database-index-proposals.md) |
+| 16.7.C | Common, menu, lookup và hồ sơ | VERIFIED fixture workloads · endpoint runtime NOT_TESTED | [Common audit](phase-16-07-performance-audit-review.md#c-common-services-và-module-quản-trị) |
+| 16.7.D | Workday, logs, history, roster và write | VERIFIED SQLite fixtures | [Workday baseline](../testing/performance-baseline-report.md) |
+| 16.7.E | Attendance, grouping, persistence và parity | VERIFIED improvement · SQL Server BLOCKED | [Benchmark và parity](../testing/performance-benchmark-report.md) |
+| 16.7.F | Before/after, cấu hình, frontend và concurrency | VERIFIED paired benchmark · BLOCKED InnoDB | [Benchmark](../testing/performance-benchmark-report.md) |
+| 16.7.G | Findings, regression và readiness | VERIFIED fixture · READY_FOR_PHASE_16_8 | [Performance audit](phase-16-07-performance-audit-review.md) · [Regression](../testing/performance-regression-report.md) |

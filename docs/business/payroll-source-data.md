@@ -76,3 +76,7 @@ Mở đặc tả Phase 17 khi có owner dữ liệu/kỳ lương, quyết địn
 ## Phase 16.6 — Kết quả kiểm chứng đầu vào chấm công
 
 32/32 ca executable ISO khớp, có 7 ca bổ sung từ logs. Công/giờ/ngày/shift/ID trong fixture khớp theo mốc đã chọn. Chỉ phân loại source data và các hạn chế kỳ. Chưa chốt Payroll formulas, quyền, closed-period, scope/history và currency. [Payroll attendance readiness](attendance-payroll-data-readiness.md) · [Decision register](attendance-business-decision-register.md).
+
+## Phase 16.7 — Performance dependencies
+
+Có thể tái sử dụng batch Employee, lịch sử hiệu lực, retrieval theo cửa sổ và grouping Workdays/Attendances. Contract effective dates, cross-month data, currency và Manual/closed-period vẫn cần rules đã duyệt. Payroll có thể chịu overhead của tập nhiều kỳ, query quyền, snapshot và persistence. Benchmark Payroll phải có độ lớn, role/data scope và workload riêng. Phase 17 WAITING_FOR_BUSINESS_REQUIREMENTS. [Performance review](../migration/phase-16-07-performance-audit-review.md).

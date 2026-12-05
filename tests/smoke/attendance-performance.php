@@ -5,6 +5,8 @@ use App\Service\AttendanceCalculationService;
 use App\Test\Support\AttendanceFixture as Fixture;
 use App\Test\Support\WorkdayFixture as Workdays;
 use Cake\Core\Configure;
+use Cake\Database\Driver\Sqlite;
+use Cake\Datasource\ConnectionManager;
 use Psr\Log\AbstractLogger;
 
 $employees = filter_var($argv[1] ?? null, FILTER_VALIDATE_INT);
@@ -18,7 +20,13 @@ if (PHP_SAPI !== 'cli' || $employees < 1 || $employees > 1000 || $days < 1 || $d
 require dirname(__DIR__) . '/bootstrap.php';
 require dirname(__DIR__) . '/Support/AttendanceFixture.php';
 date_default_timezone_set('Asia/Ho_Chi_Minh');
+if (ConnectionManager::configured() !== []) {
+    throw new RuntimeException('No configured datasource is allowed in this benchmark.');
+}
 [$db, $tables] = Fixture::environment();
+if (!$db->getDriver() instanceof Sqlite || $db->getDriver()->config()['database'] !== ':memory:') {
+    throw new RuntimeException('This benchmark requires private SQLite memory.');
+}
 Fixture::calendars($db);
 for ($employee = 1; $employee <= $employees; $employee++) {
     Workdays::employee($db, $employee);
@@ -52,11 +60,15 @@ $result = $service->calculate(Fixture::MONTH, [], 42, $mode === 'preview', stati
     $firstResult ??= (hrtime(true) - $start) / 1e6;
 });
 $total = (hrtime(true) - $start) / 1e6;
+$peak = memory_get_peak_usage();
+$response = json_encode($result, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
 $stats = [
     'employees' => $employees, 'days' => $days, 'mode' => $mode,
     'time_ms' => round($total, 2), 'first_result_ms' => round($firstResult ?? 0.0, 2),
     'queries' => $logger->statements, 'read_execute_ms' => round($logger->readMs, 1),
-    'write_execute_ms' => round($logger->writeMs, 1), 'peak_bytes' => memory_get_peak_usage(),
+    'write_execute_ms' => round($logger->writeMs, 1), 'peak_bytes' => $peak,
+    'php_ms' => round($total - $logger->readMs - $logger->writeMs, 2),
+    'response_bytes' => strlen($response), 'response_sha256' => hash('sha256', $response),
     'calculated' => $result['calculated'], 'skipped' => $result['skipped'],
     'headers' => (int)$db->execute('SELECT COUNT(*) FROM attendances')->fetchColumn(0),
     'items' => (int)$db->execute('SELECT COUNT(*) FROM attendance_items')->fetchColumn(0),

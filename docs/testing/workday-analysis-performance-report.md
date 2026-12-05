@@ -13,3 +13,7 @@ Toàn bộ workload xử lý đủ nhân viên, skipped 0. SQL timing từ DB dr
 Mỗi nhóm tối đa 100 nhân viên load nguồn bằng batch, một phép group theo Employee, sort AttGrades một lần/người. Cấu hình không dùng cache nhiều request. Preview không phát query theo từng nhân viên/ngày; ghi có transaction, khóa và đọc lại Manual theo nhân viên. Danh sách Workdays lấy tối đa 100 dòng persisted/phản hồi, còn engine đọc đủ log xuyên ca. Đối soát cùng fixture PHP V1 trước bàn giao, 25/25 khớp. [Parity](workday-analysis-parity-report.md)
 
 **NOT_TESTED** EXPLAIN MySQL với cardinality thực tế, thời gian tách loader/engine theo profiler runtime, concurrent requests, write throughput, độ trễ mạng, 500 người qua HTTP (giới hạn V1 100 ID explicit giữ cho web) và so khối lượng cấu hình nhiều ca thực tế. Không thay index hoặc ranh giới cửa sổ để đạt kết quả đo.
+
+## Phase 16.7 — Baseline lặp và ghi fixture
+
+Rerun preview 1 × 1, 10 × 7, 100 × 31, 500 × 31 và ghi 100 × 31 trên SQLite. Đã đo SQL, elapsed, heap, JSON và số dòng. Lặp 3 lần. Không thay Workday service. V1/V2 Workday JSON khớp 25 ca, 594 dòng. Chưa benchmark transaction duration/locks thực. [Baseline](performance-baseline-report.md).

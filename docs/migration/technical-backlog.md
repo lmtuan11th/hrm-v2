@@ -155,3 +155,15 @@ P16-02 đến P16-06 là các mục P1 còn mở. P16-01 và P16-18 đã có ch�
 | P16-19 | BLOCKED_FOR_PRODUCTION_USE | Chưa đủ quy tắc Payroll hoặc dữ liệu nghiệm thu thật. Phase 17 WAITING_FOR_BUSINESS_REQUIREMENTS |
 
 [Findings](../testing/attendance-business-acceptance-findings.md) · [Decision register](../business/attendance-business-decision-register.md).
+
+## Phase 16.7 — Performance audit
+
+| ID | Trạng thái | Bằng chứng và bước tiếp theo |
+| --- | --- | --- |
+| P16-40 | RESOLVED isolated | OPT-01 nhóm dữ liệu Attendance. Median preview 500 × 31 giảm 15,81% và 1000 × 31 giảm 18,54%. Field parity giữ nguyên |
+| P16-41 / P16-42 | VERIFIED fixture, proposal | Permission 192 SQL với 48 mã và 94 câu lặp. 10k Ethnics trả 1.285.577 bytes. Scope cache/paging cần owner xác nhận |
+| P16-43 | NEEDS_APPROVAL | IDX-01 cho Employees status/date/id, không chạy DDL |
+| P16-44 / P16-45 | NOT_TESTED live | Trace duplicate request, PHP web/OPcache và logging cần đo trên target duyệt |
+| P16-02/03/04/05/10 | BLOCKED production | Batch load đã đo. InnoDB, source identity/cursor, lock budget, thời gian commit và một writer vẫn mở |
+
+[Findings](../testing/performance-audit-findings.md) · [Index](database-index-proposals.md).

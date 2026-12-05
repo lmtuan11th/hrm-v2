@@ -143,3 +143,7 @@ Smoke toàn bộ template hoạt động qua CakePHP fixture render và API mock
 ## Phase 16.6 — Attendance business acceptance
 
 Workday Golden 25/25, Attendance mở rộng 32/32 ISO và 23/23 resolver mỗi checkout. Hai sai lệch locale V1 đã biết. 248/248 PHPUnit với 2.919 assertions. MySQL, SQL Server, thời hạn/kỳ đã ẩn danh và UAT chấm công chưa nghiệm thu. [Parity](attendance-end-to-end-parity-report.md) · [Nghiệm thu](attendance-business-acceptance-report.md).
+
+## Phase 16.7 — Performance regression
+
+248/248 PHPUnit, 2.919 assertions. V2 trước/sau giữ JSON của Workday 25/25, Attendance 25/25 và E2E 32/32 ISO. Resolver 23/23 mỗi checkout. Benchmark SQL/memory/wall với fixture 1–1000 nhân viên có số mẫu và scope. InnoDB concurrency, SQL Server và browser timing NOT_TESTED. [Regression](performance-regression-report.md).

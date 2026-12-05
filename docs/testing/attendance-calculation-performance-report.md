@@ -19,3 +19,7 @@ php tests/smoke/attendance-performance.php 500 31 write
 ```
 
 [Concurrency](attendance-calculation-concurrency-report.md) · [Đối soát](attendance-calculation-parity-report.md)
+
+## Phase 16.7 — Group preparation
+
+OPT-01 nhóm record đã nạp theo Employee. AT500 preview median 1.307,20 → 1.100,54 ms và 201 SQL, 45,26 → 45,18 MiB. AT1000 preview median 2.930,11 → 2.386,95 ms và 246 SQL. AT500W ghi mới median 12.327,66 → 11.453,03 ms, 18.722 SQL, 500 header và 15.500 item. Ghi bảo toàn rollback/guard. [Bảng đủ mẫu](performance-benchmark-report.md) · [Parity](performance-regression-report.md).

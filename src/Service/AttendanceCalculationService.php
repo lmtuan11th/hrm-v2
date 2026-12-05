@@ -156,32 +156,34 @@ class AttendanceCalculationService
             $available = $this->gradeSelector->available($month, $ids, $grades, $types);
             $histories = $this->load('WorkHistories', ['employee_id IN' => $ids]);
             $orgIds = array_values(array_unique(array_filter(array_map('intval', array_column($histories, 'org_structure_id')))));
-            $rosters = $this->load('Rosters', ['employee_id IN' => $ids]);
+            $historiesByEmployee = $this->groupByEmployee($histories);
+            unset($histories);
+            $rostersByEmployee = $this->groupByEmployee($this->load('Rosters', ['employee_id IN' => $ids]));
             $orgRosters = $orgIds !== [] ? $this->load('OrgRosters', ['org_structure_id IN' => $orgIds]) : [];
-            $workdays = $this->load('Workdays', [
+            $workdaysByEmployee = $this->groupByEmployee($this->load('Workdays', [
                 'employee_id IN' => $ids,
                 'work_date >=' => $from,
                 'work_date <' => $to
-            ]);
-            $leaves = $this->load('LeaveDays', [
+            ]));
+            $leavesByEmployee = $this->groupByEmployee($this->load('LeaveDays', [
                 'employee_id IN' => $ids,
                 'date_start <' => $to,
                 'date_end >=' => $from,
                 'status' => 'Approved'
-            ]);
-            $overtimes = $this->load('Overtimes', [
+            ]));
+            $overtimesByEmployee = $this->groupByEmployee($this->load('Overtimes', [
                 'employee_id IN' => $ids,
                 'work_date >=' => $from,
                 'work_date <' => $to,
                 'status' => 'Approved'
-            ]);
-            $maternities = $this->load('Maternities', ['employee_id IN' => $ids]);
-            $trips = $this->load('BusinessTrips', [
+            ]));
+            $maternitiesByEmployee = $this->groupByEmployee($this->load('Maternities', ['employee_id IN' => $ids]));
+            $tripsByEmployee = $this->groupByEmployee($this->load('BusinessTrips', [
                 'employee_id IN' => $ids,
                 'date_start_actual <' => $to,
                 'date_end_actual >=' => $from,
                 'status' => 'Approved'
-            ]);
+            ]));
 
             foreach ($employees as $employee) {
                 $employeeId = (int)$employee['id'];
@@ -194,14 +196,13 @@ class AttendanceCalculationService
                     $period = $info['period'];
                     $attStart = $period['attendance_from'];
                     $attEnd = $period['attendance_to'];
-                    $employeeWorkdays = $this->mine($workdays, $employeeId, 'employee_id');
                     $employeeWorkdays = array_values(array_filter(
-                        $employeeWorkdays,
+                        $workdaysByEmployee[$employeeId] ?? [],
                         static fn(array $w): bool => ($w['work_date'] ?? '') >= $attStart && ($w['work_date'] ?? '') <= $attEnd
                     ));
                     $persistedWorkdays = $employeeWorkdays;
-                    $history = $this->mine($histories, $employeeId, 'employee_id');
-                    $personalRoster = $this->mine($rosters, $employeeId, 'employee_id');
+                    $history = $historiesByEmployee[$employeeId] ?? [];
+                    $personalRoster = $rostersByEmployee[$employeeId] ?? [];
                     $orgRoster = array_values(array_filter(
                         $orgRosters,
                         static fn(array $r): bool => in_array(
@@ -210,10 +211,10 @@ class AttendanceCalculationService
                             true
                         )
                     ));
-                    $employeeLeaves = $this->mine($leaves, $employeeId, 'employee_id');
-                    $employeeMaternity = $this->mine($maternities, $employeeId, 'employee_id');
-                    $employeeTrips = $this->mine($trips, $employeeId, 'employee_id');
-                    $employeeOvertimes = $this->mine($overtimes, $employeeId, 'employee_id');
+                    $employeeLeaves = $leavesByEmployee[$employeeId] ?? [];
+                    $employeeMaternity = $maternitiesByEmployee[$employeeId] ?? [];
+                    $employeeTrips = $tripsByEmployee[$employeeId] ?? [];
+                    $employeeOvertimes = $overtimesByEmployee[$employeeId] ?? [];
 
                     if ($employeeWorkdays === [] && ($grade['tracking_method_type'] ?? '') === 'NoInOut') {
                         $employeeWorkdays = $this->workday->synthesizeNoInOut(
@@ -533,9 +534,14 @@ class AttendanceCalculationService
         return AttendanceConfigurationRules::active($alias);
     }
 
-    private function mine(array $records, int $id, string $column): array
+    private function groupByEmployee(array $records): array
     {
-        return array_values(array_filter($records, static fn(array $r): bool => (int)($r[$column] ?? 0) === $id));
+        $groups = [];
+        foreach ($records as $record) {
+            $groups[(int)($record['employee_id'] ?? 0)][] = $record;
+        }
+
+        return $groups;
     }
 
     private function byId(array $rows): array
