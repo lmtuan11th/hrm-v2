@@ -19,12 +19,12 @@ Baseline V2: `b8b8d43`. Ngày rà soát 2026-12-05. Bảng A–F dưới đây l
 | 16.3.1 | COMPLETE | [SweetAlert2 dialog standardization](phase-16-03-01-sweetalert2-dialog-standardization.md) |
 | 16.4 | READY_FOR_PHASE_16_5 | [Database integrity audit](phase-16-04-database-integrity-review.md) |
 | 16.5 | READY_FOR_PHASE_16_6 | [Permission & Security review](phase-16-05-permission-security-review.md) |
-| 16.6 | NOT_TESTED | Attendance acceptance |
+| 16.6 | READY_FOR_PHASE_16_7 | [Attendance Business Acceptance](phase-16-06-attendance-business-acceptance-review.md) |
 | 16.7 | NOT_TESTED | Performance và concurrency |
 | 16.8 | NOT_TESTED | UAT |
 | 16.9 | NOT_TESTED | Release Candidate |
 
-Phase 16.4 và 16.5 đã hoàn thành phạm vi audit an toàn. Phase 16.6 chờ chỉ định. Runtime data integrity và MySQL integration vẫn BLOCKED.
+Phase 16.6 đã hoàn thành phạm vi nghiệm thu cô lập. Phase 16.7 chờ chỉ định. Runtime data integrity, MySQL integration và ghi chấm công thật vẫn BLOCKED.
 
 Ghi dùng chung bị chặn bởi các điều kiện tại [technical backlog](technical-backlog.md).
 
@@ -83,3 +83,16 @@ COMPLETE. Đã chuyển 47/47 xác nhận qua SweetAlert2 cục bộ v11.26.25. 
 | 16.5.E | SQL, XSS, CSRF, file, PII và lỗi | PARTIALLY_VERIFIED · offline | [Security review](phase-16-05-permission-security-review.md#e-bảo-mật-ứng-dụng) |
 | 16.5.F | Secrets, webroot, dependencies, CLI, external và payroll | PARTIALLY_VERIFIED · NOT_VERIFIED advisory coverage | [Cấu hình](phase-16-05-permission-security-review.md#f-cấu-hình-dependencies-và-tích-hợp) |
 | 16.5.G | Final tests, findings, sửa nhỏ và readiness | VERIFIED safe scope · READY_FOR_PHASE_16_6 | [Security review](phase-16-05-permission-security-review.md) · [Regression](../testing/security-regression-report.md) |
+
+## Phase 16.6 — Attendance Business Acceptance
+
+| Bước | Phạm vi | Trạng thái | Bằng chứng |
+| --- | --- | --- | --- |
+| 16.6.A | Môi trường nghiệm thu và luồng chấm công | VERIFIED isolated scope · BLOCKED MySQL/SQL Server | [Pipeline và môi trường](phase-16-06-attendance-business-acceptance-review.md#a-môi-trường-và-pipeline) |
+| 16.6.B | Golden dataset, lifecycle, WorkHistories, grade | VERIFIED fixture · NEEDS_BUSINESS_CONFIRMATION policy | [Golden coverage](../testing/attendance-golden-dataset-coverage.md) |
+| 16.6.C | Roster, ca, effective dates và logs | VERIFIED paired fixtures · BLOCKED ingress | [Ma trận roster và logs](../testing/attendance-business-acceptance-matrix.md) |
+| 16.6.D | Workday, phép, tăng ca, trực và xung đột | VERIFIED paired fixtures · policy còn mở | [Workday acceptance](phase-16-06-attendance-business-acceptance-review.md#d-workday-leave-ot-và-duty) |
+| 16.6.E | CalculateAttendance và so field/precision | MATCHED 32/32 ISO · locale có 2 sai lệch đã biết | [Parity report](../testing/attendance-end-to-end-parity-report.md) |
+| 16.6.F | Persistence, Manual, scope, rollback và quyền | VERIFIED fixtures · BLOCKED concurrent MySQL | [Persistence evidence](phase-16-06-attendance-business-acceptance-review.md#f-persistence-rollback-scope-và-guards) |
+| 16.6.G | Nguồn Payroll và sổ quyết định nghiệp vụ | PARTIALLY_VERIFIED source · production BLOCKED | [Payroll source readiness](../business/attendance-payroll-data-readiness.md) |
+| 16.6.H | Final regression, findings và readiness | PARTIALLY_VERIFIED · READY_FOR_PHASE_16_7 | [Review](phase-16-06-attendance-business-acceptance-review.md) · [Regression](../testing/attendance-business-acceptance-report.md) |

@@ -143,3 +143,15 @@ P16-02 đến P16-06 là các mục P1 còn mở. P16-01 và P16-18 đã có ch�
 | P16-37 | P2 | NEEDS_BUSINESS_CONFIRMATION | Revocation khi quản trị reset mật khẩu |
 
 [Findings và nguồn](../testing/security-audit-findings.md). P16-02–05, P16-13, P16-17 và P16-20 vẫn mở theo phạm vi cũ.
+
+## Phase 16.6 — Attendance business acceptance
+
+| ID | Trạng thái | Bằng chứng và bước tiếp theo |
+| --- | --- | --- |
+| P16-02–05 | BLOCKED production · NEEDS_APPROVAL / BUSINESS_CONFIRMATION | Phần fixture đã kiểm lineage và rollback. Chờ ingress source, approved MySQL, Manual/closed period và một writer |
+| P16-07–09, P16-11/14/26 | PARTIALLY_VERIFIED fixtures | Giữ legacy OT âm và tie. V1 locale lệch ca 11/12, đồng hồ hiệu lực CLI UTC. Case grade/history, precision và payroll cần nghiệm thu kỳ ẩn danh, SQL engine riêng |
+| P16-38 | P2 · NEEDS_BUSINESS_CONFIRMATION | AT-32 status Inactive, is_deleted=0, còn kỳ thì được chọn và tính 1 công cả V1/V2. Chốt ý nghĩa status/lifecycle ở AB-03 |
+| P16-39 | P2 · NEEDS_BUSINESS_CONFIRMATION | AT-29 nghỉ Full có log qua tháng và AT-30 lễ có OT. Kết quả khớp V1, chờ chốt quy tắc kỳ và conflict AB-05 |
+| P16-19 | BLOCKED_FOR_PRODUCTION_USE | Chưa đủ quy tắc Payroll hoặc dữ liệu nghiệm thu thật. Phase 17 WAITING_FOR_BUSINESS_REQUIREMENTS |
+
+[Findings](../testing/attendance-business-acceptance-findings.md) · [Decision register](../business/attendance-business-decision-register.md).

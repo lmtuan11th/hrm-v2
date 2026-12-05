@@ -3,15 +3,18 @@ declare(strict_types=1);
 
 use App\Service\AttendanceCalculationService;
 use App\Service\WorkdayAnalysisService;
+use App\Test\Support\AttendanceAcceptanceFixture as Acceptance;
 use App\Test\Support\AttendanceFixture as Fixture;
 use App\Test\Support\WorkdayFixture as Workdays;
 use Cake\Core\Configure;
+use Cake\Database\Driver\Sqlite;
+use Cake\Datasource\ConnectionManager;
 use Cake\Datasource\FactoryLocator;
 use Cake\I18n\Date;
 use Cake\I18n\Time;
 
 if (PHP_SAPI !== 'cli' || !in_array($argv[1] ?? null, ['v1', 'v2'], true)) {
-    fwrite(STDERR, "Usage: php tests/smoke/attendance-v1-parity.php v1|v2 [HRM-V1-checkout] [--localized]\n");
+    fwrite(STDERR, "Usage: php tests/smoke/attendance-v1-parity.php v1|v2 [HRM-V1-checkout] [--localized] [--acceptance]\n");
     exit(2);
 }
 
@@ -19,12 +22,17 @@ require dirname(__DIR__) . '/bootstrap.php';
 require dirname(__DIR__) . '/Support/AttendanceFixture.php';
 date_default_timezone_set('Asia/Ho_Chi_Minh');
 $localized = in_array('--localized', $argv, true);
+$acceptance = in_array('--acceptance', $argv, true);
+if ($acceptance) {
+    require dirname(__DIR__) . '/Support/AttendanceAcceptanceFixture.php';
+}
 // Use identical ISO output for the main domain comparison. Localized fixtures expose the V1 adapter defect.
 Date::setToStringFormat($localized ? 'MM/dd/yyyy' : 'yyyy-MM-dd');
 Time::setToStringFormat($localized ? 'h:mm a' : 'HH:mm:ss');
 $legacy = $argv[1] === 'v1';
 if ($legacy) {
-    $source = isset($argv[2]) && $argv[2] !== '--localized' ? $argv[2] : dirname(__DIR__, 3) . '/hrm';
+    $sourceArgs = array_values(array_diff(array_slice($argv, 2), ['--localized', '--acceptance']));
+    $source = $sourceArgs[0] ?? dirname(__DIR__, 3) . '/hrm';
     foreach ([
         'Service/AttendanceLegacyPeriod', 'Service/AttendanceLegacyRoster', 'Service/AttendanceLegacyWorkday',
         'Service/AttendanceLegacyFormula', 'Service/WorkdayAnalysisService', 'Service/AttendanceLegacyGrade',
@@ -36,7 +44,14 @@ if ($legacy) {
     }
 }
 
+if (ConnectionManager::configured() !== []) {
+    throw new RuntimeException('The parity harness requires no configured datasource.');
+}
 [$db, $tables] = Fixture::environment($legacy);
+$driver = $db->getDriver();
+if (!$driver instanceof Sqlite || $driver->config()['database'] !== ':memory:') {
+    throw new RuntimeException('The parity harness requires private SQLite memory.');
+}
 FactoryLocator::add('Table', $tables);
 Configure::write([
     'HRM.attendanceWriteEnabled' => true,
@@ -170,6 +185,31 @@ Fixture::rest($db, 14, '2025-12-11', '2025-12-12');
 Fixture::rest($db, 14, '2025-12-11', '2025-12-12');
 Fixture::rest($db, 24, '2025-12-07', '2025-12-08');
 
+$pipeline = [];
+if ($acceptance) {
+    Acceptance::seed($db);
+    $cases += Acceptance::CASES;
+    $pipeline['inputs'] = Acceptance::snapshot($db, [
+        'employees', 'work_histories', 'org_structures', 'att_grades', 'att_grade_types',
+        'rosters', 'org_rosters', 'shifts', 'attendance_logs', 'holidays', 'leave_types', 'leave_days',
+        'overtimes', 'employee_duties', 'duty_rests', 'duty_types', 'duty_policies', 'duty_credit_rules',
+    ]);
+    $pipeline['original_workday_write'] = $stageOne;
+    $acceptanceIds = array_keys(Acceptance::CASES);
+    Configure::write('HRM.dutyAnalysisEnabled', true);
+    $pipeline['december_workday_preview'] = $workdayRunner->analyse(Fixture::MONTH, $acceptanceIds, 42, true);
+    $pipeline['december_workday_write'] = $workdayRunner->analyse(Fixture::MONTH, $acceptanceIds, 42, false);
+    $followingScope = [Acceptance::CROSS_MONTH_EMPLOYEE];
+    $pipeline['january_workday_write'] = $workdayRunner->analyse(
+        Acceptance::FOLLOWING_MONTH,
+        $followingScope,
+        42,
+        false,
+    );
+    Configure::write('HRM.dutyAnalysisEnabled', false);
+    $pipeline['workdays_before_attendance'] = Acceptance::snapshot($db, ['workdays'])['workdays'];
+}
+
 // Observe the actual ORM marshalling in both implementations immediately before each INSERT/UPDATE.
 $beforeSave = [];
 foreach (['Attendances', 'AttendanceItems', 'DutyDailyAdjustments'] as $alias) {
@@ -200,6 +240,12 @@ $workdayRunner->analyse(Fixture::MONTH, [20], 42, false);
 $recalculate = $service->calculate(Fixture::MONTH, [20], 43, false);
 $repeatDuty = $service->calculate(Fixture::MONTH, [11], 43, false);
 
+if ($acceptance) {
+    $pipeline['january_preview'] = $service->calculate(Acceptance::FOLLOWING_MONTH, $followingScope, 42, true);
+    $pipeline['january_write'] = $service->calculate(Acceptance::FOLLOWING_MONTH, $followingScope, 42, false);
+    $pipeline['workdays_after_replay'] = Acceptance::snapshot($db, ['workdays'])['workdays'];
+}
+
 $rows = [];
 foreach (['attendances', 'attendance_items', 'duty_daily_adjustments'] as $table) {
     $rows[$table] = $db->execute("SELECT * FROM $table ORDER BY id")->fetchAll('assoc');
@@ -209,7 +255,7 @@ foreach (['attendances', 'attendance_items', 'duty_daily_adjustments'] as $table
     unset($row);
 }
 
-echo json_encode([
+$output = [
     'cases' => $cases,
     'preview' => $preview,
     'write' => $write,
@@ -218,4 +264,9 @@ echo json_encode([
     'repeat_duty' => $repeatDuty,
     'before_save' => $beforeSave,
     'persisted' => $rows,
-], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), PHP_EOL;
+];
+if ($acceptance) {
+    $output['pipeline'] = $pipeline;
+}
+
+echo json_encode($output, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), PHP_EOL;

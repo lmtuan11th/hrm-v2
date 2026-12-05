@@ -139,3 +139,7 @@ Smoke toàn bộ template hoạt động qua CakePHP fixture render và API mock
 ## Phase 16.5 — Security
 
 248/248 PHPUnit, 2.919 assertions, 10 ca mới. Auth/Policy fixtures kiểm login và stale user, role/override, direct API denial, logout method/CSRF, sanitization của bộ lọc và CLI failure. Toàn bộ action guards rà tĩnh. MySQL, grants/HTTPS web runtime và SQL Server chưa chạy. [Security regression](security-regression-report.md) · [Action matrix](../migration/permission-coverage-matrix.md).
+
+## Phase 16.6 — Attendance business acceptance
+
+Workday Golden 25/25, Attendance mở rộng 32/32 ISO và 23/23 resolver mỗi checkout. Hai sai lệch locale V1 đã biết. 248/248 PHPUnit với 2.919 assertions. MySQL, SQL Server, thời hạn/kỳ đã ẩn danh và UAT chấm công chưa nghiệm thu. [Parity](attendance-end-to-end-parity-report.md) · [Nghiệm thu](attendance-business-acceptance-report.md).

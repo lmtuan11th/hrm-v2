@@ -72,3 +72,7 @@ Mở đặc tả Phase 17 khi có owner dữ liệu/kỳ lương, quyết địn
 ## Phase 16.5 — Payroll security dependency
 
 **WAITING_FOR_BUSINESS_REQUIREMENTS**. Nguồn hiện có dùng function-level permissions và audit. Cần chủ nghiệp vụ chốt ai xem/tính/duyệt/điều chỉnh/xuất lương, phạm vi Employee/Org, payslip, mức hiển thị lương/tài khoản, least privilege cho cấu hình lương, separation of duties và audit phòng ngừa. [Security review](../migration/phase-16-05-permission-security-review.md) · [Readiness](../migration/phase-16-06-readiness-review.md).
+
+## Phase 16.6 — Kết quả kiểm chứng đầu vào chấm công
+
+32/32 ca executable ISO khớp, có 7 ca bổ sung từ logs. Công/giờ/ngày/shift/ID trong fixture khớp theo mốc đã chọn. Chỉ phân loại source data và các hạn chế kỳ. Chưa chốt Payroll formulas, quyền, closed-period, scope/history và currency. [Payroll attendance readiness](attendance-payroll-data-readiness.md) · [Decision register](attendance-business-decision-register.md).

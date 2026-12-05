@@ -61,3 +61,7 @@ PHPUnit dùng datasource được cấu hình trực tiếp trong fixture, khôn
 ## Phase 15 — calculate, persistence và Duty
 
 Thêm coverage engine theo kỳ công, so đúng raw/round, trả công, bucket giờ, nguồn Approved và snapshot. Test tính lại dùng Workdays đã lưu hoặc đi qua cả workflow Workday bằng fixture, kiểm giữ dữ liệu ngoài kỳ/phạm vi. Cạnh tranh MySQL và nguồn thiết bị tách khỏi kết quả SQLite. [Test cases](attendance-calculation-test-cases.md) · [Parity](attendance-calculation-parity-report.md) · [Concurrency](attendance-calculation-concurrency-report.md)
+
+## Phase 16.6 — Nghiệm thu thực thi
+
+Scope synthetic gồm Workday 25 ca, Attendance 32 ca ISO và resolver 23 ca mỗi checkout. 7 ca bổ sung kiểm lifecycle/grade history/leave/OT/rest hai kỳ. 248 PHPUnit và 2.919 assertions. Runtime data, SQL Server, InnoDB concurrent writes và bảng chốt thủ công chờ approved target và business decisions. [Acceptance matrix](attendance-business-acceptance-matrix.md).

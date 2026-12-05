@@ -330,3 +330,7 @@ Nghiệm thu browser với session/role thật NOT_TESTED. MySQL/SQL Server test
 ## Phase 16.5 — Permission & Security Audit
 
 **READY_FOR_PHASE_16_6** khi được chỉ định cho Attendance acceptance ngoại tuyến. 343 actions, 197 permission codes, 265 registered API actions và 49 concrete policies. Hai vấn đề đã sửa ở filter quản trị và CLI diagnostics. PHPUnit 248/248, 2.919 assertions. MySQL, SQL Server, runtime grants, production vhost và advisory sweep toàn phần còn mở. Không đổi schema, runtime data, frontend hoặc guard chấm công. [Security audit](phase-16-05-permission-security-review.md) · [Readiness](phase-16-06-readiness-review.md).
+
+## Phase 16.6 — Attendance Business Acceptance
+
+**PARTIALLY_VERIFIED** về nghiệm thu nghiệp vụ. **READY_FOR_PHASE_16_7** cho performance audit cô lập khi được chỉ định. Workday 25/25, Attendance 32/32 ISO và resolver 23/23 mỗi checkout. 1.065 record observations, 30.470 field comparisons. Còn 2 sai lệch locale V1 đã biết. PHPUnit 248/248, 2.919 assertions. Không thay production source, DB, schema, gates hoặc workflow. MySQL, SQL Server, concurrent writes và manual acceptance còn mở. [Review](phase-16-06-attendance-business-acceptance-review.md) · [Readiness](phase-16-07-readiness-review.md).

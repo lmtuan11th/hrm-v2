@@ -74,3 +74,7 @@ Phase 16.2 kiểm các case O/P khả thi trên fixture. PASS offline hoặc PAS
 ## Phase 16.5 — Security regression scope
 
 Phase 16.5 đã hoàn thành phần static/offline với 248 PHPUnit và 2.919 assertions. Trên target cô lập đã xác minh, bổ sung role/actor scope theo nghiệp vụ, session duration/cookies và TLS, deployment document root/logs, MySQL transaction/revocation và dependency report. Không mở gate ghi công để chuẩn bị Phase 16.6. [Security plan](security-regression-test-plan.md) · [Readiness](../migration/phase-16-06-readiness-review.md).
+
+## Phase 16.6 — Business acceptance phạm vi đã chạy
+
+O/P offline có 248 PHPUnit, 2.919 assertions và actual PHP V1/V2 đối chiếu 25 Workday, 32 Attendance ISO và 23 resolver. Blockers M/S cho MariaDB/MySQL lock hoặc source SQL Server không thay đổi. Mapping policy cấp role, provenance Manual và đóng kỳ cần chốt trên bộ dữ liệu đã ẩn danh. [Acceptance](attendance-business-acceptance-report.md) · [Readiness 16.7](../migration/phase-16-07-readiness-review.md).

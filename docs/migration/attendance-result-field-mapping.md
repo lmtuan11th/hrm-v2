@@ -29,3 +29,7 @@ Kết quả preview giữ summary `mode,preview,month,requested,calculated,skipp
 ## Kiểm lại tính toàn vẹn Phase 15.11
 
 Golden so trường trước SQL và persisted gồm 18 header, 26 item, 2 snapshot sau tính lại, với key NULL/0, ca, ngày, ID và audit logic. Kiểm scale MySQL riêng sau khi có datasource độc lập. Các trường số công có thể sửa tay và schema chưa có provenance; inspect audit chỉ để chặn ghi rủi ro. Guard lúc khóa Employee chỉ ảnh hưởng eligibility ghi, giữ mọi assignment, cột và kiểu. [An toàn tính lại](../business/attendance-recalculation-safety.md) · [Đối soát](../testing/attendance-parity-review.md)
+
+## Phase 16.6 — Verification
+
+E2E fixture khớp 25 header, 34 item, 3 duty snapshots, bao gồm AT-26 context lịch sử, AT-27 giờ Approved 0,25/0,75, AT-28 delta +0,50 và AT-29 qua kỳ. AT-20 đổi header ID khi cho phép replace cô lập, công hưởng từ 0 lên 1 sau lần phân tích lại. Không đổi nghĩa field. Round trip MySQL DECIMAL, Date/Time runtime và Manual provenance chưa xác minh. [Evidence](../testing/attendance-end-to-end-parity-report.md).

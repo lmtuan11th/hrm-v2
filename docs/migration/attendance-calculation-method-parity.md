@@ -20,3 +20,7 @@ Nguồn [Runner](../../../hrm/src/Service/AttendanceCalculationService.php) · [
 ## Kiểm lại Phase 15.11
 
 Bảy class thuần Roster, Grade, Engine, Period, Formula, Workday và DutyCredit trùng byte với PHP V1, 58 phương thức tương ứng. Tập 26 cặp file đối chiếu có 119 methods V1 và 139 V2. Các methods CRUD, writer và CLI có framework adaptations theo bảng trên. `saveEmployee` và `replaceMachineRows` bổ sung active condition tại khóa hàng Employee để từ chối bản ghi đã archive sau preload; đây là guard ghi an toàn. `DutyAdjustmentService` chuẩn hóa DATE/TIME trước khi vào engine. [Findings](phase-15-11-findings.md) · [Parity review](../testing/attendance-parity-review.md)
+
+## Phase 16.6 — Acceptance evidence
+
+Thêm 7 ca raw logs end-to-end bằng cờ acceptance, giữ golden default. Workday 25/25, Attendance 32/32 ISO, resolver 23/23 mỗi checkout. LOC-11/12 vẫn là khác biệt adapter DATE/TIME có bằng chứng trước đó. So Workdays trước/sau tháng công, snapshot business inputs, before_save và lưu lại. Không đổi engine. MySQL scale/concurrency và C# behavioral acceptance còn mở. [Parity report](../testing/attendance-end-to-end-parity-report.md).

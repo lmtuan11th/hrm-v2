@@ -33327,5 +33327,1688 @@ Dừng lại sau Phase 16.5.
 
 Không tự chuyển sang Phase 16.6.
 
+# Phase 16.6 — Attendance Business Acceptance & End-to-End Parity Verification
+
+## 1. Project Context
+
+HRM V2 đã triển khai Phase 0 đến Phase 15.11.
+
+Các checkpoint đã hoàn thành:
+
+- Phase 16.1 — Full Module Inventory Review.
+- Phase 16.2 — Backend Regression Testing.
+- Phase 16.3 — Frontend & UI Regression.
+- Phase 16.3.1 — SweetAlert2 Dialog Standardization.
+- Phase 16.4 — Database Integrity Audit.
+- Phase 16.5 — Permission & Security Audit.
+
+Tiếp tục Phase 16.6 — Attendance Business Acceptance.
+
+Phase này tập trung nghiệm thu nghiệp vụ chấm công đầu cuối và đối soát kết quả HRM V1 với HRM V2.
+
+Không thực hiện lại Phase 15.11 — Deep Algorithm Review.
+
+Không viết lại thuật toán CalculateAttendance.
+
+Không thực hiện lại các Phase đã hoàn thành.
+
+Tái sử dụng toàn bộ source mapping, method parity matrix, Golden Dataset, regression tests và findings hiện có.
+
+Phase 16.10 — Project Knowledge Base & AI Handover sẽ thực hiện sau Phase 16.9.
+
+Phase 17 — Payroll Management đang ở trạng thái WAITING_FOR_BUSINESS_REQUIREMENTS.
+
+Không triển khai Payroll.
+
+## 2. Objectives
+
+1. Nghiệm thu toàn bộ Attendance Pipeline.
+2. Xác minh Employee Historical Context.
+3. Xác minh Attendance Grade Resolution.
+4. Xác minh Roster và Shift Resolution.
+5. Xác minh dữ liệu máy chấm công.
+6. Xác minh Workday Analysis.
+7. Xác minh Workdays đã lưu.
+8. Xác minh CalculateAttendance.
+9. Đối soát Leave, Overtime, Duty và Post-duty.
+10. Đối soát kết quả Attendances.
+11. Kiểm tra tính công lại.
+12. Kiểm tra bảo toàn dữ liệu lịch sử.
+13. Kiểm tra manual adjustment safety.
+14. Kiểm tra transaction, rollback và scope isolation.
+15. Kiểm chứng kết quả V1/V2 bằng bằng chứng thực tế.
+16. Đánh giá Attendance Data Readiness cho Payroll.
+17. Chuẩn bị Phase 16.7.
+
+Nguyên tắc:
+
+- Business Parity First.
+- End-to-End Verification.
+- Independent Expected Results.
+- Data Integrity First.
+- Evidence-based Acceptance.
+- No Production Data Mutation.
+- No Unnecessary Refactoring.
+
+## 3. Source and Database
+
+Source đích:
+
+C:/xampp8_2/htdocs/hrm-v2
+
+Source nghiệp vụ tham chiếu:
+
+C:/xampp8_2/htdocs/hrm
+
+Application Starter:
+
+C:/xampp8_2/htdocs/cakephp-app-starter
+
+Database runtime:
+
+hrm
+
+Database test độc lập dự kiến:
+
+hrm_v2_test
+
+Schema reference:
+
+data/reference/hrm.sql
+
+Xác minh đường dẫn và datasource thực tế.
+
+Không mặc định database test đã tồn tại hoặc đã được cấu hình an toàn.
+
+HRM V1 và Application Starter là nguồn tham chiếu read-only.
+
+Chỉ chỉnh sửa HRM V2 trong phạm vi cho phép.
+
+## 4. Mandatory References
+
+Đọc:
+
+- AGENTS.md.
+- Skill cakephp-crud nếu có liên quan.
+- docs/requirements/hrm-v2.md.
+- docs/requirements/phase-16.md.
+- docs/requirements/workday-analysis.md.
+- docs/requirements/attendance-calculation.md.
+- docs/requirements/attendances.md.
+- docs/migration/phase-16-checkpoints.md.
+- docs/migration/phase-14-workday-analysis-review.md.
+- docs/migration/phase-15-attendance-calculation-review.md.
+- docs/migration/phase-15-11-deep-algorithm-review.md.
+- docs/migration/phase-15-11-findings.md.
+- docs/migration/phase-16-04-database-integrity-review.md.
+- docs/migration/phase-16-05-permission-security-review.md.
+- docs/migration/phase-16-06-readiness-review.md.
+- docs/migration/workday-analysis-method-parity.md.
+- docs/migration/attendance-calculation-method-parity.md.
+- docs/migration/attendance-result-field-mapping.md.
+- docs/migration/attendance-database-mapping.md.
+- docs/migration/migration-progress.md.
+- docs/migration/technical-backlog.md.
+- docs/business/roster-resolution-rules.md.
+- docs/business/roster-effective-dates.md.
+- docs/business/workday-analysis.md.
+- docs/business/workday-analysis-resolution-rules.md.
+- docs/business/workday-analysis-time-handling.md.
+- docs/business/workday-analysis-conflict-rules.md.
+- docs/business/attendance-calculation.md.
+- docs/business/attendance-calculation-rules.md.
+- docs/business/attendance-rounding-rules.md.
+- docs/business/attendance-result-persistence.md.
+- docs/business/attendance-recalculation-safety.md.
+- docs/business/attendance-concurrency.md.
+- docs/business/shared-database-compatibility.md.
+- docs/business/payroll-source-data.md.
+- docs/testing/attendance-regression-plan.md.
+- docs/testing/workday-analysis-parity-report.md.
+- docs/testing/attendance-calculation-test-cases.md.
+- docs/testing/attendance-calculation-parity-report.md.
+- docs/testing/attendance-algorithm-audit-report.md.
+- docs/testing/database-integrity-audit-report.md.
+- docs/testing/security-audit-report.md.
+- docs/testing/master-regression-test-plan.md.
+- docs/testing/system-test-coverage-matrix.md.
+
+Xác minh tên và đường dẫn thực tế.
+
+Sử dụng tài liệu tương đương nếu đã có.
+
+Không tạo tài liệu trùng lặp.
+
+Không thực hiện lại các phân tích đã hoàn thành nếu có bằng chứng đáng tin cậy.
+
+## 5. Pre-acceptance Review
+
+Kiểm tra:
+
+- git status.
+- git diff --stat.
+- git diff --check.
+- Các file chưa được Git tracking.
+- Phase 16.5 readiness.
+- Các findings Phase 14.
+- Các findings Phase 15.
+- Các findings Phase 15.11.
+- Các findings Database Integrity Audit.
+- Các findings Permission & Security Audit.
+- Các kết quả PHPUnit gần nhất.
+- Các actual V1/V2 parity tests đã thực hiện.
+- Các production write blockers.
+- NEEDS_APPROVAL.
+- NEEDS_BUSINESS_CONFIRMATION.
+
+Phân biệt:
+
+- Implementation complete.
+- Algorithm reviewed.
+- Offline tests passed.
+- Actual business parity verified.
+- Manual acceptance completed.
+- Production write approved.
+
+Không coi các trạng thái trên tương đương nhau.
+
+Không ghi đè thay đổi của người dùng.
+
+## 6. Checkpoint 16.6.A — Acceptance Environment and Safety
+
+Trước khi thực hiện bất kỳ test nào, xác minh:
+
+- Database host.
+- Database name.
+- Default datasource.
+- Test datasource.
+- SQL Server datasource.
+- Các datasource phụ.
+- Test bootstrap.
+- Fixture configuration.
+- Runtime write guards.
+- External integration configuration.
+- Scheduler configuration.
+
+Không cho phép test fallback sang database hrm.
+
+Không ghi dữ liệu test vào runtime.
+
+Không tự import database.
+
+Không tự tạo database hoặc thay đổi schema.
+
+Không sử dụng dữ liệu cá nhân thật làm fixtures.
+
+Không chạy SQL Server synchronization thật.
+
+Không chạy Scheduler.
+
+Không chạy tính công thật trên database hrm.
+
+Không chạy phân tích ngày công thật trên database hrm.
+
+Chỉ chạy V1 và V2 trên môi trường test độc lập đã xác minh an toàn.
+
+Đối với HRM V1:
+
+- Không chỉnh sửa source V1.
+- Không thay đổi cấu hình runtime V1.
+- Không thực thi nghiệp vụ có side effects trên database dùng chung.
+- Nếu cần test harness hoặc cấu hình cô lập, chỉ thực hiện trong phạm vi test HRM V2 đã được xác minh an toàn.
+
+Nếu chưa có môi trường test phù hợp:
+
+- Chạy các offline tests an toàn.
+- Tái sử dụng Golden Dataset hiện có.
+- Sử dụng synthetic fixtures.
+- Phân biệt source-based characterization với actual execution parity.
+- Ghi BLOCKED hoặc NOT_TESTED cho các integration tests chưa chạy.
+
+Không tuyên bố actual V1/V2 parity nếu chưa thực sự thực thi hai implementation độc lập trên dữ liệu tương đương.
+
+## 7. Attendance Pipeline Verification
+
+Xác minh pipeline thực tế từ source.
+
+Các thành phần có thể bao gồm:
+
+- AttendanceLogs.
+- Attendance Synchronization.
+- Employees.
+- WorkHistories.
+- OrgStructures.
+- AttGradeTypes.
+- AttGrades.
+- Shifts.
+- Rosters.
+- OrgRosters.
+- LeaveDays.
+- Overtimes.
+- Duty.
+- Post-duty.
+- Holidays.
+- Workday Analysis.
+- Workdays.
+- CalculateAttendance.
+- Attendances.
+- Reports.
+- CLI Commands.
+
+Đối với từng component:
+
+- Input.
+- Output.
+- Business responsibility.
+- Source class.
+- Method.
+- Database dependencies.
+- Side effects.
+- Verification status.
+
+Không tạo pipeline mới.
+
+Không giả định tất cả dependencies tham gia cùng một bước xử lý.
+
+Xác minh Workday Analysis và CalculateAttendance sử dụng dữ liệu theo đúng thứ tự nghiệp vụ V1.
+
+## 8. Business Acceptance Matrix
+
+Xây dựng hoặc cập nhật Attendance Business Acceptance Matrix.
+
+Mỗi test case gồm:
+
+- Test ID.
+- Business scenario.
+- Priority.
+- Input dataset.
+- Employee context.
+- Attendance configuration.
+- Raw attendance logs.
+- Business records.
+- V1 expected behavior.
+- Expected result source.
+- V1 actual result nếu chạy được.
+- V2 actual result.
+- Difference.
+- Test environment.
+- Evidence.
+- Status.
+- Related finding.
+
+Phân loại evidence:
+
+- SOURCE_REVIEW.
+- CHARACTERIZATION_TEST.
+- UNIT_TEST.
+- MOCKED_INTEGRATION.
+- ISOLATED_DATABASE_INTEGRATION.
+- ACTUAL_V1_V2_PARITY.
+- MANUAL_BUSINESS_ACCEPTANCE.
+
+Không gộp các loại evidence thành một trạng thái VERIFIED chung nếu mức kiểm chứng khác nhau.
+
+## 9. Checkpoint 16.6.B — Golden Dataset and Test Coverage
+
+Review toàn bộ Golden Dataset từ Phase 14, Phase 15 và Phase 15.11.
+
+Tái sử dụng dataset hiện có.
+
+Không tạo fixtures trùng lặp.
+
+Kiểm tra dataset có đủ:
+
+- Employee lifecycle.
+- Historical WorkHistories.
+- Organization changes.
+- Attendance Grades.
+- Shift configurations.
+- Roster configurations.
+- OrgRoster configurations.
+- AttendanceLogs.
+- LeaveDays.
+- Overtimes.
+- Duty.
+- Post-duty.
+- Holidays.
+- Workdays.
+- Attendance results.
+- Recalculation scenarios.
+
+Bổ sung synthetic fixtures cho các business cases còn thiếu.
+
+Expected results phải được xây dựng từ:
+
+- Actual V1 results trong môi trường an toàn; hoặc
+- Quy tắc nghiệp vụ V1 đã đối chiếu trực tiếp; hoặc
+- Kết quả nghiệp vụ được người dùng xác nhận.
+
+Không lấy V2 actual output làm expected result của chính V2.
+
+Không sửa expected result chỉ để test PASS.
+
+Nếu không có nguồn độc lập đáng tin cậy, ghi NEEDS_BUSINESS_CONFIRMATION.
+
+## 10. Employee Lifecycle Acceptance
+
+Kiểm thử:
+
+- Nhân viên làm việc đủ kỳ.
+- Nhân viên mới vào làm giữa kỳ.
+- Nhân viên nghỉ việc giữa kỳ.
+- Nhân viên không hoạt động.
+- Nhân viên đã xóa nếu liên quan.
+- Nhân viên có dữ liệu lịch sử.
+- Nhân viên chưa có WorkHistory.
+- Nhân viên có nhiều WorkHistories.
+- Nhân viên có WorkHistory tương lai.
+
+Xác minh:
+
+- Nhân viên nào thuộc phạm vi tính công.
+- Ngày nào được đưa vào xử lý.
+- Điều kiện bắt đầu và kết thúc.
+- Employee status semantics.
+- Historical eligibility.
+
+Không tự thay đổi điều kiện lựa chọn nhân viên.
+
+Không mặc định ngày nghỉ việc luôn được tính hoặc không được tính.
+
+Đối chiếu V1.
+
+## 11. Historical WorkHistory Acceptance
+
+Kiểm thử:
+
+- Luân chuyển phòng ban giữa tháng.
+- Thay đổi vị trí.
+- Thay đổi chức danh.
+- Thay đổi phương thức tính công.
+- Thay đổi lịch làm việc.
+- Nhiều bản ghi cùng ngày hiệu lực.
+- WorkHistory trước khoảng ngày được chọn.
+- WorkHistory tương lai.
+- WorkHistory đã xóa.
+
+Đối chiếu từng ngày:
+
+- Employee context.
+- Organization.
+- Attendance Grade.
+- Roster.
+- Shift.
+- Các historical fields thực tế.
+
+Xác minh quy tắc chọn bản ghi hiệu lực.
+
+Không dùng thông tin Employees hiện tại thay thế historical context nếu V1 không quy định.
+
+Không tự tạo WorkHistory để làm test PASS.
+
+## 12. Attendance Grade Acceptance
+
+Kiểm tra:
+
+- AttGradeTypes.
+- AttGrades.
+- Attendance Grade assignment.
+- Historical Attendance Grade.
+- Default grade nếu có.
+- Missing configuration.
+- Các business enums thực tế.
+
+Đối với mỗi grade:
+
+- Input configuration.
+- Business behavior.
+- V1 resolution.
+- V2 resolution.
+- Expected calculations.
+- Actual calculations.
+
+Không mặc định mọi nhân viên sử dụng cùng một phương thức tính công.
+
+Không tự đặt công chuẩn bằng 8 giờ hoặc 26 ngày.
+
+Chỉ sử dụng quy tắc thực tế đã xác minh.
+
+## 13. Checkpoint 16.6.C — Roster and Shift Resolution
+
+Kiểm tra:
+
+- Shifts.
+- Rosters.
+- OrgRosters.
+- Employee roster assignments.
+- Organization roster assignments.
+- Effective dates.
+- Week cycles.
+- Multi-week cycles.
+- Historical assignments.
+- Holidays.
+- Non-working days.
+
+Xác minh chính xác precedence giữa:
+
+- Lịch cá nhân.
+- Lịch đơn vị.
+- Lịch mặc định.
+- Các cấu hình fallback thực tế.
+
+Không tự quy định thứ tự ưu tiên nếu chưa có căn cứ.
+
+Kiểm thử:
+
+- Lịch cố định.
+- Lịch thay đổi theo tuần.
+- Chu kỳ nhiều tuần.
+- Lịch thay đổi giữa kỳ.
+- Nhân viên chuyển đơn vị.
+- Lịch cá nhân khác lịch đơn vị.
+- Lịch chưa cấu hình.
+- Ngày nghỉ.
+- Ngày lễ.
+- Ca qua ngày.
+
+So sánh từng work date.
+
+## 14. Shift Time and Boundary Acceptance
+
+Kiểm thử:
+
+- Ca trong cùng ngày.
+- Ca qua ngày.
+- Ca qua tháng.
+- Ca qua năm.
+- Ca bắt đầu 00:00.
+- Ca kết thúc 00:00.
+- Giờ bắt đầu bằng giờ kết thúc nếu nghiệp vụ cho phép.
+- Lượt chấm công đúng ngưỡng bắt đầu.
+- Lượt chấm công đúng ngưỡng kết thúc.
+- Lượt chấm công sát boundary.
+- Lượt chấm công thuộc ngày trước.
+- Lượt chấm công thuộc ngày sau.
+
+Kiểm tra:
+
+- DATE.
+- TIME.
+- DATETIME.
+- Timezone semantics.
+- Giờ.
+- Phút.
+- Giây.
+- Inclusive/exclusive boundaries.
+
+Không tự thay đổi time window.
+
+Không tự áp dụng MIN/MAX cho raw logs nếu V1 có quy tắc khác.
+
+Không tự làm mất giây.
+
+## 15. AttendanceLogs Acceptance
+
+Kiểm tra dữ liệu máy công:
+
+- Employee attendance code.
+- Source identity.
+- Timestamp.
+- Device reference nếu có.
+- Event type nếu có.
+- Employee mapping.
+- Duplicate handling.
+- Log ordering.
+- Late-arriving records.
+
+Kiểm thử:
+
+- Một lượt công.
+- Hai lượt công.
+- Nhiều lượt công.
+- Thiếu lượt vào.
+- Thiếu lượt ra.
+- Không có lượt công.
+- Timestamp giống nhau.
+- Nhiều thiết bị nếu được hỗ trợ.
+- Log được bổ sung sau lần phân tích.
+
+Không coi tất cả timestamp trùng nhau là duplicate.
+
+Xác minh quy tắc nhận diện từ V1.
+
+Không sửa hoặc xóa raw logs thật.
+
+Không chạy đồng bộ SQL Server thật.
+
+## 16. Checkpoint 16.6.D — Workday Analysis Acceptance
+
+Kiểm chứng Workday Analysis.
+
+Đối với mỗi nhân viên và ngày công, so sánh:
+
+- Employee context.
+- WorkHistory context.
+- Organization.
+- Attendance Grade.
+- Roster.
+- Shift.
+- Raw logs được lựa chọn.
+- Check-in.
+- Check-out.
+- Các khoảng thời gian.
+- Working time.
+- Break time nếu có.
+- Late time.
+- Early leave time.
+- Missing punch.
+- Business records.
+- Các calculated fields thực tế.
+
+Kiểm tra toàn bộ intermediate results có thể quan sát an toàn.
+
+Không chỉ so sánh kết quả cuối.
+
+Xác minh các records Workdays được tạo hoặc sử dụng đúng theo nghiệp vụ.
+
+Nếu Workday Analysis có persistence, chỉ kiểm thử ghi trên môi trường test độc lập đã xác minh.
+
+Không chạy Workday Analysis có side effects trên runtime hrm.
+
+Không tạo Workday Analysis Engine thứ hai.
+
+## 17. Leave Business Acceptance
+
+Kiểm thử các loại nghỉ thực tế:
+
+- Nghỉ nguyên ngày.
+- Nghỉ nửa ngày.
+- Nghỉ theo giờ.
+- Nghỉ nhiều ngày.
+- Nghỉ hưởng lương.
+- Nghỉ không hưởng lương.
+- Nghỉ trùng ngày lễ.
+- Nghỉ trùng ngày nghỉ.
+- Nghỉ có lượt chấm công.
+- Nghỉ qua tháng.
+- Nghỉ có trạng thái không được tính nếu nghiệp vụ hỗ trợ.
+
+Đối chiếu:
+
+- LeaveType.
+- LeaveDays.
+- Quantity.
+- Unit.
+- Status.
+- Effective period.
+- Business rules.
+- Workday contribution.
+- Attendance contribution.
+
+Không tự xác định loại nghỉ nào hưởng lương nếu schema hoặc nghiệp vụ chưa xác minh.
+
+Không tự tính lại số dư phép.
+
+Không thay đổi LeaveDays.
+
+## 18. Overtime Business Acceptance
+
+Kiểm thử:
+
+- Tăng ca trước ca.
+- Tăng ca sau ca.
+- Tăng ca ngày làm việc.
+- Tăng ca ngày nghỉ.
+- Tăng ca ngày lễ.
+- Tăng ca qua ngày.
+- Tăng ca qua tháng.
+- Tăng ca có hoặc không có lượt công theo nghiệp vụ.
+- Nhiều bản ghi tăng ca.
+- Tăng ca chồng lấn.
+
+Kiểm tra:
+
+- OvertimeTypeID1234 mapping hoặc field tương ứng.
+- ShiftID mapping.
+- Employee.
+- Date.
+- Time.
+- Quantity.
+- Unit.
+- Status.
+- Business rules.
+- Attendance output.
+
+Không tự áp dụng hệ số tiền lương tăng ca.
+
+Không tự tạo tăng ca từ raw logs.
+
+Không thay đổi quy tắc làm tròn tăng ca.
+
+Không triển khai Payroll formulas.
+
+## 19. Duty and Post-duty Acceptance
+
+Kiểm tra nghiệp vụ trực và ra trực thực tế.
+
+Xác minh:
+
+- Duty records.
+- Post-duty records.
+- Employee mapping.
+- Effective dates.
+- Time ranges.
+- Status.
+- Quantity.
+- Unit.
+- Workday contribution.
+- Attendance contribution.
+- Các business dependencies.
+
+Kiểm thử:
+
+- Trực trong ngày làm việc.
+- Trực qua ngày.
+- Ra trực vào ngày tiếp theo nếu nghiệp vụ quy định.
+- Trực và tăng ca.
+- Trực và nghỉ phép.
+- Trực vào ngày nghỉ.
+- Trực vào ngày lễ.
+
+Không mặc định trực tương đương tăng ca.
+
+Không mặc định ra trực luôn được nghỉ hoặc luôn được tính công.
+
+Không tự tạo phụ cấp trực.
+
+Không phát triển nghiệp vụ tiền lương.
+
+## 20. Business Conflict and Precedence Acceptance
+
+Sử dụng conflict matrix đã xây dựng trong các Phase trước.
+
+Kiểm thử các tình huống có nhiều nguồn nghiệp vụ cùng tồn tại:
+
+- Leave và attendance logs.
+- Leave và overtime.
+- Duty và overtime.
+- Duty và leave.
+- Post-duty và shift.
+- Holiday và roster.
+- Non-working day và attendance logs.
+- Overnight shift và ca ngày tiếp theo.
+- Historical configuration change trong kỳ.
+
+Đối chiếu thứ tự xử lý thực tế.
+
+Không tự cộng tất cả thành phần công.
+
+Không tự trừ các thành phần công chồng lấn.
+
+Không tự tạo precedence mới.
+
+Nếu V1 không xác định rõ hoặc có hành vi mâu thuẫn:
+
+- Ghi NEEDS_BUSINESS_CONFIRMATION.
+- Lập ví dụ cụ thể bằng dữ liệu giả lập.
+- Mô tả tác động.
+- Đề xuất lựa chọn.
+- Không tự quyết định thay người dùng.
+
+## 21. Checkpoint 16.6.E — CalculateAttendance Acceptance
+
+Sử dụng implementation đã review tại Phase 15.11.
+
+Xác minh CalculateAttendance đọc đúng Workdays đã lưu theo pipeline V1.
+
+Đối chiếu các chỉ số thực tế:
+
+- Công chuẩn.
+- Công thực tế.
+- Công hưởng lương.
+- Công nghỉ phép.
+- Công nghỉ hưởng lương.
+- Công nghỉ không hưởng lương.
+- Công ngày nghỉ.
+- Công ngày lễ.
+- Thời gian làm việc.
+- Thời gian đi trễ.
+- Thời gian về sớm.
+- Thời gian tăng ca.
+- Công trực.
+- Công ra trực.
+- Các calculated fields khác trong schema.
+
+Chỉ kiểm thử các fields thực sự tồn tại.
+
+Đối với từng chỉ số:
+
+- Input fields.
+- Source formula.
+- Calculation order.
+- Unit.
+- Precision.
+- Rounding.
+- V1 result.
+- V2 result.
+- Difference.
+- Evidence.
+
+Không thực hiện lại toàn bộ Algorithm Audit.
+
+Chỉ review sâu các method liên quan khi phát hiện sai lệch.
+
+Không viết lại thuật toán.
+
+## 22. Precision and Rounding Acceptance
+
+Kiểm thử:
+
+- 0.
+- NULL.
+- 0.25.
+- 0.5.
+- 0.75.
+- Các giá trị thập phân thực tế.
+- Giá trị sát ngưỡng làm tròn.
+- Giờ sang phút.
+- Phút sang giờ.
+- Giờ sang công.
+- Tổng hợp nhiều ngày.
+
+Xác minh:
+
+- Precision.
+- Scale.
+- Calculation stage.
+- Rounding stage.
+- Rounding mode.
+- Database storage.
+- ORM casting.
+- Presentation formatting.
+
+Không coi việc làm tròn từng ngày tương đương làm tròn tổng tháng.
+
+Không sử dụng tolerance tùy ý để che giấu chênh lệch.
+
+Tolerance chỉ được áp dụng nếu có căn cứ từ datatype, precision và nghiệp vụ thực tế.
+
+Không làm tròn lại dữ liệu runtime.
+
+## 23. Independent V1/V2 Execution Parity
+
+Nếu có môi trường test độc lập đã xác minh:
+
+- Chuẩn bị input dataset tương đương.
+- Chuẩn bị cấu hình tương đương.
+- Xác minh trạng thái dữ liệu ban đầu.
+- Chạy V1 và V2 độc lập.
+- Tránh để kết quả ghi của một implementation ảnh hưởng input của implementation còn lại.
+- Ghi nhận intermediate outputs.
+- Ghi nhận final outputs.
+- So sánh persisted results nếu thực hiện được.
+
+So sánh theo business key thực tế.
+
+Không mặc định employee_id + work_date là khóa duy nhất.
+
+Không giả định primary key phải giống nhau nếu V1 chủ động thay đổi ID.
+
+Không bỏ qua sự khác biệt về record identity nếu có ảnh hưởng liên kết.
+
+Đối chiếu:
+
+1. Employee selection.
+2. Historical context.
+3. Attendance Grade.
+4. Roster.
+5. Shift.
+6. Raw attendance logs.
+7. Business inputs.
+8. Workday analysis results.
+9. Workdays.
+10. Attendance calculation results.
+11. Persisted Attendances.
+12. Monthly aggregates.
+
+Không chỉ đối chiếu tổng công tháng.
+
+Phát hiện sai lệch bù trừ giữa các ngày.
+
+Nếu không thể thực thi V1 an toàn, ghi rõ actual execution parity chưa hoàn thành.
+
+## 24. Comparison Report
+
+Lập báo cáo đối soát có thể truy vết.
+
+Đối với mỗi record:
+
+- Dataset ID.
+- Synthetic employee identifier.
+- Work date.
+- Business key.
+- Field name.
+- V1 result.
+- V2 result.
+- Difference.
+- Expected result source.
+- Verification method.
+- Status.
+- Related finding.
+
+Phân loại:
+
+- MATCHED.
+- MISMATCHED.
+- NOT_TESTED.
+- BLOCKED.
+- NOT_APPLICABLE.
+
+Báo cáo:
+
+- Tổng số cases.
+- Tổng số records được so sánh.
+- Tổng số fields được so sánh.
+- Số cases khớp.
+- Số cases sai lệch.
+- Số cases chưa thực hiện.
+- Số cases bị chặn.
+
+Chỉ tính tỷ lệ parity trên phạm vi thực sự đã so sánh.
+
+Báo cáo coverage riêng.
+
+Không tuyên bố 100% full parity nếu còn các cases quan trọng chưa kiểm thử.
+
+## 25. Difference Classification
+
+Đối với mỗi mismatch, phân loại:
+
+- MIGRATION_BUG.
+- LEGACY_BEHAVIOR.
+- INPUT_DATA_DIFFERENCE.
+- CONFIGURATION_DIFFERENCE.
+- HISTORICAL_CONTEXT_DIFFERENCE.
+- DATATYPE_DIFFERENCE.
+- PRECISION_DIFFERENCE.
+- PRESENTATION_ONLY.
+- PERSISTENCE_DIFFERENCE.
+- TEST_FIXTURE_ERROR.
+- NEEDS_BUSINESS_CONFIRMATION.
+- NOT_TESTED.
+
+Không mặc định mọi khác biệt là lỗi V2.
+
+Đồng thời không mặc định V1 luôn đúng nghiệp vụ mong muốn.
+
+V1 là baseline migration.
+
+Nếu V1 có lỗi nghiệp vụ, ghi nhận và đề xuất riêng.
+
+Không tự thay đổi nghiệp vụ legacy.
+
+## 26. Checkpoint 16.6.F — Attendance Persistence Acceptance
+
+Kiểm tra toàn bộ cơ chế lưu kết quả công.
+
+Xác minh:
+
+- Business key.
+- Primary key.
+- Insert behavior.
+- Update behavior.
+- Delete behavior.
+- Existing records.
+- Related records.
+- Audit fields.
+- Manual fields.
+- Transaction boundary.
+
+Kiểm thử trên môi trường test an toàn:
+
+- Tính công lần đầu.
+- Tính công lại.
+- Tính công một nhân viên.
+- Tính công theo đơn vị.
+- Tính công theo phạm vi ngày.
+- Tính công theo kỳ.
+- Input rỗng.
+- Employee scope rỗng.
+- Invalid employee scope.
+- Failed save.
+- Failed transaction.
+
+Không ghi dữ liệu ngoài phạm vi.
+
+Không làm mất records hiện có khi bước xử lý tiếp theo thất bại.
+
+Không sửa dữ liệu runtime để kiểm chứng.
+
+## 27. Recalculation and Manual Adjustment Safety
+
+Sử dụng findings và quyết định Phase 15.11.
+
+Đặc biệt xác minh:
+
+- V1 recalculation có thay thế ID bảng công hay không.
+- V2 có bảo toàn hoặc kiểm soát hành vi này như thế nào.
+- Related records.
+- Historical audit.
+- Manual adjustment fields nếu có.
+- Khả năng nhận diện dữ liệu sửa thủ công.
+- Default overwrite protection.
+- Runtime write guards.
+
+Nếu schema chưa có dấu hiệu đáng tin cậy nhận diện manual adjustment:
+
+- Giữ cơ chế chặn ghi đè mặc định.
+- Không suy đoán từ created/modified.
+- Không suy đoán từ username.
+- Không tự tạo flag mới.
+- Không tự tạo bảng adjustment history.
+- Không tự mở khóa chức năng tính lại.
+- Ghi rõ remaining business decision.
+
+Có thể kiểm thử thuật toán tính lại trên dữ liệu giả lập cô lập theo cơ chế an toàn hiện có.
+
+Không vô hiệu hóa guard toàn cục để làm test PASS.
+
+Không thay đổi quyết định an toàn của Phase 15.11.
+
+## 28. Idempotency and Scope Isolation
+
+Kiểm thử cùng dữ liệu đầu vào và cùng cấu hình qua nhiều lần thực thi an toàn.
+
+So sánh:
+
+- Business result.
+- Number of records.
+- Business keys.
+- Duplicate records.
+- Related records.
+- Data outside selected scope.
+- Manual fields.
+- Audit semantics.
+
+Kiểm tra:
+
+- Nhân viên A không ảnh hưởng nhân viên B.
+- Đơn vị A không ảnh hưởng đơn vị B ngoài semantics đã xác minh.
+- Kỳ A không ảnh hưởng kỳ B.
+- Khoảng ngày được chọn không ghi ngoài phạm vi.
+
+Không yêu cầu ID hoặc timestamp giống nhau nếu nghiệp vụ cho phép thay đổi.
+
+Tuy nhiên phải đánh giá tác động của việc thay thế record identity.
+
+## 29. Transaction and Failure Acceptance
+
+Kiểm thử:
+
+- Tất cả bước thành công.
+- Một bước save thất bại.
+- Delete thành công nhưng insert thất bại trong test cô lập nếu V1/V2 có luồng tương ứng.
+- Exception giữa quá trình lưu.
+- Database failure.
+- Partial batch failure.
+- Rollback.
+- Retry behavior nếu có.
+
+Xác minh:
+
+- Không báo success trước commit.
+- Không làm mất bảng công hiện có.
+- Không tạo duplicate records.
+- Không ghi sai phạm vi.
+- Không tuyên bố rollback toàn bộ nếu chỉ rollback một batch.
+
+Tái sử dụng transaction tests hiện có.
+
+Không thực hiện destructive tests trên runtime.
+
+## 30. Concurrency Safety Acceptance
+
+Sử dụng concurrency findings và tests từ Phase 15.11.
+
+Kiểm tra các trường hợp:
+
+- Hai yêu cầu cùng nhân viên và kỳ.
+- Hai yêu cầu giao khoảng ngày.
+- Hai yêu cầu giao phạm vi đơn vị.
+- Web và CLI.
+- V1 và V2 sử dụng chung database.
+- Workdays thay đổi trong quá trình tính công.
+- AttendanceLogs được đồng bộ trong quá trình xử lý.
+
+Chỉ thực hiện concurrent write tests trên môi trường độc lập đã xác minh an toàn.
+
+Không chạy V1 và V2 đồng thời trên database runtime để thử nghiệm.
+
+Không tự mở rộng lock scope hoặc thay đổi concurrency architecture nếu chưa có bằng chứng.
+
+Không coi frontend disable button là concurrency protection đầy đủ.
+
+Performance và concurrency stress testing chuyên sâu sẽ thực hiện tại Phase 16.7.
+
+## 31. Attendance Permission Regression
+
+Tái sử dụng kết quả Phase 16.5.
+
+Kiểm chứng các quyền nghiệp vụ chấm công thực tế:
+
+- Xem dữ liệu.
+- Phân tích ngày công.
+- Tính công.
+- Tính công lại.
+- Điều chỉnh nếu có.
+- Export nếu có.
+
+Kiểm tra:
+
+- Unauthorized requests.
+- Invalid scope.
+- View-only users.
+- Runtime write guards.
+- Direct API requests.
+- CLI safeguards.
+
+Không tự tạo permission codes.
+
+Không tự cấp quyền.
+
+Không tự bỏ guard để thực thi business tests.
+
+Không thực hiện lại toàn bộ Security Audit.
+
+## 32. End-to-End Business Scenarios
+
+Xây dựng các scenario đầu cuối dựa trên Golden Dataset.
+
+Ví dụ cấu trúc:
+
+### Scenario A — Normal Employee
+
+- Employee context.
+- WorkHistory.
+- Attendance Grade.
+- Roster.
+- Shift.
+- AttendanceLogs.
+- Workday Analysis.
+- Workdays.
+- CalculateAttendance.
+- Attendances.
+- V1/V2 comparison.
+
+### Scenario B — Historical Organization Change
+
+- Nhân viên thay đổi đơn vị giữa kỳ.
+- Xác định historical context từng ngày.
+- Xác định roster theo từng giai đoạn.
+- Kiểm chứng Workdays.
+- Kiểm chứng Attendances.
+
+### Scenario C — Overnight Shift
+
+- Ca qua ngày.
+- Raw logs ngày trước và ngày sau.
+- Workday assignment.
+- Working time.
+- Business calculation.
+- Final attendance result.
+
+### Scenario D — Leave and Overtime
+
+- LeaveDays.
+- Overtimes.
+- AttendanceLogs.
+- Conflict rules.
+- Workday contribution.
+- Attendance contribution.
+
+### Scenario E — Duty and Post-duty
+
+- Duty records.
+- Post-duty records.
+- Effective dates.
+- Shift context.
+- Workday Analysis.
+- Attendance result.
+
+### Scenario F — Existing Attendance
+
+- Bảng công đã tồn tại.
+- Yêu cầu tính lại.
+- Manual adjustment safety.
+- Runtime guards.
+- Không mất dữ liệu.
+
+### Scenario G — Failure and Rollback
+
+- Failure được mô phỏng trong môi trường cô lập.
+- Xác minh transaction.
+- Xác minh original records.
+- Xác minh outside-scope records.
+
+Chỉ triển khai scenarios phù hợp nghiệp vụ thực tế.
+
+Không tạo business rules giả để hoàn thành danh sách.
+
+## 33. Checkpoint 16.6.G — Payroll Source Data Readiness
+
+Đánh giá nguồn dữ liệu phục vụ Phase 17.
+
+Kiểm kê các nguồn:
+
+- Employees.
+- WorkHistories.
+- Contracts.
+- AppendixContracts.
+- Salary-related fields.
+- Attendance configuration.
+- LeaveDays.
+- Overtimes.
+- Duty records.
+- Workdays.
+- Attendances.
+
+Đối với dữ liệu chấm công, xác minh:
+
+- Business meaning.
+- Table.
+- Column.
+- Data type.
+- Unit.
+- Precision.
+- Rounding.
+- Employee reference.
+- Period reference.
+- Historical context.
+- Verification status.
+- Known limitations.
+
+Phân biệt:
+
+- VERIFIED_SOURCE_DATA.
+- PARTIALLY_VERIFIED_SOURCE_DATA.
+- NOT_TESTED_SOURCE_DATA.
+- NEEDS_BUSINESS_CONFIRMATION.
+- BLOCKED_FOR_PRODUCTION_USE.
+
+Không tự xác định công thức lương.
+
+Không tự xác định công thức thuế.
+
+Không tự xác định công thức bảo hiểm.
+
+Không tự xác định hệ số tăng ca dùng để trả lương.
+
+Không tạo Payroll tables.
+
+Không tạo Payroll Services.
+
+Không tạo Payroll permission codes.
+
+Không triển khai Phase 17.
+
+Chỉ chuẩn bị tài liệu dependency và các câu hỏi nghiệp vụ cần người dùng xác nhận.
+
+## 34. Business Decision Register
+
+Tổng hợp các quyết định nghiệp vụ chưa được xác nhận.
+
+Mỗi decision gồm:
+
+- Decision ID.
+- Business topic.
+- Current V1 behavior.
+- Current V2 behavior.
+- Evidence.
+- Ambiguity.
+- Impact on attendance.
+- Impact on payroll.
+- Available options.
+- Recommended action.
+- Approval status.
+
+Đặc biệt:
+
+- Chính sách tính công lại.
+- Manual adjustment protection.
+- Record ID replacement.
+- Historical correction.
+- Missing configurations.
+- Conflict rules.
+- Precision hoặc rounding chưa rõ.
+- Các điều kiện chốt công nếu nghiệp vụ chưa xác nhận.
+- Các nguồn dữ liệu Payroll chưa rõ.
+
+Không tự đưa ra quyết định chính thức thay người dùng.
+
+Không tự triển khai schema để giải quyết các quyết định chưa được phê duyệt.
+
+## 35. Findings and Fix Policy
+
+Phân loại severity:
+
+P0 — Critical:
+
+- Sai công nghiêm trọng.
+- Mất dữ liệu.
+- Ghi dữ liệu ngoài phạm vi.
+- Mất bảng công đã tồn tại.
+- Bypass runtime protection.
+
+P1 — High:
+
+- Sai historical context.
+- Sai roster hoặc shift resolution.
+- Sai công thức nghiệp vụ.
+- Sai nghỉ phép, tăng ca, trực hoặc ra trực.
+- Sai persisted attendance result.
+
+P2 — Medium:
+
+- Sai lệch có phạm vi hạn chế.
+- Thiếu test coverage.
+- Một số rủi ro dữ liệu cần xác nhận.
+
+P3 — Low:
+
+- Documentation gaps.
+- Presentation issues không ảnh hưởng calculation result.
+
+Đối với migration bugs đã được chứng minh:
+
+1. Xác định root cause.
+2. Ghi source reference.
+3. Tạo regression test tái hiện.
+4. Sửa tối thiểu HRM V2.
+5. Chạy lại targeted tests.
+6. Chạy regression các consumer bị ảnh hưởng.
+7. Cập nhật parity matrix.
+8. Cập nhật technical backlog.
+
+Không sửa V1.
+
+Không tự thay đổi công thức legacy.
+
+Không sửa schema.
+
+Không chỉnh sửa Frontend ngoài phạm vi.
+
+Không refactor diện rộng.
+
+Nếu phát hiện lỗi cần thay đổi nghiệp vụ, ghi NEEDS_BUSINESS_CONFIRMATION.
+
+Nếu cần schema hoặc chính sách mới, ghi NEEDS_APPROVAL.
+
+## 36. Checkpoint 16.6.H — Final Regression
+
+Sau khi hoàn thành các nhóm nghiệp vụ:
+
+- Chạy Attendance regression tests an toàn.
+- Chạy Workday Analysis tests.
+- Chạy Workdays tests.
+- Chạy CalculateAttendance tests.
+- Chạy historical context tests.
+- Chạy roster resolution tests.
+- Chạy leave/overtime/duty tests.
+- Chạy persistence tests an toàn.
+- Chạy authorization regression.
+- Chạy toàn bộ PHPUnit suite đã xác minh không ảnh hưởng runtime.
+- Kiểm tra PHP syntax.
+- Kiểm tra git diff --check.
+
+Nếu có sửa source, chạy lại actual V1/V2 parity cases bị ảnh hưởng trong môi trường an toàn nếu khả thi.
+
+Báo cáo:
+
+- Total tests.
+- Assertions.
+- Passed.
+- Failed.
+- Errors.
+- Skipped.
+- Blocked.
+- Not tested.
+- Actual comparison coverage.
+- Business acceptance coverage.
+
+Không đánh dấu PASS cho test chưa thực hiện.
+
+Không tuyên bố full parity chỉ dựa trên tổng số PHPUnit assertions.
+
+## 37. Acceptance Status
+
+Quản lý trạng thái theo từng business scenario:
+
+- VERIFIED.
+- PARTIALLY_VERIFIED.
+- FAILED.
+- NOT_TESTED.
+- BLOCKED.
+- NEEDS_APPROVAL.
+- NEEDS_BUSINESS_CONFIRMATION.
+
+Quản lý riêng:
+
+- Attendance algorithm parity.
+- Attendance end-to-end parity.
+- Persistence verification.
+- Runtime write readiness.
+- Manual business acceptance.
+- Payroll source data readiness.
+
+Điều kiện business acceptance:
+
+- Không còn P0 chưa xử lý.
+- Không còn P1 ảnh hưởng kết quả công trong phạm vi nghiệm thu.
+- Các business scenarios trọng yếu có bằng chứng phù hợp.
+- Các mismatch được phân loại và giải thích.
+- Không có nguy cơ ghi dữ liệu ngoài phạm vi chưa được kiểm soát.
+- Manual adjustment protection được bảo toàn.
+- Các limitations được báo cáo rõ ràng.
+
+Nếu còn thiếu actual V1/V2 execution hoặc integration tests:
+
+- Không đánh dấu FULL_BUSINESS_ACCEPTANCE.
+- Sử dụng PARTIALLY_VERIFIED hoặc READY_FOR_MANUAL_ACCEPTANCE phù hợp.
+- Ghi rõ các bước người dùng cần thực hiện.
+
+Không tự phê duyệt production writes.
+
+## 38. Documentation Deliverables
+
+Tạo hoặc cập nhật:
+
+- docs/migration/phase-16-06-attendance-business-acceptance-review.md.
+- docs/testing/attendance-business-acceptance-matrix.md.
+- docs/testing/attendance-business-acceptance-report.md.
+- docs/testing/attendance-end-to-end-parity-report.md.
+- docs/testing/attendance-business-acceptance-findings.md.
+- docs/testing/attendance-golden-dataset-coverage.md.
+- docs/business/attendance-business-decision-register.md.
+- docs/business/attendance-payroll-data-readiness.md.
+- docs/migration/phase-16-07-readiness-review.md.
+
+Cập nhật:
+
+- docs/migration/phase-16-checkpoints.md.
+- docs/migration/migration-progress.md.
+- docs/migration/technical-backlog.md.
+- docs/migration/attendance-calculation-method-parity.md.
+- docs/migration/attendance-result-field-mapping.md.
+- docs/testing/attendance-regression-plan.md.
+- docs/testing/system-test-coverage-matrix.md.
+- docs/testing/master-regression-test-plan.md.
+- docs/business/payroll-source-data.md.
+
+Sử dụng tài liệu tương đương nếu đã tồn tại.
+
+Không tạo tài liệu trùng lặp.
+
+Không lưu dữ liệu nhân viên thật.
+
+Không lưu dữ liệu chấm công cá nhân thật.
+
+Không lưu thông tin lương hoặc credentials.
+
+## 39. Execution Strategy
+
+Thực hiện tuần tự:
+
+### 16.6.A — Acceptance Environment
+
+- Recover context.
+- Database isolation.
+- Existing findings.
+- Test environment safety.
+- Attendance Pipeline verification.
+
+### 16.6.B — Golden Dataset
+
+- Existing fixtures.
+- Acceptance matrix.
+- Test coverage.
+- Employee lifecycle.
+- Historical WorkHistory.
+- Attendance Grade.
+
+### 16.6.C — Configuration Resolution
+
+- Roster.
+- OrgRoster.
+- Shift.
+- Effective dates.
+- Week cycles.
+- Date/time boundaries.
+- AttendanceLogs.
+
+### 16.6.D — Workday Business Acceptance
+
+- Workday Analysis.
+- Workdays.
+- Leave.
+- Overtime.
+- Duty.
+- Post-duty.
+- Business conflict rules.
+
+### 16.6.E — Attendance Calculation Parity
+
+- CalculateAttendance.
+- Precision.
+- Rounding.
+- Actual V1/V2 comparison nếu khả thi.
+- Mismatch classification.
+- Field-level comparison.
+
+### 16.6.F — Persistence and Safety
+
+- Attendances.
+- Recalculation.
+- Manual adjustment protection.
+- Scope isolation.
+- Idempotency.
+- Transaction.
+- Rollback.
+- Concurrency safeguards.
+- Permission regression.
+
+### 16.6.G — Payroll Source Data Readiness
+
+- Verified data sources.
+- Known limitations.
+- Business decision register.
+- Pending approvals.
+- Payroll dependencies.
+
+### 16.6.H — Final Acceptance Review
+
+- Findings.
+- Minimal fixes.
+- Final regression.
+- Business acceptance status.
+- Remaining blockers.
+- Phase 16.7 readiness.
+
+Cập nhật checkpoint sau mỗi nhóm.
+
+Không thực hiện lại checkpoint đã có bằng chứng hoàn thành.
+
+Hạn chế nhiều subagents chạy song song.
+
+Nếu gặp Usage Limit, tiếp tục từ checkpoint gần nhất.
+
+## 40. Strict Constraints
+
+- Không sửa HRM V1.
+- Không sửa Application Starter.
+- Không thực hiện lại Phase 15.11.
+- Không thực hiện lại Phase 16.1 đến Phase 16.5.
+- Không redesign Frontend.
+- Không thay đổi SweetAlert2.
+- Không viết lại CalculateAttendance.
+- Không tạo calculation engine mới.
+- Không tự thay đổi công thức tính công.
+- Không tự thay đổi business enums.
+- Không tự thay đổi precision hoặc rounding.
+- Không tự thay đổi historical resolution rules.
+- Không thay đổi database schema.
+- Không import lại database.
+- Không tự tạo database test.
+- Không tự chạy SQL patches.
+- Không tự cấp quyền.
+- Không tự sửa dữ liệu Employees.
+- Không tự sửa WorkHistories thật.
+- Không tự sửa AttendanceLogs thật.
+- Không tự sửa Workdays thật.
+- Không tự sửa Attendances thật.
+- Không tự mở khóa ghi đè bảng công.
+- Không bypass runtime write guards.
+- Không chạy tính công thật trên hrm.
+- Không chạy phân tích ngày công thật trên hrm.
+- Không chạy SQL Server synchronization thật.
+- Không chạy Scheduler.
+- Không thực hiện load tests trên runtime.
+- Không triển khai Payroll.
+- Không nâng cấp dependencies.
+- Không refactor diện rộng.
+- Không tự commit hoặc push.
+
+Chỉ thực hiện Attendance Business Acceptance và sửa tối thiểu các migration bugs đã được chứng minh.
+
+## 41. Final Report
+
+Báo cáo cuối Phase 16.6 theo các nhóm:
+
+### A. Acceptance Environment
+
+- Test environment.
+- Database isolation status.
+- V1 execution availability.
+- V2 execution availability.
+- Golden Dataset.
+- Các giới hạn kiểm thử.
+
+### B. Configuration Acceptance
+
+- Employee lifecycle.
+- WorkHistories.
+- Organization resolution.
+- Attendance Grades.
+- Rosters.
+- OrgRosters.
+- Shifts.
+- Effective dates.
+
+### C. Workday Acceptance
+
+- AttendanceLogs.
+- Workday Analysis.
+- Workdays.
+- Working time.
+- Late time.
+- Early leave time.
+- Missing punches.
+- Date/time boundaries.
+
+### D. Business Acceptance
+
+- LeaveDays.
+- Overtimes.
+- Duty.
+- Post-duty.
+- Holidays.
+- Conflict rules.
+- Precision.
+- Rounding.
+
+### E. V1/V2 Parity
+
+- Tổng số scenarios.
+- Số scenarios thực sự đã kiểm thử.
+- Số records đã đối soát.
+- Số fields đã đối soát.
+- Matched.
+- Mismatched.
+- Not tested.
+- Blocked.
+- Actual V1/V2 parity coverage.
+- Remaining differences.
+
+### F. Attendance Persistence
+
+- Attendances.
+- Business keys.
+- Recalculation.
+- Manual adjustment protection.
+- Record identity.
+- Transaction.
+- Rollback.
+- Idempotency.
+- Scope isolation.
+- Concurrency safeguards.
+
+### G. Findings and Fixes
+
+- P0.
+- P1.
+- P2.
+- P3.
+- Migration bugs đã sửa.
+- Remaining findings.
+- NEEDS_APPROVAL.
+- NEEDS_BUSINESS_CONFIRMATION.
+
+### H. Payroll Source Data Readiness
+
+- Verified sources.
+- Partially verified sources.
+- Unverified sources.
+- Known data limitations.
+- Attendance dependencies.
+- Pending business decisions.
+
+### I. Final Testing
+
+- PHPUnit results.
+- Assertions.
+- Regression results.
+- Actual parity results.
+- Integration tests.
+- Tests chưa thực hiện.
+- Runtime write protection.
+
+### J. Final Readiness
+
+- Danh sách file tạo mới.
+- Danh sách file chỉnh sửa.
+- Documentation updates.
+- Remaining blockers.
+- Business acceptance status.
+- Manual acceptance requirements.
+- Payroll data readiness.
+- Production write readiness.
+- Điều kiện bắt đầu Phase 16.7.
+
+Các trạng thái có thể sử dụng:
+
+- READY_FOR_PHASE_16_7.
+- READY_FOR_MANUAL_ACCEPTANCE.
+- PARTIALLY_VERIFIED.
+- BLOCKED.
+
+Chỉ đánh dấu READY_FOR_PHASE_16_7 khi đã hoàn thành phạm vi kiểm thử có thể thực hiện an toàn và không còn blocker ngăn cản Performance Audit.
+
+Readiness cho Phase 16.7 không đồng nghĩa full attendance acceptance hoặc production write approval.
+
+Không tự tuyên bố production ready.
+
+Dừng lại sau Phase 16.6.
+
+Không tự chuyển sang Phase 16.7 hoặc Phase 17.
+
 ========================================
 Phase 17 — Payroll Management đang phân tích thêm chưa thực hiện
