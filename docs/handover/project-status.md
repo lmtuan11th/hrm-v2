@@ -1,0 +1,25 @@
+# HRM V2 — Project Status
+
+Lần rà 2026-12-06 (Asia/Bangkok). Nhánh `main`, HEAD `2ffa674b8cf2379b9f618733e44f8feec4f68a17` chứa Phase 16.9, trước `origin/main` 2 commit theo ref local, chưa có tag V2. Lúc đầu working tree có thay đổi prompt Phase 16.10 của người dùng. Thay đổi bàn giao Phase 16.10 là Markdown. Các kết quả test kế thừa gắn revision ban đầu của report. [Phase 16.10 review](../migration/phase-16-10-project-knowledge-base-review.md)
+
+| Hạng mục | Trạng thái hiện tại và provenance |
+| --- | --- |
+| Phase | Phase 16.10 PROJECT_KNOWLEDGE_BASE_COMPLETE, AI_HANDOVER_READY, PHASE_16_DOCUMENTATION_COMPLETE. Phạm vi từng phase cũ trong roadmap/checkpoint. |
+| Implementation | 55 IMPLEMENTED, 6 PARTIALLY_IMPLEMENTED, 2 NOT_IMPLEMENTED, 1 DEFERRED theo 64 mục RC. Dùng release matrix để tra module. |
+| Verification | 249/249 PHPUnit, 2.945 assertions, 13/13 HTTP renders, 4/4 Chrome fixtures, parity 25/25 và 32/32 ISO synthetic tại Phase 16.9. Production MySQL/SQL Server, scope/grant/PII, tải thật và runtime browser vẫn cần xác minh. |
+| UAT | TECHNICAL_UAT_COMPLETE, READY_FOR_MANUAL_UAT ở mức checklist/kế hoạch, PENDING_USER_ACCEPTANCE. 38 mục chưa có biên bản kết quả và sign-off toàn scope. |
+| RC và production | RELEASE_REVIEW_COMPLETE, RELEASE_CANDIDATE_BLOCKED, production BLOCKED, PRODUCTION_WRITE_NOT_APPROVED. Gate 1 PASS, 4 PARTIAL, 4 BLOCKED, 1 NEEDS_APPROVAL. |
+| Version và package | `v1.0.0-rc.1` đề xuất, app config mặc định `2.0.0-dev`. P16-46 có 15 asset tracked ở 2ffa674. Việc pin artifact sạch và smoke còn mở. |
+| Findings | 46 ID Phase 16 gồm 0 P0, 9 P1, 28 P2, 9 P3. Trừ 10 đã xử lý trong fixture/harness, còn 0 P0, 7 P1, 22 P2, 7 P3 theo sổ Phase 16.9. P16-46 đang mở ở bước xác minh artifact. |
+| Payroll | FOUNDATION_AVAILABLE, DATA_PARTIALLY_VERIFIED, BUSINESS_REQUIREMENTS_PENDING, PRODUCTION_DEPENDENCIES_BLOCKED. Phase 17 WAITING_FOR_BUSINESS_REQUIREMENTS. Payroll NOT_STARTED. |
+| Phase 18 | Production Release PLANNED. Topology, môi trường, approvals và cửa sổ thay đổi cần quyết định sau. |
+
+[Release matrix](../migration/release-feature-matrix.md) · [Gate Matrix](../migration/release-readiness-matrix.md) · [Final regression](../testing/final-regression-report.md) · [Roadmap](development-roadmap.md) · [Blocker register](../migration/release-blocker-register.md)
+
+## Bàn giao theo owner
+
+- Release owner xác minh bundle revision, smoke checkout/artifact sạch, version và go/no-go. Ops xác nhận topology, vhost/private storage, TLS/session/logs và data-source isolation cùng DBA. Bảo mật hoàn tất advisory, role/grant và PII scope.
+- DBA và owner nghiệp vụ công chốt môi trường MySQL độc lập, source/cursor SQL Server, ownership và một writer, Manual/kỳ chốt, ID và test rollback/concurrency. Chủ module hoàn tất UAT với persona và dữ liệu đã duyệt.
+- Người dùng chuẩn bị business requirements Payroll gồm phạm vi, kỳ, đầu vào, quy tắc, quyền và đầu ra. Bước tiếp theo của Phase 17 là nhận đặc tả được duyệt, sau đó mới phân tích thiết kế.
+
+[Quyết định UAT](../business/uat-pending-business-decisions.md) · [Payroll readiness](../migration/phase-17-readiness-review.md) · [Deployment checklist](../setup/deployment-readiness-checklist.md)

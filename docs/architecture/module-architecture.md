@@ -1,0 +1,21 @@
+# HRM V2 — Kiến trúc module
+
+Rà soát 2026-12-06 tại `2ffa674`. Dùng các module dưới đây để tra cấu trúc đang chạy và quy chuẩn khi có yêu cầu thay đổi. Trạng thái từng mẫu theo phạm vi đã kiểm. [Release feature matrix](../migration/release-feature-matrix.md)
+
+| Pattern | Reference có trong source | Điểm cần đối chiếu |
+| --- | --- | --- |
+| Standard CRUD | [EthnicsController](../../src/Controller/EthnicsController.php), [EthnicsTable](../../src/Model/Table/EthnicsTable.php), [Ethnic](../../src/Model/Entity/Ethnic.php), [EthnicsTablePolicy](../../src/Policy/EthnicsTablePolicy.php), [index](../../templates/Ethnics/index.php), [JS](../../webroot/js/modules/ethnics.js) | Cột thao tác đầu, bộ lọc ngang, Add/Edit chung modal, audit/duplicate 409. Ethnics UI có xác nhận lịch sử. [Mẫu chuẩn](../development/hrm-crud-reference.md) |
+| Starter CRUD | [DemoCategoriesController](../../src/Controller/DemoCategoriesController.php), [template](../../templates/DemoCategories/index.php) | Mẫu Common element, filter, modal và rule unique. Bật theo config, bảng và quyền đã xác nhận. |
+| Business CRUD | [LeaveDaysController](../../src/Controller/LeaveDaysController.php), [OvertimesController](../../src/Controller/OvertimesController.php) | Form theo participant, scope, range, DATE/DATETIME và trạng thái nghiệp vụ. [Mẫu nghiệp vụ](../development/hrm-business-crud-reference.md) |
+| Full-page Form | [EmployeesController](../../src/Controller/EmployeesController.php), [profile](../../templates/Employees/profile.php), [employees-profile.js](../../webroot/js/modules/employees-profile.js) | Tách GET form và write action, nhóm tab theo một hồ sơ, giữ giá trị archived. |
+| Master–Detail | [ContractsController](../../src/Controller/ContractsController.php), [AppendixContractsController](../../src/Controller/AppendixContractsController.php), [profile](../../templates/Contracts/profile.php) | Phụ lục theo parent route, permission/action scope, ID tiền tệ theo khoản. |
+| Configuration | [AttGradesController](../../src/Controller/AttGradesController.php), [ShiftsController](../../src/Controller/ShiftsController.php), [OrgRostersController](../../src/Controller/OrgRostersController.php) | Enum, thời gian theo schema, mốc hiệu lực và dependency lịch. |
+| Report / read-only | [WorkdaysController](../../src/Controller/WorkdaysController.php), [DutyDailyAdjustmentsController](../../src/Controller/DutyDailyAdjustmentsController.php) | Workdays có đường phân tích riêng có guard, snapshot trực là màn hình đọc. Report/export ngoài danh sách/chi tiết cần xác minh. |
+| Calculation | [AttendancesController](../../src/Controller/AttendancesController.php), [AttendanceCalculationService](../../src/Service/AttendanceCalculationService.php) | Preview, explicit scope, guard ghi và replace, transaction theo Employee. |
+| CLI | [AnalyseWorkdaysCommand](../../src/Command/AnalyseWorkdaysCommand.php), [CalculateAttendancesCommand](../../src/Command/CalculateAttendancesCommand.php), [CreateAdminCommand](../../src/Command/CreateAdminCommand.php) | Command truy cập cùng service khi phù hợp, cần actor, scope và thẩm quyền vận hành; provisioning guard riêng. |
+
+## Cấu trúc và điểm mở rộng
+
+Controller và lớp Model/Policy tương ứng được kiểm theo alias. Application route hoặc fallback map action và HTTP verb. Permission declaration, policy, config API opt-in và menu phải khớp. Service dành cho logic nhiều bảng, resolver hoặc dùng chung. UI có index/profile và elements theo module, JS module riêng khi cần, CSS theo design system. Chọn unit/HTTP IntegrationTestTrait và browser fixture theo hành vi thay đổi. [Module pattern](../development/module-pattern.md) · [Routes](../../config/routes.php) · [API](../../config/api.php) · [Menu](../../config/menu.php) · [Permissions](../migration/permission-mapping.md) · [Tests](../testing/system-test-coverage-matrix.md)
+
+Danh mục từng action, Table/Entity, Policy, JS/CSS và điểm vào ngoài UI ở [Module Inventory](../migration/module-inventory.md). Đối chiếu lookup/AJAX và reader tại [Dependencies](../migration/module-dependencies.md), [Screen inventory](../migration/screen-inventory.md) và [Backend Common](../development/common-backend-components.md). Một số module chỉ có bảng/lookup, report/export/import cần căn cứ route/command và yêu cầu đã duyệt.

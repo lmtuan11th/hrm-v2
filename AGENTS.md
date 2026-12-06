@@ -1,6 +1,7 @@
 # HRM V2 — Hướng dẫn lập trình cho Codex
 
 ## Bối cảnh HRM V2
+- Với task lớn hoặc phiên Codex mới, đọc [AI Project Context](docs/handover/ai-project-context.md), [Project Status](docs/handover/project-status.md), checkpoint gần nhất và tài liệu nghiệp vụ liên quan. Dùng skill phù hợp, module tham chiếu và Common đã có. [Hướng dẫn bàn giao](docs/handover/README.md)
 - Đọc `docs/requirements/hrm-v2.md`, `docs/migration/migration-plan.md` và `docs/migration/migration-progress.md` để xác định phạm vi phase đã duyệt. Phiên bản nền được ghi tại `docs/development/starter-version.md`.
 - Chỉ sửa HRM V2. Đối chiếu HRM V1 để xác minh nghiệp vụ, schema, quy trình và thuật toán. Đối chiếu Application Starter v1.0.0 để xác minh Core, kiến trúc, Common và Design System. Giữ DemoCategories và skill `cakephp-crud`. Dùng cấu hình nhận diện và menu của app khi tùy biến nền.
 - Chiến lược database là `EXISTING_DATABASE_REUSE`. V2 dùng `hrm` hiện có của V1, giữ dữ liệu và schema. Instance riêng `hrm_v2_dev`, cookie `HRM_V2_SESSION`, CSRF/cache/log riêng, timezone App `Asia/Ho_Chi_Minh` và cổng 8081. Kiểm host/port local, driver, DSN và database hiệu lực trước khi truy cập. Phase 3.4 chỉ SELECT/SHOW/metadata trên đích local đã xác nhận. Test ghi dùng `hrm_v2_test` hoặc datasource độc lập được duyệt. Mọi DDL/patch hoặc mở ghi dùng chung cần backup, báo cáo ảnh hưởng và phê duyệt theo môi trường. [Quyết định](docs/migration/database-reuse-decision.md)
@@ -48,6 +49,7 @@
 - Không sao chép logic mật khẩu/role của Users sang danh mục. Không bỏ hash, kiểm tra quyền hoặc bảo toàn liên kết dữ liệu khi sửa tài khoản.
 
 ## Chất lượng và an toàn
+- Ghi trạng thái triển khai và mức kiểm chứng riêng. Cập nhật hồ sơ liên quan khi hoàn tất module hoặc checkpoint, kèm revision, môi trường test và các điều kiện còn mở. Giữ production safeguards. Phase 17 Payroll chờ người dùng cung cấp đặc tả nghiệp vụ. [Roadmap](docs/handover/development-roadmap.md)
 - Thụt lề 4 spaces; PHP dùng strict_types theo mẫu, một key mỗi dòng với array dài, chain dài xuống dòng; đặt tên rõ nghĩa; comment giải thích nghiệp vụ, không lặp code.
 - Không ghi secrets, .env thật, token, license key hay dữ liệu khách hàng vào tài liệu, test hoặc commit. Không đọc/xuất bí mật ngoài nhu cầu được phép. Không chạy thao tác phá hủy, deploy, push, reset Git hoặc sửa database production khi chưa được yêu cầu rõ.
 - Xem git status và diff; giữ nguyên thay đổi có sẵn của người dùng. Chỉ sửa file cần thiết. Không commit/push tự động.

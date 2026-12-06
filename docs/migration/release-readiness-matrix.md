@@ -6,7 +6,7 @@ Mốc 2026-12-06. Trạng thái áp dụng cho quyết định phát hành. Đi�
 | --- | --- | --- | --- | --- | --- |
 | 01 Feature Completeness | Scope, inventory và gap rõ ràng | [64 dòng](release-feature-matrix.md), routes và inventory | PASS | Scope được xác minh ở mức source. Ingress, CRUD lookup, report và Payroll có mức riêng. Quyết định nghiệp vụ cần owner. | Tài liệu scope hoàn chỉnh |
 | 02 Backend Stability | Final suite, critical defects, JSON/ORM | [249/249 và 2.945 assertions](../testing/final-regression-report.md) | PARTIAL | Offline xanh. MySQL round trip/concurrency chờ DBA. P16-05/08/27. | BLOCKS_RELEASE trên đích dùng chung |
-| 03 Frontend Stability | Asset, Common, SweetAlert2, browser và UI | [Smoke 13/13 HTTP, 4/4 Chrome](../testing/release-smoke-test-report.md) | PARTIAL | P16-46 cần revision và smoke artifact sạch. UAT các profile và permission live cần owner. | BLOCKS_RELEASE của artifact hiện tại |
+| 03 Frontend Stability | Asset, Common, SweetAlert2, browser và UI | [Smoke 13/13 HTTP, 4/4 Chrome](../testing/release-smoke-test-report.md) | PARTIAL | P16-46 có asset ở 2ffa674, cần pin và smoke artifact sạch. UAT các profile và permission live cần owner. | BLOCKS_RELEASE của artifact hiện tại |
 | 04 Database Integrity | Schema target, NULL, precision, lịch sử, persistence an toàn | [DB audit](../testing/database-integrity-audit-report.md) | BLOCKED | P16-05/08/12/15/27/28. DBA xác minh metadata MySQL, duplicate/orphan và test cô lập. Chỉ xử lý SQL theo phê duyệt. | BLOCKS_RELEASE/PRODUCTION_WRITE |
 | 05 Security | Xác thực, authorization, direct API, PII và config | [Security](../testing/security-regression-report.md), [security checklist](../setup/production-security-checklist.md) | BLOCKED | Bảo mật/HR/vận hành xác nhận P16-06/31–35/37, grants, field/record scope, HTTPS, storage, vhost và advisory. | BLOCKS_RELEASE |
 | 06 Attendance Business Parity | Workday và Attendance parity field-level, quy tắc kỳ | [25/25 và 32/32 ISO](../testing/final-regression-report.md) | PARTIAL | Chủ công chốt AB-01–08, locale, history, OT âm, roster và dữ liệu ẩn danh theo kỳ. | NEEDS_BUSINESS_CONFIRMATION |
@@ -16,6 +16,8 @@ Mốc 2026-12-06. Trạng thái áp dụng cho quyết định phát hành. Đi�
 | 10 Deployment | Target, artifact, backup/restore, rollback, smoke và vận hành | [Deployment](../setup/production-deployment-plan.md), [Checklist](../setup/deployment-readiness-checklist.md) | BLOCKED | Vận hành xác nhận topology, package sạch, instance và active writer. DBA thử restore, owner ký go/no-go. | BLOCKS_RELEASE |
 
 Tổng 10 gate, 1 PASS, 4 PARTIAL, 4 BLOCKED, 1 NEEDS_APPROVAL, 0 FAIL, 0 NOT_VERIFIED, 0 NOT_APPLICABLE. PASS Gate 01 áp dụng tiêu chí kiểm kê scope. Chi tiết bằng chứng vẫn phân theo môi trường.
+
+Đối chiếu Phase 16.10. Revision `2ffa674` đã chứa 15 asset của P16-46. Phần kiểm smoke artifact sạch và pin revision phát hành còn mở, Gate 03/10 giữ trạng thái. [Project Status](../handover/project-status.md)
 
 | Quyết định | Trạng thái |
 | --- | --- |

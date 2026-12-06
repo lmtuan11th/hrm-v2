@@ -22,3 +22,8 @@ Bộ kiểm thử dùng ORM mô phỏng và không cần datasource. Tài liệu
 - [Kế hoạch chuyển đổi](docs/migration/migration-plan.md) và [tiến độ](docs/migration/migration-progress.md)
 - [Quy chuẩn module CRUD](docs/development/module-pattern.md) và [hợp đồng lỗi API](docs/development/api-error-integration.md)
 - [Chuẩn UI](docs/development/hrm-ui-standard.md), [menu](docs/development/hrm-menu-structure.md), [kế hoạch lookup](docs/development/option-service-plan.md) và [cấu hình nghiệp vụ](docs/development/business-configuration.md)
+
+## Knowledge Base và bàn giao
+
+- [Hướng dẫn bắt đầu cho Developer và AI](docs/handover/README.md), [AI Project Context](docs/handover/ai-project-context.md) và [Project Status](docs/handover/project-status.md).
+- [Kiến trúc](docs/architecture/system-overview.md), [kiến thức chấm công](docs/business/attendance-knowledge-base.md), [roadmap](docs/handover/development-roadmap.md) và [prompt archive](docs/prompts/README.md).

@@ -1,0 +1,46 @@
+# HRM V2 — Development Roadmap
+
+Rà soát 2026-12-06 tại `2ffa674`. Các mốc hoàn tất được hiểu theo scope và lớp evidence ghi trong từng phase. Approval môi trường và quyết định nghiệp vụ nằm ở Project Status/Gates. Resume Phase 4.2 thuộc mốc 4.2; các subphase Workday 14.1–14.9 và Attendance 15.1–15.10 có checkpoint riêng. [Status](project-status.md) · [Checkpoints Workday](../migration/phase-14-checkpoints.md) · [Checkpoints Attendance](../migration/phase-15-checkpoints.md) · [Phase 16](../migration/phase-16-checkpoints.md)
+
+| Phase | Tên | Mục tiêu | Triển khai hoặc trạng thái | Verification | Deliverable | Dependency / quyết định còn mở |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 | Repository và baseline | Ba checkout, version và baseline | Khảo sát hoàn tất | Source/CLI | [Hồ sơ](../development/starter-version.md) | Giữ V1/Starter read-only |
+| 1 | Source & Business Analysis | Khảo sát code, UI, workflow, bảng, quyền | Đã bàn giao | Source inventory | [Hồ sơ](../migration/module-inventory.md) | Đối chiếu schema và thiết bị |
+| 2 | Foundation | Core, config, nhận diện và instance | Đã bàn giao | Offline/smoke | [Hồ sơ](../migration/phase-02-foundation-review.md) | Vhost/quyền thực |
+| 3.1–3.3 | Schema analysis, mapping và SQL artifacts | Đối chiếu, thiết kế và bộ cài | Tài liệu lịch sử | DDL/source review | [Hồ sơ](../migration/phase-03-database-review.md) | Phương án Fresh superseded |
+| 3.4 | Existing Database Integration | Reuse hrm và read-only preflight | Quyết định áp dụng | Login người dùng, runtime metadata còn mở | [Hồ sơ](../migration/database-reuse-decision.md) | DBA duyệt endpoint, schema, backup |
+| 3.5 | Core Compatibility | Policy, auth và trạng thái dữ liệu | Đã bàn giao | Offline compatibility | [Hồ sơ](../migration/phase-03-05-compatibility-review.md) | Scope/grants live |
+| 4.1 | Ethnics | Mẫu danh mục | Đã triển khai | UI được xác nhận, fixture DB/UI | [Hồ sơ](../migration/phase-04-01-ethnics-review.md) | Engine/runtime test riêng |
+| 4.2 | Master Data Batch 1 | Lookup/audit ban đầu | Đã triển khai | Offline | [Hồ sơ](../migration/phase-04-02-master-data-review.md) | Grant/round trip |
+| 4.3 | Master Data Batch 2 | Tám màn hình danh mục | Đã triển khai | PHPUnit/Chrome mock | [Hồ sơ](../migration/phase-04-03-master-data-review.md) | Schema live |
+| 4.4 | Additional Master Data | Hoàn thiện dependencies | Đã triển khai scope đã duyệt | Fixtures | [Hồ sơ](../migration/phase-04-04-master-data-review.md) | Địa chỉ hai cấp |
+| 5 | Organization | OrgStructures và Common tree | Đã triển khai | SQLite/Chrome | [Hồ sơ](../migration/phase-05-organization-review.md) | Org data scope |
+| 6 | Employees | Profile và lookup | Đã triển khai phần hiện có | Fixture | [Hồ sơ](../migration/phase-06-employee-review.md) | WorkHistory writer, address |
+| 6.10 | Employee refinement | Profile/UI và lịch sử | Đã bàn giao | Chrome + PHPUnit | [Hồ sơ](../migration/phase-06-10-employee-refinement-review.md) | Effective dating quyết định |
+| 7 | Employee Records | Hồ sơ chuyên môn, ngân hàng, giấy tờ | Đã triển khai | Fixture/Chrome | [Hồ sơ](../migration/phase-07-employee-documents-review.md) | PII và storage |
+| 7.7 | Rewards & Disciplines | Quyết định và file | Đã triển khai | Fixture/Chrome | [Hồ sơ](../migration/phase-07-07-rewards-disciplines-review.md) | Role và kho file |
+| 8 | Contracts | Full-page, phụ lục, lookup ngạch/bậc | Đã triển khai | Fixture | [Hồ sơ](../migration/phase-08-contract-management-review.md) | Số hợp đồng, hiệu lực |
+| 8.9 | Currency refinement | Currency theo khoản và lịch sử | Scope refinement được người dùng xác nhận | Fixture | [Hồ sơ](../migration/phase-08-09-contract-refinement-review.md) | Crosswalk GUID/ID |
+| 9 | Employee records readiness | Khảo sát dependency đầu vào công | Đã bàn giao | Source/test offline | [Hồ sơ](../migration/phase-09-employee-records-review.md) | Nguồn lịch sử |
+| 10 | Attendance Configuration | Grade, Shift, LeaveType | Scope được người dùng xác nhận | PHPUnit/Chrome | [Hồ sơ](../migration/phase-10-attendance-configuration-review.md) | Timezone/schema |
+| 11 | Roster Management | Lịch cá nhân, đơn vị, ca | Đã triển khai | 23 resolver mỗi version và fixture | [Hồ sơ](../migration/phase-11-roster-management-review.md) | Tie và grammar |
+| 11.9 | OrgRoster UI refinement | Popup cây, lifecycle | Scope được người dùng xác nhận | Chrome | [Hồ sơ](../migration/phase-11-09-org-roster-ui-refinement.md) | Runtime mobile/UAT chung |
+| 12 | Leave & Overtime | Đơn nghỉ/OT theo scope | Scope được người dùng xác nhận | Offline/Chrome | [Hồ sơ](../migration/phase-12-leave-overtime-review.md) | Slot âm, overlap, actor |
+| 13 | Duty | Ca trực, nghỉ sau trực và danh mục | Đã triển khai scope đã kiểm | Fixture/Chrome | [Hồ sơ](../migration/phase-13-duty-management-review.md) | Policy/approval, runtime cờ Duty |
+| 14 | Workday Analysis | Reader log và Workdays | Workday thực thi fixture, ingress chờ | Parity 25 ca Workday | [Hồ sơ](../migration/phase-14-workday-analysis-review.md) | SQL Server, MySQL và ownership |
+| 15 | Attendance Calculation | Tính kỳ, UI/CLI, lưu và xem | Đã port phần hiện có | Parity 25 ca Attendance ISO | [Hồ sơ](../migration/phase-15-attendance-calculation-review.md) | Manual, lock, production write |
+| 15.11 | Deep algorithm review | Bảo toàn precision, scope và identity | Đã rà soát | Golden field-level và safety fixture | [Hồ sơ](../migration/phase-15-11-deep-algorithm-review.md) | Business exceptions/InnoDB |
+| 16.1 | Full Module Inventory | Parity và dependencies | Đã bàn giao | Source | [Hồ sơ](../migration/phase-16-01-system-inventory-review.md) | Data/runtime verification |
+| 16.2 | Backend regression | Kiểm Core, CRUD, persistence guards | Complete offline scope | 238/2.874 | [Hồ sơ](../migration/phase-16-02-backend-regression-review.md) | MySQL và integration blocked |
+| 16.3 | Frontend/UI | Smoke, responsive, Common | Complete fixture scope | 60 smoke, 83 interactions, 12 responsive | [Hồ sơ](../migration/phase-16-03-frontend-ui-regression-review.md) | Live browser roles |
+| 16.3.1 | SweetAlert2 | Chuẩn hóa xác nhận | Complete | 69 browser assertions, 42 mock delete flows | [Hồ sơ](../migration/phase-16-03-01-sweetalert2-dialog-standardization.md) | Modal UAT thật |
+| 16.4 | Database Integrity | DDL, quan hệ logic, audit/proposals | Complete static/fixture | SQLite và DDL reference | [Hồ sơ](../migration/phase-16-04-database-integrity-review.md) | DBA audit live, DDL approvals |
+| 16.5 | Security & permissions | Auth, policy, grants, API và PII | Complete offline scope | Fixture + review | [Hồ sơ](../migration/phase-16-05-permission-security-review.md) | Grant, advisory và vhost |
+| 16.6 | Attendance acceptance | Business parity và risk register | Complete safe scope | 32/32 pipeline ISO | [Hồ sơ](../migration/phase-16-06-attendance-business-acceptance-review.md) | Business approval, ingress/MySQL |
+| 16.7 | Performance | OPT-01 và benchmark | Complete synthetic scope | Before/after SQLite | [Hồ sơ](../migration/phase-16-07-performance-audit-review.md) | Locks, budget, SLO, IDX-01 proposal |
+| 16.8 | UAT | Persona và hành trình, sign-off template | TECHNICAL_UAT_COMPLETE | 39 scenarios, manual pending | [Hồ sơ](../migration/phase-16-08-user-acceptance-testing-review.md) | 38 manual items và user sign-off |
+| 16.9 | Release Candidate | Scope/gates, RC plan, backup/rollback | RELEASE_REVIEW_COMPLETE | 249/2.945, RC BLOCKED | [Hồ sơ](../migration/phase-16-09-release-candidate-review.md) | Artifact/target, approvals |
+| 16.10 | Knowledge Base & AI Handover | Tài liệu và continuity | PHASE_16_DOCUMENTATION_COMPLETE | Kiểm tra docs và handover | [Hồ sơ](../migration/phase-16-10-project-knowledge-base-review.md) | Gate production giữ theo evidence |
+| 17 | Payroll Management | Chờ người dùng cung cấp nghiệp vụ | WAITING_FOR_BUSINESS_REQUIREMENTS | NOT_STARTED | [Hồ sơ](../migration/phase-17-readiness-review.md) | Detailed requirements NOT_PROVIDED, formulas NOT_DEFINED |
+| 18 | Production Release | Release khi có approval | PLANNED | NOT_EXECUTED | [Hồ sơ](../migration/release-readiness-matrix.md) | Topology, artifact, UAT, rollback và sign-off |
+| Sau 18 | Phạm vi tương lai | Tra yêu cầu mới | FUTURE_SCOPE_UNDEFINED | — | [Hồ sơ](../migration/migration-plan.md) | Chờ owner xác định |

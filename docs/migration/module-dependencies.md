@@ -184,3 +184,8 @@ V1 có Controller concerns cho master catalog, attendance và duty. V2 dùng Tab
 - Cơ chế mapping cũ của JqxCommon và FormCommon cùng tồn tại theo hợp đồng tương thích. Rà flow đã port trước khi coi phần giao nhau là helper trùng. Tại checkpoint này chưa có chứng cứ đủ để bỏ implementation hoặc đổi shared APIs. [JqxCommon](../../webroot/js/common/jqx-common.js) · [FormCommon](../../webroot/js/common/form.js)
 - Module roster/cây, profile, Duty calendar và Attendance report có rendering/scan ngày riêng theo nghiệp vụ. Review frontend tập trung việc lặp lifecycle/search/date controls, dữ liệu 0/NULL, label enum, vị trí cột hành động và error contract qua browser. [Chuẩn UI](../development/hrm-ui-standard.md)
 - Kiểm từng dependency qua policy/consumer ở 16.2 và 16.5. Không chuẩn hóa diện rộng trong đợt lập inventory.
+
+
+## Phase 16.10 — Tra dependency trước khi thay đổi
+
+[Chỉ mục module V2](module-inventory.md#chỉ-mục-bàn-giao-v2-tại-phase-1610) nối class, route, policy, UI và evidence trên baseline 2ffa674. User account liên kết Employee qua ID hiện có. WorkHistories/ngạch/bậc là reader/lookup theo consumer. Workdays đã lưu là đầu vào CalculateAttendance, Approval của Duty có hai cờ analysis/credit độc lập. Đọc [bản đồ nghiệp vụ](../business/hrm-v2-business-map.md), [Attendance KB](../business/attendance-knowledge-base.md) và [gates](release-readiness-matrix.md) khi sửa consumer hoặc schema.

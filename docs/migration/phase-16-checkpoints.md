@@ -133,3 +133,15 @@ COMPLETE. Đã chuyển 47/47 xác nhận qua SweetAlert2 cục bộ v11.26.25. 
 | 16.9.E | COMPLETE trong phạm vi cô lập. 249/249 PHPUnit, Workday/Attendance 25/25, pipeline 32/32 ISO, 13 HTTP render và 4 Chrome fixture. MySQL/SQL Server và UAT runtime BLOCKED. [Regression](../testing/final-regression-report.md) · [Smoke](../testing/release-smoke-test-report.md). |
 | 16.9.F | COMPLETE phần planning. Topology NEEDS_ENVIRONMENT_CONFIRMATION. Kế hoạch deployment, backup, rollback, smoke và version ở hồ sơ release. [Checklist](../setup/deployment-readiness-checklist.md). |
 | 16.9.G | RELEASE_REVIEW_COMPLETE · RELEASE_CANDIDATE_BLOCKED · PRODUCTION_WRITE_NOT_APPROVED · READY_FOR_PHASE_16_10. [Gates](release-readiness-matrix.md) · [Bàn giao](phase-16-10-readiness-review.md). |
+
+## Phase 16.10 — Project Knowledge Base & AI Handover
+
+| Bước | Kết quả |
+| --- | --- |
+| 16.10.A | COMPLETE. Phase 16.9 review hoàn tất, RC/production vẫn BLOCKED. Baseline main 2ffa674, V1 a762abf, Starter v1.0.0. Kiểm kê 336 Markdown hiện hữu. Prompt 16.10 đã có trong thay đổi của người dùng. [Inventory](../handover/documentation-inventory.md). |
+| 16.10.B | COMPLETE. Bốn tài liệu kiến trúc đối chiếu config, middleware, route và schema reference. Tách quyết định reuse, trạng thái datasource và mô hình module thực tế. [System overview](../architecture/system-overview.md). |
+| 16.10.C | COMPLETE. Rà AGENTS, skill cakephp-crud và quy chuẩn hiện hành. Bổ sung interfaces Common backend/frontend và quyền theo action, giữ các standards canonical. [Backend](../development/common-backend-components.md) · [Frontend](../development/common-frontend-components.md) · [Authorization](../development/authentication-authorization.md). |
+| 16.10.D | COMPLETE. Bản đồ nghiệp vụ, pipeline Attendance V2, 64 module/luồng và 16 ADR. Các quyết định Manual, MySQL và ingress giữ trạng thái đang mở. [Business map](../business/hrm-v2-business-map.md) · [ADR](../handover/architecture-decisions.md). |
+| 16.10.E | COMPLETE. Archive 41 mục, Phase 16.10 đã có từ người dùng, giữ nguyên bytes. Fresh superseded và prompt gap được ghi lại. [Prompt Index](../prompts/README.md). |
+| 16.10.F | COMPLETE. AI context, status, roadmap, guide, quy trình duy trì, cập nhật AGENTS/README và readiness Payroll. Skill hiện hành đủ scope chuẩn, không cần sửa. [Handover](../handover/README.md). |
+| 16.10.G | COMPLETE. Kiểm 354 Markdown, liên kết local và anchors bàn giao, 104 methods/helpers, 15/15 nhóm tra cứu handover. Source runtime và database giữ nguyên. [Phase review](phase-16-10-project-knowledge-base-review.md) · [Phase 16 final summary](phase-16-final-summary.md). |

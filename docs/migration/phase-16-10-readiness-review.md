@@ -12,3 +12,7 @@
 | Payroll Phase 17 | Nền Employee/Contracts/Attendance có bằng chứng source và fixture một phần. Production dependencies còn mở. [Payroll source](../business/payroll-source-data.md) |
 
 Phạm vi bàn giao bao gồm giữ lịch sử và link nguồn, mô tả cách chạy an toàn, điều kiện thay đổi và owner của rủi ro. Knowledge base toàn diện bắt đầu khi Phase 16.10 được giao. Phase 17 giữ WAITING_FOR_BUSINESS_REQUIREMENTS.
+
+## Kết quả Phase 16.10
+
+Các điều kiện trên ghi thời điểm bàn giao từ 16.9. Tại Phase 16.10 HEAD 2ffa674 đã có 15 asset icon. Phạm vi kiểm artifact sạch còn mở. Hồ sơ thực hiện ở [KB review](phase-16-10-project-knowledge-base-review.md) và [Project Status](../handover/project-status.md).

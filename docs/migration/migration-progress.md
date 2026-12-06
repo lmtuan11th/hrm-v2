@@ -349,3 +349,7 @@ Nghiệm thu browser với session/role thật NOT_TESTED. MySQL/SQL Server test
 ## Phase 16.9 — Release Candidate & System Readiness Review
 
 2026-12-06. Baseline main 53665ae và working tree có thay đổi prompt từ người dùng. **RELEASE_REVIEW_COMPLETE**, **RELEASE_CANDIDATE_BLOCKED**, **PRODUCTION_WRITE_NOT_APPROVED**, **READY_FOR_PHASE_16_10**. 249/249 PHPUnit, 2.945 assertions, 13 HTTP renders, 4 Chrome fixtures, parity 25/25 Workday, 25/25 Attendance ISO và 32/32 pipeline ISO. P16-46 sửa quy tắc bỏ qua icon, cần revision bao gồm 15 asset và smoke từ checkout sạch. 38 manual UAT items, MySQL độc lập, grants/vhost, ownership và phê duyệt vẫn mở. Payroll giữ WAITING_FOR_BUSINESS_REQUIREMENTS. [Review](phase-16-09-release-candidate-review.md) · [Gates](release-readiness-matrix.md) · [Final regression](../testing/final-regression-report.md)
+
+## Phase 16.10 — Project Knowledge Base & AI Handover
+
+2026-12-06, baseline 2ffa674. PROJECT_KNOWLEDGE_BASE_COMPLETE · AI_HANDOVER_READY · PHASE_16_DOCUMENTATION_COMPLETE. Kiến trúc, 336 mục kiểm kê Markdown, 64 mục module/luồng, Common, nghiệp vụ, Attendance, ADR và archive index đã bàn giao. Phase 16.9 vẫn RELEASE_CANDIDATE_BLOCKED và PRODUCTION_WRITE_NOT_APPROVED. Phase 17 WAITING_FOR_BUSINESS_REQUIREMENTS. [Handover](../handover/README.md) · [Final Phase 16](phase-16-final-summary.md) · [Payroll readiness](phase-17-readiness-review.md).

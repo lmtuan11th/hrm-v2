@@ -1,0 +1,51 @@
+# HRM V2 — Prompt Archive
+
+Rà soát 2026-12-06. Archive giữ yêu cầu và trao đổi kế hoạch theo lịch sử. Project Status và báo cáo phase lưu việc thực tế đã triển khai, test và được duyệt. ADR lưu quyết định và quan hệ thay thế. Prompt của checkpoint vừa bàn giao là Phase 16.10, Phase 17 chờ nghiệp vụ. [Archive](prompt-phase-hrm-v2.md) · [Requirements](../requirements/hrm-v2.md) · [Kiểm chứng](../testing/system-test-coverage-matrix.md) · [Checkpoints](../migration/phase-16-checkpoints.md) · [ADR](../handover/architecture-decisions.md) · [Project Status](../handover/project-status.md)
+
+| Mục trong archive | Dòng đầu tại lúc rà | Báo cáo hoặc quyết định | Ghi chú |
+| --- | ---: | --- | --- |
+| [Phase 1 — HRM V2 Source & Business Analysis](prompt-phase-hrm-v2.md#phase-1--hrm-v2-source--business-analysis) | 1 | [Migration plan](../migration/migration-plan.md) | Historical |
+| [HRM V2 — Additional UI and Module Architecture Requirements](prompt-phase-hrm-v2.md#hrm-v2--additional-ui-and-module-architecture-requirements) | 456 | [Migration plan](../migration/migration-plan.md) | Historical |
+| [Phase 2 — HRM Foundation](prompt-phase-hrm-v2.md#phase-2--hrm-foundation) | 756 | [Review](../migration/phase-02-foundation-review.md) | Historical |
+| [Phase 3 — HRM Database Migration](prompt-phase-hrm-v2.md#phase-3--hrm-database-migration) | 1197 | [Review](../migration/phase-03-acceptance-summary.md) | Historical |
+| [Phase 3 — Database Schema Reference Update](prompt-phase-hrm-v2.md#phase-3--database-schema-reference-update) | 2001 | [Review](../migration/phase-03-acceptance-summary.md) | Historical |
+| [Phase 3.4 — Database Installation](prompt-phase-hrm-v2.md#phase-34--database-installation) | 2178 | [Fresh review](../migration/phase-03-04-installation-review.md) | Fresh superseded theo quyết định reuse |
+| [Phase 3 — Database Architecture Decision Update](prompt-phase-hrm-v2.md#phase-3--database-architecture-decision-update) | 2674 | [Quyết định reuse](../migration/database-reuse-decision.md) | Thay phạm vi Fresh |
+| [Phase 3.5 — Database & System Core Compatibility Testing](prompt-phase-hrm-v2.md#phase-35--database--system-core-compatibility-testing) | 3227 | [Core compatibility](../migration/system-core-compatibility-review.md) | Historical |
+| [Phase 4.1 — Ethnics Reference CRUD Module](prompt-phase-hrm-v2.md#phase-41--ethnics-reference-crud-module) | 3842 | [Review](../migration/phase-04-01-ethnics-review.md) | Historical |
+| [Phase 4.2 — Master Data Management Batch 1](prompt-phase-hrm-v2.md#phase-42--master-data-management-batch-1) | 4559 | [Review](../migration/phase-04-02-master-data-review.md) | Historical |
+| [Resume Phase 4.2 — Master Data Management Batch 1](prompt-phase-hrm-v2.md#resume-phase-42--master-data-management-batch-1) | 5023 | [Review](../migration/phase-04-02-master-data-review.md) | Checkpoint tiếp tục |
+| [Phase 4.3 — Master Data Management Batch 2](prompt-phase-hrm-v2.md#phase-43--master-data-management-batch-2) | 5188 | [Review](../migration/phase-04-03-master-data-review.md) | Historical |
+| [Phase 4.4 — Additional Master Data & Dependency Completion](prompt-phase-hrm-v2.md#phase-44--additional-master-data--dependency-completion) | 5869 | [Review](../migration/phase-04-04-master-data-review.md) | Historical |
+| [Phase 5 — Organization Management](prompt-phase-hrm-v2.md#phase-5--organization-management) | 6394 | [Review](../migration/phase-05-organization-review.md) | Historical |
+| [Phase 6 — Employee Management](prompt-phase-hrm-v2.md#phase-6--employee-management) | 7122 | [Review](../migration/phase-06-employee-review.md) | Historical |
+| [Phase 6.10 — Employee Management Refinement & Business Review](prompt-phase-hrm-v2.md#phase-610--employee-management-refinement--business-review) | 8205 | [Review](../migration/phase-06-10-employee-refinement-review.md) | Historical |
+| [Phase 7 — Employee Documents & Professional Records](prompt-phase-hrm-v2.md#phase-7--employee-documents--professional-records) | 8993 | [Review](../migration/phase-07-employee-documents-review.md) | Historical |
+| [Phase 7.7 — Employee Rewards & Disciplines Management](prompt-phase-hrm-v2.md#phase-77--employee-rewards--disciplines-management) | 9981 | [Review](../migration/phase-07-07-rewards-disciplines-review.md) | Historical |
+| [Phase 8 — Contract Management](prompt-phase-hrm-v2.md#phase-8--contract-management) | 10560 | [Review](../migration/phase-08-contract-management-review.md) | Historical |
+| [Phase 8.9 — Contract Management Refinement & Currency Integration](prompt-phase-hrm-v2.md#phase-89--contract-management-refinement--currency-integration) | 11927 | [Review](../migration/phase-08-09-contract-refinement-review.md) | Hai mục trùng tiêu đề, giữ cả hai bản |
+| [Phase 8.9 — Contract Management Refinement & Currency Integration](prompt-phase-hrm-v2.md#phase-89--contract-management-refinement--currency-integration-1) | 12593 | [Review](../migration/phase-08-09-contract-refinement-review.md) | Hai mục trùng tiêu đề, giữ cả hai bản |
+| [Phase 9 — Employee Records Review & Attendance Readiness](prompt-phase-hrm-v2.md#phase-9--employee-records-review--attendance-readiness) | 13259 | [Review](../migration/phase-09-employee-records-review.md) | Historical |
+| [Phase 10 — Attendance Configuration](prompt-phase-hrm-v2.md#phase-10--attendance-configuration) | 13921 | [Review](../migration/phase-10-attendance-configuration-review.md) | Historical |
+| [Phase 11 — Roster Management](prompt-phase-hrm-v2.md#phase-11--roster-management) | 15106 | [Review](../migration/phase-11-roster-management-review.md) | Historical |
+| [Phase 11.9 — OrgRosters UI Refinement & OrgStructureTree Modal Fix](prompt-phase-hrm-v2.md#phase-119--orgrosters-ui-refinement--orgstructuretree-modal-fix) | 16313 | [Review](../migration/phase-11-09-org-roster-ui-refinement.md) | Historical |
+| [Phase 12 — Leave & Overtime Management](prompt-phase-hrm-v2.md#phase-12--leave--overtime-management) | 16609 | [Review](../migration/phase-12-leave-overtime-review.md) | Historical |
+| [Phase 13 — Duty Management](prompt-phase-hrm-v2.md#phase-13--duty-management) | 18000 | [Review](../migration/phase-13-duty-management-review.md) | Historical |
+| [Phase 14 — Workday Analysis & Attendance Data Integration](prompt-phase-hrm-v2.md#phase-14--workday-analysis--attendance-data-integration) | 19281 | [Review](../migration/phase-14-workday-analysis-review.md) | Historical |
+| [Phase 15 — Attendance Calculation](prompt-phase-hrm-v2.md#phase-15--attendance-calculation) | 21620 | [Review](../migration/phase-15-attendance-calculation-review.md) | Historical |
+| [Phase 15.11 — Deep Algorithm Review & Attendance Integrity Audit](prompt-phase-hrm-v2.md#phase-1511--deep-algorithm-review--attendance-integrity-audit) | 24027 | [Review](../migration/phase-15-11-deep-algorithm-review.md) | Historical |
+| [Phase 16.1 — Full Module Inventory Review & System Readiness](prompt-phase-hrm-v2.md#phase-161--full-module-inventory-review--system-readiness) | 25212 | [Review](../migration/phase-16-01-system-inventory-review.md) | Historical |
+| [Phase 16.2 — Backend Regression Testing & Business Logic Verification](prompt-phase-hrm-v2.md#phase-162--backend-regression-testing--business-logic-verification) | 26355 | [Review](../migration/phase-16-02-backend-regression-review.md) | Historical |
+| [Phase 16.3 — Frontend & UI Regression](prompt-phase-hrm-v2.md#phase-163--frontend--ui-regression) | 27547 | [Review](../migration/phase-16-03-frontend-ui-regression-review.md) | Historical |
+| [Phase 16.3.1 — SweetAlert2 Dialog Standardization](prompt-phase-hrm-v2.md#phase-1631--sweetalert2-dialog-standardization) | 29069 | [Review](../migration/phase-16-03-01-sweetalert2-dialog-standardization.md) | Historical |
+| [Phase 16.4 — Database Integrity Audit & Data Compatibility Verification](prompt-phase-hrm-v2.md#phase-164--database-integrity-audit--data-compatibility-verification) | 29636 | [Review](../migration/phase-16-04-database-integrity-review.md) | Historical |
+| [Phase 16.5 — Permission & Security Audit](prompt-phase-hrm-v2.md#phase-165--permission--security-audit) | 31453 | [Review](../migration/phase-16-05-permission-security-review.md) | Historical |
+| [Phase 16.6 — Attendance Business Acceptance & End-to-End Parity Verification](prompt-phase-hrm-v2.md#phase-166--attendance-business-acceptance--end-to-end-parity-verification) | 33330 | [Review](../migration/phase-16-06-attendance-business-acceptance-review.md) | Historical |
+| [Phase 16.7 — Performance Audit & Optimization](prompt-phase-hrm-v2.md#phase-167--performance-audit--optimization) | 35013 | [Review](../migration/phase-16-07-performance-audit-review.md) | Historical |
+| [Phase 16.8 — User Acceptance Testing & Business Workflow Verification](prompt-phase-hrm-v2.md#phase-168--user-acceptance-testing--business-workflow-verification) | 36607 | [Review](../migration/phase-16-08-user-acceptance-testing-review.md) | Historical |
+| [Phase 16.9 — Release Candidate & System Readiness Review](prompt-phase-hrm-v2.md#phase-169--release-candidate--system-readiness-review) | 38246 | [Review](../migration/phase-16-09-release-candidate-review.md) | Historical |
+| [Phase 16.10 — Project Knowledge Base & AI Handover](prompt-phase-hrm-v2.md#phase-1610--project-knowledge-base--ai-handover) | 40189 | [Review](../migration/phase-16-10-project-knowledge-base-review.md) | Prompt của checkpoint vừa bàn giao |
+
+Có 41 mục, từ Phase 1 đến 16.10 và nhiều phiên bổ sung. Phase 0 không có prompt riêng trong archive đang có. Phase 17–18 chưa có prompt triển khai riêng được cung cấp. Phase 16.10 đã có trong thay đổi của người dùng và trùng nội dung attachment theo các dòng có văn bản. File archive giữ nguyên, gồm hai bản Phase 8.9 và phần dư sau prompt. Phương án Fresh thay bằng EXISTING_DATABASE_REUSE. Quy định UI dùng bản được chốt sau các đợt refinement và SweetAlert2. [Quyết định DB](../migration/database-reuse-decision.md) · [Chuẩn UI](../development/hrm-ui-standard.md)
+
+Khi có prompt mới, thêm nguyên nội dung được cung cấp vào cuối archive, đặt heading riêng và link tới reports/checkpoints tương ứng. Ghi dòng đầu lúc cập nhật, phạm vi superseded và hạn chế chia sẻ nếu có thông tin nhạy cảm. Prompt chưa tìm thấy thì để trống lịch sử và cập nhật index khi người dùng cung cấp.

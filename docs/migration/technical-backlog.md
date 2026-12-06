@@ -190,3 +190,7 @@ Các trạng thái có sẵn được giữ theo bằng chứng tương ứng. K
 | P16-16/44, UAT manual | Xem mức theo ID | BLOCKS_MANUAL_ACCEPTANCE | 38 mục chưa có kết quả thực thi, chờ personas và môi trường được duyệt. |
 
 [Release blocker register theo ID](release-blocker-register.md) · [Release gates](release-readiness-matrix.md) · [Smoke assets](../testing/release-smoke-test-report.md)
+
+## Phase 16.10 — Đối chiếu hồ sơ bàn giao
+
+P16-46 có 15 asset tracked tại revision 2ffa674. Việc xác nhận bản đóng gói sạch và smoke còn mở. P16-02 tiếp tục NEEDS_VERIFICATION về owner và writer ingress thật. CLI V1 xử lý dữ liệu chấm công MySQL đã có bằng chứng, nhưng câu về writer nguồn trong AB-07 cần đối chiếu runbook thật trước khi kết luận hoặc chuyển job. Các gate và approvals giữ theo [Project Status](../handover/project-status.md).

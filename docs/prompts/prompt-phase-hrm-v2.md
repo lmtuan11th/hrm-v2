@@ -40186,6 +40186,1856 @@ Phase 17 giữ trạng thái WAITING_FOR_BUSINESS_REQUIREMENTS.
 
 Dừng lại sau Phase 16.9.
 
+# Phase 16.10 — Project Knowledge Base & AI Handover
+
+## 1. Project Context
+
+HRM V2 đã triển khai Phase 0 đến Phase 15.11 và các checkpoint Phase 16:
+
+- Phase 16.1 — Full Module Inventory Review.
+- Phase 16.2 — Backend Regression Testing.
+- Phase 16.3 — Frontend & UI Regression.
+- Phase 16.3.1 — SweetAlert2 Dialog Standardization.
+- Phase 16.4 — Database Integrity Audit.
+- Phase 16.5 — Permission & Security Audit.
+- Phase 16.6 — Attendance Business Acceptance.
+- Phase 16.7 — Performance Audit & Optimization.
+- Phase 16.8 — User Acceptance Testing.
+- Phase 16.9 — Release Candidate.
+
+Tiếp tục Phase 16.10 — Project Knowledge Base & AI Handover.
+
+Xác minh báo cáo và trạng thái hoàn thành thực tế của Phase 16.9.
+
+Mục tiêu Phase 16.10 là chuẩn hóa toàn bộ kiến thức dự án HRM V2 thành tài liệu có cấu trúc, có thể lưu trữ trong Git và sử dụng lâu dài cho Developer, ChatGPT, Codex và các AI Coding Agents khác.
+
+Đây là Documentation and Knowledge Management Phase.
+
+Không phát triển chức năng mới.
+
+Không sửa nghiệp vụ hiện tại.
+
+Không triển khai Production.
+
+Không thực hiện lại các Phase đã hoàn thành.
+
+Phase 17 — Payroll Management phải giữ trạng thái WAITING_FOR_BUSINESS_REQUIREMENTS.
+
+Người dùng sẽ trực tiếp phân tích nghiệp vụ tiền lương trước khi cung cấp requirements cho Phase 17.
+
+## 2. Objectives
+
+- Tổng hợp toàn bộ kiến thức dự án HRM V2.
+- Chuẩn hóa tài liệu kiến trúc hệ thống.
+- Chuẩn hóa tài liệu kiến trúc database.
+- Chuẩn hóa tài liệu kiến trúc module.
+- Tổng hợp quy chuẩn lập trình.
+- Tổng hợp các Common Components.
+- Tổng hợp nghiệp vụ từng phân hệ.
+- Cập nhật Module Inventory.
+- Cập nhật Module Dependencies.
+- Lưu trữ Architecture Decisions.
+- Lưu trữ Prompt Archive.
+- Tổng hợp Project Status.
+- Tổng hợp Development Roadmap.
+- Xây dựng AI Project Context.
+- Chuẩn bị hướng dẫn làm việc với ChatGPT và Codex.
+- Chuẩn bị cơ chế cập nhật kiến thức sau mỗi Phase.
+- Bảo toàn toàn bộ kết quả kiểm thử và Release Blockers.
+- Chuẩn bị nền tảng thông tin cho Phase 17.
+- Cho phép tiếp tục phát triển dự án trong AI session mới mà không phải phân tích lại từ đầu.
+
+Nguyên tắc:
+
+- Single Source of Truth.
+- Source-verified Documentation.
+- Business Knowledge Preservation.
+- Evidence-based Project Status.
+- AI-readable Documentation.
+- Human-readable Documentation.
+- No Duplicate Documentation.
+- No Runtime Changes.
+
+## 3. Source and Database
+
+Source chính:
+
+C:/xampp8_2/htdocs/hrm-v2
+
+Source nghiệp vụ tham chiếu:
+
+C:/xampp8_2/htdocs/hrm
+
+Application Starter:
+
+C:/xampp8_2/htdocs/cakephp-app-starter
+
+Database runtime:
+
+hrm
+
+Schema reference:
+
+data/reference/hrm.sql
+
+Xác minh đường dẫn thực tế.
+
+Chỉ cập nhật tài liệu và hướng dẫn AI trong HRM V2.
+
+HRM V1 và Application Starter là nguồn tham chiếu read-only.
+
+Không sửa source HRM V1.
+
+Không sửa Application Starter.
+
+Không kết nối database runtime để thực hiện thao tác ghi.
+
+## 4. Checkpoint 16.10.A — Project Context Recovery
+
+Đọc:
+
+- AGENTS.md.
+- README.md.
+- Skill cakephp-crud.
+- docs/requirements/.
+- docs/development/.
+- docs/business/.
+- docs/migration/.
+- docs/testing/.
+- docs/setup/.
+- docs/release/.
+- docs/architecture/ nếu tồn tại.
+- docs/prompts/ nếu tồn tại.
+- docs/handover/ nếu tồn tại.
+
+Đặc biệt đọc:
+
+- docs/requirements/hrm-v2.md.
+- docs/requirements/phase-16.md.
+- docs/migration/migration-progress.md.
+- docs/migration/module-inventory.md.
+- docs/migration/module-dependencies.md.
+- docs/migration/screen-inventory.md.
+- docs/migration/screen-mapping.md.
+- docs/migration/permission-mapping.md.
+- docs/migration/system-feature-parity-matrix.md.
+- docs/migration/technical-backlog.md.
+- docs/migration/phase-16-checkpoints.md.
+- docs/migration/phase-16-09-release-candidate-review.md.
+- docs/migration/phase-16-10-readiness-review.md.
+- docs/migration/release-blocker-register.md.
+- docs/migration/release-readiness-matrix.md.
+- docs/testing/final-regression-report.md.
+- docs/business/payroll-source-data.md.
+
+Xác minh tên và đường dẫn tài liệu thực tế.
+
+Nếu tài liệu tương đương đã tồn tại, sử dụng tài liệu hiện có.
+
+Kiểm tra:
+
+- git status.
+- git diff --stat.
+- git diff --check.
+- Current branch.
+- Current HEAD commit.
+- Existing Git Tags.
+- Untracked files.
+
+Không tự commit hoặc push.
+
+Không ghi đè thay đổi của người dùng.
+
+## 5. Documentation Inventory
+
+Kiểm kê toàn bộ tài liệu hiện có.
+
+Đối với mỗi tài liệu xác định:
+
+- File path.
+- Document purpose.
+- Document category.
+- Related modules.
+- Related phases.
+- Source references.
+- Current status.
+- Duplicate content.
+- Outdated information.
+- Missing information.
+- Recommended action.
+
+Phân loại:
+
+- CURRENT.
+- PARTIALLY_OUTDATED.
+- SUPERSEDED.
+- HISTORICAL.
+- DUPLICATE_CONTENT.
+- NEEDS_VERIFICATION.
+- MISSING.
+
+Không tự xóa tài liệu lịch sử.
+
+Không tự di chuyển hàng loạt file.
+
+Không ghi đè các requirements đã được người dùng xác nhận.
+
+Nếu phát hiện tài liệu mâu thuẫn, đối chiếu:
+
+1. Quyết định mới nhất được người dùng xác nhận.
+2. Source code hiện tại.
+3. Database schema.
+4. Test evidence.
+5. Historical documents.
+
+Phân biệt rõ intended architecture và actual implementation.
+
+Không tự coi source code đang chạy luôn đúng nghiệp vụ.
+
+Nếu source và requirements mâu thuẫn, ghi finding.
+
+## 6. Knowledge Base Structure
+
+Chuẩn hóa tài liệu theo các nhóm:
+
+- Architecture.
+- Development Standards.
+- Business Knowledge.
+- Requirements.
+- Migration History.
+- Testing and Verification.
+- Setup and Deployment.
+- Release Information.
+- Prompt Archive.
+- AI Handover.
+
+Ưu tiên cấu trúc thư mục hiện tại.
+
+Không bắt buộc tạo thư mục hoặc tài liệu mới nếu đã có nội dung tương đương.
+
+Không sao chép toàn bộ cùng một nội dung sang nhiều tài liệu.
+
+Sử dụng relative Markdown links để liên kết tài liệu.
+
+Mỗi tài liệu quan trọng phải có:
+
+- Purpose.
+- Scope.
+- Current status.
+- Related documents.
+- Source references nếu phù hợp.
+- Known limitations.
+- Last reviewed date hoặc source revision phù hợp.
+
+## 7. Checkpoint 16.10.B — System Architecture Documentation
+
+Tạo hoặc cập nhật:
+
+- docs/architecture/system-overview.md.
+- docs/architecture/system-architecture.md.
+- docs/architecture/database-architecture.md.
+- docs/architecture/module-architecture.md.
+
+Chỉ tạo nếu chưa có tài liệu tương đương.
+
+### System Overview
+
+Mô tả:
+
+- Product name.
+- Business purpose.
+- System scope.
+- Target users.
+- Implemented modules.
+- Current development stage.
+- Technology stack.
+- Current limitations.
+- Future development roadmap.
+
+### System Architecture
+
+Mô tả kiến trúc thực tế:
+
+- CakePHP.
+- PHP.
+- MySQL hoặc MariaDB.
+- SQL Server integration.
+- Authentication.
+- Authorization.
+- Middleware.
+- Controller.
+- Table.
+- Entity.
+- Service.
+- Policy.
+- Command.
+- Templates.
+- Common JavaScript.
+- Common CSS.
+- Frontend libraries.
+- Application configuration.
+
+Xác minh version từ project files.
+
+Không tự ghi version theo giả định hoặc Prompt cũ.
+
+Mô tả request lifecycle thực tế.
+
+Mô tả dependency giữa các layers.
+
+Không tạo architecture mới.
+
+## 8. Database Architecture Documentation
+
+Tạo hoặc cập nhật tài liệu Database Architecture.
+
+Mô tả:
+
+- Database engine thực tế.
+- Runtime database hrm.
+- Schema reference.
+- Datasources.
+- SQL Server attendance datasource.
+- HRM V1/V2 shared database architecture.
+- Table naming conventions.
+- Primary key conventions.
+- Logical relationships.
+- Nullable semantics.
+- Default values.
+- Audit fields.
+- Soft-delete semantics.
+- Historical records.
+- Date/time handling.
+- Decimal precision.
+- Character set và collation.
+- Index and constraint conventions.
+
+Đặc biệt:
+
+- Không mặc định mọi bảng có cùng soft-delete semantics.
+- Không mặc định is_deleted luôn là 0 hoặc 1.
+- Không mặc định created_by và modified_by luôn là numeric user IDs.
+- Không tự bổ sung foreign keys.
+- Không tự thay đổi database schema.
+
+Liên kết các tài liệu đã tạo ở Phase 16.4:
+
+- Schema compatibility matrix.
+- Database field mapping.
+- Relationship inventory.
+- Duplicate/orphan audit report.
+- Shared database compatibility.
+- Read-only SQL audit scripts.
+- Database remediation proposals.
+
+Không đưa toàn bộ database dump vào tài liệu kiến trúc.
+
+Không ghi credentials.
+
+Không lưu dữ liệu nhân viên thật.
+
+## 9. Module Architecture Documentation
+
+Mô tả cấu trúc phát triển một module HRM V2.
+
+Bao gồm các thành phần thực tế:
+
+- Controller.
+- Table.
+- Entity.
+- Policy.
+- Service nếu cần.
+- Templates.
+- Elements.
+- JavaScript.
+- CSS nếu cần.
+- Routes.
+- Permissions.
+- Menu integration.
+- Tests.
+
+Phân loại module patterns:
+
+- Standard CRUD.
+- Business CRUD.
+- Full-page Form.
+- Master–Detail.
+- Configuration Module.
+- Report.
+- Read-only Module.
+- Calculation Module.
+- CLI Integration.
+
+Sử dụng module tham chiếu đã được nghiệm thu.
+
+Ví dụ:
+
+- Ethnics cho Standard CRUD.
+- LeaveDays hoặc Overtimes cho Business CRUD.
+- Employees cho Full-page Form.
+- Contracts cho Master–Detail.
+- Attendances cho Calculation Module.
+
+Xác minh reference module thực tế.
+
+Không tự tạo source code mẫu mới nếu đã có module reference.
+
+Ghi đường dẫn file và class để Developer hoặc AI có thể đọc trực tiếp.
+
+## 10. Checkpoint 16.10.C — Development Standards Consolidation
+
+Review toàn bộ tài liệu quy chuẩn phát triển.
+
+Bao gồm:
+
+- PHP coding conventions.
+- CakePHP conventions.
+- Controller conventions.
+- Table conventions.
+- Entity conventions.
+- Service conventions.
+- Policy conventions.
+- Transaction conventions.
+- JSON Response Contract.
+- Validation conventions.
+- Error handling.
+- Audit handling.
+- Database conventions.
+- JavaScript conventions.
+- UI conventions.
+- Common CSS conventions.
+- Security conventions.
+- Performance conventions.
+- Testing conventions.
+
+Tái sử dụng:
+
+- AGENTS.md.
+- Skill cakephp-crud.
+- docs/development/hrm-crud-reference.md.
+- docs/development/hrm-business-crud-reference.md.
+- docs/development/hrm-ui-standard.md.
+- docs/development/security-standard.md.
+- docs/development/performance-standard.md.
+- Các tài liệu tương đương.
+
+Không tạo một bộ quy chuẩn mới mâu thuẫn với source hiện tại.
+
+Không thay đổi coding conventions đã được người dùng xác nhận.
+
+Không refactor source để ép phù hợp tài liệu.
+
+Nếu tài liệu chưa phản ánh đúng implementation, ghi rõ và cập nhật phù hợp với quyết định đã được xác nhận.
+
+## 11. Common Backend Components Inventory
+
+Kiểm kê các Common Backend Components thực tế.
+
+Đặc biệt:
+
+- AppController.
+- PermissionService.
+- BasePolicy.
+- CrudTablePolicy.
+- OptionService.
+- OrgStructureHierarchyService.
+- Employee Lookup backend.
+- Common API controllers.
+- Shared business services.
+
+Đối với mỗi component:
+
+- File path.
+- Class name.
+- Responsibility.
+- Public methods.
+- Method signatures.
+- Input.
+- Output.
+- Dependencies.
+- Consumer modules.
+- Usage examples tham chiếu source.
+- Known limitations.
+- Related tests.
+
+Đối với AppController, xác minh các helpers thực tế, ví dụ:
+
+- setJsonResponse().
+- currentUserId().
+- currentUsername().
+- hasPermission().
+- getCrudPermissions().
+- isValidIntegerId().
+- getStringQueryFilters().
+- normalizeTextFields().
+- getFirstValidationError().
+- findMysqlDuplicateKey().
+- parseDate().
+- applyAuditFields().
+- setEntityErrorResponse().
+
+Không tự khẳng định tất cả methods trên đều tồn tại.
+
+Không sao chép toàn bộ implementation vào tài liệu.
+
+Chỉ ghi interface, responsibility và source references.
+
+Mục tiêu là để AI biết hàm nào đã có sẵn và không tạo trùng lặp khi phát triển module mới.
+
+## 12. Common Frontend Components Inventory
+
+Kiểm kê các Common Frontend Components thực tế.
+
+Đặc biệt:
+
+- JqxCommon.
+- FormCommon.
+- FormSearch.
+- GridCommon.
+- GridLayout.
+- CrudCommon.
+- CrudUI.
+- OrgStructureTree.
+- Employee Lookup.
+- Common Modal.
+- Date controls.
+- DateTime controls.
+- Time controls.
+- SweetAlert2 helpers.
+- PNotify helpers.
+- Common CSS.
+
+Đối với mỗi component:
+
+- File path.
+- Responsibility.
+- Public methods.
+- Initialization contract.
+- Parameters.
+- Return values.
+- Event lifecycle.
+- Consumer modules.
+- Usage references.
+- Known limitations.
+- Related regression tests.
+
+Ghi rõ các quyết định UI đã được xác nhận:
+
+- Standard CRUD sử dụng Modal Add/Edit.
+- Complex Forms sử dụng Full-page Form.
+- Cột Thao tác nằm đầu Grid khi phù hợp.
+- Bộ lọc bố trí ngang.
+- Tái sử dụng Common Date Controls.
+- Binding theo data-field.
+- Không tạo hidden inputs trùng lặp.
+- OrgStructureTree sử dụng đúng single/multiple selection.
+- Sử dụng SweetAlert2 thay native alert() và confirm().
+- Giữ PNotify cho notification thông thường.
+- Giữ Pcoded UI theme.
+
+Đối chiếu với source thực tế và các tài liệu Phase 16.3, 16.3.1.
+
+Không tự thay đổi UI.
+
+## 13. Authentication and Authorization Knowledge
+
+Tổng hợp kiến thức phân quyền.
+
+Mô tả:
+
+- Authentication architecture.
+- Authorization architecture.
+- Users.
+- Roles.
+- Permissions.
+- RolePermissions.
+- UserPermissions.
+- PermissionService.
+- Permission resolution.
+- User permission override semantics.
+- BasePolicy.
+- CrudTablePolicy.
+- Module Policies.
+- Controller authorization.
+- Menu integration.
+- UI permission visibility.
+- Data scope nếu có.
+
+Ghi rõ:
+
+- Permission naming conventions.
+- Permission registration process.
+- How to protect new Controller actions.
+- How to implement new Module Policies.
+- How to reuse Common authorization components.
+- Existing security limitations.
+- Pending security decisions.
+
+Không tự tạo permission records.
+
+Không tự mở rộng data scope.
+
+Không tự thay đổi permission precedence.
+
+Liên kết kết quả Phase 16.5.
+
+## 14. Checkpoint 16.10.D — Business Knowledge Consolidation
+
+Kiểm kê tài liệu nghiệp vụ thực tế.
+
+Các nhóm:
+
+### System Administration
+
+- Users.
+- Roles.
+- Permissions.
+
+### Organization Management
+
+- Organization hierarchy.
+- Department management.
+- Employee assignment.
+
+### Employee Management
+
+- Employees.
+- WorkHistories.
+- Employee records.
+- Qualifications.
+- Certificates.
+- EmployeeBankAccounts.
+- Rewards.
+- Disciplines.
+- Các nghiệp vụ thực tế khác.
+
+### Contract Management
+
+- Contracts.
+- AppendixContracts.
+- SalaryRanks.
+- SalaryRankDetails.
+- Currencies.
+
+### Attendance Configuration
+
+- AttGradeTypes.
+- AttGrades.
+- Shifts.
+- Rosters.
+- OrgRosters.
+- LeaveTypes.
+- Các cấu hình thực tế khác.
+
+### Attendance Business
+
+- LeaveDays.
+- Overtimes.
+- Duty.
+- Post-duty.
+- Holidays nếu có.
+
+### Attendance Processing
+
+- AttendanceLogs.
+- Attendance Synchronization.
+- Workday Analysis.
+- Workdays.
+- CalculateAttendance.
+- Attendances.
+
+Đối với mỗi nghiệp vụ:
+
+- Business purpose.
+- Input.
+- Output.
+- Business rules.
+- Effective dates.
+- Historical context.
+- Database dependencies.
+- Related modules.
+- Permission requirements.
+- Source references.
+- Verification status.
+- Known limitations.
+- Pending business decisions.
+
+Không tự viết thêm quy tắc nghiệp vụ chưa được xác nhận.
+
+Không biến giả định từ Prompt cũ thành business requirements chính thức.
+
+## 15. Attendance Knowledge Base
+
+Đây là nhóm kiến thức trọng yếu cần bàn giao chính xác.
+
+Tổng hợp và liên kết các tài liệu đã xây dựng ở Phase 14, Phase 15, Phase 15.11 và Phase 16.6.
+
+Mô tả pipeline thực tế:
+
+- Employees.
+- Historical WorkHistories.
+- Attendance Grade resolution.
+- Roster resolution.
+- Shift resolution.
+- AttendanceLogs.
+- LeaveDays.
+- Overtimes.
+- Duty.
+- Post-duty.
+- Business conflict rules.
+- Workday Analysis.
+- Workdays.
+- CalculateAttendance.
+- Attendances.
+
+Ghi rõ:
+
+- Source classes.
+- Main methods.
+- Call graph.
+- Input sources.
+- Intermediate results.
+- Output fields.
+- Business keys.
+- Calculation order.
+- Units.
+- Precision.
+- Rounding.
+- Historical resolution.
+- Date/time boundaries.
+- Overnight shifts.
+- Persistence behavior.
+- Recalculation behavior.
+- Transaction boundaries.
+- Concurrency safeguards.
+
+Không sao chép toàn bộ thuật toán vào AI Project Context.
+
+Tạo summary và liên kết đến tài liệu chi tiết.
+
+Đặc biệt bảo toàn các quyết định từ Phase 15.11:
+
+- Sử dụng đúng Workdays đã lưu theo pipeline thực tế.
+- Bảo vệ dữ liệu bảng công đã tồn tại.
+- Không tự nhận diện manual adjustments bằng audit fields.
+- Không tự mở khóa ghi đè.
+- Không thay đổi record identity semantics trái quyết định đã xác nhận.
+- Không chạy đồng thời các tiến trình ghi V1/V2 trên database dùng chung khi chưa an toàn.
+
+Ghi chính xác tình trạng hiện tại của các blockers.
+
+Không coi việc hoàn thành Phase 16.6 đồng nghĩa tất cả Attendance production writes đã được phê duyệt.
+
+## 16. Module Inventory Consolidation
+
+Cập nhật Module Inventory hiện có.
+
+Đối với mỗi module ghi:
+
+- Module ID.
+- Module name.
+- Vietnamese name.
+- Business purpose.
+- Controller.
+- Main routes.
+- Table.
+- Entity.
+- Policy.
+- Service.
+- Command nếu có.
+- Templates.
+- JavaScript.
+- CSS nếu có.
+- Database tables.
+- Permission prefix.
+- Dependencies.
+- Business documentation.
+- Test references.
+- Implementation status.
+- Verification status.
+- Release status.
+- Known limitations.
+
+Không bỏ sót:
+
+- Lookup endpoints.
+- AJAX actions.
+- Common APIs.
+- Reports.
+- Export functions.
+- Import functions.
+- CLI Commands.
+- Integration Services.
+
+Phân biệt module chính và Common Components.
+
+Không coi các module chưa được phát triển là đã tồn tại.
+
+## 17. Architecture Decision Records
+
+Tạo hoặc cập nhật:
+
+docs/handover/architecture-decisions.md
+
+Sử dụng Architecture Decision Record format.
+
+Mỗi quyết định gồm:
+
+- Decision ID.
+- Title.
+- Context.
+- Decision.
+- Reason.
+- Alternatives considered nếu có evidence.
+- Consequences.
+- Related modules.
+- Source references.
+- Related phase.
+- Status.
+- Approval reference nếu có.
+- Supersedes nếu có.
+
+Các quyết định cần khảo sát:
+
+- Tái sử dụng database hrm.
+- HRM V1/V2 shared database.
+- HRM V2 là application độc lập.
+- Tái sử dụng Application Starter.
+- Không tạo Shared Core Plugin tại giai đoạn hiện tại.
+- CakePHP architecture.
+- Common CRUD architecture.
+- AppController helpers.
+- PermissionService architecture.
+- BasePolicy và CrudTablePolicy.
+- Standard CRUD Modal pattern.
+- Complex Full-page Form pattern.
+- Organization Tree standards.
+- Historical WorkHistory preservation.
+- Database conventions.
+- Attendance migration strategy.
+- Workdays-based Attendance Calculation.
+- Manual adjustment protection.
+- Recalculation restrictions.
+- SweetAlert2 standardization.
+- Performance optimization principles.
+- Production write approval requirements.
+
+Chỉ ghi những quyết định đã được xác nhận hoặc có bằng chứng từ project.
+
+Decision status:
+
+- ACCEPTED.
+- PROPOSED.
+- SUPERSEDED.
+- REJECTED.
+- NEEDS_BUSINESS_CONFIRMATION.
+- NEEDS_APPROVAL.
+
+Không đánh dấu ACCEPTED cho một proposal chưa được người dùng phê duyệt.
+
+Không tự phát minh lý do lựa chọn kiến trúc nếu lịch sử không có thông tin.
+
+## 18. Checkpoint 16.10.E — Prompt Archive
+
+Kiểm tra file:
+
+docs/prompts/prompt-phase-hrm-v2.md
+
+Người dùng đang lưu trữ lịch sử Prompt từ các Phase phát triển HRM V2.
+
+Nếu file đã tồn tại:
+
+- Giữ nguyên nội dung lịch sử.
+- Kiểm tra danh sách Phase.
+- Bổ sung mục lục nếu cần.
+- Liên kết các báo cáo thực hiện.
+- Ghi nhận các Prompt đã được thay thế.
+- Ghi nhận các checkpoint bổ sung.
+- Bổ sung Phase 16.10 nếu nội dung Prompt thực tế có sẵn.
+
+Không ghi đè toàn bộ Prompt Archive bằng bản tóm tắt.
+
+Không tự xóa các Prompt cũ.
+
+Không tự viết lại Prompt lịch sử như thể đó là yêu cầu ban đầu của người dùng.
+
+Nếu file chưa tồn tại hoặc chưa được người dùng cung cấp:
+
+- Tạo docs/prompts/README.md.
+- Ghi rõ Prompt Archive chưa được cung cấp đầy đủ.
+- Hướng dẫn người dùng đặt file vào đúng vị trí.
+- Không tái dựng nguyên văn Prompt lịch sử từ các bản tóm tắt.
+- Chỉ tạo placeholder hoặc index nếu phù hợp.
+
+## 19. Prompt Archive Index
+
+Tạo hoặc cập nhật:
+
+docs/prompts/README.md
+
+Nội dung:
+
+- Purpose of Prompt Archive.
+- File location.
+- Phase index.
+- Related implementation reports.
+- Related requirements.
+- Current active phase.
+- Superseded prompts nếu có.
+- Checkpoint references.
+- Instructions for adding new prompts.
+
+Phân biệt:
+
+- Prompt: Yêu cầu hoặc kế hoạch thực hiện.
+- Implementation Report: Nội dung thực tế đã triển khai.
+- Verification Report: Nội dung thực tế đã kiểm thử.
+- Architecture Decision: Quyết định được xác nhận.
+- Project Status: Trạng thái hiện tại.
+
+Không sử dụng Prompt Archive làm bằng chứng duy nhất cho tính năng đã hoàn thành.
+
+Không coi toàn bộ nội dung Prompt cũ đều là quy chuẩn hiện hành.
+
+## 20. Checkpoint 16.10.F — AI Project Context
+
+Tạo tài liệu chính:
+
+docs/handover/ai-project-context.md
+
+Đây là tài liệu quan trọng nhất để bắt đầu cuộc trò chuyện mới với ChatGPT hoặc AI Coding Agent.
+
+Tài liệu phải đủ thông tin để AI hiểu dự án mà không phải đọc toàn bộ lịch sử Prompt.
+
+Cấu trúc bắt buộc:
+
+### 1. Project Identity
+
+- Product name.
+- Business purpose.
+- Project root.
+- Project type.
+- Current development stage.
+
+### 2. Technology Stack
+
+- PHP version.
+- CakePHP version.
+- Database engine.
+- SQL Server integration.
+- Frontend libraries.
+- Authentication.
+- Authorization.
+- UI theme.
+- Development environment.
+
+Xác minh từ source và configuration hiện tại.
+
+### 3. System Architecture
+
+- Application layers.
+- Directory structure.
+- Request lifecycle.
+- Common architecture.
+- Module architecture.
+- Database architecture.
+
+### 4. Development Conventions
+
+- PHP conventions.
+- Controller standards.
+- Table standards.
+- Entity standards.
+- Service standards.
+- Policy standards.
+- Transaction standards.
+- JSON response standards.
+- Validation.
+- Error handling.
+- Audit fields.
+
+### 5. Frontend Conventions
+
+- Standard CRUD.
+- Business CRUD.
+- Full-page Forms.
+- Common JavaScript.
+- Common CSS.
+- jqxWidgets.
+- Form binding.
+- Dropdowns.
+- Organization Tree.
+- Employee Lookup.
+- SweetAlert2.
+- PNotify.
+
+### 6. Common Components
+
+- Existing Backend helpers.
+- Existing Services.
+- Existing Policies.
+- Existing Frontend helpers.
+- Source references.
+- Reference modules.
+
+### 7. Module Inventory Summary
+
+- Implemented modules.
+- Partially implemented modules.
+- Deferred modules.
+- Module dependencies.
+- Links to detailed inventory.
+
+### 8. Business Knowledge Summary
+
+- Organization.
+- Employee lifecycle.
+- WorkHistories.
+- Contracts.
+- AppendixContracts.
+- Attendance Configuration.
+- Leave.
+- Overtime.
+- Duty.
+- Workday Analysis.
+- Attendance Calculation.
+
+### 9. Database Rules
+
+- Runtime database.
+- Schema reference.
+- Shared database compatibility.
+- Logical relationships.
+- Soft-delete conventions.
+- Nullable semantics.
+- Historical data.
+- Date/time.
+- Precision.
+- Database change restrictions.
+
+### 10. Attendance Architecture
+
+- Actual pipeline.
+- Input data.
+- Historical resolution.
+- Workdays.
+- CalculateAttendance.
+- Attendances.
+- Runtime guards.
+- Recalculation restrictions.
+- Known limitations.
+- Links to detailed business documentation.
+
+### 11. Architecture Decisions
+
+- Key accepted decisions.
+- Pending decisions.
+- Links to Architecture Decision Records.
+
+### 12. Verification Summary
+
+- Backend.
+- Frontend.
+- Database.
+- Security.
+- Attendance.
+- Performance.
+- UAT.
+- Release Candidate.
+
+Phân biệt implementation status với verification status.
+
+### 13. Current Restrictions and Blockers
+
+- Production write restrictions.
+- Attendance recalculation restrictions.
+- Pending approvals.
+- Pending business decisions.
+- Shared database risks.
+- Unverified integration tests.
+
+### 14. Development Roadmap
+
+- Completed phases.
+- Current project status.
+- Phase 17 status.
+- Phase 18 planned scope.
+- Future modules chưa được xác định.
+
+### 15. AI Working Instructions
+
+Khi tiếp nhận yêu cầu phát triển mới, AI phải:
+
+- Đọc AGENTS.md.
+- Đọc AI Project Context.
+- Đọc Project Status.
+- Đọc Skill phù hợp.
+- Đọc business requirements của module.
+- Kiểm tra module references.
+- Kiểm tra existing Common Components.
+- Kiểm tra source thực tế.
+- Kiểm tra database schema.
+- Xác định phạm vi.
+- Không tạo implementation trùng lặp.
+- Không tự mở rộng requirements.
+- Không thay đổi nghiệp vụ chưa xác nhận.
+- Không sửa các module đang ổn định ngoài phạm vi.
+- Không thay đổi schema nếu chưa được phê duyệt.
+- Không ghi dữ liệu test vào runtime.
+- Bổ sung tests phù hợp.
+- Cập nhật documentation khi hoàn thành.
+
+AI Project Context nên ngắn gọn, có cấu trúc và liên kết tới tài liệu chi tiết.
+
+Không sao chép toàn bộ source code, toàn bộ Prompt Archive hoặc toàn bộ test reports vào file này.
+
+## 21. Project Status
+
+Tạo tài liệu:
+
+docs/handover/project-status.md
+
+Nội dung:
+
+- Current project name.
+- Last reviewed date.
+- Current branch.
+- Current HEAD commit.
+- Working tree state.
+- Current development phase.
+- Completed phases.
+- Implementation status.
+- Verification status.
+- Manual UAT status.
+- Release Candidate status.
+- Production readiness.
+- Production write readiness.
+- Remaining P0/P1/P2/P3 findings.
+- Release Blockers.
+- Technical backlog summary.
+- Pending approvals.
+- Pending business decisions.
+- Payroll foundation status.
+- Recommended next action.
+
+Liên kết đến reports chi tiết.
+
+Không sao chép toàn bộ Technical Backlog.
+
+Không tự đánh dấu các findings đã xử lý nếu thiếu evidence.
+
+Không tuyên bố Production Ready nếu chưa được phê duyệt.
+
+Phase 17 ghi rõ:
+
+WAITING_FOR_BUSINESS_REQUIREMENTS.
+
+## 22. Development Roadmap
+
+Tạo tài liệu:
+
+docs/handover/development-roadmap.md
+
+Tổng hợp:
+
+- Phase 0 đến Phase 15.11.
+- Phase 16.1 đến Phase 16.10.
+- Các checkpoint bổ sung.
+- Phase 17.
+- Phase 18.
+
+Mỗi phase:
+
+- Phase ID.
+- Phase name.
+- Business objective.
+- Implementation status.
+- Verification status.
+- Main deliverables.
+- Related documents.
+- Dependencies.
+- Pending decisions.
+
+Phase 17:
+
+- Name: Payroll Management.
+- Status: WAITING_FOR_BUSINESS_REQUIREMENTS.
+- Foundation: tham chiếu dữ liệu đã có.
+- Detailed requirements: NOT_PROVIDED hoặc trạng thái thực tế.
+- Payroll formulas: NOT_DEFINED nếu chưa được cung cấp.
+- Payroll implementation: NOT_STARTED.
+
+Không tự thiết kế chi tiết Phase 17.
+
+Không tự phân rã Phase 17 thành các checkpoint triển khai khi chưa nhận nghiệp vụ.
+
+Phase 18:
+
+- Production Release.
+- Status: PLANNED.
+- Actual deployment requirements: theo quyết định được xác nhận sau này.
+
+Các phân hệ ngoài phạm vi hiện tại ghi FUTURE_SCOPE_UNDEFINED nếu chưa có yêu cầu.
+
+## 23. AI Handover Guide
+
+Tạo tài liệu:
+
+docs/handover/README.md
+
+Hướng dẫn Developer cách tiếp tục dự án với AI.
+
+### Scenario A — New ChatGPT Conversation
+
+Bộ tài liệu tối thiểu:
+
+- ai-project-context.md.
+- project-status.md.
+
+Bổ sung khi cần:
+
+- architecture-decisions.md.
+- development-roadmap.md.
+- Tài liệu nghiệp vụ module liên quan.
+- AGENTS.md.
+- Skill cakephp-crud.
+- Schema hoặc field mapping liên quan.
+
+Prompt Archive chỉ cần cung cấp khi cần xem lại lịch sử yêu cầu.
+
+### Scenario B — New Codex Session
+
+Yêu cầu Codex đọc:
+
+- AGENTS.md.
+- ai-project-context.md.
+- project-status.md.
+- Skill phù hợp.
+- Current requirements.
+- Existing checkpoints.
+- Related source.
+- git status và git diff.
+
+Không yêu cầu Codex phân tích lại toàn bộ project nếu ngữ cảnh đã đủ.
+
+### Scenario C — New Module Development
+
+Quy trình:
+
+1. Người dùng cung cấp business requirements.
+2. AI đọc Project Context.
+3. AI kiểm tra Project Status.
+4. AI phân tích module dependencies.
+5. AI xác định database requirements.
+6. AI đối chiếu Common Components.
+7. AI xây dựng implementation plan.
+8. Người dùng xác nhận các quyết định nghiệp vụ.
+9. Codex thực hiện theo phạm vi.
+10. Thực hiện regression tests.
+11. Cập nhật documentation và project status.
+
+### Scenario D — Existing Module Change
+
+- Xác định module.
+- Đọc business documentation.
+- Kiểm tra implementation thực tế.
+- Kiểm tra dependencies.
+- Xác định regression risks.
+- Thực hiện minimal changes.
+- Cập nhật knowledge base nếu có thay đổi nghiệp vụ hoặc kiến trúc.
+
+### Scenario E — Resume After Usage Limit
+
+- Đọc checkpoint gần nhất.
+- Đọc project status.
+- Kiểm tra git diff.
+- Tiếp tục phần chưa hoàn thành.
+- Không lặp lại phần đã có evidence.
+
+## 24. AGENTS.md Review
+
+Review AGENTS.md hiện tại.
+
+Bảo toàn các quy chuẩn đã tồn tại.
+
+Bổ sung hoặc cập nhật hướng dẫn:
+
+- Đọc AI Project Context khi bắt đầu task lớn.
+- Đọc Project Status.
+- Đọc business documentation liên quan.
+- Sử dụng Skill phù hợp.
+- Ưu tiên Common Components.
+- Sử dụng reference modules.
+- Không tự thay đổi kiến trúc.
+- Không tự thay đổi schema.
+- Không tự triển khai Payroll trước requirements.
+- Không ghi dữ liệu test vào runtime.
+- Cập nhật documentation khi hoàn thành module hoặc checkpoint.
+- Giữ nguyên production safeguards.
+- Phân biệt implementation và verification status.
+
+Không biến AGENTS.md thành bản sao toàn bộ Knowledge Base.
+
+Sử dụng relative links đến tài liệu chi tiết.
+
+Không thêm quy chuẩn mâu thuẫn với hướng dẫn hiện tại.
+
+## 25. Skill Review
+
+Kiểm tra Skill cakephp-crud thực tế.
+
+Xác minh đường dẫn.
+
+Review:
+
+- Scope.
+- Standard CRUD patterns.
+- Business CRUD patterns.
+- Module reference.
+- Policy reference.
+- Common Backend helpers.
+- Common Frontend helpers.
+- Validation.
+- Audit.
+- Transactions.
+- Testing.
+- Documentation requirements.
+
+Chỉ cập nhật tài liệu Skill nếu cần đồng bộ với các quy chuẩn đã được người dùng xác nhận.
+
+Không tự tạo Skill mới trùng lặp.
+
+Không thay đổi runtime scripts hoặc source code thông qua Skill Review.
+
+Không đưa toàn bộ Project Context vào Skill.
+
+## 26. Knowledge Maintenance Policy
+
+Thiết lập quy trình cập nhật Knowledge Base sau mỗi Phase hoặc module mới.
+
+Sau khi hoàn thành một module:
+
+- Cập nhật Module Inventory.
+- Cập nhật Module Dependencies nếu thay đổi.
+- Cập nhật Business Documentation.
+- Cập nhật Permission Mapping nếu liên quan.
+- Cập nhật Screen Inventory nếu liên quan.
+- Cập nhật Test Coverage.
+- Cập nhật Technical Backlog.
+- Cập nhật Project Status.
+- Cập nhật Development Roadmap.
+
+Nếu thay đổi kiến trúc:
+
+- Cập nhật Architecture Documentation.
+- Cập nhật Architecture Decision Records.
+- Cập nhật AI Project Context nếu cần.
+
+Nếu thay đổi Common Components:
+
+- Cập nhật Development Standards.
+- Cập nhật Common Component Inventory.
+- Cập nhật Skill nếu cần.
+- Ghi nhận consumers bị ảnh hưởng.
+
+Nếu chỉ sửa lỗi nhỏ:
+
+- Không bắt buộc cập nhật toàn bộ Knowledge Base.
+- Chỉ cập nhật tài liệu liên quan.
+
+Prompt Archive lưu yêu cầu lịch sử.
+
+Project Status phản ánh trạng thái hiện tại.
+
+Không sử dụng Prompt Archive thay Project Status.
+
+## 27. Checkpoint 16.10.G — Documentation Security Review
+
+Kiểm tra toàn bộ tài liệu mới và tài liệu được cập nhật.
+
+Không lưu:
+
+- Database passwords.
+- Database connection strings chứa credentials.
+- API tokens.
+- SSH private keys.
+- Application security salt.
+- Session secrets.
+- Password hashes thực tế.
+- Employee personal data.
+- Bank account information thực tế.
+- Salary information thực tế.
+- Attendance records cá nhân thực tế.
+- Sensitive screenshots.
+- Production backup data.
+
+Nếu phát hiện thông tin nhạy cảm đã tồn tại:
+
+- Chỉ báo cáo loại thông tin và vị trí.
+- Không hiển thị giá trị secret.
+- Không tự xoay vòng credentials.
+- Không rewrite Git history.
+- Không xóa lịch sử hoặc dữ liệu người dùng khi chưa được phê duyệt.
+- Đánh dấu các file cần xử lý trước khi commit hoặc chia sẻ cho AI.
+
+Các ví dụ phải sử dụng synthetic data hoặc placeholders.
+
+Không sao chép database dump vào AI Handover documents.
+
+## 28. Documentation Consistency Verification
+
+Kiểm tra:
+
+- Markdown links.
+- Relative file paths.
+- Source file references.
+- Class names.
+- Method names.
+- Table names.
+- Permission codes.
+- Module names.
+- Phase IDs.
+- Status values.
+- Technology versions.
+- Architecture decisions.
+- Business rules.
+- Release Blockers.
+- Current project status.
+
+Đối chiếu với source và reports hiện tại.
+
+Không tạo class hoặc method references không tồn tại.
+
+Không tự khẳng định test đã PASS nếu không có evidence.
+
+Kiểm tra tài liệu không mâu thuẫn với:
+
+- AGENTS.md.
+- Skill cakephp-crud.
+- Requirements.
+- Actual implementation.
+- Database schema.
+- Verification reports.
+- Release Candidate report.
+
+Nếu có mâu thuẫn chưa thể giải quyết, ghi rõ NEEDS_VERIFICATION hoặc NEEDS_BUSINESS_CONFIRMATION.
+
+## 29. AI Handover Verification
+
+Thực hiện một bài kiểm tra bàn giao kiến thức.
+
+Giả lập tình huống AI mới chỉ được cung cấp:
+
+- ai-project-context.md.
+- project-status.md.
+- AGENTS.md.
+- docs/handover/README.md.
+
+Kiểm tra bộ tài liệu có giúp AI xác định được:
+
+- Dự án đang làm gì.
+- Stack đang sử dụng.
+- Source structure.
+- Database architecture.
+- Quy chuẩn CRUD.
+- Common Components.
+- Module references.
+- Permission architecture.
+- Quy chuẩn giao diện.
+- Các nghiệp vụ chính.
+- Attendance pipeline.
+- Các quyết định an toàn.
+- Các Phase đã thực hiện.
+- Các blocker còn tồn tại.
+- Công việc tiếp theo.
+
+Không yêu cầu AI phải suy đoán toàn bộ chi tiết nghiệp vụ chỉ từ summary.
+
+AI phải biết đọc tài liệu và source nào khi cần thêm chi tiết.
+
+Nếu thông tin chưa đủ, bổ sung links hoặc summary cần thiết.
+
+Không phát triển thử Payroll để kiểm chứng handover.
+
+Không tạo module mới.
+
+## 30. Payroll Handover Preparation
+
+Chuẩn bị thông tin nền tảng phục vụ Phase 17.
+
+Tổng hợp links đến:
+
+- Employees.
+- WorkHistories.
+- Contracts.
+- AppendixContracts.
+- SalaryRanks.
+- SalaryRankDetails.
+- Currencies.
+- LeaveDays.
+- Overtimes.
+- Duty.
+- Post-duty.
+- Workdays.
+- Attendances.
+- Permission architecture.
+- Common UI components.
+- Database integrity reports.
+- Attendance business acceptance reports.
+- Payroll source data readiness.
+
+Ghi rõ:
+
+- Nguồn dữ liệu đã xác minh.
+- Nguồn dữ liệu chưa xác minh.
+- Known limitations.
+- Remaining production blockers.
+- Pending business decisions.
+
+Không tự xác định các nguồn trên đều bắt buộc đối với Payroll.
+
+Không tạo công thức tính lương.
+
+Không thiết kế database Payroll.
+
+Không tạo Payroll Services.
+
+Không tạo Payroll Controllers.
+
+Không tạo Payroll Permissions.
+
+Không triển khai Payroll workflow.
+
+Phase 17 chỉ bắt đầu sau khi người dùng hoàn thành phân tích và cung cấp business requirements.
+
+## 31. Documentation Deliverables
+
+Tạo hoặc cập nhật các tài liệu chính:
+
+### Architecture
+
+- docs/architecture/system-overview.md.
+- docs/architecture/system-architecture.md.
+- docs/architecture/database-architecture.md.
+- docs/architecture/module-architecture.md.
+
+### Prompt Archive
+
+- docs/prompts/README.md.
+- docs/prompts/prompt-phase-hrm-v2.md nếu nội dung thực tế đã được cung cấp.
+
+### AI Handover
+
+- docs/handover/README.md.
+- docs/handover/ai-project-context.md.
+- docs/handover/project-status.md.
+- docs/handover/architecture-decisions.md.
+- docs/handover/development-roadmap.md.
+
+### Phase Report
+
+- docs/migration/phase-16-10-project-knowledge-base-review.md.
+- docs/migration/phase-16-final-summary.md.
+- docs/migration/phase-17-readiness-review.md.
+
+Cập nhật khi cần:
+
+- AGENTS.md.
+- README.md.
+- Skill documentation.
+- docs/migration/module-inventory.md.
+- docs/migration/module-dependencies.md.
+- docs/migration/migration-progress.md.
+- docs/migration/phase-16-checkpoints.md.
+- docs/migration/technical-backlog.md.
+- Các tài liệu development và business liên quan.
+
+Không tạo tài liệu trùng lặp nếu đã có tài liệu tương đương.
+
+## 32. Execution Strategy
+
+Thực hiện tuần tự:
+
+### 16.10.A — Context Recovery
+
+- Review Phase 16.9.
+- Git state.
+- Documentation inventory.
+- Identify outdated or missing documentation.
+- Recover accepted decisions.
+
+### 16.10.B — Architecture Knowledge
+
+- System overview.
+- System architecture.
+- Database architecture.
+- Module architecture.
+
+### 16.10.C — Development Knowledge
+
+- Coding standards.
+- Common Backend Components.
+- Common Frontend Components.
+- Permission architecture.
+- Reference modules.
+
+### 16.10.D — Business Knowledge
+
+- Business documentation.
+- Module inventory.
+- Module dependencies.
+- Attendance knowledge.
+- Architecture Decision Records.
+
+### 16.10.E — Prompt Archive
+
+- Preserve existing prompts.
+- Create Prompt Index.
+- Identify superseded requirements.
+- Link implementation and verification reports.
+
+### 16.10.F — AI Handover
+
+- AI Project Context.
+- Project Status.
+- Development Roadmap.
+- AI Handover Guide.
+- AGENTS.md review.
+- Skill review.
+- Knowledge Maintenance Policy.
+- Payroll handover preparation.
+
+### 16.10.G — Final Verification
+
+- Documentation security.
+- Documentation consistency.
+- Source reference verification.
+- AI Handover Verification.
+- Final Phase 16 summary.
+- Phase 17 readiness.
+- Final Report.
+
+Cập nhật checkpoint sau mỗi nhóm.
+
+Không thực hiện lại checkpoint đã có evidence.
+
+Nếu gặp Usage Limit, tiếp tục từ checkpoint gần nhất.
+
+Hạn chế nhiều subagents chạy song song.
+
+## 33. Strict Constraints
+
+- Không sửa HRM V1.
+- Không sửa Application Starter.
+- Không thực hiện lại toàn bộ các Phase trước.
+- Không phát triển module mới.
+- Không sửa Controller nghiệp vụ.
+- Không sửa Table hoặc Entity nghiệp vụ.
+- Không sửa Service nghiệp vụ.
+- Không sửa Policy implementation.
+- Không sửa Command.
+- Không sửa Templates.
+- Không sửa JavaScript application code.
+- Không sửa CSS.
+- Không redesign giao diện.
+- Không thay đổi SweetAlert2.
+- Không thay đổi Authentication hoặc Authorization.
+- Không thay đổi thuật toán tính công.
+- Không thay đổi business rules.
+- Không thay đổi precision hoặc rounding.
+- Không thay đổi database schema.
+- Không import lại database.
+- Không chạy SQL patches.
+- Không tự tạo index.
+- Không tự cấp quyền.
+- Không ghi dữ liệu vào hrm.
+- Không chạy Workday Analysis thật.
+- Không chạy CalculateAttendance thật.
+- Không mở khóa ghi đè bảng công.
+- Không chạy Scheduler.
+- Không chạy SQL Server synchronization thật.
+- Không thực hiện Production Deployment.
+- Không nâng cấp dependencies.
+- Không refactor source code.
+- Không xóa lịch sử Prompt.
+- Không tự viết lại lịch sử phát triển.
+- Không lưu credentials hoặc dữ liệu cá nhân thật.
+- Không tự tuyên bố Production Ready.
+- Không tự phê duyệt Release Blockers.
+- Không tự commit.
+- Không tự tạo Git Tag.
+- Không tự push.
+- Không triển khai Phase 17.
+- Không triển khai Payroll.
+
+Chỉ được phép tạo hoặc cập nhật tài liệu Markdown, hướng dẫn AI và documentation metadata phù hợp.
+
+Nếu phát hiện source bugs, chỉ ghi technical backlog.
+
+Không sửa runtime source code trong Phase này.
+
+## 34. Final Acceptance Criteria
+
+Phase 16.10 được xem là hoàn thành khi:
+
+- Project Knowledge Base đã được chuẩn hóa.
+- Kiến trúc hệ thống được mô tả đúng source.
+- Quy chuẩn lập trình được xác định rõ ràng.
+- Common Components được tài liệu hóa.
+- Business Knowledge có cấu trúc.
+- Module Inventory đầy đủ trong phạm vi đã xác minh.
+- Architecture Decisions được ghi nhận.
+- Prompt Archive được bảo toàn.
+- AI Project Context đã được tạo.
+- Project Status phản ánh trạng thái thực tế.
+- Development Roadmap được cập nhật.
+- AI Handover Guide có hướng dẫn rõ ràng.
+- AGENTS.md và Skill documentation không mâu thuẫn.
+- Các tài liệu quan trọng không chứa secrets hoặc dữ liệu thật.
+- Documentation links và source references đã được kiểm tra.
+- Release Blockers không bị che giấu.
+- Production restrictions được bảo toàn.
+- Không có runtime source changes.
+- Không có database changes.
+- Phase 17 chưa được triển khai.
+
+Nếu Prompt Archive chưa được người dùng cung cấp đầy đủ, ghi rõ limitation và hướng dẫn bổ sung.
+
+Không coi việc thiếu Prompt Archive là lý do để tự tái dựng lịch sử giả định.
+
+## 35. Final Report
+
+Báo cáo theo các nhóm:
+
+### A. Project Knowledge Base
+
+- Tổng số tài liệu đã review.
+- Tài liệu mới.
+- Tài liệu được cập nhật.
+- Tài liệu historical.
+- Tài liệu superseded.
+- Documentation gaps.
+
+### B. Architecture Documentation
+
+- System Architecture.
+- Database Architecture.
+- Module Architecture.
+- Source references.
+- Known limitations.
+
+### C. Development Standards
+
+- Backend standards.
+- Frontend standards.
+- Common Components.
+- Permission standards.
+- Security standards.
+- Performance standards.
+- Reference modules.
+
+### D. Business Knowledge
+
+- Documented modules.
+- Business rules.
+- Attendance architecture.
+- Historical data handling.
+- Pending business decisions.
+
+### E. Architecture Decisions
+
+- Accepted decisions.
+- Proposed decisions.
+- Superseded decisions.
+- Pending approvals.
+
+### F. Prompt Archive
+
+- File location.
+- Archive availability.
+- Phase coverage.
+- Missing prompts.
+- Historical preservation status.
+
+### G. AI Handover
+
+- AI Project Context.
+- Project Status.
+- Development Roadmap.
+- Handover Guide.
+- AGENTS.md updates.
+- Skill documentation updates.
+
+### H. Documentation Verification
+
+- Link verification.
+- Source reference verification.
+- Consistency checks.
+- Security checks.
+- Remaining limitations.
+
+### I. Final Project Status
+
+- Implementation status.
+- Verification status.
+- Manual UAT status.
+- Release Candidate status.
+- Production readiness.
+- Production write readiness.
+- Remaining P0/P1/P2/P3 findings.
+- Release Blockers.
+- Pending approvals.
+
+### J. Phase 17 Readiness
+
+- Available technical foundation.
+- Available business documentation.
+- Verified data sources.
+- Unverified data sources.
+- Pending business decisions.
+- Payroll requirements status.
+
+### K. Final Changes
+
+- Files created.
+- Files modified.
+- Runtime source changes: NONE nếu đúng thực tế.
+- Database schema changes: NONE.
+- Runtime database changes: NONE.
+- Production deployment: NOT_EXECUTED.
+- Payroll implementation: NOT_STARTED.
+- Git commit/tag/push: NOT_EXECUTED.
+
+### L. Developer Handover Instructions
+
+Liệt kê chính xác:
+
+- Hai file cần cung cấp khi bắt đầu ChatGPT conversation mới.
+- Các tài liệu bổ sung khi phát triển module phức tạp.
+- Cách bắt đầu Codex session mới.
+- Cách cập nhật Knowledge Base sau mỗi Phase.
+- Công việc người dùng cần thực hiện trước Phase 17.
+
+Trạng thái kết thúc:
+
+PROJECT_KNOWLEDGE_BASE_COMPLETE nếu đáp ứng tiêu chí thực tế.
+
+AI_HANDOVER_READY nếu tài liệu đủ khả năng bàn giao.
+
+PHASE_16_DOCUMENTATION_COMPLETE nếu các deliverables đã hoàn thành.
+
+PHASE_17_WAITING_FOR_BUSINESS_REQUIREMENTS.
+
+Không tự tuyên bố Production Ready.
+
+Không tự đánh dấu User Acceptance hoàn thành.
+
+Dừng lại sau Phase 16.10.
+
+Không tự chuyển sang Phase 17.
+
+Chờ người dùng cung cấp nghiệp vụ Payroll.
+
 Không tự chuyển sang Phase 16.10 hoặc Phase 17.
 
 ========================================

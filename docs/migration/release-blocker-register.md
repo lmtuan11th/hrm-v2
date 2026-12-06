@@ -51,7 +51,7 @@ Các mã P16 giữ theo backlog. Cột Phase ghi checkpoint ghi nhận hoặc x�
 | P16-45 | 16.7 | P3 | PHP web | OPcache, log và performance vhost chưa đo | OPEN theo điều kiện · NEEDS_APPROVAL | Hiệu năng và phạm vi chạy | Vận hành đo và ký budget | [Benchmark](../testing/performance-audit-findings.md) |
 | P16-46 | 16.9 | P1 | Packaging | Glob Icon bỏ ba bộ CSS/fonts mà layout tham chiếu | Đã sửa ignore, chờ artifact · BLOCKS_RELEASE | Giao diện, API và đóng gói | Ngoại lệ hẹp đã sửa, artifact sạch cần pin 15 file và kiểm lại | [Static assets](../testing/release-smoke-test-report.md) |
 
-46 ID gồm 0 P0, 9 P1, 28 P2, 9 P3. 10 mục đã xử lý trên fixture/harness và P16-46 đã sửa quy tắc đóng gói trong working tree. Việc xác nhận artifact sạch vẫn mở.
+46 ID gồm 0 P0, 9 P1, 28 P2, 9 P3. 10 mục đã xử lý trên fixture/harness. Tại mốc Phase 16.10, commit `2ffa674` đã đưa 15 asset của P16-46 vào Git. Việc xác nhận artifact sạch vẫn mở. [Project Status](../handover/project-status.md)
 
 ## Đối chiếu findings lịch sử
 

@@ -22,13 +22,14 @@ Giữ nghiệp vụ V1 theo schema đang dùng, hợp đồng Starter, dữ li�
 | 16.7 | Performance & concurrency | Rollback, deadlock/retry và one writer đạt; p95, memory, IO/query và lock hold trong budget có log |
 | 16.8 | UAT | Owner xác nhận theo nghiệp vụ, nhận trách nhiệm quyết định còn mở, ký checklist và rủi ro theo từng scope |
 | 16.9 | Release Candidate | P0/P1 phát hành đã giải quyết với chứng cứ, gate mặc định/config đúng, rollback/backup và một writer đã duyệt, UAT ký |
+| 16.10 | Project Knowledge Base & AI Handover | Kiến trúc, ADR, Common, nghiệp vụ, archive, status và roadmap có evidence, giữ riêng các gate chưa đạt |
 
 ## Điều kiện dữ liệu và an toàn
 
 1. Chiến lược EXISTING_DATABASE_REUSE giữ schema/dữ liệu hrm. Xác minh driver, host/port, tên DB, profile, cookie/session/timezone, flags và quyền theo môi trường. Chỉ truy cập theo thẩm quyền đã duyệt.
 2. Hồi quy 16.2 dùng test bootstrap cô lập, SQLite memory hoặc stub rõ ràng. Ca MySQL/MariaDB cần datasource riêng được duyệt. SQL Server và Scheduler cần nguồn/test target riêng, raw logs tổng hợp hoặc ẩn danh, one writer và plan rollback. Không chạy suite ghi vào datasource runtime.
 3. Nghiệm thu cần bằng chứng theo từng mốc, giữ kết quả actual với giờ và phiên bản, test assertions, fixture, API/UI và giới hạn. Source inventory, PHPUnit/mocks, actual PHP parity và runtime acceptance là các lớp bằng chứng riêng.
-4. Từ b8b8d43, cờ ghi Attendance thiếu key rơi vào true. Điều kiện phát hành gồm xác nhận policy fail-closed, ghi đè theo chủ trương hiện hành, bảo toàn Manual, closed period, downstream ID và concurrency. Không bật Duty analysis/credit, Workday write hoặc Attendance replace qua tài liệu này.
+4. Baseline lịch sử b8b8d43 từng rơi vào true khi thiếu cờ ghi Attendance. P16-01 đã sửa fail-closed và kiểm lại qua HTTP/CLI ở Phase 16.9. Điều kiện phát hành còn gồm hiệu lực cấu hình đích, Manual, kỳ khóa, downstream ID và concurrency. [Regression](../testing/final-regression-report.md)
 5. Các patch SQL/grant/schema/scheduler, mở ghi, thay nghiệp vụ và triển khai cần phê duyệt theo môi trường. Phase 17 Payroll dùng đặc tả riêng khi owner chốt nguồn và effective dating.
 
 ## Nguồn công việc
