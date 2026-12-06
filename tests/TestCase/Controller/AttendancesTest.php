@@ -57,6 +57,7 @@ final class AttendancesTest extends TestCase
         $this->session(['Auth' => ['id' => 42]]);
         $this->enableCsrfToken();
         Configure::write([
+            'HRM.workdayWriteEnabled' => false,
             'HRM.attendanceWriteEnabled' => false,
             'HRM.attendanceReplaceEnabled' => false,
             'HRM.dutyCreditEnabled' => false,
@@ -69,7 +70,8 @@ final class AttendancesTest extends TestCase
             date_default_timezone_set($this->timezone);
             TypeFactory::set('datetime', $this->datetimeType);
         }
-        foreach (['attendanceWriteEnabled', 'attendanceReplaceEnabled', 'dutyCreditEnabled'] as $flag) {
+        $flags = ['workdayWriteEnabled', 'attendanceWriteEnabled', 'attendanceReplaceEnabled', 'dutyCreditEnabled'];
+        foreach ($flags as $flag) {
             Configure::delete('HRM.' . $flag);
         }
         parent::tearDown();
@@ -136,6 +138,68 @@ final class AttendancesTest extends TestCase
         foreach (['attendances', 'attendance_items', 'duty_daily_adjustments'] as $table) {
             self::assertSame(0, $this->countRows($table));
         }
+    }
+
+    public function testMonthlyWorkflowCarriesAnOvernightLogIntoAttendanceAndProtectsTheExistingResult(): void
+    {
+        $this->grant('view', 'calculate');
+        Workdays::employee($this->db, 20);
+        Workdays::roster($this->db, 20, 2, 'Daily', '2025-12-01 00:00:00');
+        Workdays::logs($this->db, 20, '2025-12-17', [['22:00:11', 'In', 'UAT']]);
+        Workdays::logs($this->db, 20, '2025-12-18', [['06:00:22', 'Out', 'UAT']]);
+        $scope = ['month' => Fixture::MONTH, 'employee_ids' => [20]];
+        $employee = ['employee_id' => 20];
+
+        $this->post('/workdays/analyse', $scope);
+        $this->assertResponseOk();
+        self::assertSame(1, $this->body()['data']['calculated']);
+        self::assertSame(0, $this->countRows('workdays', $employee));
+        $this->post('/workdays/analyse', $scope + ['preview' => false]);
+        $this->assertResponseCode(403);
+
+        Configure::write('HRM.workdayWriteEnabled', true);
+        $this->post('/workdays/analyse', $scope + ['preview' => false]);
+        $this->assertResponseOk();
+        self::assertSame(1, $this->body()['data']['calculated']);
+        $workday = $this->db->selectQuery()->from('workdays')->select('*')
+            ->where($employee + ['work_date' => '2025-12-17 00:00:00', 'is_deleted' => 0])
+            ->execute()->fetch('assoc');
+        self::assertIsArray($workday);
+        self::assertSame(2, (int)$workday['shift_id']);
+        self::assertSame('2025-12-17 22:00:11', $workday['in_time_root']);
+        self::assertSame('2025-12-18 06:00:22', $workday['out_time_root']);
+
+        $scope += ['scope' => 'selected'];
+        $this->post('/attendances/calculate', $scope);
+        $this->assertResponseOk();
+        self::assertSame(1, $this->body()['data']['calculated']);
+        self::assertSame(0, $this->countRows('attendances', $employee));
+        $this->post('/attendances/calculate', $scope + ['preview' => false]);
+        $this->assertResponseCode(403);
+
+        Configure::write('HRM.attendanceWriteEnabled', true);
+        $this->post('/attendances/calculate', $scope + ['preview' => false]);
+        $this->assertResponseOk();
+        self::assertSame(1, $this->body()['data']['calculated']);
+        $headers = $this->db->selectQuery()->from('attendances')->select('id')
+            ->where($employee + ['attendance_month' => '2025-12-01 00:00:00', 'is_deleted' => 0])
+            ->execute()->fetchAll('assoc');
+        self::assertCount(1, $headers);
+        $id = (int)$headers[0]['id'];
+        $this->get('/attendances/view/' . $id);
+        $this->assertResponseOk();
+        $items = array_column($this->body()['items'], null, 'attendance_date');
+        $overnight = $items['2025-12-17 00:00:00'] ?? null;
+        self::assertIsArray($overnight);
+        self::assertSame('2025-12-17 22:00:11', $overnight['first_time_in']);
+        self::assertSame('2025-12-18 06:00:22', $overnight['last_time_out']);
+
+        $this->post('/attendances/calculate', $scope + ['preview' => false]);
+        $this->assertResponseOk();
+        self::assertSame(1, $this->body()['data']['skipped']);
+        self::assertSame(0, (int)$this->byId('attendances', $id)['is_deleted']);
+        self::assertSame(1, $this->countRows('attendances', $employee));
+        self::assertSame(2, $this->countRows('attendance_logs', $employee));
     }
 
     public function testMissingWriteFlagAllowsHttpPreviewButBlocksCalculationSave(): void

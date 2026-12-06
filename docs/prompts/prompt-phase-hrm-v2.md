@@ -35010,5 +35010,3238 @@ Dừng lại sau Phase 16.6.
 
 Không tự chuyển sang Phase 16.7 hoặc Phase 17.
 
+# Phase 16.7 — Performance Audit & Optimization
+
+## 1. Project Context
+
+HRM V2 đã triển khai Phase 0 đến Phase 15.11.
+
+Các checkpoint đã hoàn thành:
+
+- Phase 16.1 — Full Module Inventory Review.
+- Phase 16.2 — Backend Regression Testing.
+- Phase 16.3 — Frontend & UI Regression.
+- Phase 16.3.1 — SweetAlert2 Dialog Standardization.
+- Phase 16.4 — Database Integrity Audit.
+- Phase 16.5 — Permission & Security Audit.
+- Phase 16.6 — Attendance Business Acceptance.
+
+Tiếp tục Phase 16.7 — Performance Audit & Optimization.
+
+Mục tiêu là đo lường, phát hiện bottlenecks và tối ưu hiệu năng HRM V2 trên cơ sở bảo toàn nghiệp vụ hiện tại.
+
+Không thực hiện lại các Phase đã hoàn thành.
+
+Không viết lại thuật toán tính công.
+
+Không redesign giao diện.
+
+Không triển khai Payroll.
+
+Phase 16.10 — Project Knowledge Base & AI Handover sẽ thực hiện sau Phase 16.9.
+
+Phase 17 — Payroll Management vẫn ở trạng thái WAITING_FOR_BUSINESS_REQUIREMENTS.
+
+## 2. Objectives
+
+- Đánh giá hiệu năng tổng thể HRM V2.
+- Thiết lập Performance Baseline.
+- Phát hiện N+1 queries.
+- Phát hiện repeated queries.
+- Đánh giá ORM usage.
+- Đánh giá SQL execution plans.
+- Kiểm tra memory consumption.
+- Kiểm tra pagination.
+- Kiểm tra Batch Loading.
+- Đánh giá Common Services.
+- Tối ưu Workday Analysis.
+- Tối ưu Attendance Calculation.
+- Đánh giá Attendance Synchronization.
+- Đánh giá transaction duration.
+- Đánh giá concurrency safety.
+- Kiểm tra frontend duplicate requests.
+- Lập đề xuất index nếu cần.
+- Đo lại hiệu năng sau tối ưu.
+- Chứng minh không thay đổi kết quả nghiệp vụ.
+- Chuẩn bị Phase 16.8 — User Acceptance Testing.
+
+Nguyên tắc:
+
+- Measure Before Optimize.
+- Business Parity First.
+- Data Integrity First.
+- Security First.
+- Evidence-based Optimization.
+- Minimal Changes.
+- No Production Load Testing.
+- No Production Data Mutation.
+
+## 3. Source and Database
+
+Source đích:
+
+C:/xampp8_2/htdocs/hrm-v2
+
+Source tham chiếu:
+
+C:/xampp8_2/htdocs/hrm
+
+Application Starter:
+
+C:/xampp8_2/htdocs/cakephp-app-starter
+
+Database runtime:
+
+hrm
+
+Database test độc lập dự kiến:
+
+hrm_v2_test
+
+Schema reference:
+
+data/reference/hrm.sql
+
+Xác minh đường dẫn và datasource thực tế.
+
+HRM V1 và Application Starter là nguồn tham chiếu read-only.
+
+Chỉ chỉnh sửa HRM V2.
+
+## 4. Mandatory References
+
+Đọc:
+
+- AGENTS.md.
+- Skill cakephp-crud nếu liên quan.
+- docs/requirements/phase-16.md.
+- docs/migration/phase-16-checkpoints.md.
+- docs/migration/migration-progress.md.
+- docs/migration/module-inventory.md.
+- docs/migration/module-dependencies.md.
+- docs/migration/technical-backlog.md.
+- docs/migration/phase-16-04-database-integrity-review.md.
+- docs/migration/phase-16-05-permission-security-review.md.
+- docs/migration/phase-16-06-attendance-business-acceptance-review.md.
+- docs/migration/phase-16-07-readiness-review.md.
+- docs/testing/master-regression-test-plan.md.
+- docs/testing/system-test-coverage-matrix.md.
+- docs/testing/backend-regression-report.md.
+- docs/testing/frontend-regression-report.md.
+- docs/testing/database-integrity-audit-report.md.
+- docs/testing/security-audit-report.md.
+- docs/testing/attendance-business-acceptance-report.md.
+- docs/testing/attendance-end-to-end-parity-report.md.
+- docs/testing/workday-analysis-performance-report.md.
+- docs/testing/attendance-calculation-performance-report.md.
+- docs/testing/attendance-calculation-concurrency-report.md.
+- docs/business/attendance-concurrency.md.
+- docs/business/attendance-recalculation-safety.md.
+- docs/business/payroll-source-data.md.
+
+Xác minh tên và đường dẫn thực tế.
+
+Tái sử dụng tài liệu và benchmark đã tồn tại.
+
+Không tạo tài liệu trùng lặp.
+
+Không thực hiện lại toàn bộ Deep Algorithm Review hoặc Attendance Business Acceptance.
+
+## 5. Pre-audit Review
+
+Kiểm tra:
+
+- git status.
+- git diff --stat.
+- git diff --check.
+- Các file chưa được Git tracking.
+- Kết quả Phase 16.6.
+- Existing performance findings.
+- Existing benchmarks.
+- Database integrity findings.
+- Security findings.
+- Attendance parity results.
+- Remaining blockers.
+- Technical backlog.
+- NEEDS_APPROVAL.
+- NEEDS_BUSINESS_CONFIRMATION.
+
+Không giả định các Phase trước đã được nghiệm thu runtime.
+
+Không ghi đè thay đổi của người dùng.
+
+Xác định performance audit scope dựa trên module inventory và rủi ro thực tế.
+
+## 6. Checkpoint 16.7.A — Performance Environment and Safety
+
+Trước khi benchmark, xác minh:
+
+- PHP version.
+- PHP configuration.
+- CakePHP version.
+- Database engine và version.
+- Datasource configuration.
+- Test datasource.
+- SQL Server datasource.
+- Xdebug status.
+- Debug mode.
+- DebugKit nếu có.
+- OPcache configuration nếu có.
+- Hardware environment nếu xác định được.
+- Existing benchmark tools.
+- Test fixtures.
+- Runtime write guards.
+
+Không tự thay đổi php.ini.
+
+Không tự thay đổi MySQL configuration.
+
+Không tự thay đổi production server configuration.
+
+Không tự tăng memory_limit hoặc max_execution_time để che giấu bottleneck.
+
+Chỉ benchmark workloads có thể ghi dữ liệu trong môi trường test độc lập đã được xác minh.
+
+Không sử dụng database hrm để:
+
+- Load testing.
+- Stress testing.
+- Concurrent write testing.
+- Attendance calculation benchmarking.
+- Workday Analysis benchmarking có ghi dữ liệu.
+- Bulk inserts.
+- Bulk updates.
+- Synchronization testing.
+
+Đối với runtime metadata:
+
+Chỉ sử dụng read-only queries nhẹ, an toàn và đã được cho phép.
+
+Không chạy EXPLAIN ANALYZE trên runtime.
+
+Không chạy full table scans hoặc benchmark queries gây tải đáng kể trên runtime.
+
+Không chạy Scheduler.
+
+Không chạy SQL Server synchronization thật.
+
+Nếu môi trường benchmark không an toàn:
+
+- Thực hiện static performance review.
+- Chạy các offline benchmarks an toàn.
+- Sử dụng synthetic fixtures.
+- Ghi BLOCKED hoặc NOT_TESTED cho benchmark chưa thực hiện.
+
+Không tạo số liệu hiệu năng giả.
+
+## 7. Performance Baseline
+
+Thiết lập baseline trước khi tối ưu.
+
+Đối với từng workload ghi:
+
+- Benchmark ID.
+- Module.
+- Action hoặc method.
+- Dataset size.
+- Employee count.
+- Date range.
+- Database environment.
+- PHP environment.
+- Number of executions.
+- SQL query count.
+- Database execution time.
+- Application execution time.
+- Total execution time.
+- Peak memory.
+- Response size.
+- Result record count.
+- Errors.
+- Evidence.
+
+Nếu có khả năng đo phù hợp, ghi:
+
+- Minimum.
+- Median.
+- Maximum.
+- P95 khi số mẫu đủ.
+- Cold run.
+- Warm run.
+
+Không so sánh cold run với warm run mà không ghi rõ.
+
+Không tuyên bố benchmark tương đương production nếu môi trường, hardware hoặc dataset khác nhau.
+
+Không đo một lần duy nhất rồi kết luận hiệu năng đã cải thiện ổn định.
+
+Nếu chỉ đo được một lần, ghi rõ giới hạn.
+
+## 8. Benchmark Workloads
+
+Sử dụng synthetic datasets phù hợp.
+
+### Standard CRUD
+
+- 100 records.
+- 1,000 records.
+- 10,000 records nếu phù hợp.
+
+### Employees
+
+- 100 employees.
+- 500 employees.
+- 1,000 employees.
+
+### WorkHistories
+
+- Nhiều records theo mỗi employee.
+- Historical context tại các ngày khác nhau.
+- Effective date resolution.
+
+### Attendance
+
+- 1 employee × 1 day.
+- 10 employees × 7 days.
+- 100 employees × 31 days.
+- 500 employees × 31 days.
+
+### Large Attendance Dataset
+
+- 1,000 employees × 31 days nếu môi trường đủ an toàn.
+
+Các workload chỉ là quy mô benchmark đề xuất.
+
+Điều chỉnh theo dữ liệu và khả năng môi trường test thực tế.
+
+Không tự tạo hàng triệu records trên runtime.
+
+Không tự import dữ liệu nhân viên thật.
+
+Không đặt performance SLA tùy ý khi chưa được người dùng xác nhận.
+
+## 9. Checkpoint 16.7.B — SQL Query and ORM Performance Audit
+
+Review toàn bộ query patterns trong:
+
+- Controllers.
+- Tables.
+- Services.
+- Commands.
+- Common APIs.
+- Reports.
+
+Tìm:
+
+- Query trong vòng lặp.
+- N+1 queries.
+- Repeated lookup queries.
+- Duplicate queries.
+- Unnecessary contain().
+- Unnecessary joins.
+- SELECT * không cần thiết.
+- Loading toàn bộ dataset khi chỉ cần một phần.
+- Hydration không cần thiết.
+- toArray() trên tập dữ liệu lớn.
+- Sorting tại PHP khi database có thể xử lý phù hợp.
+- Unbounded IN conditions.
+- Unbounded pagination.
+- Query expressions gây khó sử dụng index.
+
+Đối với mỗi finding:
+
+- File.
+- Class.
+- Method.
+- Query pattern.
+- Consumer.
+- Dataset size.
+- Evidence.
+- Performance impact.
+- Proposed optimization.
+- Business risks.
+
+Không mặc định mọi query trong vòng lặp đều cần thay thế.
+
+Không tối ưu khi chưa hiểu business semantics.
+
+## 10. N+1 Query Optimization
+
+Ưu tiên kiểm tra:
+
+- Employees.
+- WorkHistories.
+- OrgStructures.
+- Contracts.
+- AppendixContracts.
+- AttGrades.
+- Shifts.
+- Rosters.
+- OrgRosters.
+- LeaveDays.
+- Overtimes.
+- Duty.
+- Workdays.
+- Attendances.
+- PermissionService.
+- OptionService.
+
+Các hướng tối ưu có thể áp dụng:
+
+- Eager loading.
+- contain() phù hợp.
+- Batch Loading.
+- Grouping.
+- Indexed arrays.
+- Request-scoped memoization.
+- Reuse resolved configuration.
+
+Chỉ áp dụng khi bảo toàn:
+
+- Query conditions.
+- Active/deleted semantics.
+- Historical context.
+- Record ordering.
+- Effective dates.
+- Missing references.
+- NULL và 0.
+- Duplicate semantics.
+- Business results.
+
+Không tải toàn bộ database vào memory để giảm query count.
+
+Không sử dụng cache key thiếu employee, date hoặc configuration context.
+
+Không làm mất dữ liệu lịch sử khi gom nhóm.
+
+## 11. Query Execution Plan Review
+
+Sử dụng EXPLAIN hoặc công cụ phù hợp trên môi trường test.
+
+Kiểm tra:
+
+- Access type.
+- Possible keys.
+- Selected key.
+- Estimated rows.
+- Join order.
+- Temporary tables.
+- Filesort.
+- Full table scans.
+- Index coverage.
+- Composite index column order.
+
+Đặc biệt ưu tiên các queries truy cập:
+
+- Employees.
+- WorkHistories.
+- AttendanceLogs.
+- Workdays.
+- Attendances.
+- Rosters.
+- OrgRosters.
+- LeaveDays.
+- Overtimes.
+
+Chỉ sử dụng execution-based profiling trên môi trường cô lập đã xác minh.
+
+Không chạy EXPLAIN ANALYZE hoặc benchmark truy vấn nặng trên database runtime.
+
+Không coi mọi Using filesort hoặc Using temporary là lỗi nghiêm trọng.
+
+Đánh giá theo workload và bằng chứng thực tế.
+
+## 12. Index Analysis and Recommendations
+
+Tái sử dụng index inventory Phase 16.4.
+
+Đối với query có bottleneck đã xác minh, đánh giá:
+
+- Existing indexes.
+- Index selectivity.
+- Composite index coverage.
+- Filtering columns.
+- Join columns.
+- Sorting columns.
+- Date range columns.
+- Business keys.
+- Existing overlapping indexes.
+
+Nếu cần đề xuất index mới, ghi:
+
+- Table.
+- Existing indexes.
+- Proposed index columns.
+- Proposed column order.
+- Related queries.
+- Execution plan evidence.
+- Expected benefit.
+- Write overhead.
+- Storage overhead.
+- Impact on HRM V1.
+- Deployment risks.
+- Rollback proposal.
+- Approval status.
+
+Không tự tạo index.
+
+Không tự xóa index.
+
+Không tự thêm unique constraint.
+
+Không tự thêm foreign key.
+
+Không chạy ALTER TABLE.
+
+Mọi index proposal phải có trạng thái NEEDS_APPROVAL.
+
+Tách các SQL proposals khỏi automatic migrations.
+
+## 13. Checkpoint 16.7.C — Core and Common Service Performance
+
+Review:
+
+- AppController.
+- PermissionService.
+- BasePolicy.
+- CrudTablePolicy.
+- OptionService.
+- OrgStructureHierarchyService.
+- Employee Lookup backend.
+- Common API endpoints.
+- Các shared services thực tế.
+
+Kiểm tra:
+
+- Repeated authentication lookups.
+- Repeated permission lookups.
+- Duplicate configuration loading.
+- Duplicate option queries.
+- Unnecessary data transformations.
+- Loading fields không sử dụng.
+- Repeated organization traversal.
+- Repeated hierarchy queries.
+- Unnecessary ORM hydration.
+
+Không thay đổi Public API Contract nếu không cần thiết.
+
+Không xây dựng lại Common architecture.
+
+Nếu tối ưu Common, kiểm thử toàn bộ consumers bị ảnh hưởng.
+
+## 14. PermissionService Performance
+
+Sử dụng kết quả Phase 16.5.
+
+Kiểm tra:
+
+- hasPermission() call count.
+- Repeated permission queries trong một request.
+- Menu permission evaluation.
+- Toolbar permission evaluation.
+- Policy permission evaluation.
+- RolePermissions lookup.
+- UserPermissions override lookup.
+
+Nếu có repeated lookups được chứng minh, xem xét:
+
+- Request-scoped permission reuse.
+- Batch permission loading.
+- Reuse effective permissions trong cùng request.
+
+Không tự triển khai Redis.
+
+Không tự triển khai persistent permission cache.
+
+Không làm thay đổi permission precedence.
+
+Không làm suy yếu deny-by-default behavior.
+
+Không để quyền đã thu hồi tiếp tục có hiệu lực ngoài chính sách hiện hành.
+
+Không sử dụng cache dữ liệu quyền giữa các users sai phạm vi.
+
+Nếu tối ưu PermissionService, bắt buộc chạy security regression tests từ Phase 16.5.
+
+## 15. OptionService and Lookup Performance
+
+Review:
+
+- Dropdown queries.
+- Employee Lookup.
+- Organization Lookup.
+- Address Lookup.
+- Master data options.
+- Dependent dropdowns.
+
+Kiểm tra:
+
+- Query trùng lặp.
+- API trả dư fields.
+- Lookup tải quá nhiều records.
+- Pagination nếu cần.
+- Search filtering.
+- Repeated data conversion.
+
+Không làm mất historical lookup values.
+
+Không thay đổi semantics của active/deleted records.
+
+Không tự tạo persistent cache nếu chưa có invalidation strategy.
+
+Không trả thêm dữ liệu nhạy cảm để phục vụ cache.
+
+Không thay đổi giao diện dropdown đã ổn định.
+
+## 16. Organization Hierarchy Performance
+
+Review OrgStructureHierarchyService và các consumer.
+
+Kiểm tra:
+
+- Ancestor retrieval.
+- Descendant retrieval.
+- Recursive traversal.
+- Repeated hierarchy loading.
+- Parent-child grouping.
+- Cycle protection.
+- Organization filters.
+
+Nếu có bottleneck, xem xét batch load hoặc map hierarchy theo request.
+
+Không tự thêm materialized path.
+
+Không tự thêm nested set.
+
+Không thay đổi schema cơ cấu tổ chức.
+
+Không thay đổi quy tắc lọc descendants.
+
+Không làm suy yếu cycle protection.
+
+Không thay đổi OrgStructureTree UI.
+
+## 17. Employee and Contract Performance
+
+Review:
+
+- Employees list.
+- Employee detail.
+- WorkHistories.
+- Employee Records.
+- Contracts.
+- AppendixContracts.
+- SalaryRanks.
+- SalaryRankDetails.
+- Currencies.
+
+Kiểm tra:
+
+- Pagination.
+- Association loading.
+- Lookup loading.
+- Grid response size.
+- Historical resolution.
+- Unnecessary fields.
+- N+1 queries.
+- Repeated requests.
+
+Không bỏ các fields thực sự cần thiết cho form hoặc Grid.
+
+Không thay đổi các tab Employees.
+
+Không thay đổi Full-page Form Contracts.
+
+Không thay đổi cách xử lý phụ lục.
+
+Không sử dụng current employee context thay thế historical context.
+
+## 18. Checkpoint 16.7.D — Workday Analysis Performance
+
+Review Workday Analysis pipeline thực tế.
+
+Đo hoặc phân tích riêng từng bước:
+
+- Employee selection.
+- Historical WorkHistory loading.
+- Attendance Grade resolution.
+- Roster resolution.
+- Shift resolution.
+- AttendanceLogs retrieval.
+- LeaveDays loading.
+- Overtimes loading.
+- Duty loading.
+- Post-duty loading.
+- Holiday loading.
+- Business conflict handling.
+- Calculation.
+- Workdays persistence nếu có.
+
+Tìm các queries theo từng employee và từng work date.
+
+Đánh giá khả năng:
+
+- Batch load employees.
+- Batch load WorkHistories.
+- Batch load configuration.
+- Batch load raw logs.
+- Batch load business records.
+- Group records theo employee.
+- Indexed access theo business key.
+- Reuse historical context khi phù hợp.
+- Request-scoped configuration reuse.
+
+Không chỉ load logs đúng ngày calendar nếu ca qua ngày cần dữ liệu trước hoặc sau ngày xử lý.
+
+Không thay đổi inclusive/exclusive boundaries.
+
+Không bỏ qua ca qua tháng hoặc qua năm.
+
+Không sử dụng MIN/MAX thay thế thuật toán lựa chọn lượt công hiện tại.
+
+Không làm thay đổi thứ tự xử lý nghiệp vụ.
+
+Không thay đổi Workdays output contract.
+
+## 19. Historical Resolution Optimization
+
+Đặc biệt chú ý WorkHistories và effective dates.
+
+Nếu tối ưu bằng Batch Loading:
+
+- Load đầy đủ records cần cho khoảng ngày.
+- Bao gồm records trước ngày bắt đầu nếu nghiệp vụ yêu cầu.
+- Bảo toàn historical ordering.
+- Bảo toàn tie-breaking rules.
+- Bảo toàn soft-delete conditions.
+- Bảo toàn fallback behavior.
+
+Không chỉ lấy WorkHistory mới nhất theo employee.
+
+Không sử dụng configuration hiện tại cho toàn bộ kỳ công.
+
+Không cache historical context chỉ theo employee ID nếu kết quả thay đổi theo ngày.
+
+Các cache keys phải bao gồm đầy đủ context cần thiết.
+
+Bắt buộc kiểm thử nhân viên luân chuyển giữa kỳ.
+
+## 20. AttendanceLogs Query Optimization
+
+Kiểm tra:
+
+- Employee attendance codes.
+- Timestamp ranges.
+- Source identity.
+- Duplicate handling.
+- Raw log ordering.
+- Shift time windows.
+- Overnight shifts.
+- Late-arriving records.
+
+Đánh giá:
+
+- Batch loading theo employee scope.
+- Batch loading theo time window.
+- Existing indexes.
+- Filtering tại database.
+- Grouping trong memory.
+- Chunk size.
+- Memory consumption.
+
+Không phân trang raw logs trước khi xác định đầy đủ dữ liệu đầu vào cần cho calculation.
+
+Không làm mất lượt chấm công ngoài calendar date nhưng thuộc workday.
+
+Không tự loại duplicate records ngoài quy tắc nghiệp vụ hiện tại.
+
+Không thay đổi raw logs.
+
+## 21. Checkpoint 16.7.E — Attendance Calculation Performance
+
+Review implementation CalculateAttendance đã được nghiệm thu tại Phase 16.6 theo bằng chứng hiện có.
+
+Xác minh pipeline sử dụng Workdays đã lưu theo kiến trúc thực tế.
+
+Đo riêng:
+
+- Employee selection time.
+- Workdays retrieval time.
+- Configuration loading time.
+- Business data preparation time.
+- Calculation time.
+- Result mapping time.
+- Persistence time nếu được kiểm thử an toàn.
+- Total execution time.
+- SQL query count.
+- Peak memory.
+
+Tìm:
+
+- Query trong employee loop.
+- Query trong day loop.
+- Repeated Workdays queries.
+- Repeated configuration queries.
+- Repeated business data queries.
+- Unnecessary data copying.
+- Unnecessary serialization.
+- Duplicate calculations.
+
+Chỉ tối ưu phần data preparation hoặc execution pattern khi chứng minh không thay đổi kết quả nghiệp vụ.
+
+Không viết lại CalculateAttendance.
+
+Không thay đổi:
+
+- Business formulas.
+- Calculation order.
+- Precision.
+- Rounding.
+- Business enums.
+- Historical resolution.
+- Workdays semantics.
+- Manual adjustment protection.
+- Runtime write guards.
+- Recalculation safety.
+
+Bắt buộc chạy lại parity tests liên quan sau mỗi optimization.
+
+## 22. Batch Processing and Memory Management
+
+Đánh giá:
+
+- Dataset size.
+- Peak memory.
+- Large result sets.
+- ORM hydration.
+- Array duplication.
+- Large intermediate arrays.
+- Repeated serialization.
+- Response payload size.
+- Chunking.
+- Streaming nếu kiến trúc hiện tại phù hợp.
+
+Nếu cần chia batch:
+
+- Xác định batch boundaries.
+- Bảo toàn business scope.
+- Bảo toàn historical context.
+- Bảo toàn calculation dependencies.
+- Bảo toàn transaction semantics.
+- Bảo toàn error reporting.
+- Không bỏ sót hoặc xử lý trùng records.
+
+Không tự chọn batch size cố định nếu chưa đo.
+
+Có thể benchmark nhiều batch sizes phù hợp trên môi trường cô lập.
+
+Không thay đổi transaction atomicity chỉ để tăng tốc.
+
+Không tự triển khai queue, Redis, RabbitMQ hoặc background processing architecture mới.
+
+Nếu cần kiến trúc xử lý nền, chỉ lập đề xuất NEEDS_APPROVAL.
+
+## 23. Persistence Performance
+
+Review:
+
+- Workdays persistence nếu có.
+- Attendances persistence.
+- Multi-table writes.
+- Batch inserts.
+- Batch updates.
+- ORM save behavior.
+- Transaction duration.
+- Database round trips.
+
+Đặc biệt:
+
+Không thay thế ORM save bằng raw SQL hoặc bulk update nếu làm mất:
+
+- Validation.
+- RulesChecker.
+- Callbacks.
+- Audit.
+- Transaction.
+- Manual adjustment protection.
+- Business rules.
+
+Không tự chuyển sang delete-and-insert để tăng tốc.
+
+Không thay đổi record identity behavior ngoài các quyết định đã được phê duyệt.
+
+Không ghi đè bảng công hiện có.
+
+Không bypass runtime write guards.
+
+Nếu một optimization đòi hỏi thay đổi persistence semantics, ghi NEEDS_APPROVAL.
+
+## 24. Attendance Synchronization Performance
+
+Review integration SQL Server → MySQL theo implementation hiện tại.
+
+Kiểm tra:
+
+- Source query.
+- Incremental loading.
+- Cursor hoặc watermark nếu có.
+- Batch size.
+- Duplicate detection.
+- Source record identity.
+- Database round trips.
+- Retry behavior.
+- Late-arriving records.
+- Connection reuse.
+- Logging overhead.
+- Error handling.
+
+Đánh giá khả năng xử lý khi scheduler chạy theo chu kỳ ngắn.
+
+Đặc biệt kiểm tra:
+
+- Job execution time.
+- Overlapping jobs.
+- Empty synchronization runs.
+- Repeated scans.
+- Duplicate records.
+- Watermark advancement.
+
+Không tự thay đổi cursor semantics.
+
+Không thay đổi source identity.
+
+Không làm mất late-arriving records.
+
+Không tự cấu hình Scheduler chạy nhanh hơn.
+
+Không chạy SQL Server synchronization thật.
+
+Không sửa Windows Task Scheduler hoặc Cron.
+
+Chỉ sử dụng mock integration hoặc môi trường test độc lập đã xác minh.
+
+## 25. Checkpoint 16.7.F — Transaction and Concurrency Performance
+
+Tái sử dụng kết quả Phase 15.11 và Phase 16.6.
+
+Kiểm tra:
+
+- Lock scope.
+- Lock duration.
+- Transaction duration.
+- Deadlock handling.
+- Lock timeout.
+- Concurrent requests.
+- Overlapping calculation scopes.
+- Web/CLI consistency.
+- V1/V2 shared database risks.
+
+Kiểm thử nếu có môi trường cô lập:
+
+- Hai requests cùng employee và period.
+- Hai requests giao date range.
+- Hai requests giao organization scope.
+- Hai requests không giao scope.
+- Concurrent Web và CLI execution.
+
+Theo dõi:
+
+- Execution time.
+- Lock wait.
+- Deadlock.
+- Timeout.
+- Partial failure.
+- Duplicate records.
+- Data integrity.
+- Lock cleanup.
+
+Không thực hiện concurrent write tests trên runtime.
+
+Không chạy V1 và V2 đồng thời trên database hrm để benchmark.
+
+Không tối ưu bằng cách bỏ lock hoặc giảm mức bảo vệ dữ liệu.
+
+Không tự mở rộng hoặc thu hẹp lock scope làm thay đổi tính an toàn.
+
+Không tự thay đổi isolation level.
+
+Nếu cần concurrency architecture mới, lập đề xuất riêng.
+
+## 26. Frontend Performance — Targeted Review Only
+
+Frontend đã hoàn thành Phase 16.3 và Phase 16.3.1.
+
+Không thực hiện lại Frontend & UI Regression diện rộng.
+
+Chỉ review các performance issues có bằng chứng:
+
+- Duplicate AJAX requests.
+- Duplicate event handlers.
+- Repeated widget initialization.
+- Repeated Grid rebuild.
+- Excessive response payload.
+- Repeated lookup requests.
+- Unnecessary DOM rendering.
+
+Giữ nguyên:
+
+- Pcoded theme.
+- Layout.
+- Common CSS.
+- Grid design.
+- Form design.
+- OrgStructureTree.
+- SweetAlert2.
+- PNotify.
+- Các màn hình đã ổn định.
+
+Không redesign Frontend.
+
+Chỉ sửa lỗi frontend performance đã chứng minh và có regression test phù hợp.
+
+Nếu cần thay đổi lớn về giao diện, chỉ ghi technical backlog.
+
+## 27. Application Configuration Review
+
+Review configuration hiện tại:
+
+- PHP memory_limit.
+- max_execution_time.
+- OPcache.
+- Xdebug.
+- CakePHP debug.
+- DebugKit.
+- ORM query logging.
+- Application logging.
+- Session configuration.
+- Database connection configuration.
+
+Phân biệt development và production.
+
+Không tự chỉnh php.ini.
+
+Không tự bật hoặc tắt Xdebug toàn hệ thống.
+
+Không tự bật hoặc tắt OPcache.
+
+Không tự thay đổi MySQL configuration.
+
+Không tự thay đổi worker configuration.
+
+Nếu configuration có ảnh hưởng hiệu năng, lập đề xuất:
+
+- Current configuration.
+- Expected production configuration.
+- Evidence.
+- Benefits.
+- Risks.
+- Deployment instructions.
+- Approval status.
+
+Không tăng timeout hoặc memory limit chỉ để che giấu vấn đề thuật toán hoặc query.
+
+## 28. Optimization Decision Policy
+
+Mỗi optimization phải có:
+
+- Optimization ID.
+- Module.
+- File.
+- Method.
+- Bottleneck.
+- Baseline evidence.
+- Root cause.
+- Proposed change.
+- Expected improvement.
+- Business impact.
+- Security impact.
+- Data integrity impact.
+- Regression test plan.
+
+Được phép thực hiện các optimization tối thiểu như:
+
+- Loại repeated queries đã chứng minh.
+- Batch load dữ liệu với phạm vi chính xác.
+- Reuse dữ liệu trong cùng request.
+- Loại fields không cần thiết nếu contract cho phép.
+- Tối ưu grouping.
+- Tối ưu data structures.
+- Giảm unnecessary hydration.
+- Tối ưu pagination mà không đổi kết quả.
+- Loại duplicate requests đã xác minh.
+
+Không thực hiện optimization chỉ vì code nhìn chưa đẹp.
+
+Không refactor diện rộng.
+
+Nếu chưa có bằng chứng benchmark nhưng phát hiện structural risk từ source, ghi SUSPECTED_BOTTLENECK và hướng kiểm chứng.
+
+Không tuyên bố đã tăng tốc khi chưa có số đo phù hợp.
+
+## 29. Before/After Benchmark
+
+Sau mỗi optimization, chạy lại workload tương đương baseline.
+
+Giữ nhất quán:
+
+- Dataset.
+- Employee scope.
+- Date range.
+- Input configuration.
+- Environment.
+- PHP configuration.
+- Database configuration.
+- Cache state hoặc ghi rõ khác biệt.
+- Benchmark procedure.
+
+So sánh:
+
+- SQL query count.
+- Database time.
+- Application time.
+- Total execution time.
+- Peak memory.
+- Response size.
+- Output records.
+- Errors.
+- Lock duration nếu đo được.
+
+Tính improvement:
+
+(Before - After) / Before × 100%.
+
+Không tính phần trăm improvement khi baseline bằng 0 hoặc không có số đo hợp lệ.
+
+Nếu execution time giảm nhưng memory tăng, báo cáo rõ trade-off.
+
+Nếu optimization không cải thiện đáng kể hoặc làm tăng rủi ro nghiệp vụ, không giữ thay đổi chỉ để có kết quả báo cáo.
+
+## 30. Business Parity Regression
+
+Đây là acceptance gate bắt buộc.
+
+Sau mỗi optimization liên quan Attendance, chạy lại các tests từ Phase 14, 15, 15.11 và 16.6 phù hợp.
+
+So sánh trước và sau:
+
+- Employee selection.
+- Historical context.
+- Attendance Grade.
+- Roster.
+- Shift.
+- Raw attendance logs.
+- Leave.
+- Overtime.
+- Duty.
+- Post-duty.
+- Workday Analysis.
+- Workdays.
+- Attendance results.
+- Persisted results nếu test được an toàn.
+
+So sánh field-level và business-key-level.
+
+Không chỉ so sánh tổng công tháng.
+
+Không thay đổi expected results để test PASS.
+
+Không nới lỏng precision tolerance nhằm chấp nhận sai lệch do optimization.
+
+Nếu phát hiện regression nghiệp vụ:
+
+- Xác định root cause.
+- Sửa optimization hoặc loại bỏ phần thay đổi gây regression.
+- Giữ nguyên các thay đổi không liên quan của người dùng.
+- Chạy lại parity tests.
+- Báo cáo kết quả.
+
+Không chấp nhận tăng hiệu năng bằng cách làm sai dữ liệu chấm công.
+
+## 31. Security and Data Integrity Regression
+
+Sau khi tối ưu:
+
+- Chạy PermissionService tests nếu sửa permission logic.
+- Chạy authorization tests liên quan.
+- Chạy Table/Entity tests nếu sửa ORM.
+- Chạy transaction tests nếu sửa persistence.
+- Chạy historical context tests.
+- Chạy soft-delete tests.
+- Chạy data scope tests.
+- Chạy concurrency tests nếu môi trường hỗ trợ.
+- Chạy runtime write guard tests.
+
+Không để optimization làm mất:
+
+- Authorization.
+- Data scope.
+- Audit.
+- Validation.
+- Transaction.
+- Historical references.
+- Manual adjustment protection.
+- Overwrite protection.
+
+Nếu một optimization không thể kiểm chứng an toàn, giữ proposal thay vì áp dụng vào nghiệp vụ đang hoạt động.
+
+## 32. Payroll Performance Readiness
+
+Chỉ đánh giá nền tảng phục vụ Phase 17.
+
+Review khả năng tái sử dụng:
+
+- Batch employee loading.
+- Historical WorkHistory resolution.
+- Contract effective-date loading.
+- Workdays retrieval.
+- Attendances retrieval.
+- Data grouping.
+- Existing transaction infrastructure.
+- Existing Common Services.
+
+Ghi nhận:
+
+- Các components có thể tái sử dụng.
+- Các bottlenecks có thể ảnh hưởng Payroll.
+- Các giới hạn dataset.
+- Các yêu cầu benchmark tương lai.
+- Các dependency chưa được xác minh.
+
+Không xây dựng Payroll Engine.
+
+Không thiết kế công thức lương.
+
+Không tạo Payroll tables.
+
+Không tự phát triển salary processing jobs.
+
+Phase 17 tiếp tục chờ nghiệp vụ từ người dùng.
+
+## 33. Checkpoint 16.7.G — Findings Classification
+
+Phân loại findings:
+
+- N_PLUS_ONE_QUERY.
+- REPEATED_QUERY.
+- INEFFICIENT_SQL.
+- MISSING_INDEX_CANDIDATE.
+- EXCESSIVE_DATA_LOADING.
+- EXCESSIVE_ORM_HYDRATION.
+- MEMORY_PRESSURE.
+- DUPLICATE_CALCULATION.
+- REPEATED_CONFIGURATION_RESOLUTION.
+- PERMISSION_QUERY_OVERHEAD.
+- LOOKUP_QUERY_OVERHEAD.
+- FRONTEND_DUPLICATE_REQUEST.
+- LONG_TRANSACTION.
+- CONCURRENCY_BOTTLENECK.
+- LOCK_CONTENTION.
+- CONFIGURATION_RISK.
+- BENCHMARK_COVERAGE_GAP.
+- SUSPECTED_BOTTLENECK.
+- NEEDS_APPROVAL.
+
+Severity:
+
+P0 — Critical:
+
+- Performance issue gây hệ thống ngừng hoạt động nghiêm trọng.
+- Resource exhaustion có nguy cơ ảnh hưởng hệ thống.
+- Deadlock hoặc timeout nghiêm trọng làm mất tính toàn vẹn dữ liệu.
+
+P1 — High:
+
+- Bottleneck ảnh hưởng chức năng nghiệp vụ trọng yếu.
+- Attendance processing không đáp ứng workload đã xác nhận.
+- Repeated queries gây tải lớn có bằng chứng.
+
+P2 — Medium:
+
+- Query hoặc memory overhead có thể tối ưu.
+- Performance degradation trong phạm vi hạn chế.
+- Các vấn đề cần benchmark bổ sung.
+
+P3 — Low:
+
+- Minor inefficiencies.
+- Documentation gaps.
+- Optional optimizations.
+
+Không tạo findings giả.
+
+Không tự gán P0/P1 chỉ vì một đoạn code sử dụng vòng lặp.
+
+Mỗi finding cần evidence hoặc ghi rõ chưa được kiểm chứng.
+
+## 34. Final Regression
+
+Sau khi hoàn thành optimization:
+
+- Chạy PHP syntax checks.
+- Chạy JavaScript syntax checks nếu liên quan.
+- Chạy targeted performance benchmarks.
+- Chạy targeted unit tests.
+- Chạy ORM regression tests.
+- Chạy Common Service regression.
+- Chạy Attendance parity regression.
+- Chạy security regression nếu liên quan.
+- Chạy persistence regression nếu môi trường an toàn.
+- Chạy toàn bộ PHPUnit suite đã xác minh an toàn.
+- Kiểm tra git diff --check.
+
+Báo cáo:
+
+- Total tests.
+- Assertions.
+- Passed.
+- Failed.
+- Errors.
+- Skipped.
+- Blocked.
+- Not tested.
+- Business parity status.
+- Performance improvement evidence.
+
+Không đánh dấu PASS cho test chưa chạy.
+
+Không tuyên bố performance ready nếu chưa có benchmark đủ căn cứ.
+
+## 35. Documentation Deliverables
+
+Tạo hoặc cập nhật:
+
+- docs/migration/phase-16-07-performance-audit-review.md.
+- docs/testing/performance-baseline-report.md.
+- docs/testing/performance-benchmark-report.md.
+- docs/testing/performance-audit-findings.md.
+- docs/testing/performance-regression-report.md.
+- docs/migration/database-index-proposals.md.
+- docs/development/performance-standard.md.
+- docs/setup/production-performance-checklist.md.
+- docs/migration/phase-16-08-readiness-review.md.
+
+Cập nhật:
+
+- docs/migration/phase-16-checkpoints.md.
+- docs/migration/migration-progress.md.
+- docs/migration/technical-backlog.md.
+- docs/testing/system-test-coverage-matrix.md.
+- docs/testing/master-regression-test-plan.md.
+- docs/testing/workday-analysis-performance-report.md.
+- docs/testing/attendance-calculation-performance-report.md.
+- docs/business/payroll-source-data.md nếu liên quan.
+
+Có thể tạo benchmark scripts trong thư mục tests hoặc tooling hiện có theo project conventions.
+
+Mọi benchmark scripts phải có:
+
+- Hướng dẫn chạy.
+- Preconditions.
+- Datasource isolation verification.
+- Runtime protection.
+- Dataset description.
+- Expected side effects.
+- Metrics definition.
+
+Không cho phép benchmark script fallback sang database hrm.
+
+Không tạo tài liệu trùng lặp.
+
+Không lưu credentials hoặc dữ liệu nhân viên thật.
+
+## 36. Execution Strategy
+
+Thực hiện tuần tự:
+
+### 16.7.A — Environment and Baseline
+
+- Recover context.
+- Verify test isolation.
+- Existing benchmarks.
+- Performance baseline.
+- Workload definitions.
+
+### 16.7.B — Database and ORM
+
+- SQL query review.
+- N+1 detection.
+- Query execution plans.
+- Batch loading candidates.
+- Index proposals.
+
+### 16.7.C — Core and Common Services
+
+- PermissionService.
+- OptionService.
+- OrgStructureHierarchyService.
+- Employee Lookup.
+- Employees.
+- WorkHistories.
+- Contracts.
+
+### 16.7.D — Workday Analysis
+
+- Raw attendance logs.
+- Historical resolution.
+- Roster and Shift loading.
+- Business input loading.
+- Memory usage.
+- Workday parity.
+
+### 16.7.E — Attendance Calculation
+
+- Workdays retrieval.
+- Calculation preparation.
+- Batch processing.
+- Memory.
+- Persistence.
+- Synchronization.
+- Business parity.
+
+### 16.7.F — Concurrency and Targeted Performance
+
+- Transaction duration.
+- Lock contention.
+- Concurrent operations.
+- Targeted frontend performance.
+- Application configuration.
+- Before/after benchmarks.
+
+### 16.7.G — Final Review
+
+- Findings.
+- Verified optimizations.
+- Regression.
+- Documentation.
+- Remaining blockers.
+- Phase 16.8 readiness.
+
+Cập nhật tiến độ sau mỗi checkpoint.
+
+Không thực hiện lại checkpoint đã có bằng chứng.
+
+Hạn chế sử dụng nhiều subagents song song.
+
+Nếu gặp Usage Limit, tiếp tục từ checkpoint gần nhất.
+
+## 37. Strict Constraints
+
+- Không sửa HRM V1.
+- Không sửa Application Starter.
+- Không thực hiện lại các Phase đã hoàn thành.
+- Không redesign Frontend.
+- Không thay đổi SweetAlert2.
+- Không thay đổi thuật toán tính công.
+- Không thay đổi công thức nghiệp vụ.
+- Không thay đổi precision hoặc rounding.
+- Không thay đổi historical resolution rules.
+- Không thay đổi permission semantics.
+- Không làm suy yếu security guards.
+- Không thay đổi database schema.
+- Không tự tạo index.
+- Không tự xóa index.
+- Không tự thêm foreign keys.
+- Không tự thêm unique constraints.
+- Không chạy SQL patches.
+- Không tự cấp quyền.
+- Không tự thay đổi php.ini.
+- Không tự thay đổi production configuration.
+- Không ghi dữ liệu test vào hrm.
+- Không chạy load tests trên runtime.
+- Không chạy stress tests trên runtime.
+- Không sửa WorkHistories thật.
+- Không sửa Workdays thật.
+- Không sửa Attendances thật.
+- Không mở khóa ghi đè bảng công.
+- Không chạy tính công thật.
+- Không chạy phân tích ngày công thật.
+- Không chạy SQL Server synchronization thật.
+- Không chạy Scheduler.
+- Không triển khai Redis hoặc Queue infrastructure mới.
+- Không nâng cấp dependencies.
+- Không refactor diện rộng.
+- Không triển khai Payroll.
+- Không tự commit hoặc push.
+
+Chỉ thực hiện performance optimization tối thiểu đã được chứng minh và có regression evidence phù hợp.
+
+## 38. Final Report
+
+Báo cáo theo các nhóm:
+
+### A. Performance Environment
+
+- PHP environment.
+- Database environment.
+- Test isolation.
+- Dataset sizes.
+- Workloads.
+- Measurement methodology.
+- Benchmark limitations.
+
+### B. Baseline
+
+- Query counts.
+- Execution time.
+- Database time.
+- Peak memory.
+- Response size.
+- Existing bottlenecks.
+
+### C. Database Performance
+
+- N+1 findings.
+- Repeated queries.
+- SQL execution plans.
+- ORM findings.
+- Index proposals.
+- Các queries chưa đo.
+
+### D. Common Service Performance
+
+- PermissionService.
+- OptionService.
+- OrgStructureHierarchyService.
+- Employee Lookup.
+- Các Common đã tối ưu.
+- Regression results.
+
+### E. Attendance Performance
+
+- Workday Analysis.
+- WorkHistory resolution.
+- Roster and Shift resolution.
+- AttendanceLogs retrieval.
+- Workdays retrieval.
+- CalculateAttendance.
+- Persistence.
+- Synchronization.
+- Peak memory.
+- Query count.
+
+### F. Before/After Results
+
+Đối với mỗi optimization:
+
+- Module.
+- Optimization ID.
+- Dataset size.
+- Before query count.
+- After query count.
+- Before execution time.
+- After execution time.
+- Before peak memory.
+- After peak memory.
+- Improvement percentage.
+- Trade-offs.
+- Business parity status.
+- Evidence.
+
+### G. Concurrency and Safety
+
+- Transaction duration.
+- Lock contention.
+- Concurrent tests.
+- Runtime write guards.
+- Recalculation protection.
+- Manual adjustment protection.
+- Remaining production blockers.
+
+### H. Findings
+
+- P0.
+- P1.
+- P2.
+- P3.
+- Fixed findings.
+- Remaining findings.
+- NEEDS_APPROVAL.
+- Proposed indexes.
+- Proposed configuration changes.
+- Benchmark coverage gaps.
+
+### I. Regression Results
+
+- PHPUnit tests.
+- Assertions.
+- Passed.
+- Failed.
+- Errors.
+- Skipped.
+- Blocked.
+- Not tested.
+- Business parity.
+- Security regression.
+- Data integrity regression.
+
+### J. Final Readiness
+
+- Files created.
+- Files modified.
+- Documentation updates.
+- Technical backlog.
+- Remaining blockers.
+- Database changes: NONE nếu thực tế không có.
+- Runtime data changes: NONE nếu thực tế không có.
+- Payroll performance readiness.
+- Điều kiện bắt đầu Phase 16.8.
+
+Trạng thái:
+
+- VERIFIED.
+- PARTIALLY_VERIFIED.
+- NOT_TESTED.
+- BLOCKED.
+- NEEDS_APPROVAL.
+- READY_FOR_PHASE_16_8.
+
+Chỉ đánh dấu READY_FOR_PHASE_16_8 khi hoàn thành phạm vi performance audit có thể thực hiện an toàn và không còn blocker ngăn cản User Acceptance Testing.
+
+Không tự tuyên bố production ready.
+
+Không tuyên bố tăng hiệu năng nếu chưa có bằng chứng đo lường.
+
+Dừng lại sau Phase 16.7.
+
+Không tự chuyển sang Phase 16.8, Phase 16.9, Phase 16.10 hoặc Phase 17.
+
+# Phase 16.8 — User Acceptance Testing & Business Workflow Verification
+
+## 1. Project Context
+
+HRM V2 đã triển khai Phase 0 đến Phase 15.11.
+
+Các checkpoint Phase 16 đã thực hiện:
+
+- Phase 16.1 — Full Module Inventory Review.
+- Phase 16.2 — Backend Regression Testing.
+- Phase 16.3 — Frontend & UI Regression.
+- Phase 16.3.1 — SweetAlert2 Dialog Standardization.
+- Phase 16.4 — Database Integrity Audit.
+- Phase 16.5 — Permission & Security Audit.
+- Phase 16.6 — Attendance Business Acceptance.
+- Phase 16.7 — Performance Audit & Optimization.
+
+Tiếp tục Phase 16.8 — User Acceptance Testing.
+
+Xác minh báo cáo hoàn thành và readiness của Phase 16.7 trước khi bắt đầu.
+
+Phase này tập trung nghiệm thu hệ thống dưới góc độ người sử dụng thực tế, kiểm chứng các quy trình nghiệp vụ đầu cuối và chuẩn bị tài liệu nghiệm thu.
+
+Không thực hiện lại toàn bộ các Phase đã hoàn thành.
+
+Không phát triển thêm module mới.
+
+Không redesign Frontend.
+
+Không viết lại thuật toán tính công.
+
+Phase 16.10 — Project Knowledge Base & AI Handover sẽ thực hiện sau Phase 16.9.
+
+Phase 17 — Payroll Management vẫn ở trạng thái WAITING_FOR_BUSINESS_REQUIREMENTS.
+
+Không triển khai Payroll.
+
+## 2. Objectives
+
+- Xây dựng Master UAT Plan.
+- Xây dựng các Business Workflow Scenarios.
+- Kiểm tra toàn bộ chức năng dưới góc độ người sử dụng.
+- Kiểm tra sự liên kết giữa các module.
+- Kiểm tra quy trình tiếp nhận nhân viên.
+- Kiểm tra quy trình thay đổi quá trình công tác.
+- Kiểm tra quy trình quản lý hợp đồng.
+- Kiểm tra quy trình vận hành chấm công.
+- Kiểm tra dữ liệu lịch sử.
+- Kiểm tra quyền theo vai trò thực tế.
+- Kiểm tra khả năng sử dụng giao diện.
+- Kiểm tra validation và thông báo lỗi.
+- Kiểm tra các tình huống nghiệp vụ thất bại.
+- Kiểm tra các giới hạn đã được ghi nhận.
+- Tổng hợp các vấn đề cần người dùng xác nhận.
+- Tạo Manual UAT Checklist.
+- Tạo User Acceptance Report.
+- Chuẩn bị Phase 16.9 — Release Candidate.
+
+Nguyên tắc:
+
+- Business Workflow First.
+- User Perspective First.
+- Evidence-based Acceptance.
+- Data Integrity First.
+- Security First.
+- Minimal Fixes.
+- No Production Data Mutation.
+- No Automatic User Sign-off.
+
+## 3. Source and Database
+
+Source đích:
+
+C:/xampp8_2/htdocs/hrm-v2
+
+Source tham chiếu:
+
+C:/xampp8_2/htdocs/hrm
+
+Application Starter:
+
+C:/xampp8_2/htdocs/cakephp-app-starter
+
+Database runtime:
+
+hrm
+
+Database test độc lập dự kiến:
+
+hrm_v2_test
+
+Schema reference:
+
+data/reference/hrm.sql
+
+Xác minh đường dẫn và datasource thực tế.
+
+HRM V1 và Application Starter là nguồn tham chiếu read-only.
+
+Chỉ chỉnh sửa HRM V2 trong phạm vi được phép.
+
+Không thay đổi database runtime.
+
+## 4. Mandatory References
+
+Đọc:
+
+- AGENTS.md.
+- Skill cakephp-crud.
+- docs/requirements/hrm-v2.md.
+- docs/requirements/phase-16.md.
+- docs/development/hrm-ui-standard.md.
+- docs/development/hrm-crud-reference.md.
+- docs/development/hrm-business-crud-reference.md.
+- docs/development/security-standard.md.
+- docs/development/performance-standard.md.
+- docs/migration/phase-16-checkpoints.md.
+- docs/migration/migration-progress.md.
+- docs/migration/module-inventory.md.
+- docs/migration/module-dependencies.md.
+- docs/migration/screen-inventory.md.
+- docs/migration/system-feature-parity-matrix.md.
+- docs/migration/permission-mapping.md.
+- docs/migration/technical-backlog.md.
+- docs/migration/phase-16-01-system-inventory-review.md.
+- docs/migration/phase-16-02-backend-regression-review.md.
+- docs/migration/phase-16-03-frontend-ui-regression-review.md.
+- docs/migration/phase-16-03-01-sweetalert2-dialog-standardization.md.
+- docs/migration/phase-16-04-database-integrity-review.md.
+- docs/migration/phase-16-05-permission-security-review.md.
+- docs/migration/phase-16-06-attendance-business-acceptance-review.md.
+- docs/migration/phase-16-07-performance-audit-review.md.
+- docs/migration/phase-16-08-readiness-review.md.
+- docs/testing/master-regression-test-plan.md.
+- docs/testing/system-test-coverage-matrix.md.
+- docs/testing/system-acceptance-criteria.md.
+- docs/testing/attendance-business-acceptance-report.md.
+- docs/testing/performance-benchmark-report.md.
+- docs/business/attendance-recalculation-safety.md.
+- docs/business/attendance-business-decision-register.md.
+- docs/business/payroll-source-data.md.
+
+Đọc thêm các tài liệu nghiệp vụ liên quan theo từng scenario.
+
+Xác minh tên và đường dẫn thực tế.
+
+Tái sử dụng tài liệu đã tồn tại.
+
+Không tạo tài liệu trùng lặp.
+
+Không đọc lại toàn bộ source nếu tài liệu và bằng chứng hiện tại đã đủ.
+
+## 5. Pre-UAT Review
+
+Kiểm tra:
+
+- git status.
+- git diff --stat.
+- git diff --check.
+- Các file chưa được Git tracking.
+- Phase 16.7 completion status.
+- Phase 16.8 readiness.
+- Existing test reports.
+- Existing performance reports.
+- Existing security findings.
+- Existing database findings.
+- Attendance business acceptance results.
+- Technical backlog.
+- P0/P1/P2/P3 findings.
+- NEEDS_APPROVAL.
+- NEEDS_BUSINESS_CONFIRMATION.
+- Production write blockers.
+
+Không giả định mọi Phase đã được nghiệm thu đầy đủ chỉ vì implementation đã hoàn thành.
+
+Không tự đóng findings chưa có bằng chứng xử lý.
+
+Không ghi đè thay đổi của người dùng.
+
+## 6. Checkpoint 16.8.A — UAT Scope and Environment Safety
+
+Xác định:
+
+- UAT scope.
+- Module scope.
+- Business workflow scope.
+- Test environment.
+- Browser environment.
+- Database isolation.
+- Test accounts.
+- Permission fixtures.
+- Synthetic employee fixtures.
+- Mock integration.
+- Existing test infrastructure.
+
+Chỉ sử dụng môi trường test độc lập đã được xác minh hoặc mock API phù hợp.
+
+Không ghi dữ liệu vào database hrm.
+
+Không tự tạo hoặc import database test nếu chưa được người dùng phê duyệt.
+
+Không tự tạo tài khoản trên database runtime.
+
+Không tự cấp quyền runtime.
+
+Không sử dụng dữ liệu nhân viên thật làm fixtures.
+
+Không chạy Scheduler.
+
+Không chạy SQL Server synchronization thật.
+
+Không chạy Workday Analysis hoặc Attendance Calculation có side effects trên runtime.
+
+Nếu chưa có môi trường UAT độc lập:
+
+- Thực hiện static verification.
+- Tái sử dụng offline tests.
+- Chạy mocked browser tests nếu có.
+- Chuẩn bị manual UAT scenarios.
+- Ghi NOT_TESTED hoặc BLOCKED cho các thao tác chưa thể kiểm thử an toàn.
+
+Không tuyên bố đã thực hiện actual UAT nếu chỉ kiểm tra source code.
+
+## 7. UAT Role and Persona Definition
+
+Xác định các nhóm người dùng dựa trên hệ thống phân quyền hiện hành.
+
+Các personas đề xuất để xây dựng scenario:
+
+- System Administrator.
+- HR Administrator.
+- HR Employee.
+- Attendance Operator.
+- Manager nếu nghiệp vụ hiện tại hỗ trợ.
+- Read-only User.
+- Unauthorized User.
+
+Đây chỉ là test personas.
+
+Không mặc định các Roles trên đã tồn tại trong database.
+
+Không tự tạo production Roles.
+
+Không tự tạo permission codes.
+
+Không tự cấp quyền.
+
+Mỗi persona phải được mapping với quyền thực tế đã xác minh từ Phase 16.5.
+
+Đối với mỗi persona ghi:
+
+- Business responsibility.
+- Allowed modules.
+- Allowed actions.
+- Restricted actions.
+- Permission codes.
+- Data scope nếu có.
+- Expected behavior.
+- Test fixture.
+
+Nếu hệ thống chưa có data scope theo đơn vị, không tự tạo quy tắc mới.
+
+## 8. Master UAT Matrix
+
+Xây dựng Master UAT Matrix.
+
+Mỗi test case gồm:
+
+- UAT ID.
+- Module.
+- Business workflow.
+- Test objective.
+- User persona.
+- Required permissions.
+- Preconditions.
+- Input data.
+- Execution steps.
+- Expected results.
+- Actual results.
+- Verification method.
+- Evidence.
+- Priority.
+- Status.
+- Related finding.
+- Manual acceptance requirement.
+
+Phân loại verification method:
+
+- STATIC_REVIEW.
+- UNIT_TEST.
+- MOCKED_BROWSER_TEST.
+- ISOLATED_INTEGRATION_TEST.
+- ACTUAL_END_TO_END_TEST.
+- MANUAL_USER_ACCEPTANCE.
+
+Không gộp các phương pháp kiểm chứng thành cùng một loại evidence.
+
+Phân loại trạng thái:
+
+- PASS.
+- FAIL.
+- PARTIALLY_VERIFIED.
+- NOT_TESTED.
+- BLOCKED.
+- NEEDS_APPROVAL.
+- NEEDS_BUSINESS_CONFIRMATION.
+- PENDING_USER_ACCEPTANCE.
+- NOT_APPLICABLE.
+
+Không tự đánh dấu MANUAL_USER_ACCEPTANCE là PASS.
+
+Chỉ người dùng hoặc người có trách nhiệm nghiệp vụ mới xác nhận nghiệm thu thủ công.
+
+## 9. Checkpoint 16.8.B — System Administration UAT
+
+Kiểm thử toàn bộ quy trình quản trị hệ thống thực tế.
+
+Phạm vi:
+
+- Login.
+- Logout.
+- Users.
+- Roles.
+- Permissions.
+- RolePermissions.
+- UserPermissions.
+- Menu.
+- PermissionService.
+
+Business scenarios:
+
+- Đăng nhập bằng tài khoản hợp lệ.
+- Đăng nhập thất bại.
+- Tài khoản không hoạt động.
+- Tạo tài khoản trong test environment.
+- Chỉnh sửa thông tin tài khoản.
+- Thay đổi nhóm tài khoản.
+- Cấp quyền theo nhóm trong môi trường test cô lập.
+- Quyền riêng người dùng.
+- Thu hồi quyền.
+- Truy cập chức năng được phép.
+- Truy cập chức năng không được phép.
+- Logout.
+- Session expiration nếu kiểm thử được.
+
+Xác minh:
+
+- Menu hiển thị đúng quyền.
+- Toolbar hiển thị đúng quyền.
+- API từ chối thao tác trái quyền.
+- Các lỗi hiển thị rõ ràng.
+- Quyền riêng áp dụng đúng semantics.
+- Không có privilege escalation.
+
+Tái sử dụng Security Regression Tests từ Phase 16.5.
+
+Không thực hiện lại toàn bộ Security Audit.
+
+## 10. Master Data UAT
+
+Sử dụng module inventory thực tế.
+
+Kiểm tra các danh mục đã triển khai.
+
+Business scenarios:
+
+- Mở danh sách.
+- Tìm kiếm.
+- Thêm bản ghi.
+- Chỉnh sửa bản ghi.
+- Kiểm tra validation.
+- Kiểm tra duplicate.
+- Xác nhận xóa.
+- Hủy xóa.
+- Xóa theo nghiệp vụ.
+- Kiểm tra reference constraints.
+- Refresh danh sách.
+- Sử dụng danh mục tại các Dropdown của module khác.
+
+Đặc biệt kiểm tra:
+
+- Ethnics.
+- Religions.
+- Educations.
+- Regions.
+- Employee-related master data.
+- Contract-related master data.
+- Currencies.
+- SalaryRanks.
+- SalaryRankDetails.
+- Các danh mục thực tế khác.
+
+Không mặc định mọi danh mục có cùng business rules.
+
+Không tự phát triển các danh mục chưa thuộc phạm vi.
+
+## 11. Organization Management UAT
+
+Kiểm tra quy trình quản lý cơ cấu tổ chức.
+
+Business scenarios:
+
+- Xem cây tổ chức.
+- Xem danh sách đơn vị.
+- Tạo đơn vị trong môi trường test.
+- Tạo đơn vị con.
+- Chỉnh sửa thông tin đơn vị.
+- Chọn parent.
+- Kiểm tra hierarchy.
+- Kiểm tra invalid parent.
+- Kiểm tra cycle protection.
+- Kiểm tra xóa đơn vị có dữ liệu liên quan.
+- Sử dụng đơn vị trong Employees.
+- Sử dụng đơn vị trong WorkHistories.
+- Sử dụng đơn vị trong OrgRosters.
+- Lọc dữ liệu theo đơn vị.
+
+Kiểm tra OrgStructureTree:
+
+- Single selection.
+- Multiple selection.
+- Check All.
+- Uncheck All.
+- Cascading selection.
+- Indeterminate state.
+- Search.
+- Clear selection.
+- Modal positioning.
+
+Chỉ kiểm thử các chức năng thực tế đã triển khai.
+
+Giữ nguyên giao diện đã ổn định.
+
+Không sửa cấu trúc cây hoặc schema.
+
+## 12. Checkpoint 16.8.C — Employee Onboarding UAT
+
+Xây dựng scenario đầu cuối tiếp nhận nhân viên mới.
+
+Sử dụng synthetic employee.
+
+Các bước nghiệp vụ có thể gồm:
+
+1. Chuẩn bị master data cần thiết.
+2. Xác định đơn vị tổ chức.
+3. Tạo hồ sơ nhân viên.
+4. Nhập thông tin cá nhân.
+5. Nhập thông tin liên hệ.
+6. Nhập địa chỉ.
+7. Nhập thông tin công việc.
+8. Khai báo quá trình công tác.
+9. Khai báo ngày hiệu lực.
+10. Tạo hợp đồng.
+11. Thiết lập phương thức tính công.
+12. Thiết lập lịch làm việc.
+13. Tra cứu lại hồ sơ.
+14. Xác minh dữ liệu đã lưu.
+
+Chỉ áp dụng các bước phù hợp với workflow thực tế.
+
+Kiểm tra:
+
+- Employee code.
+- Required fields.
+- Validation.
+- Dropdown binding.
+- Address mapping.
+- Organization mapping.
+- Employee status.
+- Historical records.
+- Date fields.
+- Audit.
+- Transaction.
+
+Không tự thêm workflow onboarding mới.
+
+Không tự tạo nghiệp vụ nếu HRM V1/V2 chưa hỗ trợ.
+
+## 13. Employee Profile UAT
+
+Kiểm tra toàn bộ Employees Full-page Form.
+
+Đối chiếu số lượng tab và nhóm thông tin thực tế.
+
+Kiểm tra:
+
+- Mở hồ sơ.
+- Chuyển tab.
+- Chỉnh sửa thông tin.
+- Lưu dữ liệu.
+- Cancel.
+- Return to list.
+- Reload hồ sơ.
+- Binding Dropdown.
+- Date controls.
+- Validation.
+- Permission-based actions.
+
+Đặc biệt:
+
+- Chỉnh sửa một nhóm thông tin không làm mất dữ liệu nhóm khác.
+- Partial payload bảo toàn dữ liệu.
+- Không ghi đè field chưa được load.
+- Không hiển thị sai thông tin của nhân viên khác.
+- Không mất dữ liệu khi chuyển tab.
+
+Không redesign Employees UI.
+
+Không thay đổi số lượng tab đã thống nhất.
+
+## 14. Employee Lifecycle UAT
+
+Kiểm tra các quy trình nghiệp vụ:
+
+- Nhân viên mới vào làm.
+- Nhân viên thay đổi đơn vị.
+- Nhân viên thay đổi chức vụ.
+- Nhân viên thay đổi vị trí.
+- Nhân viên thay đổi phương thức tính công.
+- Nhân viên thay đổi lịch làm việc.
+- Nhân viên nghỉ việc.
+- Nhân viên có dữ liệu lịch sử.
+- Nhân viên có bản ghi tương lai.
+
+Đặc biệt kiểm tra WorkHistories.
+
+Xác minh:
+
+- Effective date.
+- Historical ordering.
+- Current employee context.
+- Previous employee context.
+- Attendance dependencies.
+- Historical data preservation.
+
+Không sử dụng thông tin nhân viên hiện tại thay thế dữ liệu lịch sử ngoài quy tắc nghiệp vụ.
+
+Không tự sửa lịch sử công tác thật.
+
+Không tự tạo workflow duyệt điều chuyển hoặc nghỉ việc.
+
+## 15. Employee Records UAT
+
+Kiểm tra các module hồ sơ thực tế:
+
+- EmployeeQualifications.
+- EmployeeCertificates.
+- EmployeeBankAccounts.
+- EmployeeDocumentRequests.
+- Rewards.
+- Disciplines.
+- Các module đã xác minh khác.
+
+Business scenarios:
+
+- Tìm nhân viên.
+- Thêm thông tin hồ sơ.
+- Chỉnh sửa.
+- Xóa theo nghiệp vụ.
+- Tra cứu lịch sử.
+- Kiểm tra association.
+- Kiểm tra validation.
+- Kiểm tra quyền truy cập.
+
+Bảo vệ thông tin ngân hàng và dữ liệu cá nhân.
+
+Không sử dụng thông tin tài khoản ngân hàng thật trong test fixtures.
+
+Không tự gộp các module nghiệp vụ độc lập.
+
+## 16. Checkpoint 16.8.D — Contract Management UAT
+
+Kiểm tra toàn bộ quy trình quản lý hợp đồng.
+
+Business scenarios:
+
+- Tạo hợp đồng cho nhân viên.
+- Nhập số hợp đồng.
+- Chọn loại hợp đồng.
+- Chọn ngày hiệu lực.
+- Chọn ngày hết hạn nếu phù hợp.
+- Nhập các điều khoản hợp đồng.
+- Chọn ngạch và bậc lương.
+- Chọn tiền tệ.
+- Nhập các trường lương và phụ cấp thực tế.
+- Lưu hợp đồng.
+- Chỉnh sửa hợp đồng.
+- Tra cứu lại hợp đồng.
+
+Kiểm tra:
+
+- Required fields.
+- Duplicate contract number.
+- Employee references.
+- Effective dates.
+- Decimal precision.
+- Currency mapping.
+- Validation.
+- Audit.
+- Permission.
+- Historical data.
+
+Không tự sinh số hợp đồng nếu nghiệp vụ hiện tại yêu cầu nhập thủ công.
+
+Không tự động gán mức lương khi chọn ngạch/bậc nếu nghiệp vụ hiện tại không làm vậy.
+
+Không xây dựng Payroll formulas.
+
+## 17. AppendixContracts UAT
+
+Kiểm tra quy trình quản lý phụ lục hợp đồng.
+
+Business scenarios:
+
+- Mở hợp đồng đã tồn tại.
+- Thêm phụ lục.
+- Nhập thông tin thay đổi.
+- Nhập ngày hiệu lực.
+- Lưu phụ lục.
+- Chỉnh sửa phụ lục.
+- Xóa phụ lục theo nghiệp vụ.
+- Refresh danh sách.
+- Tra cứu hợp đồng và phụ lục lịch sử.
+
+Xác minh:
+
+- Phụ lục thuộc đúng hợp đồng cha.
+- Không hiển thị phụ lục hợp đồng khác.
+- Không làm mất điều khoản hợp đồng ban đầu.
+- Không tự ghi đè hợp đồng theo phụ lục ngoài nghiệp vụ đã xác nhận.
+- Không xóa hợp đồng có phụ lục trái quy tắc.
+- Permission riêng của phụ lục nếu có.
+
+Kiểm tra Currency Dropdown và các numeric fields.
+
+Không thay đổi cơ chế xác định lương có hiệu lực khi chưa có nghiệp vụ Payroll.
+
+## 18. Checkpoint 16.8.E — Attendance Configuration UAT
+
+Kiểm tra các cấu hình chấm công:
+
+- AttGradeTypes.
+- AttGrades.
+- Shifts.
+- Rosters.
+- OrgRosters.
+- LeaveTypes.
+- Holidays nếu có.
+- Các cấu hình thực tế khác.
+
+Business scenarios:
+
+- Tạo phương thức tính công.
+- Tạo ca làm việc.
+- Cấu hình thời gian ca.
+- Cấu hình ca qua ngày.
+- Tạo lịch làm việc.
+- Cấu hình chu kỳ lịch.
+- Gán lịch làm việc cho đơn vị.
+- Xác định ngày hiệu lực.
+- Kiểm tra lịch cá nhân.
+- Kiểm tra lịch đơn vị.
+- Kiểm tra historical configuration.
+
+Xác minh dữ liệu cấu hình được Workday Analysis và Attendance Calculation sử dụng đúng.
+
+Tái sử dụng kết quả Phase 16.6.
+
+Không tự thay đổi cấu hình thật.
+
+Không tự đặt quy tắc công chuẩn.
+
+Không tự giả định ngày nghỉ cố định.
+
+## 19. Leave Management UAT
+
+Kiểm tra quy trình nghỉ phép thực tế.
+
+Business scenarios:
+
+- Chọn nhân viên.
+- Chọn loại nghỉ.
+- Chọn thời gian nghỉ.
+- Nhập số lượng nếu nghiệp vụ yêu cầu.
+- Chọn người duyệt nếu có.
+- Lưu bản ghi.
+- Chỉnh sửa.
+- Xóa theo nghiệp vụ.
+- Tìm kiếm và tra cứu.
+- Kiểm tra kết quả trong Workday Analysis.
+- Kiểm tra kết quả bảng công.
+
+Kiểm tra:
+
+- Nghỉ nguyên ngày.
+- Nghỉ nửa ngày.
+- Nghỉ theo giờ nếu hỗ trợ.
+- Nghỉ qua nhiều ngày.
+- Nghỉ hưởng lương.
+- Nghỉ không hưởng lương.
+- Nghỉ trùng các dữ liệu nghiệp vụ khác.
+
+Không tự tạo workflow duyệt nghỉ phép.
+
+Không tự tính số dư phép nếu chưa có nghiệp vụ.
+
+Không tự trừ phép.
+
+## 20. Overtime Management UAT
+
+Kiểm tra quy trình tăng ca.
+
+Business scenarios:
+
+- Chọn nhân viên.
+- Chọn loại tăng ca.
+- Chọn ca nếu cần.
+- Nhập thời gian.
+- Nhập số lượng.
+- Lưu.
+- Chỉnh sửa.
+- Xóa.
+- Tra cứu.
+- Kiểm tra dữ liệu đầu vào tính công.
+- Kiểm tra kết quả công.
+
+Kiểm tra các loại tăng ca thực tế.
+
+Đối chiếu OvertimeTypeID1234 hoặc mapping tương ứng nếu tồn tại.
+
+Không tự áp dụng hệ số tiền tăng ca.
+
+Không tạo nghiệp vụ duyệt tăng ca mới.
+
+Không tự sinh tăng ca từ dữ liệu máy công.
+
+## 21. Duty and Post-duty UAT
+
+Kiểm tra nghiệp vụ trực và ra trực đã triển khai.
+
+Business scenarios:
+
+- Chọn nhân viên.
+- Khai báo thông tin trực.
+- Khai báo thông tin ra trực nếu có.
+- Nhập thời gian.
+- Lưu.
+- Chỉnh sửa.
+- Xóa theo nghiệp vụ.
+- Tra cứu lịch sử.
+- Kiểm tra ảnh hưởng đến Workday Analysis.
+- Kiểm tra ảnh hưởng đến Attendances.
+
+Không mặc định trực tương đương tăng ca.
+
+Không tự quy định công ra trực.
+
+Không tự tính phụ cấp trực.
+
+Không phát triển nghiệp vụ Payroll.
+
+## 22. Checkpoint 16.8.F — Monthly Attendance Workflow UAT
+
+Xây dựng scenario đầu cuối vận hành chấm công theo kỳ.
+
+Các bước dự kiến:
+
+1. Xác định kỳ công.
+2. Xác định employee scope.
+3. Kiểm tra Employees.
+4. Kiểm tra WorkHistories.
+5. Kiểm tra Attendance Grades.
+6. Kiểm tra Shifts.
+7. Kiểm tra Rosters.
+8. Kiểm tra OrgRosters.
+9. Kiểm tra LeaveDays.
+10. Kiểm tra Overtimes.
+11. Kiểm tra Duty và Post-duty.
+12. Kiểm tra AttendanceLogs.
+13. Thực hiện Workday Analysis.
+14. Kiểm tra Workdays.
+15. Thực hiện CalculateAttendance.
+16. Kiểm tra Attendances.
+17. Đối soát kết quả.
+18. Export nếu chức năng thực tế tồn tại.
+19. Ghi nhận các vấn đề cần xử lý.
+
+Xác minh trình tự thực tế từ source và tài liệu nghiệp vụ.
+
+Không tự tạo quy trình chốt công hoặc duyệt bảng công nếu chưa tồn tại.
+
+Không thực hiện tính công thật trên database hrm.
+
+Không chạy toàn bộ workflow có side effects trên runtime.
+
+Chỉ chạy end-to-end scenario trong môi trường test độc lập đã xác minh.
+
+Nếu không có môi trường an toàn, tạo manual scenario và ghi BLOCKED hoặc PENDING_USER_ACCEPTANCE phù hợp.
+
+## 23. AttendanceLogs and Synchronization UAT
+
+Kiểm tra quy trình sử dụng dữ liệu máy chấm công.
+
+Xác minh:
+
+- Dữ liệu đầu vào.
+- Employee attendance code.
+- Timestamp.
+- Source identity.
+- Device mapping nếu có.
+- Duplicate handling.
+- Synchronization status.
+- Error handling.
+- Tra cứu dữ liệu.
+
+Tái sử dụng test fixtures và integration mocks hiện có.
+
+Không chạy SQL Server synchronization thật.
+
+Không tự tạo hoặc sửa dữ liệu máy chấm công.
+
+Không thay đổi Scheduler.
+
+Không tự kích hoạt tiến trình đồng bộ V2 song song với V1.
+
+## 24. Workday Analysis UAT
+
+Kiểm tra theo góc độ người sử dụng:
+
+- Mở màn hình.
+- Chọn khoảng ngày.
+- Chọn nhân viên.
+- Chọn đơn vị.
+- Thực hiện tìm kiếm.
+- Thực hiện phân tích nếu có quyền và môi trường an toàn.
+- Kiểm tra loading.
+- Kiểm tra kết quả.
+- Kiểm tra thông tin từng ngày.
+- Kiểm tra dữ liệu thiếu lượt công.
+- Kiểm tra đi trễ.
+- Kiểm tra về sớm.
+- Kiểm tra ca qua ngày.
+- Kiểm tra dữ liệu nghỉ phép.
+- Kiểm tra tăng ca.
+- Kiểm tra trực và ra trực.
+
+Kiểm tra validation và error handling.
+
+Không viết lại Workday Analysis Engine.
+
+Không thay đổi Workdays semantics.
+
+Không thực hiện lại toàn bộ Phase 16.6.
+
+## 25. Attendance Calculation UAT
+
+Kiểm tra màn hình bảng công.
+
+Business scenarios:
+
+- Xem bảng công.
+- Chọn kỳ công.
+- Chọn nhân viên.
+- Chọn đơn vị.
+- Tìm kiếm.
+- Kiểm tra dữ liệu từng ngày.
+- Kiểm tra các chỉ số tổng hợp.
+- Kiểm tra quyền tính công.
+- Kiểm tra xác nhận tính công.
+- Hủy thao tác tính công.
+- Kiểm tra blocked responses.
+- Kiểm tra kết quả sau xử lý trong môi trường test an toàn.
+- Export nếu đã triển khai.
+
+Kiểm tra SweetAlert2 confirmation đã chuẩn hóa ở Phase 16.3.1.
+
+Không gọi API ghi khi người dùng hủy.
+
+Không giả lập success khi nghiệp vụ bị chặn.
+
+Không tự mở khóa ghi đè bảng công.
+
+Không thay đổi thuật toán tính công.
+
+## 26. Existing Attendance and Recalculation UAT
+
+Sử dụng findings và quyết định từ Phase 15.11 và Phase 16.6.
+
+Kiểm tra:
+
+- Bảng công đã tồn tại.
+- Yêu cầu tính công lại.
+- Dữ liệu có khả năng đã điều chỉnh thủ công.
+- Overwrite protection.
+- Runtime write guards.
+- User confirmation.
+- Error messages.
+- Record identity.
+- Data preservation.
+
+Nếu chưa có cơ chế đáng tin cậy nhận diện dữ liệu chỉnh sửa thủ công:
+
+- Giữ nguyên cơ chế bảo vệ.
+- Không mở khóa ghi đè.
+- Không tự suy đoán manual adjustment.
+- Không tự thay đổi schema.
+- Không tự tạo adjustment history.
+- Ghi nhận pending business decision.
+
+UAT phải kiểm chứng cơ chế bảo vệ hoạt động đúng.
+
+Không coi việc guard từ chối thao tác chưa được phê duyệt là một lỗi cần loại bỏ.
+
+## 27. Cross-module Business Workflow Verification
+
+Kiểm tra các dependency giữa module.
+
+Các workflow định hướng:
+
+### Workflow A — Employee Onboarding
+
+Master Data → Organization → Employees → WorkHistories → Contracts → Attendance Configuration.
+
+### Workflow B — Employee Transfer
+
+Employees → WorkHistories → Historical Organization → Roster Resolution → Attendance.
+
+### Workflow C — Contract Amendment
+
+Contracts → AppendixContracts → Historical Contract Terms.
+
+### Workflow D — Monthly Attendance
+
+Attendance Configuration → Attendance Business Inputs → AttendanceLogs → Workday Analysis → Workdays → CalculateAttendance → Attendances.
+
+### Workflow E — Employee Resignation
+
+Employee Status → Historical WorkHistory → Existing Contracts → Attendance Eligibility.
+
+Chỉ áp dụng dependency thực tế đã xác minh.
+
+Không tự tạo automatic side effects giữa modules.
+
+Không tự thay đổi một module để ép workflow giả định hoạt động.
+
+## 28. Checkpoint 16.8.G — User Experience Acceptance
+
+Frontend đã hoàn thành Phase 16.3 và Phase 16.3.1.
+
+Không thực hiện lại toàn bộ Frontend Regression.
+
+Chỉ xác minh trải nghiệm sử dụng trong các workflow UAT.
+
+Kiểm tra:
+
+- Người dùng dễ tìm chức năng.
+- Menu phù hợp quyền.
+- Bộ lọc rõ ràng.
+- Nút chức năng dễ nhận biết.
+- Cột Thao tác nằm đúng vị trí.
+- Validation dễ hiểu.
+- Error messages rõ ràng.
+- Loading state.
+- Empty state.
+- Modal Add/Edit.
+- Full-page Forms.
+- Date controls.
+- Dropdowns.
+- OrgStructureTree.
+- Employee Lookup.
+- SweetAlert2.
+- PNotify.
+
+Không redesign giao diện.
+
+Không đổi Pcoded theme.
+
+Không thay đổi layout đã ổn định.
+
+Không chỉnh sửa CSS diện rộng.
+
+Chỉ sửa lỗi trực tiếp ngăn cản workflow UAT và có bằng chứng.
+
+Các đề xuất cải tiến giao diện không bắt buộc đưa vào technical backlog.
+
+## 29. Negative Business Scenarios
+
+Kiểm tra các tình huống nghiệp vụ không hợp lệ.
+
+Ví dụ:
+
+- Thiếu required fields.
+- Employee ID không tồn tại.
+- Organization ID không hợp lệ.
+- Duplicate business key.
+- Ngày hiệu lực không hợp lệ.
+- Parent-child mismatch.
+- Contract date range không hợp lệ.
+- Xóa bản ghi đang được tham chiếu.
+- Thiếu cấu hình chấm công.
+- Không có dữ liệu máy công.
+- Thiếu Workdays.
+- Không có quyền tính công.
+- Tính công lại bị chặn.
+- Session hết hạn.
+- API trả lỗi.
+- Network failure.
+- Double submit.
+
+Xác minh:
+
+- Thông báo lỗi rõ ràng.
+- Không mất dữ liệu form.
+- Không báo success sai.
+- Không ghi dữ liệu ngoài phạm vi.
+- Không gửi request ghi trùng.
+- Không bypass authorization.
+- Không bypass runtime safeguards.
+
+Không thực hiện negative tests có side effects trên runtime.
+
+## 30. Manual UAT Checklist
+
+Tạo tài liệu hướng dẫn người dùng nghiệm thu thủ công.
+
+Mỗi kịch bản phải có:
+
+- UAT ID.
+- Tên chức năng bằng tiếng Việt.
+- Mục tiêu nghiệp vụ.
+- Điều kiện trước khi thực hiện.
+- Quyền cần thiết.
+- Dữ liệu test đề xuất.
+- Các bước thao tác cụ thể.
+- Kết quả mong đợi.
+- Kết quả thực tế để người dùng ghi nhận.
+- PASS / FAIL / BLOCKED.
+- Ghi chú.
+- Finding ID nếu có.
+- Người nghiệm thu.
+- Ngày nghiệm thu.
+
+Ưu tiên hướng dẫn thao tác rõ ràng, không yêu cầu người dùng đọc source code.
+
+Phân nhóm:
+
+- Quản trị hệ thống.
+- Danh mục.
+- Cơ cấu tổ chức.
+- Hồ sơ nhân viên.
+- Quá trình công tác.
+- Hợp đồng.
+- Phụ lục.
+- Cấu hình chấm công.
+- Lịch làm việc.
+- Nghỉ phép.
+- Tăng ca.
+- Trực và ra trực.
+- Phân tích ngày công.
+- Bảng công.
+- Phân quyền.
+- Báo cáo nếu có.
+
+Các thao tác thêm, sửa, xóa hoặc tính công phải ghi rõ chỉ thực hiện trên môi trường UAT an toàn.
+
+Không hướng dẫn thử ghi dữ liệu trên database runtime hrm.
+
+## 31. UAT Feedback Register
+
+Tạo hoặc cập nhật UAT Feedback Register.
+
+Mỗi feedback gồm:
+
+- Feedback ID.
+- Module.
+- UAT Scenario ID.
+- Description.
+- User expectation.
+- Actual behavior.
+- Evidence.
+- Feedback type.
+- Priority.
+- Business impact.
+- Recommended action.
+- Status.
+- Approval requirement.
+
+Phân loại:
+
+- DEFECT.
+- BUSINESS_RULE_MISMATCH.
+- UI_USABILITY_ISSUE.
+- DATA_ISSUE.
+- SECURITY_ISSUE.
+- PERFORMANCE_ISSUE.
+- DOCUMENTATION_GAP.
+- CHANGE_REQUEST.
+- FUTURE_ENHANCEMENT.
+- NEEDS_BUSINESS_CONFIRMATION.
+
+Không coi mọi feedback là bug.
+
+Phân biệt lỗi so với yêu cầu đã thống nhất và yêu cầu thay đổi nghiệp vụ mới.
+
+Không triển khai CHANGE_REQUEST hoặc FUTURE_ENHANCEMENT khi chưa có phê duyệt.
+
+Không tự tạo feedback giả từ người dùng.
+
+## 32. UAT Bug Fix Policy
+
+Được phép sửa tối thiểu HRM V2 khi đã xác minh lỗi:
+
+- Chức năng không hoạt động đúng requirements.
+- Binding dữ liệu sai.
+- Validation sai.
+- Lỗi workflow giữa các module.
+- Lỗi authorization.
+- Lỗi persistence.
+- Lỗi thông báo.
+- Lỗi migration.
+- Lỗi UI ngăn cản thao tác nghiệp vụ.
+
+Đối với mỗi lỗi:
+
+1. Ghi finding.
+2. Xác định root cause.
+3. Xác định source reference.
+4. Tạo regression test nếu khả thi.
+5. Sửa tối thiểu.
+6. Chạy lại targeted tests.
+7. Chạy lại workflow bị ảnh hưởng.
+8. Cập nhật UAT matrix.
+9. Cập nhật technical backlog.
+
+Không tự thay đổi requirements.
+
+Không sửa các vấn đề ngoài phạm vi chỉ vì có thể cải thiện source.
+
+Không phát triển module mới.
+
+Nếu cần thay đổi nghiệp vụ, ghi NEEDS_BUSINESS_CONFIRMATION.
+
+Nếu cần thay đổi schema hoặc kiến trúc, ghi NEEDS_APPROVAL.
+
+## 33. UAT Severity Classification
+
+P0 — Critical:
+
+- Mất dữ liệu.
+- Ghi dữ liệu ngoài phạm vi.
+- Authentication hoặc authorization bypass nghiêm trọng.
+- Sai kết quả công nghiêm trọng.
+- Không thể vận hành hệ thống.
+
+P1 — High:
+
+- Workflow nghiệp vụ trọng yếu không thực hiện được.
+- Sai historical context.
+- Sai kết quả nghiệp vụ.
+- Không thể lưu dữ liệu hợp lệ.
+- Không thể thực hiện chức năng chính.
+
+P2 — Medium:
+
+- Lỗi usability có ảnh hưởng công việc.
+- Validation hoặc notification chưa phù hợp.
+- Lỗi có workaround an toàn.
+- Thiếu kiểm thử nghiệp vụ.
+
+P3 — Low:
+
+- Documentation gaps.
+- Minor UI issues.
+- Optional improvements.
+
+Mỗi severity phải có bằng chứng và đánh giá ảnh hưởng thực tế.
+
+Không tự ép toàn bộ findings về trạng thái RESOLVED.
+
+## 34. Business Decision and Approval Review
+
+Tổng hợp toàn bộ các quyết định còn tồn tại từ Phase 0 đến Phase 16.8.
+
+Đặc biệt:
+
+- Manual adjustment protection.
+- Recalculation policy.
+- Record identity replacement.
+- Shared database compatibility.
+- V1/V2 concurrent writes.
+- Data repair proposals.
+- Database index proposals.
+- Permission gaps.
+- Data scope requirements.
+- Security configuration proposals.
+- Production deployment requirements.
+- Payroll dependencies.
+
+Mỗi decision ghi:
+
+- Decision ID.
+- Business topic.
+- Current behavior.
+- Evidence.
+- Risks.
+- Available options.
+- Recommended action.
+- Required owner.
+- Approval status.
+
+Không tự quyết định thay người dùng.
+
+Không tự thực thi các proposal chưa được phê duyệt.
+
+## 35. Payroll Readiness Review
+
+Tổng hợp dữ liệu và các dependencies đã xác minh từ các Phase trước.
+
+Kiểm tra:
+
+- Employees.
+- WorkHistories.
+- Contracts.
+- AppendixContracts.
+- SalaryRanks.
+- SalaryRankDetails.
+- Currencies.
+- LeaveDays.
+- Overtimes.
+- Duty records.
+- Workdays.
+- Attendances.
+
+Đối với từng nguồn dữ liệu:
+
+- Business purpose.
+- Actual table.
+- Relevant fields.
+- Effective dates.
+- Historical context.
+- Precision.
+- Verification status.
+- Known limitations.
+- Pending business decisions.
+
+Không tự định nghĩa công thức tính lương.
+
+Không xây dựng Payroll Engine.
+
+Không tạo Payroll tables.
+
+Không tạo Payroll permissions.
+
+Không tạo Payroll workflow.
+
+Phase 17 chỉ được bắt đầu sau khi người dùng cung cấp và xác nhận nghiệp vụ tiền lương.
+
+## 36. Checkpoint 16.8.H — Final Regression Testing
+
+Sau khi hoàn thành các workflow UAT và sửa các lỗi được phép:
+
+- Chạy targeted tests.
+- Chạy workflow regression tests.
+- Chạy browser tests phù hợp.
+- Chạy Authentication và Authorization regression nếu liên quan.
+- Chạy Attendance regression nếu liên quan.
+- Chạy persistence regression trên môi trường an toàn nếu liên quan.
+- Chạy toàn bộ PHPUnit suite đã xác minh an toàn.
+- Kiểm tra PHP syntax.
+- Kiểm tra JavaScript syntax nếu có thay đổi.
+- Kiểm tra git diff --check.
+
+Đối chiếu với baseline các Phase trước.
+
+Báo cáo:
+
+- Total tests.
+- Assertions.
+- Passed.
+- Failed.
+- Errors.
+- Skipped.
+- Blocked.
+- Not tested.
+- Workflow scenarios executed.
+- Manual scenarios pending.
+
+Không đánh dấu PASS cho test chưa thực hiện.
+
+Không lấy số lượng PHPUnit tests làm bằng chứng thay thế cho manual user acceptance.
+
+## 37. UAT Acceptance Criteria
+
+Phân biệt các trạng thái:
+
+### TECHNICAL_UAT_COMPLETE
+
+Các kịch bản tự động và kiểm thử kỹ thuật trong phạm vi có thể thực hiện an toàn đã hoàn thành, các hạn chế đã được ghi nhận.
+
+### READY_FOR_MANUAL_UAT
+
+Đã có tài liệu, test scenarios, dữ liệu test đề xuất và hướng dẫn để người dùng thực hiện nghiệm thu.
+
+### PENDING_USER_ACCEPTANCE
+
+Chưa có xác nhận nghiệm thu nghiệp vụ từ người dùng hoặc người có trách nhiệm.
+
+### USER_ACCEPTED
+
+Chỉ được sử dụng khi có xác nhận thực tế của người dùng hoặc người có trách nhiệm đối với phạm vi nghiệm thu xác định.
+
+### BLOCKED
+
+Có blocker ngăn cản workflow hoặc nghiệm thu.
+
+### READY_FOR_PHASE_16_9
+
+Đã hoàn thành phạm vi Phase 16.8 có thể thực hiện an toàn, đủ bằng chứng và tài liệu để chuẩn bị Release Candidate.
+
+Có thể tồn tại các manual acceptance items hoặc production blockers chưa hoàn thành.
+
+Không coi READY_FOR_PHASE_16_9 là USER_ACCEPTED.
+
+Không coi READY_FOR_PHASE_16_9 là production ready.
+
+Không tự ký hoặc phê duyệt nghiệm thu thay người dùng.
+
+## 38. Documentation Deliverables
+
+Tạo hoặc cập nhật:
+
+- docs/migration/phase-16-08-user-acceptance-testing-review.md.
+- docs/testing/master-uat-plan.md.
+- docs/testing/uat-business-workflow-matrix.md.
+- docs/testing/uat-test-cases.md.
+- docs/testing/uat-execution-report.md.
+- docs/testing/uat-findings.md.
+- docs/testing/uat-feedback-register.md.
+- docs/testing/manual-uat-checklist.md.
+- docs/testing/uat-acceptance-criteria.md.
+- docs/testing/uat-sign-off-template.md.
+- docs/business/uat-pending-business-decisions.md.
+- docs/migration/phase-16-09-readiness-review.md.
+
+Cập nhật:
+
+- docs/migration/phase-16-checkpoints.md.
+- docs/migration/migration-progress.md.
+- docs/migration/technical-backlog.md.
+- docs/migration/system-feature-parity-matrix.md.
+- docs/testing/master-regression-test-plan.md.
+- docs/testing/system-test-coverage-matrix.md.
+- docs/testing/system-acceptance-criteria.md.
+- docs/business/payroll-source-data.md nếu liên quan.
+
+Sử dụng tài liệu tương đương nếu đã tồn tại.
+
+Không tạo tài liệu trùng lặp.
+
+Tài liệu manual UAT ưu tiên tiếng Việt và dễ hiểu đối với người sử dụng nghiệp vụ.
+
+Không lưu dữ liệu nhân viên thật.
+
+Không lưu screenshots chứa dữ liệu nhạy cảm.
+
+Không lưu credentials.
+
+UAT sign-off template phải để trống phần xác nhận chưa được người dùng thực hiện.
+
+## 39. Execution Strategy
+
+Thực hiện tuần tự:
+
+### 16.8.A — UAT Planning and Environment
+
+- Recover context.
+- Review Phase 16.7.
+- Verify environment.
+- UAT scope.
+- User personas.
+- Master UAT Matrix.
+
+### 16.8.B — System and Master Data UAT
+
+- System administration.
+- Authentication.
+- Authorization.
+- Master data.
+- Organization.
+
+### 16.8.C — Employee Lifecycle UAT
+
+- Employee onboarding.
+- Employees.
+- WorkHistories.
+- Employee records.
+- Transfers.
+- Resignation scenarios.
+
+### 16.8.D — Contract Management UAT
+
+- Contracts.
+- AppendixContracts.
+- Salary-related references.
+- Historical contract terms.
+
+### 16.8.E — Attendance Business UAT
+
+- Attendance configuration.
+- Shifts.
+- Rosters.
+- OrgRosters.
+- LeaveDays.
+- Overtimes.
+- Duty.
+- Post-duty.
+
+### 16.8.F — End-to-End Attendance UAT
+
+- AttendanceLogs.
+- Workday Analysis.
+- Workdays.
+- CalculateAttendance.
+- Attendances.
+- Recalculation protection.
+- Cross-module workflows.
+
+### 16.8.G — Usability and Manual UAT Preparation
+
+- User experience.
+- Negative scenarios.
+- Manual UAT Checklist.
+- Feedback Register.
+- Business Decision Register.
+- Payroll readiness.
+
+### 16.8.H — Final UAT Review
+
+- Findings.
+- Minimal fixes.
+- Final regression.
+- Technical UAT status.
+- Manual acceptance status.
+- Sign-off template.
+- Remaining blockers.
+- Phase 16.9 readiness.
+
+Cập nhật checkpoint ngay sau mỗi nhóm.
+
+Không thực hiện lại checkpoint đã có bằng chứng hoàn thành.
+
+Hạn chế sử dụng nhiều subagents song song.
+
+Nếu gặp Usage Limit, tiếp tục từ checkpoint gần nhất.
+
+## 40. Strict Constraints
+
+- Không sửa HRM V1.
+- Không sửa Application Starter.
+- Không thực hiện lại toàn bộ các Phase đã hoàn thành.
+- Không phát triển module mới.
+- Không redesign Frontend.
+- Không thay đổi Pcoded theme.
+- Không thay đổi SweetAlert2 ngoài lỗi đã xác minh.
+- Không thay đổi giao diện đã ổn định ngoài lỗi ngăn cản UAT.
+- Không refactor diện rộng.
+- Không viết lại thuật toán tính công.
+- Không thay đổi công thức nghiệp vụ.
+- Không thay đổi precision hoặc rounding.
+- Không thay đổi historical resolution rules.
+- Không tự tạo workflow mới.
+- Không tự tạo data scope mới.
+- Không thay đổi permission semantics.
+- Không thay đổi database schema.
+- Không import lại database.
+- Không tự tạo database test.
+- Không chạy SQL patches.
+- Không tự tạo index.
+- Không tự cấp quyền runtime.
+- Không tự tạo tài khoản runtime.
+- Không ghi dữ liệu test vào database hrm.
+- Không sửa dữ liệu nhân viên thật.
+- Không sửa WorkHistories thật.
+- Không sửa hợp đồng thật để test.
+- Không sửa AttendanceLogs thật.
+- Không sửa Workdays thật.
+- Không sửa Attendances thật.
+- Không mở khóa ghi đè bảng công.
+- Không bypass runtime write guards.
+- Không chạy tính công thật trên hrm.
+- Không chạy Workday Analysis có ghi dữ liệu trên hrm.
+- Không chạy SQL Server synchronization thật.
+- Không chạy Scheduler.
+- Không chạy production load tests.
+- Không tự triển khai production.
+- Không triển khai Payroll.
+- Không nâng cấp dependencies.
+- Không tự commit hoặc push.
+- Không tự ký nghiệm thu.
+- Không tự tuyên bố người dùng đã chấp nhận hệ thống.
+
+Chỉ thực hiện UAT preparation, technical workflow verification và sửa các lỗi đã được chứng minh trong phạm vi cho phép.
+
+## 41. Final Report
+
+Báo cáo cuối Phase 16.8 theo các nhóm:
+
+### A. UAT Scope and Environment
+
+- Module scope.
+- Business workflow scope.
+- Test environment.
+- Database isolation.
+- User personas.
+- Synthetic fixtures.
+- Verification limitations.
+
+### B. Business Workflow Verification
+
+- System administration.
+- Master data.
+- Organization.
+- Employee onboarding.
+- Employee lifecycle.
+- WorkHistories.
+- Employee records.
+- Contracts.
+- AppendixContracts.
+- Attendance configuration.
+- Leave Management.
+- Overtime Management.
+- Duty Management.
+- Attendance Processing.
+- Attendance Calculation.
+
+### C. UAT Execution Results
+
+- Tổng số scenarios.
+- Số scenarios đã thực hiện.
+- PASS.
+- FAIL.
+- PARTIALLY_VERIFIED.
+- BLOCKED.
+- NOT_TESTED.
+- PENDING_USER_ACCEPTANCE.
+- Verification methods.
+- Evidence.
+
+Phân biệt các test kỹ thuật, mocked browser tests, isolated integration tests và manual user acceptance.
+
+### D. Findings and Fixes
+
+- P0.
+- P1.
+- P2.
+- P3.
+- Defects đã sửa.
+- Defects chưa sửa.
+- Root causes.
+- Evidence.
+- Change requests.
+- Future enhancements.
+- Regression results.
+
+### E. User Experience
+
+- Navigation.
+- Forms.
+- Grids.
+- Search.
+- Validation.
+- Notifications.
+- SweetAlert2.
+- Permission-based actions.
+- Remaining usability issues.
+
+### F. Attendance Safety
+
+- Workday Analysis readiness.
+- CalculateAttendance readiness.
+- Manual adjustment protection.
+- Recalculation safeguards.
+- Runtime write guards.
+- Shared database risks.
+- Remaining production write blockers.
+
+### G. Manual UAT Deliverables
+
+- Master UAT Plan.
+- Manual UAT Checklist.
+- Business Workflow Matrix.
+- Feedback Register.
+- Business Decision Register.
+- UAT Sign-off Template.
+- Hướng dẫn người dùng nghiệm thu.
+
+### H. Payroll Readiness
+
+- Các nguồn dữ liệu đã xác minh.
+- Các nguồn dữ liệu chưa xác minh.
+- Remaining dependencies.
+- Pending business decisions.
+- Phase 17 status.
+
+### I. Final Regression
+
+- PHPUnit results.
+- Assertions.
+- Browser test results.
+- Workflow test results.
+- Tests chưa thực hiện.
+- Security regression.
+- Business parity regression.
+
+### J. Final Readiness
+
+- Danh sách file tạo mới.
+- Danh sách file chỉnh sửa.
+- Documentation updates.
+- Remaining blockers.
+- Technical backlog.
+- Technical UAT status.
+- Manual UAT status.
+- User acceptance status.
+- Production readiness.
+- Điều kiện bắt đầu Phase 16.9.
+
+Chỉ đánh dấu READY_FOR_PHASE_16_9 khi phạm vi technical UAT có thể thực hiện an toàn đã hoàn thành và các tài liệu nghiệm thu đã được chuẩn bị.
+
+Nếu người dùng chưa trực tiếp nghiệm thu, trạng thái phải ghi PENDING_USER_ACCEPTANCE hoặc READY_FOR_MANUAL_UAT phù hợp.
+
+Không tự đánh dấu USER_ACCEPTED.
+
+Không tự tuyên bố production ready.
+
+Dừng lại sau Phase 16.8.
+
+Không tự chuyển sang Phase 16.9, Phase 16.10 hoặc Phase 17.
+
 ========================================
 Phase 17 — Payroll Management đang phân tích thêm chưa thực hiện

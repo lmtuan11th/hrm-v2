@@ -80,3 +80,15 @@ Mở đặc tả Phase 17 khi có owner dữ liệu/kỳ lương, quyết địn
 ## Phase 16.7 — Performance dependencies
 
 Có thể tái sử dụng batch Employee, lịch sử hiệu lực, retrieval theo cửa sổ và grouping Workdays/Attendances. Contract effective dates, cross-month data, currency và Manual/closed-period vẫn cần rules đã duyệt. Payroll có thể chịu overhead của tập nhiều kỳ, query quyền, snapshot và persistence. Benchmark Payroll phải có độ lớn, role/data scope và workload riêng. Phase 17 WAITING_FOR_BUSINESS_REQUIREMENTS. [Performance review](../migration/phase-16-07-performance-audit-review.md).
+
+## Kết luận Phase 16.8
+
+| Nguồn | Bằng chứng UAT kỹ thuật và giới hạn |
+| --- | --- |
+| Employees, WorkHistories | Hồ sơ, ngày vào/nghỉ, trạng thái, archive và context hiệu lực đã đối chiếu trên fixture. Cần nguồn ghi WorkHistories, quy tắc hồi tố, Inactive và scope hồ sơ. |
+| Contracts, AppendixContracts | Scope theo nhân viên/cha và giá trị tiền theo khoản được giữ. Cần quy tắc hợp đồng/phụ lục ưu tiên tại mốc hiệu lực và nghĩa NULL/0/chuỗi. |
+| SalaryRanks, SalaryRankDetails, Currencies | Lookup có quan hệ ngạch/bậc và từng ID tiền. Cần chốt giá trị danh mục hay contract snapshot, mapping GUID và ID/đơn vị thật. |
+| LeaveDays, Overtimes, Duty records | Đã kiểm trạng thái, ngày, mapping nguồn, precision và flags qua fixture. Cần quy tắc kỳ cắt, overlap, OT âm và Duty credits theo kỳ. |
+| Workdays, Attendances | HTTP fixture giữ dấu thời gian ca qua đêm đến item, chặn tính lại ngoài gate. 25/25 Workday, 32/32 pipeline ISO. Cần precision MySQL, một writer, Manual provenance và identity/kỳ đóng. |
+
+Các chi tiết bảng, cột, kiểu dữ liệu và ngày hiệu lực ở các bảng nguồn bên trên. **WAITING_FOR_BUSINESS_REQUIREMENTS** cho Phase 17 đến khi người dùng chốt nghiệp vụ Payroll và quyền. [Quyết định Phase 16.8](uat-pending-business-decisions.md) · [UAT review](../migration/phase-16-08-user-acceptance-testing-review.md)

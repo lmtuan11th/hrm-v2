@@ -442,3 +442,15 @@ Giữ nguyên trạng thái implementation trong inventory. Cập nhật verific
 | Ingress SQL Server / thay thế runtime / chốt kỳ | BLOCKED | BLOCKED | Chưa có upstream contract và nguồn test, P16-02–06/09. |
 
 [Evidences và danh sách module](phase-16-02-backend-regression-review.md) · [Findings](../testing/backend-regression-findings.md)
+
+## Bằng chứng workflow Phase 16.8
+
+| Workflow | Kết quả kỹ thuật | Phạm vi còn mở |
+| --- | --- | --- |
+| Tiếp nhận và điều chuyển | CRUD/tổ chức, hợp đồng, grade và rosters qua fixture. WorkHistories ghi sẵn trong fixture, lookup và lịch theo ngày hiệu lực đã kiểm. | Nguồn ghi/cập nhật WorkHistories và quy trình HR thực. |
+| Sửa đổi hợp đồng | Phụ lục scope cha, audit, tiền tệ từng khoản và bảo toàn terms. | Ánh xạ currency runtime, cách chọn term hiệu lực khi trùng và manual journey. |
+| Công tháng | 25/25 Workday, 25/25 Attendance chuẩn và 32/32 ISO E2E fixture. HTTP kiểm log qua đêm đi vào chi tiết bảng công và guard tính lại. | SQL Server, MySQL và chạy trên host UAT đã duyệt. |
+| Nghỉ việc | Fixture phân biệt archive, Inactive và date_quit đối với eligibility. Đối chiếu dữ liệu lịch sử và hợp đồng hiện có. | Quy tắc trạng thái và thao tác liên module khi nghỉ việc. |
+| Export và Payroll | Inventory chưa có chức năng đã xác nhận trong phạm vi. | Yêu cầu nghiệp vụ và nguồn dữ liệu theo kỳ. |
+
+[Ma trận nghiệm thu](../testing/uat-business-workflow-matrix.md) · [Review Phase 16.8](phase-16-08-user-acceptance-testing-review.md)

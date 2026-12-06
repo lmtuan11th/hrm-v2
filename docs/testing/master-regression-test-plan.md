@@ -82,3 +82,7 @@ O/P offline có 248 PHPUnit, 2.919 assertions và actual PHP V1/V2 đối chiế
 ## Phase 16.7 — Benchmark và acceptance gate
 
 Phase 16.7 benchmark process cold/cặp xen kẽ trên SQLite. Giảm median preview 12,17–18,54% ở 100–1000 × 31, số query và xuất field unchanged. Nhánh write mới cùng scope trên fixture giữ 18.722 SQL tại 500 × 31. Sau UAT cần nhắm đúng MySQL clone, dữ liệu đại diện, SLAs đã duyệt và quyền/lock/response scope. [Baseline](performance-baseline-report.md) · [Before/after](performance-benchmark-report.md).
+
+## Phase 16.8 — UAT nghiệp vụ
+
+Bổ sung ma trận persona, bộ ca có dữ liệu tổng hợp, bằng chứng kỹ thuật và checklist riêng cho người dùng. Suite cuối 249/249 tests, 2.945 assertions, thêm một luồng HTTP ca qua đêm từ log đến chi tiết bảng công. Bốn Chrome fixture chạy trực tiếp. Kết quả V1/V2 trong fixture so JSON exact ở Workday 25/25, Attendance 25/25 ISO và 32/32 pipeline ISO. Ca actual E2E chờ datasource UAT và approval. [Master UAT plan](master-uat-plan.md) · [Cách chạy ngoại tuyến](uat-execution-report.md)

@@ -21,10 +21,10 @@ Baseline V2: `b8b8d43`. Ngày rà soát 2026-12-05. Bảng A–F dưới đây l
 | 16.5 | READY_FOR_PHASE_16_6 | [Permission & Security review](phase-16-05-permission-security-review.md) |
 | 16.6 | READY_FOR_PHASE_16_7 | [Attendance Business Acceptance](phase-16-06-attendance-business-acceptance-review.md) |
 | 16.7 | READY_FOR_PHASE_16_8 | [Performance audit](phase-16-07-performance-audit-review.md) |
-| 16.8 | NOT_TESTED | UAT |
+| 16.8 | READY_FOR_PHASE_16_9 | [UAT kỹ thuật và chuẩn bị nghiệm thu](phase-16-08-user-acceptance-testing-review.md) |
 | 16.9 | NOT_TESTED | Release Candidate |
 
-Phase 16.7 đã hoàn thành audit cô lập. Phase 16.8 chờ chỉ định. Runtime data integrity, MySQL integration và ghi chấm công thật vẫn BLOCKED.
+Phase 16.7 đã hoàn thành audit cô lập. Phase 16.8 đã hoàn tất phạm vi kỹ thuật cô lập. Nghiệm thu người dùng PENDING_USER_ACCEPTANCE. Runtime data integrity, MySQL integration và ghi chấm công thật vẫn BLOCKED.
 
 Ghi dùng chung bị chặn bởi các điều kiện tại [technical backlog](technical-backlog.md).
 
@@ -108,3 +108,16 @@ COMPLETE. Đã chuyển 47/47 xác nhận qua SweetAlert2 cục bộ v11.26.25. 
 | 16.7.E | Attendance, grouping, persistence và parity | VERIFIED improvement · SQL Server BLOCKED | [Benchmark và parity](../testing/performance-benchmark-report.md) |
 | 16.7.F | Before/after, cấu hình, frontend và concurrency | VERIFIED paired benchmark · BLOCKED InnoDB | [Benchmark](../testing/performance-benchmark-report.md) |
 | 16.7.G | Findings, regression và readiness | VERIFIED fixture · READY_FOR_PHASE_16_8 | [Performance audit](phase-16-07-performance-audit-review.md) · [Regression](../testing/performance-regression-report.md) |
+
+## Phase 16.8 — User Acceptance Testing
+
+| Bước | Trạng thái và bằng chứng |
+| --- | --- |
+| 16.8.A | COMPLETE. Baseline V2 a194847, V1 a762abf và Starter v1.0.0. Dùng fixture SQLite trong bộ nhớ và browser mock. Datasource MySQL runtime không loopback, alias test không trỏ hrm_v2_test, không có SQL Server alias. Giữ thay đổi sẵn có trong prompt. |
+| 16.8.B | VERIFIED fixture. Nhóm phân quyền, danh mục, tổ chức và lookup chạy 107 tests, 1.557 assertions. Giao diện cây và tài khoản theo môi trường UAT ở bước G. |
+| 16.8.C | VERIFIED fixture. Employees và hồ sơ chạy 17 tests, 333 assertions. Chỉnh hồ sơ không ghi lại WorkHistories. Tạo lịch sử công tác và điều chuyển đầy đủ chờ xác nhận luồng nghiệp vụ. |
+| 16.8.D | VERIFIED fixture. ContractManagementTest chạy 7 tests, 178 assertions. Phạm vi bao gồm phụ lục theo hợp đồng cha, audit, dữ liệu lịch sử, tiền tệ và thao tác khi ngạch/bậc chỉ có quyền đọc. |
+| 16.8.E | VERIFIED fixture. Cấu hình chấm công, lịch cá nhân/đơn vị, phép, tăng ca và trực chạy 20 tests, 582 assertions. Quy tắc xử lý xung đột và vận hành thực giữ theo sổ quyết định. |
+| 16.8.F | VERIFIED fixture. Workdays và Attendances chạy 26 tests, 271 assertions. Ca mới từ log qua đêm đến kết quả bảng công qua HTTP test có 26 assertions. Payload parity V1/V2 giống nhau ở 32/32 ca ISO. Đồng bộ SQL Server và ghi dùng chung BLOCKED. |
+| 16.8.G | COMPLETE. Bốn fixture Chrome PASS, gồm SweetAlert2/PNotify 16 assertions. Ma trận 39 ca, checklist 38 mục và sổ quyết định đã chuẩn bị. UI với tài khoản và dữ liệu runtime chờ nghiệm thu. |
+| 16.8.H | TECHNICAL_UAT_COMPLETE · READY_FOR_MANUAL_UAT · PENDING_USER_ACCEPTANCE. PHPUnit 249/249, 2.945 assertions. Golden Workday 25/25, Attendance 25/25, pipeline 32/32 ISO. [Báo cáo Phase 16.8](phase-16-08-user-acceptance-testing-review.md) và [Readiness](phase-16-09-readiness-review.md). |

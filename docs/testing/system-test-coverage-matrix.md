@@ -147,3 +147,7 @@ Workday Golden 25/25, Attendance mở rộng 32/32 ISO và 23/23 resolver mỗi 
 ## Phase 16.7 — Performance regression
 
 248/248 PHPUnit, 2.919 assertions. V2 trước/sau giữ JSON của Workday 25/25, Attendance 25/25 và E2E 32/32 ISO. Resolver 23/23 mỗi checkout. Benchmark SQL/memory/wall với fixture 1–1000 nhân viên có số mẫu và scope. InnoDB concurrency, SQL Server và browser timing NOT_TESTED. [Regression](performance-regression-report.md).
+
+### Phase 16.8
+
+39 ca workflow có định danh. 34 được đánh giá, 26 PASS và 6 PARTIALLY_VERIFIED. 249/249 PHPUnit với 2.945 assertions, 4/4 Chrome fixture. Một regression test mới nối hai endpoint Workday/Attendance trên một SQLite datasource và chứng minh dự phòng khi tính lại. Còn 38 mục chờ người dùng ghi trên checklist; 0 actual E2E trên môi trường được duyệt. [UAT matrix](uat-business-workflow-matrix.md) · [Execution](uat-execution-report.md)

@@ -338,3 +338,9 @@ Nghiệm thu browser với session/role thật NOT_TESTED. MySQL/SQL Server test
 ## Phase 16.7 — Performance Audit & Optimization
 
 **READY_FOR_PHASE_16_8** cho UAT cô lập khi được chỉ định. OPT-01 group dữ liệu Attendance theo Employee, preview 500 × 31 giảm trung vị 15,81%, 1000 × 31 giảm 18,54%, query count không đổi. 248/248 PHPUnit, 2.919 assertions và exact V1/V2 ISO parity. MySQL, SQL Server, concurrent writer và production SLA vẫn BLOCKED/NOT_TESTED. IDX-01 NEEDS_APPROVAL. Không có schema hoặc runtime data changes. [Review](phase-16-07-performance-audit-review.md) · [Readiness](phase-16-08-readiness-review.md).
+
+## Phase 16.8 — UAT và kiểm chứng luồng nghiệp vụ
+
+**TECHNICAL_UAT_COMPLETE · READY_FOR_MANUAL_UAT · PENDING_USER_ACCEPTANCE.** 39 ca, 34 đã đánh giá, 26 PASS, còn 38 mục checklist chờ người dùng. Toàn bộ 249/249 PHPUnit, 2.945 assertions, 4/4 Chrome fixture. Khớp Workday 25/25 (594 rows), Attendance 25/25 ISO và pipeline 32/32 ISO V1/V2. Thêm một test SQLite từ log → Workdays → Attendances, kiểm preview, guard và giữ bản ghi khi tính lại.
+
+**READY_FOR_PHASE_16_9** để chuẩn bị sau khi được chỉ định. Runtime write, alias MySQL UAT, peer writer, ingress SQL Server, phê duyệt nghiệp vụ và UAT người dùng vẫn mở. Phase 16.9 và 16.10 chưa bắt đầu. Phase 17 **WAITING_FOR_BUSINESS_REQUIREMENTS**. [Review](phase-16-08-user-acceptance-testing-review.md) · [Checklist](../testing/manual-uat-checklist.md) · [Readiness](phase-16-09-readiness-review.md)

@@ -167,3 +167,14 @@ P16-02 đến P16-06 là các mục P1 còn mở. P16-01 và P16-18 đã có ch�
 | P16-02/03/04/05/10 | BLOCKED production | Batch load đã đo. InnoDB, source identity/cursor, lock budget, thời gian commit và một writer vẫn mở |
 
 [Findings](../testing/performance-audit-findings.md) · [Index](database-index-proposals.md).
+
+## Cập nhật bằng chứng Phase 16.8
+
+Các trạng thái có sẵn được giữ theo bằng chứng tương ứng. Không có defect mới cần sửa production source. [UAT findings](../testing/uat-findings.md) · [Quyết định mở](../business/uat-pending-business-decisions.md)
+
+| Mục hiện tại | Bằng chứng mới và phần còn mở |
+| --- | --- |
+| P16-02–05 | Chuỗi HTTP trên SQLite kiểm guard và persist, chứng minh lineage với ca qua đêm. SQL Server ingress, MySQL độc lập, Manual/kỳ khóa, concurrency và cutover vẫn chờ. |
+| P16-06/37 | Rerun Core và AuthN/AuthZ. Chờ grants/người dùng thật, role, PII, phạm vi và quy định thu hồi phiên. |
+| P16-07–09/11/12/26/38/39 | Khớp fixtures V1/V2, giữ lịch sử và precision trong tập tổng hợp. Cần quyết định lịch sử, nghỉ việc, ngoại lệ phép/OT/duty, currency và timezone. |
+| P16-33/34, P16-10/40–42, IDX-01 | Kế thừa audit và performance Phase 16.5/16.7. Release còn cần kiểm vhost/advisory theo target và phê duyệt nếu triển khai index hoặc các đề xuất có tác động hệ thống. |
