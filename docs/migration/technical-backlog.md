@@ -178,3 +178,15 @@ Các trạng thái có sẵn được giữ theo bằng chứng tương ứng. K
 | P16-06/37 | Rerun Core và AuthN/AuthZ. Chờ grants/người dùng thật, role, PII, phạm vi và quy định thu hồi phiên. |
 | P16-07–09/11/12/26/38/39 | Khớp fixtures V1/V2, giữ lịch sử và precision trong tập tổng hợp. Cần quyết định lịch sử, nghỉ việc, ngoại lệ phép/OT/duty, currency và timezone. |
 | P16-33/34, P16-10/40–42, IDX-01 | Kế thừa audit và performance Phase 16.5/16.7. Release còn cần kiểm vhost/advisory theo target và phê duyệt nếu triển khai index hoặc các đề xuất có tác động hệ thống. |
+
+
+## Phase 16.9 — Release disposition
+
+| Mã | Mức | Trạng thái | Bằng chứng và việc còn lại |
+| --- | --- | --- | --- |
+| P16-46 | P1 | Sửa quy tắc ignore trong working tree · BLOCKS_RELEASE ở HEAD/artifact | Main layout tham chiếu 3 bộ icon local bị ignore bởi quy tắc Icon. Ngoại lệ hẹp đưa 15 CSS/font files vào danh sách file có thể nhận. 49 đường dẫn layout và 12 font references đủ trên working tree. Chờ release owner pin revision gồm asset và xác minh package sạch. |
+| P16-05/06/33/34 | Xem mức theo ID | BLOCKED hoặc NEEDS_APPROVAL | Probe xác nhận MySQL test chưa cấu hình. Scope PII/grants, webroot và advisory cần security/DBA xác minh. Composer audit bị chặn mạng. |
+| P16-02/03/04/10/26/27 | Xem mức theo ID | BLOCKS_PRODUCTION_WRITE hoặc BLOCKS_SPECIFIC_MODULE | Xác nhận timezone hiệu lực CLI UTC, provenance/Manual, contract lock và một writer trước cutover. Parity fixture không thay các điều kiện này. |
+| P16-16/44, UAT manual | Xem mức theo ID | BLOCKS_MANUAL_ACCEPTANCE | 38 mục chưa có kết quả thực thi, chờ personas và môi trường được duyệt. |
+
+[Release blocker register theo ID](release-blocker-register.md) · [Release gates](release-readiness-matrix.md) · [Smoke assets](../testing/release-smoke-test-report.md)

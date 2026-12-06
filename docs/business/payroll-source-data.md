@@ -92,3 +92,8 @@ Có thể tái sử dụng batch Employee, lịch sử hiệu lực, retrieval t
 | Workdays, Attendances | HTTP fixture giữ dấu thời gian ca qua đêm đến item, chặn tính lại ngoài gate. 25/25 Workday, 32/32 pipeline ISO. Cần precision MySQL, một writer, Manual provenance và identity/kỳ đóng. |
 
 Các chi tiết bảng, cột, kiểu dữ liệu và ngày hiệu lực ở các bảng nguồn bên trên. **WAITING_FOR_BUSINESS_REQUIREMENTS** cho Phase 17 đến khi người dùng chốt nghiệp vụ Payroll và quyền. [Quyết định Phase 16.8](uat-pending-business-decisions.md) · [UAT review](../migration/phase-16-08-user-acceptance-testing-review.md)
+
+
+## Phase 16.9 — Trạng thái bàn giao nền cho Payroll
+
+**FOUNDATION_AVAILABLE** cho nhân sự, tổ chức, WorkHistories reader, hợp đồng/phụ lục, currency, các khoản và lịch sử, cấu hình công, phép/OT, trực, Workdays, Attendances, quyền và Common UI/Services. **DATA_PARTIALLY_VERIFIED** trên schema/source và fixture theo field. **PRODUCTION_DEPENDENCIES_BLOCKED** vì nguồn kỳ, scope, precision và currency runtime, SQL Server, Manual/ID, one writer, integrity và performance chưa được duyệt. **BUSINESS_REQUIREMENTS_PENDING** cho kỳ lương, nguồn chính thức, hiệu lực, lựa chọn khoản, vai trò và đầu ra. Phase 17 **WAITING_FOR_BUSINESS_REQUIREMENTS**. [Release review](../migration/phase-16-09-release-candidate-review.md) · [Quyết định nghiệp vụ](uat-pending-business-decisions.md)

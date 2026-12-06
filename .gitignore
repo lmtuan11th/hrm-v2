@@ -16,6 +16,11 @@
 .Trashes
 # Icon must end with two \r
 Icon
+!/webroot/assets/admin/icon/
+/webroot/assets/admin/icon/*
+!/webroot/assets/admin/icon/feather/
+!/webroot/assets/admin/icon/icofont/
+!/webroot/assets/admin/icon/themify-icons/
 
 ehthumbs.db
 Thumbs.db

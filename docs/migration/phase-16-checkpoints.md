@@ -22,7 +22,7 @@ Baseline V2: `b8b8d43`. Ngày rà soát 2026-12-05. Bảng A–F dưới đây l
 | 16.6 | READY_FOR_PHASE_16_7 | [Attendance Business Acceptance](phase-16-06-attendance-business-acceptance-review.md) |
 | 16.7 | READY_FOR_PHASE_16_8 | [Performance audit](phase-16-07-performance-audit-review.md) |
 | 16.8 | READY_FOR_PHASE_16_9 | [UAT kỹ thuật và chuẩn bị nghiệm thu](phase-16-08-user-acceptance-testing-review.md) |
-| 16.9 | NOT_TESTED | Release Candidate |
+| 16.9 | RELEASE_REVIEW_COMPLETE · RELEASE_CANDIDATE_BLOCKED | [RC review](phase-16-09-release-candidate-review.md) |
 
 Phase 16.7 đã hoàn thành audit cô lập. Phase 16.8 đã hoàn tất phạm vi kỹ thuật cô lập. Nghiệm thu người dùng PENDING_USER_ACCEPTANCE. Runtime data integrity, MySQL integration và ghi chấm công thật vẫn BLOCKED.
 
@@ -121,3 +121,15 @@ COMPLETE. Đã chuyển 47/47 xác nhận qua SweetAlert2 cục bộ v11.26.25. 
 | 16.8.F | VERIFIED fixture. Workdays và Attendances chạy 26 tests, 271 assertions. Ca mới từ log qua đêm đến kết quả bảng công qua HTTP test có 26 assertions. Payload parity V1/V2 giống nhau ở 32/32 ca ISO. Đồng bộ SQL Server và ghi dùng chung BLOCKED. |
 | 16.8.G | COMPLETE. Bốn fixture Chrome PASS, gồm SweetAlert2/PNotify 16 assertions. Ma trận 39 ca, checklist 38 mục và sổ quyết định đã chuẩn bị. UI với tài khoản và dữ liệu runtime chờ nghiệm thu. |
 | 16.8.H | TECHNICAL_UAT_COMPLETE · READY_FOR_MANUAL_UAT · PENDING_USER_ACCEPTANCE. PHPUnit 249/249, 2.945 assertions. Golden Workday 25/25, Attendance 25/25, pipeline 32/32 ISO. [Báo cáo Phase 16.8](phase-16-08-user-acceptance-testing-review.md) và [Readiness](phase-16-09-readiness-review.md). |
+
+## Phase 16.9 — Release Candidate
+
+| Bước | Kết quả |
+| --- | --- |
+| 16.9.A | COMPLETE. Xác nhận Phase 16.8 TECHNICAL_UAT_COMPLETE và PENDING_USER_ACCEPTANCE. Baseline main 53665ae, có thay đổi prompt của người dùng, không có tag. [Phạm vi và provenance](phase-16-09-release-candidate-review.md) · [Feature matrix](release-feature-matrix.md). |
+| 16.9.B | COMPLETE. Tổng hợp Phase 0–16.8 và giới hạn từng lớp bằng chứng. MySQL, SQL Server, owner cutover và sign-off còn mở. [Review](phase-16-09-release-candidate-review.md). |
+| 16.9.C | COMPLETE. Liên kết P16-01–45, UAT findings và các mục lịch sử với gate phát hành. P16-46 được bổ sung tại bước D. [Blocker register](release-blocker-register.md). |
+| 16.9.D | COMPLETE trong phạm vi source và CLI. Xác nhận default hrm non-loopback, alias test chưa cấu hình, không có SQL Server alias. Phát hiện ba bộ icon local bị ignore và chỉnh ngoại lệ hẹp. [Review](phase-16-09-release-candidate-review.md) · [Regression](../testing/final-regression-report.md). |
+| 16.9.E | COMPLETE trong phạm vi cô lập. 249/249 PHPUnit, Workday/Attendance 25/25, pipeline 32/32 ISO, 13 HTTP render và 4 Chrome fixture. MySQL/SQL Server và UAT runtime BLOCKED. [Regression](../testing/final-regression-report.md) · [Smoke](../testing/release-smoke-test-report.md). |
+| 16.9.F | COMPLETE phần planning. Topology NEEDS_ENVIRONMENT_CONFIRMATION. Kế hoạch deployment, backup, rollback, smoke và version ở hồ sơ release. [Checklist](../setup/deployment-readiness-checklist.md). |
+| 16.9.G | RELEASE_REVIEW_COMPLETE · RELEASE_CANDIDATE_BLOCKED · PRODUCTION_WRITE_NOT_APPROVED · READY_FOR_PHASE_16_10. [Gates](release-readiness-matrix.md) · [Bàn giao](phase-16-10-readiness-review.md). |

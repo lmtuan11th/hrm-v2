@@ -38243,5 +38243,1950 @@ Dừng lại sau Phase 16.8.
 
 Không tự chuyển sang Phase 16.9, Phase 16.10 hoặc Phase 17.
 
+# Phase 16.9 — Release Candidate & System Readiness Review
+
+## 1. Project Context
+
+HRM V2 đã triển khai Phase 0 đến Phase 15.11.
+
+Các checkpoint đã thực hiện:
+
+- Phase 16.1 — Full Module Inventory Review.
+- Phase 16.2 — Backend Regression Testing.
+- Phase 16.3 — Frontend & UI Regression.
+- Phase 16.3.1 — SweetAlert2 Dialog Standardization.
+- Phase 16.4 — Database Integrity Audit.
+- Phase 16.5 — Permission & Security Audit.
+- Phase 16.6 — Attendance Business Acceptance.
+- Phase 16.7 — Performance Audit & Optimization.
+- Phase 16.8 — User Acceptance Testing.
+
+Tiếp tục Phase 16.9 — Release Candidate.
+
+Xác minh trạng thái hoàn thành thực tế của Phase 16.8 trước khi bắt đầu.
+
+Mục tiêu Phase 16.9 là tổng hợp toàn bộ kết quả phát triển, kiểm thử, đánh giá Release Readiness và chuẩn bị phiên bản ứng viên phát hành của HRM V2.
+
+Không thực hiện lại toàn bộ các Phase trước.
+
+Không phát triển module mới.
+
+Không redesign Frontend.
+
+Không refactor diện rộng.
+
+Không triển khai Production.
+
+Phase 16.10 — Project Knowledge Base & AI Handover sẽ thực hiện sau Phase 16.9.
+
+Phase 17 — Payroll Management vẫn ở trạng thái WAITING_FOR_BUSINESS_REQUIREMENTS.
+
+Không triển khai Payroll.
+
+## 2. Objectives
+
+- Tổng hợp trạng thái toàn bộ HRM V2.
+- Xác minh Feature Completeness.
+- Tổng hợp Implementation Status.
+- Tổng hợp Verification Status.
+- Tổng hợp UAT Status.
+- Kiểm tra Release Blockers.
+- Kiểm tra Technical Backlog.
+- Kiểm tra tính nhất quán của source code.
+- Kiểm tra dependencies.
+- Thực hiện Final Regression Testing.
+- Xác minh Database Compatibility.
+- Xác minh Security Readiness.
+- Xác minh Attendance Safety.
+- Xác minh Performance Readiness.
+- Chuẩn bị Deployment Checklist.
+- Chuẩn bị Backup và Rollback Plan.
+- Chuẩn bị Release Notes.
+- Đề xuất Version Management.
+- Xác định Production Readiness thực tế.
+- Chuẩn bị Phase 16.10.
+
+Nguyên tắc:
+
+- Stability First.
+- Business Parity First.
+- Data Integrity First.
+- Security First.
+- Evidence-based Release.
+- Minimal Fixes.
+- No Production Deployment.
+- No Production Data Mutation.
+- No Automatic Approval.
+
+## 3. Source and Database
+
+Source đích:
+
+C:/xampp8_2/htdocs/hrm-v2
+
+Source nghiệp vụ tham chiếu:
+
+C:/xampp8_2/htdocs/hrm
+
+Application Starter:
+
+C:/xampp8_2/htdocs/cakephp-app-starter
+
+Database runtime:
+
+hrm
+
+Database test độc lập dự kiến:
+
+hrm_v2_test
+
+Schema reference:
+
+data/reference/hrm.sql
+
+Xác minh đường dẫn và datasource thực tế.
+
+HRM V1 và Application Starter là nguồn tham chiếu read-only.
+
+Chỉ chỉnh sửa HRM V2 trong phạm vi được phép.
+
+## 4. Mandatory References
+
+Đọc các tài liệu hiện có:
+
+- AGENTS.md.
+- README.md.
+- Skill cakephp-crud nếu liên quan.
+- docs/requirements/hrm-v2.md.
+- docs/requirements/phase-16.md.
+- docs/migration/migration-plan.md.
+- docs/migration/migration-progress.md.
+- docs/migration/phase-16-checkpoints.md.
+- docs/migration/module-inventory.md.
+- docs/migration/module-dependencies.md.
+- docs/migration/screen-inventory.md.
+- docs/migration/system-feature-parity-matrix.md.
+- docs/migration/permission-mapping.md.
+- docs/migration/technical-backlog.md.
+- docs/migration/phase-16-01-system-inventory-review.md.
+- docs/migration/phase-16-02-backend-regression-review.md.
+- docs/migration/phase-16-03-frontend-ui-regression-review.md.
+- docs/migration/phase-16-03-01-sweetalert2-dialog-standardization.md.
+- docs/migration/phase-16-04-database-integrity-review.md.
+- docs/migration/phase-16-05-permission-security-review.md.
+- docs/migration/phase-16-06-attendance-business-acceptance-review.md.
+- docs/migration/phase-16-07-performance-audit-review.md.
+- docs/migration/phase-16-08-user-acceptance-testing-review.md.
+- docs/migration/phase-16-09-readiness-review.md.
+- docs/testing/master-regression-test-plan.md.
+- docs/testing/system-test-coverage-matrix.md.
+- docs/testing/system-acceptance-criteria.md.
+- docs/testing/backend-regression-report.md.
+- docs/testing/frontend-regression-report.md.
+- docs/testing/database-integrity-audit-report.md.
+- docs/testing/security-audit-report.md.
+- docs/testing/attendance-business-acceptance-report.md.
+- docs/testing/attendance-end-to-end-parity-report.md.
+- docs/testing/performance-benchmark-report.md.
+- docs/testing/uat-execution-report.md.
+- docs/testing/uat-findings.md.
+- docs/testing/manual-uat-checklist.md.
+- docs/testing/uat-sign-off-template.md.
+- docs/business/attendance-recalculation-safety.md.
+- docs/business/attendance-concurrency.md.
+- docs/business/shared-database-compatibility.md.
+- docs/business/payroll-source-data.md.
+- docs/business/uat-pending-business-decisions.md.
+
+Xác minh tên và đường dẫn thực tế.
+
+Sử dụng tài liệu tương đương nếu đã tồn tại.
+
+Không tạo tài liệu trùng lặp.
+
+Tái sử dụng bằng chứng và kết quả kiểm thử hiện có.
+
+Không phân tích lại toàn bộ source nếu không cần thiết.
+
+## 5. Checkpoint 16.9.A — Release Context Recovery
+
+Kiểm tra:
+
+- git status.
+- git diff --stat.
+- git diff --check.
+- Current branch.
+- Current HEAD commit.
+- Existing Git Tags.
+- Các file chưa được Git tracking.
+- Các thay đổi chưa commit.
+- Phase 16.8 completion status.
+- Phase 16.9 readiness.
+- Existing Release Blockers.
+- Technical Backlog.
+- Pending approvals.
+- Pending business decisions.
+
+Không tự thay đổi branch.
+
+Không tự commit.
+
+Không tự push.
+
+Không tự tạo Git Tag.
+
+Không ghi đè thay đổi hiện tại của người dùng.
+
+Nếu working tree chưa sạch, ghi rõ trạng thái.
+
+Không tuyên bố HEAD hiện tại đại diện cho toàn bộ source đã kiểm thử nếu còn thay đổi chưa commit.
+
+## 6. Release Scope Definition
+
+Xác định chính xác phạm vi Release Candidate hiện tại.
+
+Phạm vi dự kiến:
+
+### System Core
+
+- Authentication.
+- Authorization.
+- Users.
+- Roles.
+- Permissions.
+- Common APIs.
+- Shared Components.
+
+### Human Resource Management
+
+- Master Data.
+- Organization Management.
+- Employees.
+- WorkHistories.
+- Employee Records.
+- Qualifications.
+- Certificates.
+- Rewards.
+- Disciplines.
+- Các nghiệp vụ đã triển khai thực tế.
+
+### Contract Management
+
+- Contracts.
+- AppendixContracts.
+- SalaryRanks.
+- SalaryRankDetails.
+- Currencies.
+- Các chức năng liên quan.
+
+### Time and Attendance Management
+
+- Attendance Configuration.
+- AttGradeTypes.
+- AttGrades.
+- Shifts.
+- Rosters.
+- OrgRosters.
+- LeaveDays.
+- Overtimes.
+- Duty Management.
+- Post-duty Management.
+- AttendanceLogs.
+- Attendance Synchronization.
+- Workday Analysis.
+- Workdays.
+- CalculateAttendance.
+- Attendances.
+- Các chức năng và báo cáo thực tế.
+
+Xác minh tất cả module từ source và module inventory.
+
+Không mặc định mọi module trên đã được triển khai đầy đủ.
+
+### Out of Scope
+
+- Payroll Management.
+- Các phân hệ tương lai chưa được xác định.
+- Production Deployment.
+- Các change requests chưa được phê duyệt.
+- Database remediation chưa được phê duyệt.
+
+## 7. Release Feature Matrix
+
+Tạo hoặc cập nhật Release Feature Matrix.
+
+Đối với từng module ghi:
+
+- Module.
+- Business purpose.
+- Controller.
+- Main routes.
+- Database tables.
+- Dependencies.
+- Implementation status.
+- Backend verification status.
+- Frontend verification status.
+- Database verification status.
+- Security verification status.
+- Business verification status.
+- Performance verification status.
+- UAT status.
+- Known limitations.
+- Release eligibility.
+- Related findings.
+- Evidence.
+
+Phân biệt Implementation Status:
+
+- IMPLEMENTED.
+- PARTIALLY_IMPLEMENTED.
+- NOT_IMPLEMENTED.
+- DEFERRED.
+- NOT_APPLICABLE.
+
+Verification Status:
+
+- VERIFIED.
+- PARTIALLY_VERIFIED.
+- FAILED.
+- NOT_TESTED.
+- BLOCKED.
+
+Release Status:
+
+- ELIGIBLE.
+- CONDITIONALLY_ELIGIBLE.
+- BLOCKED.
+- EXCLUDED_FROM_RELEASE.
+
+Không coi IMPLEMENTED đồng nghĩa VERIFIED.
+
+Không coi PHPUnit PASS đồng nghĩa USER_ACCEPTED.
+
+Không coi module bị giới hạn bởi safety guard là module đã được phê duyệt vận hành đầy đủ.
+
+## 8. Checkpoint 16.9.B — Phase Completion Consolidation
+
+Tổng hợp toàn bộ Phase đã thực hiện.
+
+Đối với mỗi Phase hoặc checkpoint ghi:
+
+- Phase ID.
+- Objective.
+- Implementation status.
+- Verification status.
+- Deliverables.
+- Source references.
+- Test evidence.
+- Known limitations.
+- Remaining findings.
+- Approval requirements.
+- Release impact.
+
+Đặc biệt review các Phase:
+
+- Phase 6 — Employee Management.
+- Phase 8 — Contract Management.
+- Phase 11 — Roster Management.
+- Phase 12 — Leave & Overtime.
+- Phase 13 — Duty Management.
+- Phase 14 — Workday Analysis.
+- Phase 15 — Attendance Calculation.
+- Phase 15.11 — Deep Algorithm Review.
+- Phase 16.1 đến Phase 16.8.
+
+Không tự đánh dấu các Phase trước đã nghiệm thu Production.
+
+Không đóng các findings chỉ vì Phase đã kết thúc.
+
+## 9. Backend Release Readiness
+
+Sử dụng Phase 16.2 và các regression reports liên quan.
+
+Xác minh:
+
+- Controller structure.
+- Table mappings.
+- Entity mappings.
+- Service architecture.
+- Policies.
+- Commands.
+- Common APIs.
+- JSON Response Contract.
+- Validation.
+- Error handling.
+- Audit fields.
+- Transactions.
+- Soft-delete semantics.
+- Historical data handling.
+
+Kiểm tra các lỗi Backend còn tồn tại.
+
+Không thực hiện lại Backend Regression diện rộng.
+
+Chỉ chạy targeted verification đối với findings quan trọng hoặc source đã thay đổi sau Phase 16.2.
+
+## 10. Frontend Release Readiness
+
+Sử dụng Phase 16.3 và Phase 16.3.1.
+
+Xác minh:
+
+- Pcoded UI theme.
+- Common JavaScript.
+- Common CSS.
+- JqxCommon.
+- FormCommon.
+- FormSearch.
+- GridCommon.
+- GridLayout.
+- CrudCommon.
+- CrudUI.
+- OrgStructureTree.
+- Employee Lookup.
+- Modal lifecycle.
+- Full-page Forms.
+- Date/DateTime/Time controls.
+- SweetAlert2.
+- PNotify.
+
+Kiểm tra các findings Frontend còn tồn tại.
+
+Đảm bảo các thay đổi Backend hoặc Security ở Phase sau không làm hỏng contract Frontend.
+
+Giữ nguyên giao diện đã ổn định.
+
+Không redesign.
+
+Không thay đổi SweetAlert2.
+
+Không refactor Common JavaScript ngoài lỗi Release Blocker đã chứng minh.
+
+## 11. Database Release Readiness
+
+Sử dụng kết quả Phase 16.4.
+
+Xác minh:
+
+- Schema compatibility.
+- Table mappings.
+- Entity mappings.
+- Logical relationships.
+- NULL semantics.
+- Default values.
+- Audit fields.
+- Soft delete.
+- Historical data.
+- Duplicate findings.
+- Orphan findings.
+- Decimal precision.
+- Date/time compatibility.
+- Shared database compatibility.
+
+Tổng hợp các SQL audit scripts.
+
+Tổng hợp các database remediation proposals.
+
+Tổng hợp các index proposals từ Phase 16.7.
+
+Đối với mỗi proposal ghi:
+
+- Proposal ID.
+- Purpose.
+- Current status.
+- Evidence.
+- Required approval.
+- Release impact.
+- Deployment dependency.
+- Rollback requirement.
+
+Không thực thi SQL patch.
+
+Không thay đổi schema.
+
+Không tự sửa dữ liệu duplicate hoặc orphan.
+
+Không tự tạo index.
+
+Không thêm foreign key hoặc unique constraint.
+
+## 12. Security Release Readiness
+
+Sử dụng kết quả Phase 16.5.
+
+Xác minh:
+
+- Authentication.
+- Authorization.
+- PermissionService.
+- RolePermissions.
+- UserPermissions.
+- BasePolicy.
+- CrudTablePolicy.
+- Controller authorization.
+- Direct API protection.
+- Data scope nếu có.
+- Session protection.
+- CSRF.
+- XSS.
+- SQL Injection protection.
+- Mass Assignment.
+- File handling.
+- Sensitive data protection.
+- Secret management.
+- Debug configuration.
+- Dependency findings.
+
+Review các security findings chưa xử lý.
+
+Đặc biệt phân biệt:
+
+- Source security issues.
+- Deployment configuration issues.
+- Dependency remediation proposals.
+- Business permission decisions.
+- Data scope decisions.
+
+Không tự cấp quyền.
+
+Không thay đổi hệ thống phân quyền.
+
+Không thực hiện production security attacks.
+
+Không tuyên bố hệ thống an toàn tuyệt đối.
+
+## 13. Attendance Release Readiness
+
+Đây là hạng mục trọng yếu.
+
+Sử dụng kết quả Phase 14, Phase 15, Phase 15.11 và Phase 16.6.
+
+Xác minh trạng thái thực tế của:
+
+- Employee historical context.
+- WorkHistory resolution.
+- Attendance Grade resolution.
+- Roster resolution.
+- Shift resolution.
+- AttendanceLogs.
+- Workday Analysis.
+- Workdays.
+- LeaveDays.
+- Overtimes.
+- Duty.
+- Post-duty.
+- CalculateAttendance.
+- Attendances.
+
+Tổng hợp:
+
+- Algorithm parity status.
+- Workday parity status.
+- Actual V1/V2 parity status.
+- Business scenario coverage.
+- Persistence verification status.
+- Concurrency verification status.
+- Runtime write protection status.
+- Manual business acceptance status.
+
+Không thực hiện lại Deep Algorithm Review.
+
+Không viết lại thuật toán.
+
+Không tự nới lỏng precision tolerance.
+
+Không dùng tổng công tháng thay thế field-level parity.
+
+Không tuyên bố FULL_BUSINESS_ACCEPTANCE nếu chưa có bằng chứng phù hợp.
+
+## 14. Attendance Recalculation and Data Protection Gate
+
+Review toàn bộ findings liên quan:
+
+- Existing attendance records.
+- Recalculation.
+- Manual adjustments.
+- Record identity replacement.
+- Related record integrity.
+- Overwrite protection.
+- Runtime write guards.
+- Transaction.
+- Rollback.
+- Idempotency.
+- Scope isolation.
+- Concurrent writes.
+
+Nếu vấn đề nhận diện dữ liệu đã điều chỉnh thủ công vẫn chưa được giải quyết:
+
+- Giữ nguyên cơ chế chặn ghi đè mặc định.
+- Không suy đoán manual adjustments từ audit fields.
+- Không tự tạo bảng adjustment history.
+- Không tự thêm flag.
+- Không tự mở khóa ghi đè.
+- Không tự đánh dấu production write approved.
+
+Phân biệt:
+
+- Attendance viewing readiness.
+- Attendance calculation test readiness.
+- Attendance first-time production write readiness.
+- Attendance recalculation production write readiness.
+
+Mỗi trạng thái phải được đánh giá độc lập.
+
+Không coi tính năng xem bảng công hoạt động tốt là bằng chứng cho phép tính lại bảng công trên runtime.
+
+## 15. Performance Release Readiness
+
+Sử dụng Phase 16.7.
+
+Tổng hợp:
+
+- Performance baseline.
+- Before/after benchmarks.
+- SQL query count.
+- Execution time.
+- Peak memory.
+- Response size.
+- Transaction duration.
+- Concurrency results.
+- Lock contention.
+- Benchmark coverage.
+
+Đối với mỗi optimization:
+
+- Evidence.
+- Business parity status.
+- Security regression status.
+- Data integrity regression status.
+- Known trade-offs.
+
+Không thực hiện thêm optimization nếu source hiện tại đã đáp ứng phạm vi kiểm thử.
+
+Không tự tăng memory_limit hoặc max_execution_time.
+
+Không tự tạo index.
+
+Không triển khai Redis hoặc Queue infrastructure mới.
+
+Không tuyên bố production performance verified nếu benchmark chỉ sử dụng synthetic datasets hoặc môi trường khác Production.
+
+## 16. User Acceptance Readiness
+
+Sử dụng kết quả Phase 16.8.
+
+Xác minh:
+
+- Technical UAT status.
+- UAT scenarios.
+- Workflow verification.
+- Manual UAT Checklist.
+- UAT Findings.
+- UAT Feedback Register.
+- UAT Sign-off.
+- Pending business decisions.
+
+Phân biệt:
+
+- TECHNICAL_UAT_COMPLETE.
+- READY_FOR_MANUAL_UAT.
+- PENDING_USER_ACCEPTANCE.
+- USER_ACCEPTED.
+- BLOCKED.
+
+Chỉ sử dụng USER_ACCEPTED khi có xác nhận thực tế của người dùng hoặc người có trách nhiệm.
+
+Không tự ký nghiệm thu.
+
+Không tự đánh dấu toàn bộ UAT scenarios đã PASS.
+
+Các manual UAT items chưa thực hiện phải được đưa vào Release Gate Matrix.
+
+## 17. Checkpoint 16.9.C — Release Blocker Consolidation
+
+Tổng hợp toàn bộ findings từ Phase 0 đến Phase 16.8.
+
+Không tạo backlog mới trùng lặp.
+
+Đối với mỗi finding ghi:
+
+- Finding ID.
+- Source phase.
+- Module.
+- Description.
+- Root cause.
+- Evidence.
+- Severity.
+- Current status.
+- Business impact.
+- Security impact.
+- Data integrity impact.
+- Performance impact.
+- Payroll impact.
+- Release impact.
+- Proposed action.
+- Approval requirement.
+- Related test cases.
+
+Severity:
+
+P0 — Critical.
+
+P1 — High.
+
+P2 — Medium.
+
+P3 — Low.
+
+Phân loại Release Impact:
+
+- BLOCKS_RELEASE.
+- BLOCKS_PRODUCTION_WRITE.
+- BLOCKS_SPECIFIC_MODULE.
+- BLOCKS_MANUAL_ACCEPTANCE.
+- NON_BLOCKING_WITH_APPROVAL.
+- NON_BLOCKING.
+- DEFERRED.
+- NEEDS_BUSINESS_CONFIRMATION.
+
+Không đánh dấu NON_BLOCKING chỉ để hoàn thành Release Candidate.
+
+Không tự chấp nhận rủi ro thay người dùng.
+
+## 18. Release Blocker Resolution Policy
+
+Phase 16.9 không phải một Phase phát triển chức năng mới.
+
+Chỉ sửa tối thiểu các lỗi đã được chứng minh và có ảnh hưởng trực tiếp đến Release Candidate.
+
+Ưu tiên:
+
+- P0/P1 defects có thể xử lý an toàn.
+- Configuration bugs trong source.
+- Integration bugs.
+- Missing assets.
+- Broken routes.
+- Regression bugs.
+- Security defects đã xác minh.
+- Release packaging issues.
+
+Không thực hiện:
+
+- Feature expansion.
+- UI redesign.
+- New workflow.
+- New calculation engine.
+- New permission architecture.
+- Database redesign.
+- Refactor diện rộng.
+
+Đối với mỗi fix:
+
+1. Ghi finding.
+2. Xác định root cause.
+3. Tạo regression test nếu khả thi.
+4. Sửa tối thiểu.
+5. Chạy lại targeted tests.
+6. Chạy regression các consumer.
+7. Cập nhật Release Gate Matrix.
+8. Cập nhật technical backlog.
+
+Nếu blocker cần thay đổi nghiệp vụ, schema hoặc deployment architecture, ghi NEEDS_APPROVAL hoặc NEEDS_BUSINESS_CONFIRMATION.
+
+Không tự triển khai giải pháp chưa được phê duyệt.
+
+## 19. Checkpoint 16.9.D — Final Source Code Review
+
+Kiểm tra source HRM V2 hiện tại.
+
+Review:
+
+- src/.
+- templates/.
+- webroot/js/.
+- webroot/css/.
+- config/.
+- tests/.
+- bin/.
+- docs/.
+- composer.json.
+- composer.lock.
+- .gitignore.
+- AGENTS.md.
+- README.md.
+
+Kiểm tra:
+
+- PHP syntax errors.
+- JavaScript syntax errors.
+- Broken references.
+- Missing classes.
+- Invalid namespace.
+- Invalid imports.
+- Missing assets.
+- Broken route references.
+- Autoload issues.
+- Invalid configuration references.
+- Temporary debug code.
+- Accidental test files.
+- Duplicate implementation do migration nếu có bằng chứng.
+
+Không xóa code chỉ vì không tìm thấy direct consumer.
+
+Không xóa legacy compatibility components chưa được xác minh.
+
+Không tự dọn dẹp hàng loạt file untracked.
+
+Không đổi coding style diện rộng.
+
+Không làm mất các tài liệu Phase trước.
+
+## 20. Production Artifact and Repository Hygiene
+
+Kiểm tra các file hoặc thư mục có nguy cơ không phù hợp khi triển khai:
+
+- .env.
+- app_local configuration.
+- Database dumps.
+- Backup files.
+- Temporary files.
+- Logs.
+- Debug output.
+- Test artifacts.
+- Screenshots.
+- Employee attachments.
+- Credentials.
+- API tokens.
+- SSH keys.
+- Prompt Archive.
+
+Không hiển thị giá trị secret.
+
+Không đưa dữ liệu nhân viên thật vào báo cáo.
+
+Kiểm tra .gitignore hiện có.
+
+Phân biệt:
+
+- Files cần Git tracking.
+- Files chỉ dùng local.
+- Files cần tạo khi deployment.
+- Files không được public.
+- Files cần lưu trữ nội bộ.
+
+Không xóa hoặc di chuyển file của người dùng khi chưa được phê duyệt.
+
+Không rewrite Git history.
+
+Không tự xoay vòng credentials.
+
+## 21. Dependency and Platform Compatibility
+
+Kiểm tra:
+
+- PHP version requirement.
+- CakePHP version thực tế.
+- composer.json.
+- composer.lock.
+- Composer platform requirements.
+- Required PHP extensions.
+- Authentication plugin.
+- Authorization plugin.
+- MySQL/MariaDB compatibility.
+- SQL Server connectivity requirements.
+- Frontend library versions.
+- Existing dependency security findings.
+
+Có thể sử dụng các lệnh kiểm tra an toàn phù hợp với môi trường hiện tại.
+
+Ví dụ:
+
+- composer validate.
+- composer check-platform-reqs.
+- PHP version checks.
+- PHP extension checks.
+
+Không chạy composer update.
+
+Không nâng cấp CakePHP.
+
+Không tự nâng PHP version.
+
+Không thay đổi frontend dependencies.
+
+Không tự cài đặt extension hoặc package ở cấp hệ điều hành.
+
+Không chạy dependency installation scripts nếu chưa xác minh side effects.
+
+Nếu thiếu dependency hoặc PHP extension, ghi rõ deployment prerequisite.
+
+## 22. Configuration Readiness
+
+Review cấu hình hiện hành.
+
+Kiểm tra:
+
+- Application environment.
+- Database configuration.
+- SQL Server datasource configuration.
+- Environment variables.
+- Security salt.
+- Debug configuration.
+- Session configuration.
+- Cookie configuration.
+- Timezone.
+- Locale.
+- Logging.
+- Cache.
+- Application URL.
+- Asset paths.
+- CLI configuration.
+
+Phân biệt:
+
+- Development configuration.
+- Test configuration.
+- Production configuration.
+
+Không tự chỉnh sửa file .env của người dùng.
+
+Không tự thay đổi database host.
+
+Không tự đổi database name.
+
+Không tự đổi credentials.
+
+Không tự thay đổi production configuration.
+
+Nếu cần configuration template, chỉ sử dụng placeholders và giá trị không nhạy cảm.
+
+## 23. Checkpoint 16.9.E — Final Regression Test Safety
+
+Trước khi chạy final tests, xác minh:
+
+- PHPUnit configuration.
+- Test bootstrap.
+- Default datasource.
+- Test datasource.
+- SQL Server datasource.
+- External integrations.
+- Fixtures.
+- Runtime safeguards.
+
+Không cho phép tests fallback sang database hrm.
+
+Không tự tạo hoặc import database test.
+
+Không tự tạo test users trên runtime.
+
+Không ghi dữ liệu test vào runtime.
+
+Không chạy SQL Server synchronization thật.
+
+Không chạy Scheduler.
+
+Không thực hiện Workday Analysis hoặc CalculateAttendance có side effects trên runtime.
+
+Nếu không có môi trường test độc lập an toàn:
+
+- Chỉ chạy offline tests đã xác minh.
+- Sử dụng mocks hoặc synthetic fixtures phù hợp.
+- Ghi BLOCKED hoặc NOT_TESTED cho integration tests không thể chạy.
+
+Không đánh dấu PASS cho tests chưa thực hiện.
+
+## 24. Final Backend Regression
+
+Chạy toàn bộ PHPUnit suite đã xác minh an toàn.
+
+Ưu tiên:
+
+- System Core.
+- Authentication.
+- Authorization.
+- PermissionService.
+- Master Data.
+- Organization.
+- Employees.
+- WorkHistories.
+- Contracts.
+- AppendixContracts.
+- Attendance Configuration.
+- LeaveDays.
+- Overtimes.
+- Duty Management.
+- Workday Analysis.
+- CalculateAttendance.
+- Persistence.
+- Runtime guards.
+
+Báo cáo:
+
+- Total tests.
+- Assertions.
+- Passed.
+- Failed.
+- Errors.
+- Skipped.
+- Incomplete.
+- Warnings.
+- Blocked.
+- Execution time.
+- Peak memory nếu đo được.
+
+So sánh với kết quả gần nhất.
+
+Không sửa expected results chỉ để test PASS.
+
+Nếu test failure là blocker thực tế, phân tích nguyên nhân và áp dụng Release Blocker Resolution Policy.
+
+## 25. Final Frontend Smoke Tests
+
+Sử dụng browser test infrastructure đã có.
+
+Không xây dựng browser test framework mới.
+
+Kiểm tra đại diện các nhóm:
+
+- Login.
+- Main layout.
+- Menu.
+- Standard CRUD.
+- Business CRUD.
+- Employees Full-page Form.
+- Contracts Full-page Form.
+- OrgStructureTree.
+- Employee Lookup.
+- SweetAlert2.
+- PNotify.
+- Workday Analysis.
+- Attendances.
+
+Kiểm tra:
+
+- Page load.
+- Missing assets.
+- JavaScript console errors.
+- API contract.
+- Permission visibility.
+- Form binding.
+- Modal behavior.
+- Loading.
+- Confirmation.
+- Error handling.
+
+Chỉ thực hiện các thao tác ghi bằng mocks hoặc môi trường test độc lập đã xác minh.
+
+Không chạy lại toàn bộ Phase 16.3 nếu không cần thiết.
+
+Không redesign UI.
+
+Ghi rõ phương pháp và phạm vi smoke tests thực tế.
+
+## 26. Final Attendance Regression
+
+Tái sử dụng các tests từ Phase 14, Phase 15, Phase 15.11 và Phase 16.6.
+
+Kiểm tra:
+
+- Historical context.
+- Roster and Shift resolution.
+- Workday Analysis.
+- Workdays.
+- CalculateAttendance.
+- Leave.
+- Overtime.
+- Duty.
+- Post-duty.
+- Precision.
+- Rounding.
+- Persistence.
+- Recalculation.
+- Runtime write guards.
+
+Nếu đã có actual V1/V2 parity evidence, tổng hợp và kiểm tra evidence có còn phù hợp với source hiện tại hay không.
+
+Nếu có source changes ảnh hưởng Attendance sau lần đối soát gần nhất, chạy lại các parity cases liên quan nếu môi trường an toàn.
+
+Không tự thực thi V1 trên runtime.
+
+Không tự mở khóa ghi đè bảng công.
+
+Không tuyên bố actual parity nếu chưa có execution evidence độc lập phù hợp.
+
+## 27. Final Security and Integrity Regression
+
+Tái sử dụng các test cases đã có.
+
+Kiểm tra targeted regression đối với:
+
+- Authentication.
+- Authorization.
+- Permission overrides.
+- Direct API access.
+- CSRF.
+- XSS.
+- Mass Assignment.
+- Sensitive data responses.
+- Soft-delete semantics.
+- Historical data.
+- Transaction safety.
+- Runtime data protection.
+
+Không thực hiện active security scanning trên Production.
+
+Không chạy database write tests trên hrm.
+
+Không tự sửa dữ liệu runtime.
+
+## 28. Regression Evidence Consolidation
+
+Tổng hợp toàn bộ final test evidence.
+
+Mỗi test group ghi:
+
+- Test group.
+- Source phase.
+- Test method.
+- Environment.
+- Dataset.
+- Execution date.
+- Source revision hoặc working tree state.
+- Tests executed.
+- Tests passed.
+- Tests failed.
+- Skipped.
+- Blocked.
+- Not tested.
+- Evidence reference.
+
+Phân biệt:
+
+- STATIC_REVIEW.
+- UNIT_TEST.
+- MOCKED_BROWSER_TEST.
+- ISOLATED_INTEGRATION_TEST.
+- ACTUAL_V1_V2_PARITY.
+- PERFORMANCE_BENCHMARK.
+- MANUAL_USER_ACCEPTANCE.
+
+Không cộng nhiều loại evidence thành một tỷ lệ nghiệm thu chung không có ý nghĩa.
+
+Không sử dụng test report cũ để xác nhận source đã thay đổi nếu chưa đánh giá ảnh hưởng.
+
+## 29. Checkpoint 16.9.F — Deployment Readiness Planning
+
+Chỉ lập kế hoạch triển khai.
+
+Không thực hiện triển khai thật.
+
+Xác minh các điều kiện:
+
+### Application
+
+- Source revision.
+- Release version.
+- PHP requirements.
+- CakePHP requirements.
+- Composer dependencies.
+- Required extensions.
+- Application configuration.
+- Local frontend assets.
+
+### Web Server
+
+- Document root.
+- webroot configuration.
+- URL rewriting.
+- File permissions.
+- HTTPS.
+- Session cookies.
+- Internal file protection.
+
+### Database
+
+- Existing database hrm.
+- Schema compatibility.
+- Database connectivity.
+- Read/write privileges hiện hành.
+- Backup requirements.
+- Pending SQL proposals.
+- Runtime write restrictions.
+
+### External Integrations
+
+- SQL Server attendance source.
+- Synchronization command.
+- Scheduler.
+- Connection configuration.
+- Credentials handling.
+
+### Operations
+
+- Error logs.
+- Application health checks.
+- Monitoring.
+- Support procedure.
+- Rollback conditions.
+
+Xác định deployment target thực tế nếu tài liệu đã có.
+
+Nếu chưa có quyết định về Windows Server, Linux hoặc production topology, ghi NEEDS_ENVIRONMENT_CONFIRMATION.
+
+Không tự chọn production infrastructure.
+
+Không tự thay đổi server.
+
+## 30. Shared Database Deployment Safety
+
+HRM V1 và HRM V2 sử dụng chung database hrm theo kiến trúc đã thống nhất.
+
+Review:
+
+- Cross-version compatibility.
+- Existing database structures.
+- Concurrent read operations.
+- Concurrent write operations.
+- Shared business records.
+- Scheduler ownership.
+- Workdays ownership.
+- Attendance calculation ownership.
+- Manual adjustment protection.
+- Existing production safeguards.
+
+Xác định rõ:
+
+- Tác vụ nào V1 đang chịu trách nhiệm.
+- Tác vụ nào V2 đã được phép thực hiện.
+- Tác vụ nào V2 chưa được phép thực hiện.
+- Tác vụ nào không được chạy đồng thời.
+
+Không tự quyết định chuyển quyền xử lý từ V1 sang V2.
+
+Không tự dừng Scheduler V1.
+
+Không tự kích hoạt Scheduler V2.
+
+Không chạy đồng thời tiến trình ghi bảng công của V1 và V2 để kiểm thử trên runtime.
+
+Nếu chưa xác minh được production ownership, ghi Release Blocker phù hợp.
+
+## 31. Backup and Rollback Plan
+
+Chuẩn bị tài liệu Backup và Rollback.
+
+### Application Backup
+
+- Source revision hiện tại.
+- Release artifact hoặc deployment files.
+- Configuration backup.
+- Required local assets.
+- Deployment path.
+- Existing application version.
+
+### Database Backup
+
+- Backup scope.
+- Backup consistency.
+- Backup verification.
+- Restore verification requirements.
+- Backup retention.
+- Sensitive data protection.
+
+Chỉ lập kế hoạch.
+
+Không tự tạo database dump chứa dữ liệu thật.
+
+Không tự chạy backup hoặc restore trên runtime.
+
+### Rollback Strategy
+
+Xác định cách xử lý khi:
+
+- Application không khởi động.
+- Database connection thất bại.
+- Authentication thất bại.
+- API errors tăng bất thường.
+- Chức năng nghiệp vụ trọng yếu không hoạt động.
+- Phát hiện data integrity issue.
+- Phát hiện attendance calculation mismatch.
+- Phát hiện security issue.
+- Phát hiện xung đột V1/V2.
+
+Phân biệt:
+
+- Application rollback.
+- Configuration rollback.
+- Integration rollback.
+- Database remediation.
+
+Không mặc định restore toàn bộ database là phương án rollback mặc định.
+
+Vì database dùng chung với HRM V1, restore có thể làm mất các giao dịch hợp lệ phát sinh sau thời điểm backup.
+
+Nếu có dữ liệu đã được ghi bởi V2, phải đánh giá dữ liệu phát sinh, nguồn gốc và phương án reconciliation trước khi đề xuất rollback dữ liệu.
+
+Không tự thực thi rollback.
+
+## 32. Production Smoke Test Plan
+
+Chuẩn bị checklist kiểm tra sau triển khai trong tương lai.
+
+Các nhóm kiểm tra:
+
+- Application startup.
+- Login.
+- Logout.
+- Menu loading.
+- Permission visibility.
+- Master data listing.
+- Employee listing.
+- Employee detail.
+- Contract listing.
+- Attendance configuration listing.
+- Workday data viewing.
+- Attendance viewing.
+- Error logs.
+- Asset loading.
+
+Ưu tiên read-only smoke tests.
+
+Không đưa các thao tác ghi dữ liệu thật vào smoke tests mặc định.
+
+Các thao tác:
+
+- Create.
+- Edit.
+- Delete.
+- Workday Analysis có persistence.
+- CalculateAttendance.
+- Recalculation.
+- Synchronization.
+
+Phải có kế hoạch kiểm thử riêng, môi trường phù hợp và phê duyệt cụ thể.
+
+Không thực hiện Production Smoke Tests trong Phase 16.9.
+
+## 33. Operational Readiness
+
+Review các tài liệu setup hiện có.
+
+Kiểm tra có đủ hướng dẫn:
+
+- Application setup.
+- Environment configuration.
+- Database connection.
+- Required dependencies.
+- Starting application.
+- Running tests.
+- Running CLI commands.
+- Attendance synchronization.
+- Attendance calculation.
+- Troubleshooting.
+- Error logs.
+- Backup.
+- Rollback.
+
+Không viết lại toàn bộ Project Knowledge Base.
+
+Các tài liệu kiến trúc và AI Handover toàn diện sẽ thực hiện tại Phase 16.10.
+
+Phase 16.9 chỉ chuẩn bị tài liệu cần thiết cho Release Readiness.
+
+## 34. Version Management Review
+
+Kiểm tra repository hiện tại:
+
+- Existing version convention.
+- Existing Git Tags.
+- Existing release documents.
+- CHANGELOG nếu có.
+- README version references.
+- Current branch strategy.
+
+Nếu chưa có quy ước version, có thể đề xuất:
+
+v1.0.0-rc.1
+
+Đây chỉ là version đề xuất cho Release Candidate đầu tiên của HRM V2.
+
+Không tự mặc định HRM V2 phải dùng v2.0.0.
+
+Không tự thay đổi version trong source.
+
+Không tự tạo Git Tag.
+
+Không tự tạo release branch.
+
+Không tự commit.
+
+Không tự push.
+
+Nếu có quy ước version đã được người dùng xác nhận trước đó, ưu tiên sử dụng quy ước hiện hành.
+
+## 35. Release Notes
+
+Tạo hoặc cập nhật Release Notes phù hợp quy chuẩn repository.
+
+Nội dung:
+
+- Product name.
+- Proposed release version.
+- Release scope.
+- Implemented modules.
+- Major features.
+- Architecture highlights.
+- Common Components.
+- Database compatibility.
+- Security improvements.
+- Frontend improvements.
+- SweetAlert2 standardization.
+- Attendance migration.
+- Performance improvements đã có bằng chứng.
+- Testing summary.
+- Known limitations.
+- Remaining blockers.
+- Pending approvals.
+- Manual UAT status.
+- Excluded features.
+
+Payroll Management phải được ghi rõ:
+
+NOT_IMPLEMENTED — WAITING_FOR_BUSINESS_REQUIREMENTS.
+
+Không công bố tính năng chưa triển khai.
+
+Không tuyên bố tất cả nghiệp vụ đã nghiệm thu nếu chưa có evidence.
+
+Không sử dụng số liệu benchmark giả.
+
+Không đưa credentials hoặc dữ liệu nhân viên thật vào Release Notes.
+
+## 36. Checkpoint 16.9.G — Release Gate Matrix
+
+Xây dựng Release Gate Matrix.
+
+Các nhóm gate bắt buộc:
+
+### Gate 01 — Feature Completeness
+
+- Release scope đã xác định.
+- Module inventory đầy đủ.
+- Missing features được ghi rõ.
+
+### Gate 02 — Backend Stability
+
+- Final backend regression.
+- Known backend findings.
+- Critical defects.
+
+### Gate 03 — Frontend Stability
+
+- Smoke test results.
+- Common Components.
+- SweetAlert2.
+- Không còn lỗi UI trọng yếu chưa xử lý.
+
+### Gate 04 — Database Integrity
+
+- Schema compatibility.
+- Persistence safety.
+- Remaining data issues.
+- Shared database compatibility.
+
+### Gate 05 — Security
+
+- Authentication.
+- Authorization.
+- API protection.
+- Sensitive data.
+- Configuration risks.
+
+### Gate 06 — Attendance Business Parity
+
+- Workday Analysis.
+- Workdays.
+- CalculateAttendance.
+- V1/V2 parity evidence.
+- Remaining business differences.
+
+### Gate 07 — Attendance Write Safety
+
+- Runtime guards.
+- Recalculation.
+- Manual adjustments.
+- Record identity.
+- Concurrency.
+- Transaction safety.
+
+### Gate 08 — Performance
+
+- Benchmark evidence.
+- Verified optimizations.
+- Remaining bottlenecks.
+- Production performance limitations.
+
+### Gate 09 — User Acceptance
+
+- Technical UAT.
+- Manual UAT.
+- User sign-off.
+- Pending business decisions.
+
+### Gate 10 — Deployment Readiness
+
+- Environment prerequisites.
+- Configuration.
+- Deployment checklist.
+- Backup plan.
+- Rollback plan.
+- Operational checklist.
+
+Đối với mỗi gate:
+
+- Gate ID.
+- Acceptance criteria.
+- Evidence.
+- Current status.
+- Remaining issues.
+- Required action.
+- Required approval.
+- Release impact.
+
+Gate status:
+
+- PASS.
+- PARTIAL.
+- FAIL.
+- BLOCKED.
+- NOT_VERIFIED.
+- NOT_APPLICABLE.
+- NEEDS_APPROVAL.
+
+Không tự đánh dấu PASS khi chỉ có implementation evidence.
+
+## 37. Release Readiness Decision
+
+Đánh giá độc lập các trạng thái sau:
+
+### RELEASE_REVIEW_COMPLETE
+
+Đã hoàn thành việc tổng hợp và đánh giá Release Readiness.
+
+Có thể vẫn còn blockers.
+
+### RELEASE_CANDIDATE_READY
+
+Source đủ điều kiện làm phiên bản ứng viên để kiểm thử và nghiệm thu trong phạm vi được xác định.
+
+Phải có bằng chứng phù hợp.
+
+Không sử dụng nếu còn blocker nghiêm trọng ảnh hưởng trực tiếp đến phạm vi RC.
+
+### RELEASE_CANDIDATE_WITH_RESTRICTIONS
+
+Chỉ đủ điều kiện sử dụng hoặc kiểm thử trong phạm vi giới hạn.
+
+Ghi rõ:
+
+- Allowed modules.
+- Allowed operations.
+- Restricted modules.
+- Blocked write operations.
+- Required approvals.
+- Known risks.
+
+Các restrictions phải được enforcement thực tế hoặc kiểm soát bằng môi trường cô lập phù hợp, không chỉ ghi chú trong tài liệu.
+
+### RELEASE_CANDIDATE_BLOCKED
+
+Còn blocker ngăn cản chuẩn bị Release Candidate.
+
+### READY_FOR_MANUAL_UAT
+
+Đã chuẩn bị đủ tài liệu và điều kiện cần thiết để người dùng nghiệm thu trong môi trường phù hợp.
+
+### PRODUCTION_READY
+
+Chỉ được xem xét khi tất cả production release gates đã đáp ứng, bao gồm nghiệm thu và phê duyệt thực tế.
+
+Không tự tuyên bố PRODUCTION_READY nếu chưa có bằng chứng và approval.
+
+### PRODUCTION_WRITE_NOT_APPROVED
+
+Các thao tác ghi Production chưa được phê duyệt.
+
+Đặc biệt với Workday Analysis, CalculateAttendance và Recalculation.
+
+### READY_FOR_PHASE_16_10
+
+Đã hoàn thành Release Readiness Review, có đầy đủ báo cáo và danh sách các vấn đề còn tồn tại để chuẩn bị Project Knowledge Base & AI Handover.
+
+READY_FOR_PHASE_16_10 không yêu cầu phải tuyên bố Production Ready.
+
+Có thể chuyển sang documentation handover với trạng thái RC bị chặn, miễn là các blockers được ghi nhận rõ ràng.
+
+## 38. Payroll Development Readiness
+
+Chỉ đánh giá khả năng bàn giao nền tảng hiện tại cho Phase 17.
+
+Tổng hợp:
+
+- Employee Management foundation.
+- Organization Management foundation.
+- Historical WorkHistories.
+- Contracts.
+- AppendixContracts.
+- Salary-related fields.
+- Attendance Configuration.
+- LeaveDays.
+- Overtimes.
+- Duty records.
+- Workdays.
+- Attendances.
+- Permission architecture.
+- Common UI components.
+- Existing Services.
+- Data integrity limitations.
+- Security limitations.
+- Performance limitations.
+- Pending business decisions.
+
+Phân biệt:
+
+- FOUNDATION_AVAILABLE.
+- DATA_PARTIALLY_VERIFIED.
+- BUSINESS_REQUIREMENTS_PENDING.
+- PRODUCTION_DEPENDENCIES_BLOCKED.
+
+Không coi nền tảng kỹ thuật đã có đồng nghĩa đủ điều kiện tính lương thật.
+
+Không tự phân tích chi tiết hoặc thiết kế Payroll khi chưa có yêu cầu nghiệp vụ.
+
+Không tạo Payroll tables.
+
+Không tạo Payroll Services.
+
+Không tạo Payroll permissions.
+
+Không xây dựng Payroll Engine.
+
+Không xây dựng công thức lương.
+
+Phase 17 giữ trạng thái:
+
+WAITING_FOR_BUSINESS_REQUIREMENTS.
+
+## 39. Documentation Deliverables
+
+Tạo hoặc cập nhật các tài liệu:
+
+- docs/migration/phase-16-09-release-candidate-review.md.
+- docs/migration/release-feature-matrix.md.
+- docs/migration/release-blocker-register.md.
+- docs/migration/release-readiness-matrix.md.
+- docs/testing/final-regression-report.md.
+- docs/testing/release-smoke-test-report.md.
+- docs/setup/deployment-readiness-checklist.md.
+- docs/setup/production-deployment-plan.md.
+- docs/setup/backup-rollback-plan.md.
+- docs/setup/production-smoke-test-checklist.md.
+- docs/release/release-notes.md.
+- docs/migration/phase-16-10-readiness-review.md.
+
+Cập nhật:
+
+- docs/migration/phase-16-checkpoints.md.
+- docs/migration/migration-progress.md.
+- docs/migration/technical-backlog.md.
+- docs/migration/module-inventory.md.
+- docs/migration/system-feature-parity-matrix.md.
+- docs/testing/system-test-coverage-matrix.md.
+- docs/testing/system-acceptance-criteria.md.
+- docs/business/payroll-source-data.md nếu liên quan.
+
+Nếu đã có tài liệu tương đương, ưu tiên cập nhật.
+
+Không tạo tài liệu trùng lặp.
+
+Không tự viết lại toàn bộ lịch sử dự án.
+
+Không tự thực hiện Phase 16.10.
+
+Không xóa Prompt Archive.
+
+Không lưu credentials hoặc dữ liệu cá nhân thật.
+
+## 40. Execution Strategy
+
+Thực hiện tuần tự:
+
+### 16.9.A — Release Context
+
+- Recover context.
+- Review Phase 16.8.
+- Review Git state.
+- Define Release Scope.
+- Feature Matrix.
+
+### 16.9.B — Consolidated Readiness
+
+- Phase completion.
+- Backend readiness.
+- Frontend readiness.
+- Database readiness.
+- Security readiness.
+- Attendance readiness.
+- Performance readiness.
+- UAT readiness.
+
+### 16.9.C — Release Blockers
+
+- Consolidate findings.
+- Classify release impact.
+- Review pending approvals.
+- Resolve permitted critical defects.
+
+### 16.9.D — Source and Configuration
+
+- Source code review.
+- Repository hygiene.
+- Dependencies.
+- Platform compatibility.
+- Configuration readiness.
+
+### 16.9.E — Final Regression
+
+- Test environment safety.
+- Final PHPUnit.
+- Frontend smoke tests.
+- Attendance regression.
+- Security regression.
+- Integrity regression.
+
+### 16.9.F — Deployment Planning
+
+- Deployment prerequisites.
+- Shared database safety.
+- Backup plan.
+- Rollback plan.
+- Production smoke test plan.
+- Version proposal.
+- Release Notes.
+
+### 16.9.G — Release Decision
+
+- Release Gate Matrix.
+- Release readiness status.
+- Remaining blockers.
+- Payroll foundation readiness.
+- Documentation.
+- Phase 16.10 readiness.
+
+Cập nhật checkpoint ngay sau mỗi nhóm.
+
+Không thực hiện lại checkpoint đã có bằng chứng hoàn thành.
+
+Hạn chế sử dụng nhiều subagents song song.
+
+Nếu gặp Usage Limit, tiếp tục từ checkpoint gần nhất.
+
+## 41. Strict Constraints
+
+- Không sửa HRM V1.
+- Không sửa Application Starter.
+- Không thực hiện lại toàn bộ các Phase trước.
+- Không phát triển module mới.
+- Không redesign Frontend.
+- Không thay đổi Pcoded theme.
+- Không thay đổi SweetAlert2.
+- Không refactor diện rộng.
+- Không viết lại thuật toán tính công.
+- Không thay đổi công thức nghiệp vụ.
+- Không thay đổi precision hoặc rounding.
+- Không thay đổi historical resolution rules.
+- Không thay đổi permission semantics.
+- Không thay đổi database schema.
+- Không import lại database.
+- Không tự tạo database test.
+- Không chạy SQL patches.
+- Không tự tạo index.
+- Không tự sửa dữ liệu duplicate.
+- Không tự sửa orphan records.
+- Không tự cấp quyền.
+- Không tự tạo runtime accounts.
+- Không ghi dữ liệu test vào database hrm.
+- Không sửa dữ liệu nhân viên thật.
+- Không sửa WorkHistories thật.
+- Không sửa Workdays thật.
+- Không sửa Attendances thật.
+- Không mở khóa ghi đè bảng công.
+- Không bypass runtime write guards.
+- Không chạy Workday Analysis thật có ghi dữ liệu.
+- Không chạy CalculateAttendance thật.
+- Không chạy SQL Server synchronization thật.
+- Không chạy Scheduler.
+- Không tự dừng Scheduler V1.
+- Không tự kích hoạt Scheduler V2.
+- Không thực hiện Production Deployment.
+- Không tự sửa cấu hình server.
+- Không tự thực hiện backup hoặc restore runtime.
+- Không nâng cấp dependencies.
+- Không tự tạo Git Tag.
+- Không tự tạo release branch.
+- Không tự commit hoặc push.
+- Không tự ký UAT.
+- Không tự chấp nhận Release Blockers.
+- Không tự tuyên bố Production Ready.
+- Không triển khai Phase 16.10.
+- Không triển khai Payroll.
+
+Chỉ thực hiện Release Candidate Review, Final Verification, Deployment Planning và các fixes tối thiểu được phép.
+
+## 42. Final Report
+
+Báo cáo cuối Phase 16.9 theo các nhóm:
+
+### A. Release Overview
+
+- Product name.
+- Proposed release version.
+- Current Git branch.
+- Current HEAD commit.
+- Working tree status.
+- Release scope.
+- Excluded scope.
+
+### B. Feature Completeness
+
+- Total modules.
+- Implemented modules.
+- Partially implemented modules.
+- Verified modules.
+- Conditionally eligible modules.
+- Blocked modules.
+- Deferred modules.
+
+### C. Phase Consolidation
+
+- Phase completion status.
+- Implementation status.
+- Verification status.
+- Remaining findings.
+- Evidence references.
+
+### D. Final Regression
+
+- PHPUnit tests.
+- Assertions.
+- Passed.
+- Failed.
+- Errors.
+- Skipped.
+- Blocked.
+- Not tested.
+- Browser smoke test results.
+- Attendance parity evidence.
+- Security regression evidence.
+- Database integration evidence.
+
+### E. Release Blockers
+
+- P0.
+- P1.
+- P2.
+- P3.
+- Fixed findings.
+- Remaining findings.
+- BLOCKS_RELEASE.
+- BLOCKS_PRODUCTION_WRITE.
+- BLOCKS_SPECIFIC_MODULE.
+- NEEDS_APPROVAL.
+- NEEDS_BUSINESS_CONFIRMATION.
+
+### F. Attendance Safety
+
+- Workday Analysis readiness.
+- CalculateAttendance readiness.
+- Recalculation safeguards.
+- Manual adjustment protection.
+- Record identity risks.
+- Concurrency risks.
+- Runtime write approval.
+- V1/V2 shared database safety.
+
+### G. Deployment Readiness
+
+- Platform requirements.
+- Dependencies.
+- Configuration requirements.
+- Database prerequisites.
+- Scheduler ownership.
+- Deployment checklist.
+- Backup plan.
+- Rollback plan.
+- Production smoke test plan.
+
+### H. User Acceptance
+
+- Technical UAT status.
+- Manual UAT status.
+- User sign-off status.
+- Pending business decisions.
+
+### I. Release Gates
+
+- Total gates.
+- PASS.
+- PARTIAL.
+- FAIL.
+- BLOCKED.
+- NOT_VERIFIED.
+- NEEDS_APPROVAL.
+- Evidence.
+- Required actions.
+
+### J. Release Decision
+
+Báo cáo rõ từng trạng thái độc lập:
+
+- Release Review Status.
+- Release Candidate Status.
+- Manual UAT Status.
+- Production Readiness.
+- Production Write Readiness.
+- Payroll Foundation Readiness.
+- Phase 17 Status.
+- Phase 16.10 Readiness.
+
+### K. Documentation and Source Changes
+
+- Files created.
+- Files modified.
+- Documentation updates.
+- Source fixes.
+- Regression tests added.
+- Remaining backlog.
+- Pending approvals.
+
+Xác nhận:
+
+- Database schema changes: NONE nếu thực tế không có.
+- Runtime data changes: NONE nếu thực tế không có.
+- Production deployment: NOT_EXECUTED.
+- Git commit/tag/push: NOT_EXECUTED nếu thực tế không có.
+
+Không tuyên bố toàn bộ hệ thống đã nghiệm thu nếu chưa có xác nhận.
+
+Không tự phê duyệt Production.
+
+Đánh dấu READY_FOR_PHASE_16_10 khi việc tổng hợp và đánh giá Release Readiness đã hoàn thành, kể cả khi vẫn còn blockers được ghi nhận đầy đủ.
+
+Phase 17 giữ trạng thái WAITING_FOR_BUSINESS_REQUIREMENTS.
+
+Dừng lại sau Phase 16.9.
+
+Không tự chuyển sang Phase 16.10 hoặc Phase 17.
+
 ========================================
 Phase 17 — Payroll Management đang phân tích thêm chưa thực hiện

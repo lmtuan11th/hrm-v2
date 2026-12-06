@@ -151,3 +151,17 @@ Workday Golden 25/25, Attendance mở rộng 32/32 ISO và 23/23 resolver mỗi 
 ### Phase 16.8
 
 39 ca workflow có định danh. 34 được đánh giá, 26 PASS và 6 PARTIALLY_VERIFIED. 249/249 PHPUnit với 2.945 assertions, 4/4 Chrome fixture. Một regression test mới nối hai endpoint Workday/Attendance trên một SQLite datasource và chứng minh dự phòng khi tính lại. Còn 38 mục chờ người dùng ghi trên checklist; 0 actual E2E trên môi trường được duyệt. [UAT matrix](uat-business-workflow-matrix.md) · [Execution](uat-execution-report.md)
+
+
+## Phase 16.9 — Final regression
+
+| Lớp | Kết quả | Giới hạn / điều kiện |
+| --- | --- | --- |
+| Unit và isolated HTTP/ORM | 249/249, 2.945 assertions | SQLite memory và mocks, data/permissions thật chờ UAT. |
+| Chrome fixture | 4/4. Cộng riêng 13 HTTP renders trên fixture Phase 16.3 | Full browser journey và runtime grants còn mở. |
+| Extract parity | Workday 25/25, Attendance ISO 25/25, pipeline ISO 32/32, resolver 23/23 mỗi version | PHP V1/V2 synthetic và fixture period. |
+| Static config/source/assets | 485 PHP, 61 JS app, 49 layout refs, 12 font refs | Package sạch và production config chờ xác minh. |
+| MySQL, SQL Server, performance target | BLOCKED hoặc NOT_VERIFIED | DBA/vận hành xác nhận endpoint cô lập, round trip, replay, concurrent writers và budget. |
+| Manual business/UAT | PENDING_USER_ACCEPTANCE | 38 mục, owner ký theo scope. |
+
+[Report](final-regression-report.md) · [Gate matrix](../migration/release-readiness-matrix.md)

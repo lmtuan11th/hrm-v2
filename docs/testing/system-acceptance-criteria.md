@@ -18,3 +18,8 @@ Ghi production cần quyết định riêng với phê duyệt môi trường v�
 ## Phase 16.8 — Điều kiện và kết quả
 
 **TECHNICAL_UAT_COMPLETE** trong phạm vi offline, **READY_FOR_MANUAL_UAT** về tài liệu, **PENDING_USER_ACCEPTANCE** về ký nghiệm thu. Người có thẩm quyền điền checklist và mẫu ký cho phần đã thực hiện. **READY_FOR_PHASE_16_9** để chuẩn bị Release Candidate khi được chỉ định. Production và thao tác ghi cần xử lý các điều kiện môi trường, quyền và chấm công còn mở. [Tiêu chí UAT](uat-acceptance-criteria.md) · [Release Candidate readiness](../migration/phase-16-09-readiness-review.md)
+
+
+## Phase 16.9 — Quyết định phát hành
+
+Kết quả fixture và checklist đủ bàn giao review. Phát hành yêu cầu artifact được pin đầy đủ, gate môi trường đã xác nhận, role/scope/PII, dữ liệu lịch sử, 38 mục manual và sign-off. Ghi chấm công lần đầu, tính lại và SQL Server cutover có approvals theo từng loại thao tác, evidence MySQL một writer, Manual/kỳ khóa và rollback. 10 gate có 1 PASS, 4 PARTIAL, 4 BLOCKED và 1 NEEDS_APPROVAL. **RELEASE_CANDIDATE_BLOCKED** và **PRODUCTION_WRITE_NOT_APPROVED**. [Tiêu chí và evidence từng gate](../migration/release-readiness-matrix.md)

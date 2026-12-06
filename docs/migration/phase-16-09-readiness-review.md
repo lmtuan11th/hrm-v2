@@ -13,3 +13,8 @@
 | Payroll | WAITING_FOR_BUSINESS_REQUIREMENTS. Data dependencies và quyết định đã lập danh sách. | Người dùng cung cấp đặc tả Phase 17. |
 
 [Review Phase 16.8](phase-16-08-user-acceptance-testing-review.md) · [Danh sách quyết định](../business/uat-pending-business-decisions.md) · [Technical backlog](technical-backlog.md) · [Tiêu chí nghiệm thu](../testing/uat-acceptance-criteria.md)
+
+
+## Kết quả sau khi thực hiện Phase 16.9
+
+Các điều kiện phía trên ghi trạng thái bàn giao lúc kết thúc 16.8. Kết quả hiện tại ở [Release Candidate Review](phase-16-09-release-candidate-review.md) và [Release Gate Matrix](release-readiness-matrix.md).

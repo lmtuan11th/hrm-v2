@@ -344,3 +344,8 @@ Nghiệm thu browser với session/role thật NOT_TESTED. MySQL/SQL Server test
 **TECHNICAL_UAT_COMPLETE · READY_FOR_MANUAL_UAT · PENDING_USER_ACCEPTANCE.** 39 ca, 34 đã đánh giá, 26 PASS, còn 38 mục checklist chờ người dùng. Toàn bộ 249/249 PHPUnit, 2.945 assertions, 4/4 Chrome fixture. Khớp Workday 25/25 (594 rows), Attendance 25/25 ISO và pipeline 32/32 ISO V1/V2. Thêm một test SQLite từ log → Workdays → Attendances, kiểm preview, guard và giữ bản ghi khi tính lại.
 
 **READY_FOR_PHASE_16_9** để chuẩn bị sau khi được chỉ định. Runtime write, alias MySQL UAT, peer writer, ingress SQL Server, phê duyệt nghiệp vụ và UAT người dùng vẫn mở. Phase 16.9 và 16.10 chưa bắt đầu. Phase 17 **WAITING_FOR_BUSINESS_REQUIREMENTS**. [Review](phase-16-08-user-acceptance-testing-review.md) · [Checklist](../testing/manual-uat-checklist.md) · [Readiness](phase-16-09-readiness-review.md)
+
+
+## Phase 16.9 — Release Candidate & System Readiness Review
+
+2026-12-06. Baseline main 53665ae và working tree có thay đổi prompt từ người dùng. **RELEASE_REVIEW_COMPLETE**, **RELEASE_CANDIDATE_BLOCKED**, **PRODUCTION_WRITE_NOT_APPROVED**, **READY_FOR_PHASE_16_10**. 249/249 PHPUnit, 2.945 assertions, 13 HTTP renders, 4 Chrome fixtures, parity 25/25 Workday, 25/25 Attendance ISO và 32/32 pipeline ISO. P16-46 sửa quy tắc bỏ qua icon, cần revision bao gồm 15 asset và smoke từ checkout sạch. 38 manual UAT items, MySQL độc lập, grants/vhost, ownership và phê duyệt vẫn mở. Payroll giữ WAITING_FOR_BUSINESS_REQUIREMENTS. [Review](phase-16-09-release-candidate-review.md) · [Gates](release-readiness-matrix.md) · [Final regression](../testing/final-regression-report.md)

@@ -454,3 +454,8 @@ Giữ nguyên trạng thái implementation trong inventory. Cập nhật verific
 | Export và Payroll | Inventory chưa có chức năng đã xác nhận trong phạm vi. | Yêu cầu nghiệp vụ và nguồn dữ liệu theo kỳ. |
 
 [Ma trận nghiệm thu](../testing/uat-business-workflow-matrix.md) · [Review Phase 16.8](phase-16-08-user-acceptance-testing-review.md)
+
+
+## Phase 16.9 — Trạng thái RC tại 53665ae
+
+Baseline lịch sử b8b8d43 ở phần trên được lưu để truy vết. P16-01 đã sửa từ 16.2 và full regression Phase 16.9 xác nhận fail-closed qua HTTP/CLI cho Workday/Attendance. OPT-01 của Phase 16.7 đã có trong baseline. Golden Workday 25/25, Attendance 25/25 ISO, mở rộng 32/32 ISO trên PHP V1/V2 synthetic. LOC-11/12 là sai khác locale V1 đã biết. WorkHistories, ngạch/bậc và reader catalog theo consumer. Ingress, production write và acceptance vẫn theo gate. [Final regression](../testing/final-regression-report.md) · [Release matrix](release-feature-matrix.md) · [Gate matrix](release-readiness-matrix.md)

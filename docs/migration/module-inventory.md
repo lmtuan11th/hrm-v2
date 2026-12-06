@@ -505,3 +505,8 @@ Các action con dùng DashedRoute và route explicit trong [routes](../../config
 ## Phase 16.4 — Database compatibility evidence
 
 Phạm vi dữ liệu V2 có 77 bảng gồm 60 Table ORM và 17 dependencies đọc/guard. 1.422 cột và 240 relationships đã đối chiếu tĩnh. 67 mục CONDITIONALLY_COMPATIBLE và 13 NOT_VERIFIED trong 80 mục kiểm kê, gồm 3 bảng ngoài scope · chưa có kiểm thử cross-write thật. WorkHistories và SalaryRanks/SalaryRankDetails giữ reader, Currencies DDL tách riêng. Workdays và Attendances giữ runtime write guard. [Theo module](../business/shared-database-compatibility.md) · [Schema scope](database-schema-compatibility-matrix.md).
+
+
+## Phase 16.9 — Phạm vi Release Candidate
+
+[Release Feature Matrix](release-feature-matrix.md) rà 50 Controller chức năng trực tiếp và 14 luồng/bề mặt ngoài Controller riêng, gồm Common, Auth, WorkHistories, ngạch/bậc, catalog reader, pipeline, CLI và phạm vi loại trừ. AppController hỗ trợ Common. SalaryRanks, SalaryRankDetails và WorkHistories có lookup/reader theo consumer. AttendanceLogs là nguồn đọc. SQL Server ingress/Scheduler và báo cáo/xuất chuyên biệt chưa có triển khai xác minh. Payroll Phase 17 WAITING_FOR_BUSINESS_REQUIREMENTS. [Release review](phase-16-09-release-candidate-review.md)
