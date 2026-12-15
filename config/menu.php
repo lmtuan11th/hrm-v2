@@ -1,4 +1,3 @@
-
 <?php
 
 return [
@@ -8,77 +7,198 @@ return [
             [
                 'title' => 'Tổng quan',
                 'icon' => 'feather icon-home',
-                'url' => [
-                    'controller' => 'Dashboard',
-                    'action' => 'index',
-                ],
+                'url' => ['controller' => 'Dashboard', 'action' => 'index'],
                 'permission' => null,
             ],
         ],
     ],
-
     [
         'label' => 'CƠ CẤU TỔ CHỨC',
         'items' => [
             [
                 'title' => 'Cơ cấu tổ chức',
                 'icon' => 'icofont icofont-company',
-                'url' => [
-                    'controller' => 'OrgStructures',
-                    'action' => 'index',
-                ],
+                'url' => ['controller' => 'OrgStructures', 'action' => 'index'],
                 'permission' => 'org_structures.view',
+            ],
+            [
+                'title' => 'DM tổ chức',
+                'icon' => 'feather icon-list',
+                'children' => [
+                    [
+                        'title' => 'Vùng',
+                        'icon' => 'feather icon-list',
+                        'url' => ['controller' => 'Regions', 'action' => 'index'],
+                        'permission' => 'regions.view',
+                    ],
+                    [
+                        'title' => 'Chức danh công việc',
+                        'icon' => 'feather icon-list',
+                        'url' => ['controller' => 'JobTitles', 'action' => 'index'],
+                        'permission' => 'job_titles.view',
+                    ],
+                    [
+                        'title' => 'Vị trí công việc',
+                        'icon' => 'feather icon-list',
+                        'url' => ['controller' => 'Positions', 'action' => 'index'],
+                        'permission' => 'positions.view',
+                    ],
+                ],
             ],
         ],
     ],
-
     [
         'label' => 'QUẢN LÝ NHÂN SỰ',
         'items' => [
             [
                 'title' => 'Nhân viên',
                 'icon' => 'feather icon-users',
-                'url' => [
-                    'controller' => 'Employees',
-                    'action' => 'index',
-                ],
+                'url' => ['controller' => 'Employees', 'action' => 'index'],
                 'permission' => 'employees.view',
             ],
             [
-                'title' => 'Trình độ chuyên môn',
+                'title' => 'Hồ sơ và giấy tờ',
+                'icon' => 'feather icon-folder',
+                'children' => [
+                    [
+                        'title' => 'Trình độ chuyên môn',
+                        'icon' => 'feather icon-award',
+                        'url' => ['controller' => 'EmployeeQualifications', 'action' => 'index'],
+                        'permission' => 'employee_qualifications.view',
+                    ],
+                    [
+                        'title' => 'Chứng chỉ nhân viên',
+                        'icon' => 'feather icon-file-text',
+                        'url' => ['controller' => 'EmployeeCertificates', 'action' => 'index'],
+                        'permission' => 'employee_certificates.view',
+                    ],
+                    [
+                        'title' => 'Tài khoản ngân hàng',
+                        'icon' => 'feather icon-credit-card',
+                        'url' => ['controller' => 'EmployeeBankAccounts', 'action' => 'index'],
+                        'permission' => 'employee_bank_accounts.view',
+                    ],
+                    [
+                        'title' => 'Yêu cầu giấy tờ',
+                        'icon' => 'feather icon-clipboard',
+                        'url' => ['controller' => 'EmployeeDocumentRequests', 'action' => 'index'],
+                        'permission' => 'employee_document_requests.view',
+                    ],
+                ],
+            ],
+            [
+                'title' => 'Khen thưởng kỷ luật',
                 'icon' => 'feather icon-award',
-                'url' => ['controller' => 'EmployeeQualifications', 'action' => 'index'],
-                'permission' => 'employee_qualifications.view',
+                'children' => [
+                    [
+                        'title' => 'Khen thưởng',
+                        'icon' => 'feather icon-award',
+                        'url' => ['controller' => 'Rewards', 'action' => 'index'],
+                        'permission' => 'rewards.view',
+                    ],
+                    [
+                        'title' => 'Kỷ luật',
+                        'icon' => 'feather icon-alert-circle',
+                        'url' => ['controller' => 'Disciplines', 'action' => 'index'],
+                        'permission' => 'disciplines.view',
+                    ],
+                ],
             ],
             [
-                'title' => 'Chứng chỉ nhân viên',
-                'icon' => 'feather icon-file-text',
-                'url' => ['controller' => 'EmployeeCertificates', 'action' => 'index'],
-                'permission' => 'employee_certificates.view',
+                'title' => 'DM hồ sơ',
+                'icon' => 'feather icon-list',
+                'children' => [
+                    [
+                        'title' => 'Dân tộc',
+                        'icon' => 'feather icon-list',
+                        'url' => ['controller' => 'Ethnics', 'action' => 'index'],
+                        'permission' => 'ethnics.view',
+                    ],
+                    [
+                        'title' => 'Tôn giáo',
+                        'icon' => 'feather icon-list',
+                        'url' => ['controller' => 'Religions', 'action' => 'index'],
+                        'permission' => 'religions.view',
+                    ],
+                    [
+                        'title' => 'Trình độ học vấn',
+                        'icon' => 'feather icon-list',
+                        'url' => ['controller' => 'Educations', 'action' => 'index'],
+                        'permission' => 'educations.view',
+                    ],
+                    [
+                        'title' => 'Trình độ tốt nghiệp',
+                        'icon' => 'feather icon-list',
+                        'url' => ['controller' => 'Graduations', 'action' => 'index'],
+                        'permission' => 'graduations.view',
+                    ],
+                ],
             ],
             [
-                'title' => 'Tài khoản ngân hàng',
-                'icon' => 'feather icon-credit-card',
-                'url' => ['controller' => 'EmployeeBankAccounts', 'action' => 'index'],
-                'permission' => 'employee_bank_accounts.view',
+                'title' => 'DM lao động',
+                'icon' => 'feather icon-list',
+                'children' => [
+                    [
+                        'title' => 'Cấp bậc nhân viên',
+                        'icon' => 'feather icon-list',
+                        'url' => ['controller' => 'EmployeeLevels', 'action' => 'index'],
+                        'permission' => 'employee_levels.view',
+                    ],
+                    [
+                        'title' => 'Nhóm nhân viên',
+                        'icon' => 'feather icon-list',
+                        'url' => ['controller' => 'EmployeeGroups', 'action' => 'index'],
+                        'permission' => 'employee_groups.view',
+                    ],
+                    [
+                        'title' => 'Loại nhân viên',
+                        'icon' => 'feather icon-list',
+                        'url' => ['controller' => 'EmployeeTypes', 'action' => 'index'],
+                        'permission' => 'employee_types.view',
+                    ],
+                    [
+                        'title' => 'Loại lao động',
+                        'icon' => 'feather icon-list',
+                        'url' => ['controller' => 'LaborTypes', 'action' => 'index'],
+                        'permission' => 'labor_types.view',
+                    ],
+                    [
+                        'title' => 'Hình thức lao động',
+                        'icon' => 'feather icon-list',
+                        'url' => ['controller' => 'LaborForms', 'action' => 'index'],
+                        'permission' => 'labor_forms.view',
+                    ],
+                    [
+                        'title' => 'Lý do nghỉ việc',
+                        'icon' => 'feather icon-list',
+                        'url' => ['controller' => 'ReasonResigns', 'action' => 'index'],
+                        'permission' => 'reason_resigns.view',
+                    ],
+                ],
             ],
             [
-                'title' => 'Yêu cầu giấy tờ',
-                'icon' => 'feather icon-clipboard',
-                'url' => ['controller' => 'EmployeeDocumentRequests', 'action' => 'index'],
-                'permission' => 'employee_document_requests.view',
-            ],
-            [
-                'title' => 'Khen thưởng',
-                'icon' => 'feather icon-award',
-                'url' => ['controller' => 'Rewards', 'action' => 'index'],
-                'permission' => 'rewards.view',
-            ],
-            [
-                'title' => 'Kỷ luật',
-                'icon' => 'feather icon-alert-circle',
-                'url' => ['controller' => 'Disciplines', 'action' => 'index'],
-                'permission' => 'disciplines.view',
+                'title' => 'DM KhThưởng KLuật',
+                'icon' => 'feather icon-list',
+                'children' => [
+                    [
+                        'title' => 'Loại khen thưởng',
+                        'icon' => 'feather icon-list',
+                        'url' => ['controller' => 'RewardTypes', 'action' => 'index'],
+                        'permission' => 'reward_types.view',
+                    ],
+                    [
+                        'title' => 'Loại kỷ luật',
+                        'icon' => 'feather icon-list',
+                        'url' => ['controller' => 'DisciplineTypes', 'action' => 'index'],
+                        'permission' => 'discipline_types.view',
+                    ],
+                    [
+                        'title' => 'Loại vi phạm',
+                        'icon' => 'feather icon-list',
+                        'url' => ['controller' => 'FaultTypes', 'action' => 'index'],
+                        'permission' => 'fault_types.view',
+                    ],
+                ],
             ],
         ],
     ],
@@ -91,182 +211,32 @@ return [
                 'url' => ['controller' => 'Contracts', 'action' => 'index'],
                 'permission' => 'contracts.view',
             ],
-        ],
-    ],
-    [
-        'label' => 'DANH MỤC NHÂN SỰ',
-        'items' => [
             [
-                'title' => 'Tiền tệ',
-                'icon' => 'icofont icofont-cur-dollar',
-                'url' => ['controller' => 'Currencies', 'action' => 'index'],
-                'permission' => 'currencies.view',
-            ],
-            [
-                'title' => 'Dân tộc',
+                'title' => 'DM hợp đồng',
                 'icon' => 'feather icon-list',
-                'url' => [
-                    'controller' => 'Ethnics',
-                    'action' => 'index',
+                'children' => [
+                    [
+                        'title' => 'Loại hợp đồng',
+                        'icon' => 'feather icon-list',
+                        'url' => ['controller' => 'ContractTypes', 'action' => 'index'],
+                        'permission' => 'contract_types.view',
+                    ],
+                    [
+                        'title' => 'Loại PL hợp đồng',
+                        'icon' => 'feather icon-list',
+                        'url' => ['controller' => 'AppContractTypes', 'action' => 'index'],
+                        'permission' => 'app_contract_types.view',
+                    ],
+                    [
+                        'title' => 'Tiền tệ',
+                        'icon' => 'icofont icofont-cur-dollar',
+                        'url' => ['controller' => 'Currencies', 'action' => 'index'],
+                        'permission' => 'currencies.view',
+                    ],
                 ],
-                'permission' => 'ethnics.view',
-            ],
-            [
-                'title' => 'Tôn giáo',
-                'icon' => 'feather icon-list',
-                'url' => [
-                    'controller' => 'Religions',
-                    'action' => 'index',
-                ],
-                'permission' => 'religions.view',
-            ],
-            [
-                'title' => 'Trình độ học vấn',
-                'icon' => 'feather icon-list',
-                'url' => [
-                    'controller' => 'Educations',
-                    'action' => 'index',
-                ],
-                'permission' => 'educations.view',
-            ],
-            [
-                'title' => 'Trình độ tốt nghiệp',
-                'icon' => 'feather icon-list',
-                'url' => [
-                    'controller' => 'Graduations',
-                    'action' => 'index',
-                ],
-                'permission' => 'graduations.view',
-            ],
-            [
-                'title' => 'Loại lao động',
-                'icon' => 'feather icon-list',
-                'url' => [
-                    'controller' => 'LaborTypes',
-                    'action' => 'index',
-                ],
-                'permission' => 'labor_types.view',
-            ],
-            [
-                'title' => 'Hình thức lao động',
-                'icon' => 'feather icon-list',
-                'url' => [
-                    'controller' => 'LaborForms',
-                    'action' => 'index',
-                ],
-                'permission' => 'labor_forms.view',
-            ],
-            [
-                'title' => 'Lý do nghỉ việc',
-                'icon' => 'feather icon-list',
-                'url' => [
-                    'controller' => 'ReasonResigns',
-                    'action' => 'index',
-                ],
-                'permission' => 'reason_resigns.view',
-            ],
-            [
-                'title' => 'Cấp bậc nhân viên',
-                'icon' => 'feather icon-list',
-                'url' => [
-                    'controller' => 'EmployeeLevels',
-                    'action' => 'index',
-                ],
-                'permission' => 'employee_levels.view',
-            ],
-            [
-                'title' => 'Nhóm nhân viên',
-                'icon' => 'feather icon-list',
-                'url' => [
-                    'controller' => 'EmployeeGroups',
-                    'action' => 'index',
-                ],
-                'permission' => 'employee_groups.view',
-            ],
-            [
-                'title' => 'Loại nhân viên',
-                'icon' => 'feather icon-list',
-                'url' => [
-                    'controller' => 'EmployeeTypes',
-                    'action' => 'index',
-                ],
-                'permission' => 'employee_types.view',
-            ],
-            [
-                'title' => 'Chức danh công việc',
-                'icon' => 'feather icon-list',
-                'url' => [
-                    'controller' => 'JobTitles',
-                    'action' => 'index',
-                ],
-                'permission' => 'job_titles.view',
-            ],
-            [
-                'title' => 'Vị trí công việc',
-                'icon' => 'feather icon-list',
-                'url' => [
-                    'controller' => 'Positions',
-                    'action' => 'index',
-                ],
-                'permission' => 'positions.view',
-            ],
-            [
-                'title' => 'Vùng',
-                'icon' => 'feather icon-list',
-                'url' => [
-                    'controller' => 'Regions',
-                    'action' => 'index',
-                ],
-                'permission' => 'regions.view',
-            ],
-            [
-                'title' => 'Loại khen thưởng',
-                'icon' => 'feather icon-list',
-                'url' => [
-                    'controller' => 'RewardTypes',
-                    'action' => 'index',
-                ],
-                'permission' => 'reward_types.view',
-            ],
-            [
-                'title' => 'Loại kỷ luật',
-                'icon' => 'feather icon-list',
-                'url' => [
-                    'controller' => 'DisciplineTypes',
-                    'action' => 'index',
-                ],
-                'permission' => 'discipline_types.view',
-            ],
-            [
-                'title' => 'Loại vi phạm',
-                'icon' => 'feather icon-list',
-                'url' => [
-                    'controller' => 'FaultTypes',
-                    'action' => 'index',
-                ],
-                'permission' => 'fault_types.view',
-            ],
-            [
-                'title' => 'Loại hợp đồng',
-                'icon' => 'feather icon-list',
-                'url' => [
-                    'controller' => 'ContractTypes',
-                    'action' => 'index',
-                ],
-                'permission' => 'contract_types.view',
-            ],
-            [
-                'title' => 'Loại phụ lục hợp đồng',
-                'icon' => 'feather icon-list',
-                'url' => [
-                    'controller' => 'AppContractTypes',
-                    'action' => 'index',
-                ],
-                'permission' => 'app_contract_types.view',
             ],
         ],
     ],
-
     [
         'label' => 'CHẤM CÔNG',
         'items' => [
@@ -283,8 +253,44 @@ return [
                 'permission' => 'attendances.view',
             ],
             [
-                'title' => 'Cấu hình',
+                'title' => 'Lịch và phân ca',
+                'icon' => 'feather icon-calendar',
+                'children' => [
+                    [
+                        'title' => 'Lịch làm việc',
+                        'icon' => 'feather icon-calendar',
+                        'url' => ['controller' => 'Rosters', 'action' => 'index'],
+                        'permission' => 'rosters.view',
+                    ],
+                    [
+                        'title' => 'Lịch làm việc đơn vị',
+                        'icon' => 'feather icon-calendar',
+                        'url' => ['controller' => 'OrgRosters', 'action' => 'index'],
+                        'permission' => 'org_rosters.view',
+                    ],
+                ],
+            ],
+            [
+                'title' => 'Nghỉ phép-tăng ca',
                 'icon' => 'feather icon-clock',
+                'children' => [
+                    [
+                        'title' => 'Nghỉ phép',
+                        'icon' => 'feather icon-calendar',
+                        'url' => ['controller' => 'LeaveDays', 'action' => 'index'],
+                        'permission' => 'leave_days.view',
+                    ],
+                    [
+                        'title' => 'Tăng ca',
+                        'icon' => 'feather icon-clock',
+                        'url' => ['controller' => 'Overtimes', 'action' => 'index'],
+                        'permission' => 'overtimes.view',
+                    ],
+                ],
+            ],
+            [
+                'title' => 'Cấu hình chấm công',
+                'icon' => 'feather icon-settings',
                 'children' => [
                     [
                         'title' => 'Ca làm việc',
@@ -292,12 +298,12 @@ return [
                         'permission' => 'shifts.view',
                     ],
                     [
-                        'title' => 'Loại phương thức tính công',
+                        'title' => 'Loại phương thức',
                         'url' => ['controller' => 'AttGradeTypes', 'action' => 'index'],
                         'permission' => 'att_grade_types.view',
                     ],
                     [
-                        'title' => 'Phân công phương thức tính công',
+                        'title' => 'Phân công phương thức',
                         'url' => ['controller' => 'AttGrades', 'action' => 'index'],
                         'permission' => 'att_grades.view',
                     ],
@@ -308,33 +314,32 @@ return [
                     ],
                 ],
             ],
+        ],
+    ],
+    [
+        'label' => 'TRỰC VÀ RA TRỰC',
+        'items' => [
             [
-                'title' => 'Lịch làm việc',
+                'title' => 'Phân công trực NV',
+                'url' => ['controller' => 'EmployeeDuties', 'action' => 'index'],
+                'permission' => 'employee_duties.view',
                 'icon' => 'feather icon-calendar',
-                'url' => ['controller' => 'Rosters', 'action' => 'index'],
-                'permission' => 'rosters.view',
             ],
             [
-                'title' => 'Lịch làm việc đơn vị',
-                'icon' => 'feather icon-calendar',
-                'url' => ['controller' => 'OrgRosters', 'action' => 'index'],
-                'permission' => 'org_rosters.view',
-            ],
-            [
-                'title' => 'Nghỉ phép',
-                'icon' => 'feather icon-calendar',
-                'url' => ['controller' => 'LeaveDays', 'action' => 'index'],
-                'permission' => 'leave_days.view',
-            ],
-            [
-                'title' => 'Tăng ca',
+                'title' => 'Đăng ký ra trực',
+                'url' => ['controller' => 'DutyRests', 'action' => 'index'],
+                'permission' => 'duty_rests.view',
                 'icon' => 'feather icon-clock',
-                'url' => ['controller' => 'Overtimes', 'action' => 'index'],
-                'permission' => 'overtimes.view',
             ],
             [
-                'title' => 'Trực và ra trực',
-                'icon' => 'feather icon-clock',
+                'title' => 'Đối soát công trực',
+                'url' => ['controller' => 'DutyDailyAdjustments', 'action' => 'index'],
+                'permission' => 'duty_daily_adjustments.view',
+                'icon' => 'feather icon-check-square',
+            ],
+            [
+                'title' => 'Cấu hình trực',
+                'icon' => 'feather icon-settings',
                 'children' => [
                     [
                         'title' => 'Loại trực',
@@ -351,72 +356,44 @@ return [
                         'url' => ['controller' => 'DutyCreditRules', 'action' => 'index'],
                         'permission' => 'duty_credit_rules.view',
                     ],
-                    [
-                        'title' => 'Phân công trực nhân viên',
-                        'url' => ['controller' => 'EmployeeDuties', 'action' => 'index'],
-                        'permission' => 'employee_duties.view',
-                    ],
-                    [
-                        'title' => 'Đăng ký ra trực',
-                        'url' => ['controller' => 'DutyRests', 'action' => 'index'],
-                        'permission' => 'duty_rests.view',
-                    ],
-                    [
-                        'title' => 'Đối soát công trực',
-                        'url' => ['controller' => 'DutyDailyAdjustments', 'action' => 'index'],
-                        'permission' => 'duty_daily_adjustments.view',
-                    ],
                 ],
             ],
         ],
     ],
-
-    [
-        'label' => 'MẪU PHÁT TRIỂN',
-        'items' => [
-            [
-                'title' => 'Danh Demo',
-                'icon' => 'feather icon-list',
-                'url' => [
-                    'controller' => 'DemoCategories',
-                    'action' => 'index',
-                ],
-                'permission' => 'demo_categories.view',
-                'requiresTable' => 'DemoCategories',
-            ],
-        ],
-    ],
-
     [
         'label' => 'QUẢN TRỊ HỆ THỐNG',
         'items' => [
             [
-                'title' => 'Tài khoản',
-                'icon' => 'feather icon-settings',
+                'title' => 'Tài khoản-phân quyền',
+                'icon' => 'feather icon-users',
                 'children' => [
                     [
                         'title' => 'Người dùng',
-                        'url' => [
-                            'controller' => 'Users',
-                            'action' => 'index',
-                        ],
+                        'url' => ['controller' => 'Users', 'action' => 'index'],
                         'permission' => 'users.view',
                     ],
                     [
                         'title' => 'Vai trò',
-                        'url' => [
-                            'controller' => 'Roles',
-                            'action' => 'index',
-                        ],
+                        'url' => ['controller' => 'Roles', 'action' => 'index'],
                         'permission' => 'roles.view',
                     ],
                     [
                         'title' => 'Phân quyền',
-                        'url' => [
-                            'controller' => 'Permissions',
-                            'action' => 'index',
-                        ],
+                        'url' => ['controller' => 'Permissions', 'action' => 'index'],
                         'permission' => 'permissions.view',
+                    ],
+                ],
+            ],
+            [
+                'title' => 'Mẫu phát triển',
+                'icon' => 'feather icon-code',
+                'children' => [
+                    [
+                        'title' => 'Danh Demo',
+                        'icon' => 'feather icon-list',
+                        'url' => ['controller' => 'DemoCategories', 'action' => 'index'],
+                        'permission' => 'demo_categories.view',
+                        'requiresTable' => 'DemoCategories',
                     ],
                 ],
             ],
