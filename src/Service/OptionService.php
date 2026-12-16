@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Enum\MaritalStatus;
 use App\Model\Table\CurrenciesTable;
 use Cake\Database\Connection;
 use Cake\ORM\Query\SelectQuery;
@@ -31,6 +32,12 @@ final class OptionService
         'companies' => ['company_name', null],
         'locations' => ['location_name', null],
     ];
+
+    /** @return list<array{id: int, name: string}> */
+    public static function getMaritalStatuses(): array
+    {
+        return MaritalStatus::options();
+    }
 
     /**
      * Read reference options after the consumer has authorized the use case.

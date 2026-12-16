@@ -95,12 +95,18 @@
 
     function setOptions(field, options, savedId = null, savedOption = null) {
         const rows = [noOption, ...options];
+        const target = selector(field);
+        // Enum codes include zero and must match an option exactly, even on legacy VARCHAR rows.
+        if (field === 'marital_status') {
+            $(target).jqxDropDownList({ source: rows });
+            JqxCommon.setDropdown(target, savedId);
+            return;
+        }
         const numeric = Number(savedId);
         if (numeric > 0 && !options.some(option => option.id === numeric)) {
             const label = savedOption?.name || 'ID ' + numeric;
             rows.push({ id: numeric, name: label + ' (giá trị cũ)' });
         }
-        const target = selector(field);
         $(target).jqxDropDownList({ source: rows });
         JqxCommon.setDropdown(target, numeric > 0 ? numeric : null);
     }
@@ -262,6 +268,9 @@
             const field = this.dataset.field;
             if (data[field] === noOption.id) data[field] = '';
         });
+        if (data.marital_status != null && data.marital_status !== '') {
+            data.marital_status = Number(data.marital_status);
+        }
         return data;
     }
 

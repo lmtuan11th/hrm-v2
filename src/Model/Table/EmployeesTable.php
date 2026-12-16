@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
+use App\Enum\MaritalStatus;
 use App\Service\EmployeeAddressValidator;
 use App\Service\OptionService;
 use App\Service\OrgStructureHierarchyService;
@@ -53,7 +54,6 @@ class EmployeesTable extends Table
         'card_code' => 32,
         'place_of_birth' => 200,
         'gender' => 32,
-        'marital_status' => 32,
         'business_phone' => 32,
         'mobile_phone' => 32,
         'home_phone' => 32,
@@ -173,6 +173,13 @@ class EmployeesTable extends Table
             ])->maxLength($field, $length, "Tối đa $length ký tự.");
         }
         $validator->inList('gender', ['Male', 'Female', 'Other'], 'Giới tính không hợp lệ.');
+        $validator->allowEmptyString('marital_status')
+            ->add('marital_status', 'integer', [
+                'rule' => 'isInteger',
+                'message' => 'Tình trạng hôn nhân không hợp lệ.',
+                'last' => true,
+            ])
+            ->inList('marital_status', MaritalStatus::values(), 'Tình trạng hôn nhân không hợp lệ.');
 
         $references = array_keys(self::REFERENCES);
         foreach (EmployeeAddressValidator::GROUPS as $group) {
@@ -261,13 +268,16 @@ class EmployeesTable extends Table
 
     public function supportsOption(string $type): bool
     {
-        return $type === 'employee_statuses'
+        return in_array($type, ['employee_statuses', 'marital_statuses'], true)
             || in_array($type, self::REFERENCE_TYPES, true)
             || in_array($type, array_column(self::REFERENCES, 0), true);
     }
 
     public function getOptions(string $type, ?int $parent = null): array
     {
+        if ($type === 'marital_statuses') {
+            return OptionService::getMaritalStatuses();
+        }
         if ($type === 'employee_statuses') {
             // HRM V1 stores an optional string. Expose the values used by visible profiles for exact filtering.
             $statuses = $this->find('visible')->select(['status'])->distinct()

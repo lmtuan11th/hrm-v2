@@ -7,7 +7,7 @@ $sections = [
         ['gender', 'Giới tính', 'dropdown', 'genders', 32, false],
         ['dob', 'Ngày sinh', 'date', null, null, false],
         ['yob', 'Năm sinh', 'number', null, null, false],
-        ['marital_status', 'Tình trạng hôn nhân', 'text', null, 32, false],
+        ['marital_status', 'Tình trạng hôn nhân', 'dropdown', 'marital_statuses', null, false],
         ['place_of_birth_id', 'Tỉnh thành nơi sinh', 'dropdown', 'provinces', null, false],
         ['place_of_birth', 'Nơi sinh dạng văn bản', 'text', null, 200, false],
         ['status', 'Trạng thái nhân viên', 'text', null, 32, false],

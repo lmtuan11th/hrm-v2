@@ -4,10 +4,12 @@ declare(strict_types=1);
 namespace App\Test\TestCase\Controller;
 
 use App\Application;
+use App\Enum\MaritalStatus;
 use App\Model\Table\EmployeesTable;
 use Cake\Database\Connection;
 use Cake\Database\Driver\Sqlite;
 use Cake\Datasource\FactoryLocator;
+use Cake\Http\Middleware\CsrfProtectionMiddleware;
 use Cake\ORM\Locator\TableLocator;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
@@ -259,6 +261,7 @@ final class EmployeesTest extends TestCase
         self::assertNotSame(99, $id);
         self::assertSame('E2', $new->code);
         self::assertSame('Nhân viên mới', $new->employee_name);
+        self::assertNull($new->marital_status);
         self::assertSame('19', $new->user_create);
         self::assertNotNull($new->date_create);
         self::assertFalse($new->is_deleted);
@@ -325,6 +328,48 @@ final class EmployeesTest extends TestCase
         $this->put('/employees/edit/1', ['permanent_district_id' => null, 'permanent_ward_id' => null]);
         $this->assertResponseOk();
         self::assertNull($this->employees->get(1)->permanent_ward_id);
+    }
+
+    public function testMaritalStatusOptionsAndProfileRoundTrip(): void
+    {
+        $this->get('/employees/get-options?types=marital_statuses');
+        $this->assertResponseCode(403);
+        $this->grant('view', 'create', 'edit');
+        $this->get('/employees/get-options?types=marital_statuses');
+        $this->assertResponseOk();
+        self::assertSame(MaritalStatus::options(), $this->json()['data']['marital_statuses']);
+
+        $this->post('/employees/add', $this->jsonPayload([
+            'code' => 'E1',
+            'employee_name' => 'Mẫu',
+            'marital_status' => 0,
+        ]));
+        $this->assertResponseOk();
+        $id = $this->json()['data']['id'];
+        self::assertSame('0', $this->employees->get($id)->marital_status);
+        foreach ([null, ...MaritalStatus::values(), '0', ''] as $value) {
+            $this->put('/employees/edit/' . $id, $this->jsonPayload(['marital_status' => $value]));
+            $this->assertResponseOk();
+            $this->get('/employees/view/' . $id);
+            $this->assertResponseOk();
+            $expected = $value === null || $value === '' ? null : (string)$value;
+            self::assertSame($expected, $this->json()['data']['marital_status']);
+        }
+    }
+
+    public function testMaritalStatusValidationAndPartialUpdates(): void
+    {
+        $this->seedEmployee();
+        $this->grant('edit');
+        $this->db->update('employees', ['marital_status' => 'legacy'], ['id' => 1]);
+        $this->put('/employees/edit/1', ['description' => 'Giữ mã cũ']);
+        $this->assertResponseOk();
+        foreach ([-1, 6, 99, 'Married', true, false] as $value) {
+            $this->put('/employees/edit/1', $this->jsonPayload(['marital_status' => $value]));
+            $this->assertResponseCode(422);
+            self::assertArrayHasKey('marital_status', $this->json()['errors']);
+        }
+        self::assertSame('legacy', $this->employees->get(1)->marital_status);
     }
 
     public function testStatusOptionsUseVisibleProfilesAndPreserveStringFilterValues(): void
@@ -434,6 +479,10 @@ final class EmployeesTest extends TestCase
         $this->assertResponseContains('id="Employee-temporary_ward_id"');
         $this->assertResponseContains('data-control="tree-dropdown"');
         $this->assertResponseContains('data-field="dob" data-control="jqx-date"');
+        $this->assertResponseContains('data-field="marital_status" data-control="jqx-dropdown"');
+        $this->assertResponseContains('data-option-type="marital_statuses"');
+        $this->assertResponseContains('data-placeholder="-- Chọn tình trạng hôn nhân --"');
+        $this->assertResponseNotContains('name="marital_status"');
         $this->assertResponseNotContains('id="Employee-org_structure_id-check-all"');
         $this->get('/employees/edit/2147483648');
         $this->assertResponseCode(400);
@@ -456,6 +505,15 @@ final class EmployeesTest extends TestCase
                 ->where(['code' => 'employees.' . $operation])->execute()->fetch('assoc');
             $this->db->insert('user_permissions', ['user_id' => 19, 'permission_id' => $permission['id'], 'is_allowed' => 1]);
         }
+    }
+
+    private function jsonPayload(array $data): string
+    {
+        $token = (new CsrfProtectionMiddleware())->createToken();
+        $this->cookie('csrfToken', $token);
+        $this->configRequest(['headers' => ['Content-Type' => 'application/json', 'X-CSRF-Token' => $token]]);
+
+        return json_encode($data, JSON_THROW_ON_ERROR);
     }
 
     private function json(): array
