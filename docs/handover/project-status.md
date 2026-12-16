@@ -1,5 +1,11 @@
 # HRM V2 — Project Status
 
+## Cập nhật 16/12/2026 trên nền `4f24b8a`
+
+[Lịch sử công tác](../requirements/work-histories.md) đã có module độc lập và tab theo nhân viên. Đã kiểm 8 test chuyên biệt với 103 assertions, hai tiến trình SQLite, hai giao diện Chrome với API mô phỏng và MySQL local chỉ đọc. Regression đạt 262 test với 3.150 assertions khi dùng schema tạm. Checkout thiếu snapshot `data/reference/hrm.sql` để chạy 18 test Attendance mặc định. Chưa ghi MySQL, chưa áp dụng [bốn mã quyền](../../data/work_histories_permissions.sql), chưa UAT với quyền thật. Không đổi luồng tính công, trạng thái phát hành hay Phase 17.
+
+## Mốc bàn giao Phase 16.10
+
 Lần rà 2026-12-06 (Asia/Bangkok). Nhánh `main`, HEAD `2ffa674b8cf2379b9f618733e44f8feec4f68a17` chứa Phase 16.9, trước `origin/main` 2 commit theo ref local, chưa có tag V2. Lúc đầu working tree có thay đổi prompt Phase 16.10 của người dùng. Thay đổi bàn giao Phase 16.10 là Markdown. Các kết quả test kế thừa gắn revision ban đầu của report. [Phase 16.10 review](../migration/phase-16-10-project-knowledge-base-review.md)
 
 | Hạng mục | Trạng thái hiện tại và provenance |

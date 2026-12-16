@@ -15,7 +15,7 @@ Rà soát 2026-12-06 tại `2ffa674`. Các mốc hoàn tất được hiểu the
 | 4.3 | Master Data Batch 2 | Tám màn hình danh mục | Đã triển khai | PHPUnit/Chrome mock | [Hồ sơ](../migration/phase-04-03-master-data-review.md) | Schema live |
 | 4.4 | Additional Master Data | Hoàn thiện dependencies | Đã triển khai scope đã duyệt | Fixtures | [Hồ sơ](../migration/phase-04-04-master-data-review.md) | Địa chỉ hai cấp |
 | 5 | Organization | OrgStructures và Common tree | Đã triển khai | SQLite/Chrome | [Hồ sơ](../migration/phase-05-organization-review.md) | Org data scope |
-| 6 | Employees | Profile và lookup | Đã triển khai phần hiện có | Fixture | [Hồ sơ](../migration/phase-06-employee-review.md) | WorkHistory writer, address |
+| 6 | Employees | Profile, lookup và lịch sử công tác | Bổ sung WorkHistories ngày 16/12/2026 | SQLite, Chrome mô phỏng, MySQL chỉ đọc | [Hồ sơ](../migration/phase-06-employee-review.md) · [Lịch sử công tác](../requirements/work-histories.md) | Duyệt quyền, kiểm thử InnoDB độc lập, khóa kỳ và đồng bộ hồ sơ |
 | 6.10 | Employee refinement | Profile/UI và lịch sử | Đã bàn giao | Chrome + PHPUnit | [Hồ sơ](../migration/phase-06-10-employee-refinement-review.md) | Effective dating quyết định |
 | 7 | Employee Records | Hồ sơ chuyên môn, ngân hàng, giấy tờ | Đã triển khai | Fixture/Chrome | [Hồ sơ](../migration/phase-07-employee-documents-review.md) | PII và storage |
 | 7.7 | Rewards & Disciplines | Quyết định và file | Đã triển khai | Fixture/Chrome | [Hồ sơ](../migration/phase-07-07-rewards-disciplines-review.md) | Role và kho file |

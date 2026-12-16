@@ -28,6 +28,8 @@ Tái sử dụng AppController, PermissionService, BasePolicy/CrudTablePolicy, O
 
 ## 7. Module inventory
 
+Cập nhật ngày 16/12/2026 sau mốc kiểm kê bên dưới. [WorkHistories](../requirements/work-histories.md) đã có luồng ghi độc lập và tab Employees, chờ cấp mã quyền và nghiệm thu ghi trên môi trường riêng. Các luồng chấm công tiếp tục dùng quy tắc đọc hiện có.
+
 64 mục đã lập bản đồ release, gồm 50 Controller trực tiếp và 14 luồng/reader/CLI/phạm vi loại trừ. Core, danh mục, tổ chức, profile/hồ sơ, hợp đồng, cấu hình công, Leave/OT/Duty và pipeline đã có thành phần được xác minh. WorkHistories/ngạch/bậc là reader/lookup, còn ingress live, export ngoài phạm vi đã kiểm và Payroll cần xác nhận riêng. [Inventory](../migration/module-inventory.md) · [Dependencies](../migration/module-dependencies.md)
 
 ## 8. Nghiệp vụ

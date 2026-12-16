@@ -1,5 +1,11 @@
 # Tiến độ chuyển đổi HRM V2
 
+## Bổ sung Lịch sử công tác ngày 16/12/2026
+
+Trên nền `4f24b8a`, đã thêm [WorkHistories](../requirements/work-histories.md) và tab hồ sơ. Giữ nguyên nguồn phương thức công từ AttGrades và cách đọc lịch sử của Workday, Attendance và Duty. SQLite đạt 8 test riêng, hồi quy 262 test với schema tạm. MySQL local chỉ kiểm metadata và truy vấn đọc. Chưa cấp quyền, chưa nghiệm thu ghi InnoDB hoặc chốt quy trình hồi tố. Phase 17 vẫn chờ đặc tả.
+
+## Mốc phân tích ban đầu
+
 Cập nhật ngày 04/12/2026 (Asia/Bangkok). Mốc phân tích là HRM cũ `a762abf`, Starter `v1.0.0` tại `92db10f` và baseline phân tích HRM V2 `6141418`. Phase 6 bàn giao Employees trên kiến trúc tái sử dụng database `hrm`. Các phase tiếp theo dùng thứ tự được giao trong Phase 4.4.
 
 ## Trạng thái phase

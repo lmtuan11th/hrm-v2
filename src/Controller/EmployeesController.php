@@ -207,6 +207,7 @@ class EmployeesController extends AppController
             'contracts' => 'Contracts',
             'appendix-contracts' => 'AppendixContracts',
             'att-grades' => 'AttGrades',
+            'work-histories' => 'WorkHistories',
             'rosters' => 'Rosters',
             'leave-days' => 'LeaveDays',
             'overtimes' => 'Overtimes',
@@ -378,6 +379,9 @@ class EmployeesController extends AppController
     private function showProfile(string $title, string $mode, ?Employee $employee = null): void
     {
         $this->setPage($title);
+        if ($employee !== null && $this->hasPermission('work_histories.view')) {
+            $this->set('historyPermissions', $this->getCrudPermissions($this->fetchTable('WorkHistories')));
+        }
         $this->set([
             'profileMode' => $mode,
             'employeeId' => $employee?->get('id'),

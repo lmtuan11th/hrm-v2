@@ -1,6 +1,6 @@
 # Quá trình công tác
 
-**NEEDS_BUSINESS_CONFIRMATION** cho workflow điều chuyển, quyền, ghi và hiệu chỉnh lịch sử. Đối chiếu source HRM V1 trong workspace và DDL tham chiếu `data/reference/hrm.sql`. [Đặc tả WorkHistories](../requirements/work-histories.md)
+Ngày 16/12/2026, V2 đã bổ sung màn hình và dịch vụ quản lý lịch sử riêng. Xem [đặc tả WorkHistories](../requirements/work-histories.md) để tra quyền, thao tác, quy tắc theo ngày, bảo vệ kỳ đã xử lý và kết quả kiểm thử. Các mục dưới đây ghi nhận khảo sát V1 và các mốc đối chiếu trước khi bổ sung chức năng. Cơ chế hồi tố, phạm vi theo đơn vị và đồng bộ Employees còn chờ xác nhận.
 
 ## Vòng đời hồ sơ trong V1
 
@@ -30,7 +30,7 @@
 
 Ba đường đọc dùng các ranh giới khác nhau. Các biểu thức sắp xếp hiện thấy đều thiếu khóa phụ khi trùng `date_effective`. Không có quy tắc chọn một bản ghi hiện tại dùng chung được xác minh. [WorkdayAnalysisService](../../../hrm/src/Service/WorkdayAnalysisService.php#L94) · [AttendanceLegacyRoster](../../../hrm/src/Service/AttendanceLegacyRoster.php#L22) · [AttendanceCalculationService](../../../hrm/src/Service/AttendanceCalculationService.php#L212) · [AttendanceLegacyGrade](../../../hrm/src/Service/AttendanceLegacyGrade.php#L14) · [DutyCatalogService](../../../hrm/src/Service/DutyCatalogService.php#L301)
 
-## Các quyết định cần xác nhận
+## Các câu hỏi tại thời điểm khảo sát V1
 
 1. Nguồn tạo lịch sử đầu tiên và nguồn ghi quyết định điều chuyển. Xác nhận người thao tác, điểm vào, permission, scope theo hồ sơ và trường snapshot.
 2. Nguồn ngày hiệu lực, giờ, lịch sử hồi tố, điều chuyển tương lai, cách xác định bản ghi hiện tại và thời điểm đồng bộ Employees. Xác nhận cách xử lý một ngày có nhiều quyết định, khoảng chồng lấn, khoảng trống và `date_expiry`.

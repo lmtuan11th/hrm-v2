@@ -24,6 +24,9 @@ return [
     'AppContractTypes' => ['getAppContractTypes', 'view', 'add', 'edit', 'delete'],
     'OrgStructures' => ['getTree', 'getOptions', 'view', 'add', 'edit', 'delete'],
     'Employees' => ['getList', 'getOptions', 'lookup', 'view', 'saveNew', 'saveExisting', 'delete'],
+    'WorkHistories' => [
+        'getWorkHistories', 'getOptions', 'employeeCode', 'view', 'add', 'edit', 'createNext', 'delete',
+    ],
     'EmployeeQualifications' => ['getList', 'view', 'add', 'edit', 'delete', 'getOptions'],
     'EmployeeCertificates' => ['getList', 'view', 'add', 'edit', 'delete'],
     'EmployeeBankAccounts' => ['getList', 'view', 'add', 'edit', 'delete', 'getOptions'],

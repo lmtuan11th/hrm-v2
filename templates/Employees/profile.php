@@ -41,6 +41,9 @@ $pageAction = $profileMode === 'edit' ? ['action' => 'edit', $employeeId] : ['ac
     <form id="employeeProfileForm" class="crud-card" autocomplete="off" novalidate hidden>
         <?= $this->element('Employees/form') ?>
     </form>
+    <?php if (!empty($historyPermissions['view'])): ?>
+        <?= $this->element('WorkHistories/editor') ?>
+    <?php endif; ?>
 </div>
 <script id="employeeProfileConfig" type="application/json">
 <?= json_encode([

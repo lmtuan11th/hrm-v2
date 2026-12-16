@@ -57,6 +57,12 @@ return [
                 'permission' => 'employees.view',
             ],
             [
+                'title' => 'Lịch sử công tác',
+                'icon' => 'feather icon-clock',
+                'url' => ['controller' => 'WorkHistories', 'action' => 'index'],
+                'permission' => 'work_histories.view',
+            ],
+            [
                 'title' => 'Hồ sơ và giấy tờ',
                 'icon' => 'feather icon-folder',
                 'children' => [

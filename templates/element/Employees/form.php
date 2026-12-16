@@ -138,6 +138,11 @@ $sections = [
                 <?= h($label) ?>
             </button>
         <?php endforeach; ?>
+        <?php if (!empty($historyPermissions['view'])): ?>
+            <button type="button" class="nav-link" id="employee-histories-tab" data-bs-toggle="tab"
+                    data-bs-target="#workHistoryPage" role="tab" aria-controls="workHistoryPage"
+                    aria-selected="false">Lịch sử công tác</button>
+        <?php endif; ?>
     </nav>
     <div class="tab-content">
         <?php $tab = 0; ?>
@@ -152,5 +157,11 @@ $sections = [
                 </div>
             </section>
         <?php endforeach; ?>
+        <?php if (!empty($historyPermissions['view'])): ?>
+            <section class="tab-pane" id="workHistoryPage" role="tabpanel" aria-labelledby="employee-histories-tab"
+                     data-entity-label="lịch sử công tác">
+                <?= $this->element('WorkHistories/list') ?>
+            </section>
+        <?php endif; ?>
     </div>
 </div>
