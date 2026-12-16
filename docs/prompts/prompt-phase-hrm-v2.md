@@ -42040,3 +42040,7 @@ Không tự chuyển sang Phase 16.10 hoặc Phase 17.
 
 ========================================
 Phase 17 — Payroll Management đang phân tích thêm chưa thực hiện
+
+## Attendance Enhancement — Employee Exceptions & Holiday Management · 16/12/2026
+
+Yêu cầu bổ sung quản lý thai kỳ, thai sản, công tác và ngày lễ theo schema hiện hữu, giữ thứ tự xử lý Workday và Attendance, kiểm quyền, bảo vệ kỳ có dữ liệu và kiểm thử preview riêng từng module. [Kết quả AE.1–AE.7](../migration/attendance-inputs-review.md) ghi phạm vi đã triển khai, bằng chứng và giới hạn. Dừng tại AE. Không mở Phase 17.

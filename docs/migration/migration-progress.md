@@ -1,5 +1,9 @@
 # Tiến độ chuyển đổi HRM V2
 
+## Attendance Enhancement · 16/12/2026 · `d4749d5` và working tree
+
+Đã triển khai Pregnancies, Maternities, BusinessTrips và Holidays. [Báo cáo AE.1–AE.7](attendance-inputs-review.md) ghi schema, điều kiện tính công, phân quyền và kiểm thử. Snapshot đã có trong lần kiểm tra này. PHPUnit đạt 270 test với 3.397 assertions, gồm 8 test riêng và Workday preview trên SQLite. Bốn màn hình đã kiểm bằng Chrome với API mô phỏng. Chưa áp dụng danh mục 17 quyền, ghi MySQL hay UAT tài khoản thật. Chưa có cơ chế khóa kỳ chung. Không thay đổi thuật toán tính công hoặc mở Phase 17.
+
 ## Bổ sung Lịch sử công tác ngày 16/12/2026
 
 Trên nền `4f24b8a`, đã thêm [WorkHistories](../requirements/work-histories.md) và tab hồ sơ. Giữ nguyên nguồn phương thức công từ AttGrades và cách đọc lịch sử của Workday, Attendance và Duty. SQLite đạt 8 test riêng, hồi quy 262 test với schema tạm. MySQL local chỉ kiểm metadata và truy vấn đọc. Chưa cấp quyền, chưa nghiệm thu ghi InnoDB hoặc chốt quy trình hồi tố. Phase 17 vẫn chờ đặc tả.

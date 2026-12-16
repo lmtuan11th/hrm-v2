@@ -1,5 +1,18 @@
 # Cấu trúc menu HRM V2
 
+## Chấm công · AE · 16/12/2026
+
+Thứ tự hiện hành gồm Phân tích ngày công, Bảng công nhân viên, Lịch và phân ca, Nghiệp vụ chấm công, Cấu hình chấm công. Nhóm Nghiệp vụ chấm công giữ Nghỉ phép và Tăng ca ở đầu. Nhóm Cấu hình chấm công giữ Ca làm việc, Loại phương thức tính công, Phân công phương thức tính công và Loại nghỉ phép trước mục ngày lễ.
+
+| Nhóm | Mục mới | Route GET | Quyền |
+| --- | --- | --- | --- |
+| Nghiệp vụ chấm công | Quản lý thai kỳ | /pregnancies | pregnancies.view |
+| Nghiệp vụ chấm công | Quản lý thai sản | /maternities | maternities.view |
+| Nghiệp vụ chấm công | Quản lý công tác | /business-trips | business_trips.view |
+| Cấu hình chấm công | Ngày lễ, ngày nghỉ | /holidays | holidays.view |
+
+[Danh mục quyền chờ duyệt](../../data/attendance_inputs_permissions.sql) · [Nghiệm thu AE](../migration/attendance-inputs-review.md)
+
 Sidebar đọc config/menu.php, sinh URL qua Router và lọc từng mục bằng PermissionService. Nhóm hoặc mục cha trống sau khi lọc sẽ không xuất hiện. Mỗi trang quản lý độc lập có mục riêng khi nghiệp vụ cần. Quyền trên menu và nút đi cùng kiểm quyền ở Controller/Policy. [Menu hiện hành](../../config/menu.php) · [Sidebar Starter](../../templates/element/admin/sidebar.php) · [Menu V1](../../../hrm/config/menu.php)
 
 ## Đã có trong ứng dụng
@@ -31,7 +44,7 @@ Tên module trong bảng là mục hoặc ứng viên đã có bằng chứng �
 | Quản lý trực | EmployeeDuties, lịch tháng EmployeeDuties, DutyRests, DutyDailyAdjustments | List và lịch có điểm vào riêng. Đối soát chỉ đọc. Duyệt scope và feature flags trước tích hợp công. |
 | Quản lý tiền lương | Chờ đặc tả phân hệ | Các bảng PayrollGroups/PayrollTables hiện chỉ được tham chiếu như nguồn dữ liệu. Mở menu báo cáo/xử lý khi có nghiệp vụ được duyệt sau nghiệm thu công. |
 | Danh mục nhân sự | Ethnics, Religions, Graduations, Educations, LaborTypes, LaborForms, ReasonResigns, EmployeeLevels, EmployeeGroups, EmployeeTypes, JobTitles, Positions, Regions, RewardTypes, DisciplineTypes, FaultTypes, ContractTypes, AppContractTypes | Có 18 trang CRUD độc lập, Modal thêm/sửa theo Ethnics. Địa giới và ngân hàng chờ nối lookup theo consumer và duyệt nguồn. |
-| Danh mục chấm công | Shifts, AttGradeTypes, AttGrades, Rosters, OrgRosters, DutyTypes, DutyPolicies, DutyCreditRules | Các mục trực cấu hình ở đây, luồng xử lý ở nhóm Quản lý trực. Holidays, LeaveTypes và OvertimeTypes cần xác minh writer/nhu cầu quản trị riêng. |
+| Danh mục chấm công | Shifts, AttGradeTypes, AttGrades, Rosters, OrgRosters, DutyTypes, DutyPolicies, DutyCreditRules | Luồng trực giữ nhóm riêng. Holidays và LeaveTypes đã có trong Cấu hình chấm công. OvertimeTypes cần xác minh nhu cầu quản trị riêng. |
 | Quản trị hệ thống | Users, Roles, Permissions | Đã có. Liên kết Users với Employees chờ DDL và chính sách. |
 
 ## Kiểm tra trước khi mở mục

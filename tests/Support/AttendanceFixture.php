@@ -19,7 +19,7 @@ final class AttendanceFixture
     public const MONTH = WorkdayFixture::MONTH;
 
     /** @return array{Connection, TableLocator} */
-    public static function environment(bool $legacyLock = false): array
+    public static function environment(bool $legacyLock = false, array $extraAliases = []): array
     {
         $config = ['driver' => new Sqlite(['database' => ':memory:'])];
         $db = $legacyLock ? new LegacyAttendanceFixtureConnection($config) : new Connection($config);
@@ -30,6 +30,7 @@ final class AttendanceFixture
             'Holidays', 'Pregnancies', 'Maternities', 'BusinessTrips', 'DutyTypes', 'EmployeeDuties',
             'DutyPolicies', 'DutyRests', 'DutyCreditRules', 'DutyDailyAdjustments', 'Attendances',
             'AttendanceItems', 'Users', 'Roles', 'Permissions', 'UserRoles', 'RolePermissions', 'UserPermissions',
+            ...$extraAliases,
         ];
         foreach ($aliases as $alias) {
             $tables->setConfig($alias, ['connection' => $db]);

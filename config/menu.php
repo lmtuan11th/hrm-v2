@@ -277,7 +277,7 @@ return [
                 ],
             ],
             [
-                'title' => 'Nghỉ phép-tăng ca',
+                'title' => 'Nghiệp vụ chấm công',
                 'icon' => 'feather icon-clock',
                 'children' => [
                     [
@@ -292,6 +292,21 @@ return [
                         'url' => ['controller' => 'Overtimes', 'action' => 'index'],
                         'permission' => 'overtimes.view',
                     ],
+                    [
+                        'title' => 'Quản lý thai kỳ',
+                        'url' => ['controller' => 'Pregnancies', 'action' => 'index'],
+                        'permission' => 'pregnancies.view',
+                    ],
+                    [
+                        'title' => 'Quản lý thai sản',
+                        'url' => ['controller' => 'Maternities', 'action' => 'index'],
+                        'permission' => 'maternities.view',
+                    ],
+                    [
+                        'title' => 'Quản lý công tác',
+                        'url' => ['controller' => 'BusinessTrips', 'action' => 'index'],
+                        'permission' => 'business_trips.view',
+                    ],
                 ],
             ],
             [
@@ -304,12 +319,12 @@ return [
                         'permission' => 'shifts.view',
                     ],
                     [
-                        'title' => 'Loại phương thức',
+                        'title' => 'Loại phương thức tính công',
                         'url' => ['controller' => 'AttGradeTypes', 'action' => 'index'],
                         'permission' => 'att_grade_types.view',
                     ],
                     [
-                        'title' => 'Phân công phương thức',
+                        'title' => 'Phân công phương thức tính công',
                         'url' => ['controller' => 'AttGrades', 'action' => 'index'],
                         'permission' => 'att_grades.view',
                     ],
@@ -317,6 +332,11 @@ return [
                         'title' => 'Loại nghỉ phép',
                         'url' => ['controller' => 'LeaveTypes', 'action' => 'index'],
                         'permission' => 'leave_types.view',
+                    ],
+                    [
+                        'title' => 'Ngày lễ, ngày nghỉ',
+                        'url' => ['controller' => 'Holidays', 'action' => 'index'],
+                        'permission' => 'holidays.view',
                     ],
                 ],
             ],

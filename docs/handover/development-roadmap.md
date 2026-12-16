@@ -1,5 +1,9 @@
 # HRM V2 — Development Roadmap
 
+## Bổ sung ngoài Phase 17 ngày 16/12/2026
+
+[Attendance Enhancement](../migration/attendance-inputs-review.md) đã có bốn màn hình đầu vào, kiểm thử tự động và preview offline. Tiếp theo là duyệt catalog quyền, UAT phạm vi HR, xử lý kỳ lịch sử và kiểm tra đồng thời trên môi trường test. Không thay đổi kế hoạch Payroll hoặc trạng thái production.
+
 Rà soát 2026-12-06 tại `2ffa674`. Các mốc hoàn tất được hiểu theo scope và lớp evidence ghi trong từng phase. Approval môi trường và quyết định nghiệp vụ nằm ở Project Status/Gates. Resume Phase 4.2 thuộc mốc 4.2; các subphase Workday 14.1–14.9 và Attendance 15.1–15.10 có checkpoint riêng. [Status](project-status.md) · [Checkpoints Workday](../migration/phase-14-checkpoints.md) · [Checkpoints Attendance](../migration/phase-15-checkpoints.md) · [Phase 16](../migration/phase-16-checkpoints.md)
 
 | Phase | Tên | Mục tiêu | Triển khai hoặc trạng thái | Verification | Deliverable | Dependency / quyết định còn mở |

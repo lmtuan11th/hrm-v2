@@ -71,6 +71,14 @@ return function (RouteBuilder $routes): void {
         $builder->connect('/attendances', ['controller' => 'Attendances', 'action' => 'index'])->setMethods(['GET']);
         $builder->connect('/attendances/calculate', ['controller' => 'Attendances', 'action' => 'calculate'])
             ->setMethods(['POST']);
+        $builder->connect('/pregnancies', ['controller' => 'Pregnancies', 'action' => 'index'])
+            ->setMethods(['GET']);
+        $builder->connect('/maternities', ['controller' => 'Maternities', 'action' => 'index'])
+            ->setMethods(['GET']);
+        $builder->connect('/business-trips', ['controller' => 'BusinessTrips', 'action' => 'index'])
+            ->setMethods(['GET']);
+        $builder->connect('/holidays', ['controller' => 'Holidays', 'action' => 'index'])
+            ->setMethods(['GET']);
         $builder->connect('/work-histories', ['controller' => 'WorkHistories', 'action' => 'index'])
             ->setMethods(['GET']);
         $builder->connect('/employees/add', ['controller' => 'Employees', 'action' => 'saveNew'])
