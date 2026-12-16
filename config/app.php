@@ -451,6 +451,7 @@ return [
         'singleDefaultCurrency' => filter_var(env('HRM_SINGLE_DEFAULT_CURRENCY', false), FILTER_VALIDATE_BOOLEAN),
         'recordAttachmentRoot' => env('HRM_RECORD_ATTACHMENT_ROOT', dirname(ROOT) . '/hrm/storage/hrm-files'),
         'workdayWriteEnabled' => filter_var(env('HRM_WORKDAY_WRITE_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
+        'attendanceWriteEnabled' => filter_var(env('HRM_ATTENDANCE_WRITE_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
     'Session' => [
