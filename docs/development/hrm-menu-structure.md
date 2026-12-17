@@ -1,5 +1,9 @@
 # Cấu trúc menu HRM V2
 
+## 17/12/2026 · RP.1–RP.7 · IMPLEMENTED / UAT_PENDING
+
+BÁO CÁO → Báo cáo chấm công → Bảng chấm công nằm trước Quản trị hệ thống. Reports::attendanceTimesheet dùng reports.attendance_timesheet.view, tải XLSX cần thêm reports.attendance_timesheet.export. [Quyền và hướng mở rộng](hrm-reporting-architecture.md). Chưa bật nhóm báo cáo nhân sự và tiền lương.
+
 ## Chấm công · AE · 16/12/2026
 
 Thứ tự hiện hành gồm Phân tích ngày công, Bảng công nhân viên, Lịch và phân ca, Nghiệp vụ chấm công, Cấu hình chấm công. Nhóm Nghiệp vụ chấm công giữ Nghỉ phép và Tăng ca ở đầu. Nhóm Cấu hình chấm công giữ Ca làm việc, Loại phương thức tính công, Phân công phương thức tính công và Loại nghỉ phép trước mục ngày lễ.

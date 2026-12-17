@@ -1,0 +1,26 @@
+-- Only for an approved target without the table. Check the database and backup first.
+CREATE TABLE IF NOT EXISTS `attendance_symbols` (
+  `id` int(11) NOT NULL AUTO_INCREMENT COMMENT 'Khóa chính tự tăng',
+  `rule_key` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT 'Mã định danh nghiệp vụ cố định',
+  `code` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT 'Ký hiệu công hiển thị',
+  `label` varchar(255) NOT NULL COMMENT 'Diễn giải ký hiệu công',
+  `category` varchar(100) NOT NULL COMMENT 'Nhóm ký hiệu công',
+  `work_days` decimal(10,6) NOT NULL DEFAULT 0.000000 COMMENT 'Số công',
+  `leave_days` decimal(10,6) NOT NULL DEFAULT 0.000000 COMMENT 'Số ngày phép',
+  `holiday_days` decimal(10,6) NOT NULL DEFAULT 0.000000 COMMENT 'Số ngày nghỉ lễ',
+  `holiday_work_days` decimal(10,6) NOT NULL DEFAULT 0.000000 COMMENT 'Số ngày làm lễ',
+  `sort_order` int(11) NOT NULL DEFAULT 0 COMMENT 'Thứ tự hiển thị',
+  `date_effective` date NOT NULL COMMENT 'Ngày bắt đầu hiệu lực',
+  `date_expiry` date DEFAULT NULL COMMENT 'Ngày cuối cùng còn hiệu lực',
+  `description` varchar(255) DEFAULT NULL COMMENT 'Mô tả hoặc ghi chú',
+  `created_by` varchar(32) DEFAULT NULL COMMENT 'Người tạo',
+  `modified_by` varchar(32) DEFAULT NULL COMMENT 'Người cập nhật',
+  `created` datetime DEFAULT NULL COMMENT 'Thời gian tạo',
+  `modified` datetime DEFAULT NULL COMMENT 'Thời gian cập nhật',
+  `is_deleted` tinyint(1) NOT NULL DEFAULT 0 COMMENT 'Xóa mềm: 0 chưa xóa, 1 đã xóa',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_rule_effective` (`rule_key`,`date_effective`),
+  KEY `idx_code` (`code`),
+  KEY `idx_effective` (`is_deleted`,`date_effective`,`date_expiry`),
+  KEY `idx_sort_order` (`sort_order`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Danh mục ký hiệu công theo thời gian hiệu lực';

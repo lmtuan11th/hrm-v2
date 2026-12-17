@@ -1,0 +1,68 @@
+#timesheet .ts-kpi {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
+    gap: 8px;
+    margin: 14px 0;
+}
+#timesheet .ts-kpi > div {
+    padding: 10px 12px;
+    border: 1px solid #e0e7ef;
+    background: #f8fafc;
+    border-radius: 8px;
+}
+#timesheet .ts-kpi strong { display: block; font-size: 1.2rem; color: #155567; }
+#timesheet .ts-scroll {
+    border: 1px solid #dce3eb;
+    border-radius: 6px;
+    overflow: auto;
+    max-height: max(340px, 61vh);
+}
+.ts-table {
+    border-spacing: 0;
+    border-collapse: separate;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: #23384e;
+    width: max-content;
+    min-width: 100%;
+}
+.ts-table :is(td, th) {
+    padding: 6px;
+    border-right: 1px solid #dfe6ed;
+    border-bottom: 1px solid #dfe6ed;
+    text-align: center;
+    background: #fff;
+    box-sizing: border-box;
+    max-width: 108px;
+    overflow-wrap: anywhere;
+}
+.ts-table thead th { position: sticky; top: 0; z-index: 3; background: #edf3fa; height: 34px; }
+.ts-table thead tr + tr th { top: 34px; }
+.ts-table .ts-measure { width: 88px; }
+.ts-table .ts-pin, .ts-table .ts-group { position: sticky; z-index: 2; left: 0; }
+.ts-table thead .ts-pin { z-index: 4; }
+.ts-table .ts-col-0 { min-width: 50px; max-width: 50px; }
+.ts-table .ts-col-1 { left: 50px; min-width: 98px; max-width: 98px; }
+.ts-table .ts-col-2 { left: 148px; min-width: 188px; max-width: 188px; text-align: left; }
+.ts-table .ts-col-3 { left: 336px; min-width: 136px; max-width: 136px; box-shadow: 2px 0 4px #173e5b12; }
+.ts-table .ts-group { max-width: 472px; text-align: left; padding: 10px; }
+.ts-table .ts-value { text-align: right; }
+.ts-table .ts-day { min-width: 55px; padding: 0; }
+.ts-table button { background: none; border: 0; color: inherit; padding: 4px; text-align: inherit; width: 100%; min-height: 32px; }
+.ts-table button:hover { color: #065c9a; text-decoration: underline; }
+.ts-table .ts-off, .ts-table .ts-outside, .ts-table .ts-future { background: #f2f5f8; color: #546477; }
+.ts-table .ts-holiday { background: #e2f6ef; color: #155643; }
+.ts-table :is(.ts-missing, .ts-missing_log, .ts-duplicate, .ts-unresolved) { background: #fff4da; color: #885000; }
+.ts-table tbody tr[data-person]:hover td { background: #edf7ff; }
+.ts-table .ts-subtotal > * { background: #dcebf9; font-weight: 600; }
+.ts-table .ts-total > * { background: #c6e7df; font-weight: 700; }
+@media (max-width: 900px) {
+    .ts-table .ts-col-3 { position: static; }
+    .ts-table thead .ts-col-3 { position: sticky; left: auto; }
+    .ts-table .ts-group { position: static; }
+}
+@media (max-width: 600px) {
+    .ts-table .ts-col-0, .ts-table .ts-col-1 { position: static; }
+    .ts-table thead .ts-col-0, .ts-table thead .ts-col-1 { position: sticky; left: auto; }
+    .ts-table .ts-col-2 { left: 0; min-width: 128px; max-width: 128px; }
+}

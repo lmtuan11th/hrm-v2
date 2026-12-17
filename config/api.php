@@ -44,6 +44,7 @@ return [
     'OrgRosters' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete'],
     'LeaveDays' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete'],
     'Overtimes' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete'],
+    'AttendanceSymbols' => ['getList', 'view', 'add', 'edit', 'delete', 'createNextVersion'],
     'Holidays' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete'],
     'BusinessTrips' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete', 'approve', 'addressOptions'],
     'Maternities' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete'],
@@ -55,5 +56,13 @@ return [
     'DutyRests' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete', 'submit', 'approve', 'reject', 'cancel'],
     'DutyDailyAdjustments' => ['getList', 'getOptions', 'view'],
     'Workdays' => ['getList', 'getOptions', 'view', 'analyse'],
+    'Reports' => [
+        'getAttendanceTimesheet',
+        'getAttendanceTimesheetOptions',
+        'getAttendanceTimesheetLegend',
+        'getAttendanceDayDetail',
+        'timesheetEmployees',
+        'exportAttendanceTimesheet',
+    ],
     'Attendances' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete', 'calculate'],
 ];

@@ -338,6 +338,11 @@ return [
                         'url' => ['controller' => 'Holidays', 'action' => 'index'],
                         'permission' => 'holidays.view',
                     ],
+                    [
+                        'title' => 'Ký hiệu công',
+                        'url' => ['controller' => 'AttendanceSymbols', 'action' => 'index'],
+                        'permission' => 'attendance_symbols.view',
+                    ],
                 ],
             ],
         ],
@@ -381,6 +386,22 @@ return [
                         'title' => 'Quy tắc công ra trực',
                         'url' => ['controller' => 'DutyCreditRules', 'action' => 'index'],
                         'permission' => 'duty_credit_rules.view',
+                    ],
+                ],
+            ],
+        ],
+    ],
+    [
+        'label' => 'BÁO CÁO',
+        'items' => [
+            [
+                'title' => 'Báo cáo chấm công',
+                'icon' => 'feather icon-bar-chart-2',
+                'children' => [
+                    [
+                        'title' => 'Bảng chấm công',
+                        'url' => ['controller' => 'Reports', 'action' => 'attendanceTimesheet'],
+                        'permission' => 'reports.attendance_timesheet.view',
                     ],
                 ],
             ],

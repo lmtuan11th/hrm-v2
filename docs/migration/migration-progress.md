@@ -1,5 +1,9 @@
 # Tiến độ chuyển đổi HRM V2
 
+## 17/12/2026 · RP.1–RP.7 · IMPLEMENTED / UAT_PENDING
+
+Nền a439a7a. Thêm báo cáo theo kỳ và XLSX. Đối chiếu MySQL local chỉ đọc, kiểm thử ghi bằng fixture SQLite tách biệt. Không đổi schema, thuật toán Workday/Attendance, feature flag hay dữ liệu nguồn. Hai mã quyền chưa áp dụng. Xem [hồ sơ RP](../testing/attendance-timesheet-report.md) và [điều kiện nhận diện từng ký hiệu](../business/attendance-symbol-mapping.md).
+
 ## Attendance Enhancement · 16/12/2026 · `d4749d5` và working tree
 
 Đã triển khai Pregnancies, Maternities, BusinessTrips và Holidays. [Báo cáo AE.1–AE.7](attendance-inputs-review.md) ghi schema, điều kiện tính công, phân quyền và kiểm thử. Snapshot đã có trong lần kiểm tra này. PHPUnit đạt 270 test với 3.397 assertions, gồm 8 test riêng và Workday preview trên SQLite. Bốn màn hình đã kiểm bằng Chrome với API mô phỏng. Chưa áp dụng danh mục 17 quyền, ghi MySQL hay UAT tài khoản thật. Chưa có cơ chế khóa kỳ chung. Không thay đổi thuật toán tính công hoặc mở Phase 17.

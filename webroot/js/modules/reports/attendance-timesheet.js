@@ -1,0 +1,328 @@
+(() => {
+    'use strict';
+
+    const { api, month } = JSON.parse($('#tsConfig').text());
+    const form = $('#tsSearch');
+    const excel = $('#tsExcel');
+    const range = $('#tsRange');
+    const detail = $('#tsDetail');
+    const labels = new Map();
+    const rows = new Map();
+    const format = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 6 });
+    const number = value => value == null ? '—' : format.format(value);
+    const date = value => value ? value.split('-').reverse().join('/') : '—';
+    const element = (tag, text) => $('<' + tag + '>').text(text ?? '');
+    const sign = {
+        missing: '?', missing_log: '! log', outside: '·', future: '…', uncalculated: 'Chưa',
+        unanalyzed: '—', duplicate: '!', unresolved: '?'
+    };
+    let currentLegend;
+    let ui;
+    let page;
+    let submitted;
+    let loading = false;
+    let downloading = false;
+    let opening = false;
+    let resetting = false;
+
+    async function get(action, params) {
+        const { data } = await axios.get(api[action], { params });
+        if (!data?.success) throw new Error(data?.message || 'Không thể tải báo cáo.');
+        return data.data;
+    }
+
+    function failure(error) {
+        showError(error.response?.data?.message || error.message || 'Không thể tải báo cáo.');
+    }
+
+    function inputs() {
+        const data = FormSearch.getData(form);
+        data.attendance_month = (data.attendance_month || '').slice(0, 7);
+        return data;
+    }
+
+    function valid() {
+        return page && page.period === range.val() && JSON.stringify(submitted) === JSON.stringify(inputs());
+    }
+
+    function changed() {
+        const stale = page && !valid();
+        excel.prop('disabled', loading || downloading || !page?.total || !!stale);
+        if (stale) $('#tsStatus').text('Bộ lọc đã thay đổi. Vui lòng tìm kiếm lại.');
+        else if (page && !loading) ui.summary(page.total);
+    }
+
+    function initFilters() {
+        JqxCommon.initDate('#tsMonth', { formatString: 'MM/yyyy', height: 38 });
+        JqxCommon.setDate('#tsMonth', month + '-01');
+        const employee = EmployeeLookup.init(form.find('[data-employee-lookup]'), api.timesheetEmployees, 'timesheet');
+        TreeDropdownMulti.init('#tsOrg', {
+            treeSelector: '#tsOrg-tree', searchSelector: '#tsOrg-search', clearSelector: '#tsOrg-clear',
+            checkAllSelector: '#tsOrg-check-all', statusSelector: '#tsOrg-status', expandSelector: '#tsOrg-expand',
+            collapseSelector: '#tsOrg-collapse', treeHeight: 210, placeholder: 'Tất cả đơn vị'
+        });
+        const render = (index, label) => element('span', label).prop('outerHTML');
+        form.find('[data-options]').each(function () {
+            JqxCommon.initDropdown(this, [], {
+                checkboxes: true, placeHolder: 'Tất cả', height: 38, renderer: render,
+                selectionRenderer: (item, index, label) => render(index, label)
+            });
+        });
+        form[0].addEventListener('reset', event => {
+            event.stopImmediatePropagation();
+            resetting = true;
+            employee.resetSearch();
+            $('#tsOrg-search').val('').trigger('input');
+        }, true);
+        FormSearch.bind(form, () => {
+            if (resetting) {
+                resetting = false;
+                JqxCommon.setDate('#tsMonth', month + '-01');
+            }
+            load(1, '');
+        });
+        ui = CrudUI.bind('#timesheet', form);
+        form.on('change input treechange checkChange', changed);
+    }
+
+    async function load(numberPage, period) {
+        if (loading || downloading) return;
+        if (period && submitted && JSON.stringify(submitted) !== JSON.stringify(inputs())) return showWarning('Vui lòng tìm kiếm lại.');
+        const filters = inputs();
+        if (!filters.attendance_month) return showWarning('Vui lòng chọn tháng công.');
+        loading = true;
+        page = null;
+        if (currentLegend) renderLegend(currentLegend);
+        submitted = filters;
+        ui.loading();
+        excel.prop('disabled', true);
+        range.prop('disabled', true);
+        $('#tsResult').prop('hidden', true);
+        $('#tsHeading').empty();
+        form.find('button').prop('disabled', true);
+        try {
+            const report = await get('getAttendanceTimesheet', { ...filters, period, page: numberPage });
+            range.empty().append(new Option('Chọn một kỳ công', ''));
+            report.periods.forEach(p => range.append(new Option(date(p.date_from) + ' – ' + date(p.date_to),
+                p.date_from + '_' + p.date_to)));
+            $('#tsPeriod').prop('hidden', report.periods.length < 2);
+            if (report.choose_period) {
+                $('#tsStatus').text('Có nhiều kỳ khác nhau. Chọn một kỳ công để tiếp tục.');
+                return;
+            }
+            const { date_from: from, date_to: to } = report.period;
+            range.val(from + '_' + to);
+            page = { ...report.metadata, period: range.val() };
+            $('#tsHeading').text('Kỳ công ' + date(from) + ' – ' + date(to));
+            renderLegend(report.legend);
+            draw(report);
+            $('#tsResult').prop('hidden', false);
+        } catch (error) {
+            ui.failed();
+            failure(error);
+        } finally {
+            loading = false;
+            range.prop('disabled', false);
+            form.find('button').prop('disabled', false);
+            changed();
+        }
+    }
+
+    function renderLegend(legend) {
+        labels.clear();
+        const tbody = $('#tsLegend tbody').empty();
+        legend.forEach((item, i) => {
+            labels.set(item.id, item);
+            const tr = $('<tr>');
+            [i + 1, item.code, item.label, ...[item.work_days, item.leave_days,
+                item.holiday_days, item.holiday_work_days].map(number),
+                date(item.date_effective), date(item.date_expiry)].forEach(value => tr.append(element('td', value)));
+            tbody.append(tr);
+        });
+        $('#tsLegend input').trigger('input');
+    }
+
+    function draw(report) {
+        const { dates, groups, columns, grand_total: totals } = report;
+        const kpis = $('#tsKpi').empty();
+        for (const [label, value] of [
+            ['Nhân viên', page.total], ['Đơn vị', page.units], ['Công thực tế', totals.real_work_days],
+            ['Nghỉ phép', totals.leave_days], ['Tổng công', totals.total_work_days],
+            ['Chưa tính', page.uncalculated], ['Có cảnh báo', page.warned]
+        ]) {
+            kpis.append($('<div>').append(element('small', label), element('strong', number(value))));
+        }
+        const first = $('<tr>');
+        const second = $('<tr>');
+        const pin = (cell, i) => cell.addClass('ts-pin ts-col-' + i);
+        ['STT', 'MSNV', 'Họ và tên', 'Hợp đồng cuối kỳ'].forEach((text, i) =>
+            first.append(pin(element('th', text).attr('rowspan', 2), i)));
+        dates.forEach(d => {
+            first.append(element('th', d.day).attr('title', d.date));
+            second.append(element('th', d.weekday));
+        });
+        first.append(element('th', 'Số ngày công').attr('colspan', 5), element('th', 'Phép').attr('colspan', 3),
+            element('th', columns.total_work_days).attr('rowspan', 2));
+        Object.values(columns).slice(0, -1).forEach(label => second.append(element('th', label).addClass('ts-measure')));
+        $('.ts-table thead').empty().append(first, second);
+        const body = $('.ts-table tbody').empty();
+        const measures = (tr, summary) => Object.keys(columns).forEach(key =>
+            tr.append(element('td', number(summary[key])).addClass('ts-value')));
+        const summary = (label, data, style) => {
+            const tr = $('<tr>').addClass(style);
+            tr.append(element('th', label).attr('colspan', 4).addClass('ts-group'), $('<td>').attr('colspan', dates.length));
+            measures(tr, data);
+            body.append(tr);
+        };
+        rows.clear();
+        for (const group of groups) {
+            summary(group.org_structure_name + ' · ' + group.count + ' NV', group.summary, 'ts-subtotal');
+            for (const row of group.rows) {
+                const id = row.employee_id;
+                rows.set(id, row);
+                const tr = $('<tr>').attr('data-person', id);
+                const name = element('button', (row.warnings.length ? '⚠ ' : '') + row.employee_name)
+                    .attr({ type: 'button', title: row.warnings.join(' ') || 'Xem đối soát', 'data-summary': '' });
+                tr.append(pin(element('td', row.number), 0), pin(element('td', row.employee_code), 1),
+                    pin($('<td>').append(name), 2), pin(element('td', row.contract_status_label), 3));
+                for (const d of dates) {
+                    const cell = row.days[d.date];
+                    const state = cell.resolution_status;
+                    const version = labels.get(cell.symbol_version_id);
+                    const label = version?.label || cell.reason;
+                    const text = cell.symbol || sign[state] || '?';
+                    const td = $('<td>').addClass('ts-day ts-' + state);
+                    if (version?.holiday_days || version?.holiday_work_days) td.addClass('ts-holiday');
+                    tr.append(td.append(element('button', text).attr({
+                        type: 'button', title: d.date + ' · ' + label, 'data-date': d.date,
+                        'aria-label': row.employee_name + ' ' + d.date + ' ' + label
+                    })));
+                }
+                measures(tr, row.summary);
+                body.append(tr);
+            }
+        }
+        summary('TỔNG CỘNG', totals, 'ts-total');
+        const pages = Math.max(1, Math.ceil(page.total / page.page_size));
+        $('#tsPage').text('Trang ' + page.page + '/' + pages);
+        $('[data-step="-1"]').prop('disabled', page.page <= 1);
+        $('[data-step="1"]').prop('disabled', page.page >= pages);
+        $('#tsStamp').text('Truy xuất lúc ' + new Date(page.retrieved_at).toLocaleString('vi-VN'));
+        $('.ts-scroll').scrollTop(0);
+    }
+
+    function reconciliation(body, row) {
+        body.append(element('h6', 'Đối soát trong kỳ'));
+        if (row.reference) {
+            body.append(element('p', (row.reference_complete ? 'Theo ký hiệu' : 'Chỉ các ngày xác định') +
+                ' · Công ' + number(row.reference.work_days) + ' · Phép ' + number(row.reference.leave_days) +
+                ' · Nghỉ lễ ' + number(row.reference.holiday_days) + ' · Làm lễ ' + number(row.reference.holiday_work_days)));
+        }
+        body.append(element('p', 'Phép có thể sử dụng theo nguồn · ' + number(row.anl_day_available)));
+        row.warnings.forEach(w => body.append(element('p', w).addClass('text-warning-emphasis')));
+        row.differences.forEach(d => body.append(element('p', d.label + ' · Nguồn ' + number(d.source) +
+            ' · Đối chiếu ' + number(d.reference) + ' · Chênh ' + number(d.delta))));
+    }
+
+    async function inspect(button) {
+        if (!valid()) return showWarning('Vui lòng tìm kiếm lại.');
+        if (opening) return;
+        opening = true;
+        const row = rows.get(Number($(button).closest('tr').attr('data-person')));
+        const day = button.dataset.date;
+        const body = detail.find('.modal-body').empty();
+        $('#tsDetailTitle').text([row.employee_code, row.employee_name, day && date(day)].filter(Boolean).join(' · '));
+        try {
+            if (day) {
+                const data = await get('getAttendanceDayDetail', {
+                    ...submitted, period: range.val(), employee_id: row.employee_id, date: day
+                });
+                body.append(element('h6', (data.cell.symbol || '—') + ' · ' + (data.reference?.label || data.cell.reason)));
+                if (data.reference) {
+                    const r = data.reference;
+                    body.append(element('p', 'Công ' + number(r.work_days) + ' · Phép ' + number(r.leave_days) +
+                        ' · Nghỉ lễ ' + number(r.holiday_days) + ' · Làm lễ ' + number(r.holiday_work_days)));
+                }
+                data.items.forEach(item => {
+                    body.append(element('strong', 'Chi tiết bảng công · ' + (item.shift_name || 'Không có tên ca')),
+                        element('p', (item.first_time_in || '—') + ' → ' + (item.last_time_out || '—') +
+                            ' · Làm ' + number(item.work_hours) + ' giờ · Hưởng ' + number(item.work_paid_hours) +
+                            ' giờ · Trễ ' + number(item.late_min) + ' phút · Sớm ' + number(item.early_min) + ' phút'));
+                    for (let n = 1; n <= 3; n++) {
+                        const id = item['leave_type_id' + n];
+                        if (id) body.append(element('p', (item.leaves?.[id]?.name || 'Loại nghỉ #' + id) +
+                            ' · ' + number(item['leave_hours' + n]) + ' giờ'));
+                    }
+                });
+                data.snapshots.forEach(s => body.append(element('p', 'Ra trực đã lưu · Gốc ' + number(s.base_paid_days) +
+                    ' · Điều chỉnh ' + number(s.adjustment_paid_days) + ' · Mục tiêu ' + number(s.target_paid_days))));
+                data.workdays.forEach(w => body.append(element('p', 'Workdays tham khảo · ' + [w.status, w.data_type].filter(Boolean).join(' · '))));
+                body.append('<hr>');
+            }
+            reconciliation(body, row);
+            detail.modal('show');
+        } catch (error) {
+            failure(error);
+        } finally {
+            opening = false;
+        }
+    }
+
+    async function download() {
+        if (!valid()) return showWarning('Vui lòng tìm kiếm lại trước khi xuất.');
+        downloading = true;
+        $('#tsStatus').text('Đang tạo tệp Excel…');
+        try {
+            const { data, headers } = await axios.get(api.exportAttendanceTimesheet, {
+                params: { ...submitted, period: range.val(), version: page.version }, responseType: 'blob', timeout: 90000
+            });
+            if (!headers['content-type']?.includes('spreadsheetml')) throw new Error('Phản hồi không phải tệp Excel.');
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(data);
+            link.download = 'Bang_cham_cong_' + submitted.attendance_month + '.xlsx';
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        } catch (error) {
+            if (error.response?.data instanceof Blob) {
+                try { error.response.data = JSON.parse(await error.response.data.text()); } catch { /* HTTP fallback */ }
+            }
+            failure(error);
+        } finally {
+            downloading = false;
+            changed();
+        }
+    }
+
+    $(async function () {
+        initFilters();
+        $('#tsLegend input').on('input', function () {
+            const q = this.value.trim().toLocaleLowerCase('vi');
+            $('#tsLegend tbody tr').each(function () { this.hidden = !this.textContent.toLocaleLowerCase('vi').includes(q); });
+        });
+        $('#tsSymbols').on('click', () => $('#tsLegend').modal('show'));
+        $('.ts-table').on('click', 'button', function () { inspect(this); });
+        range.on('change', () => {
+            changed();
+            if (range.val()) load(1, range.val());
+            else { page = null; if (currentLegend) renderLegend(currentLegend); $('#tsResult').prop('hidden', true); changed(); }
+        });
+        $('[data-step]').on('click', function () {
+            if (page) load(page.page + Number(this.dataset.step), range.val());
+        });
+        excel.on('click', async () => {
+            await CrudCommon.withButton(excel, download);
+            changed();
+        });
+        try {
+            const [options, legend] = await Promise.all([get('getAttendanceTimesheetOptions'), get('getAttendanceTimesheetLegend')]);
+            TreeDropdownMulti.setData('#tsOrg', options.orgs);
+            form.find('[data-options]').each(function () {
+                $(this).jqxDropDownList({ source: options[this.dataset.options] });
+            });
+            currentLegend = legend;
+            if (!page) renderLegend(legend);
+        } catch (error) {
+            failure(error);
+        }
+    });
+})();

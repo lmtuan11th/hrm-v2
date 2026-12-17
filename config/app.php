@@ -143,12 +143,11 @@ return [
         ],
 
         /*
-         * Configure the cache used for general framework caching.
-         * Translation cache files are stored with this configuration.
+         * Configure the cache used for translations.
          * Duration will be set to '+2 minutes' in bootstrap.php when debug = true
-         * If you set 'className' => 'Null' core cache will be disabled.
+         * If you set 'className' => 'Null' translation caching will be disabled.
          */
-        '_cake_core_' => [
+        '_cake_translations_' => [
             'className' => FileEngine::class,
             'prefix' => $cachePrefix . 'cake_core_',
             'path' => CACHE . 'persistent' . DS,
@@ -452,6 +451,7 @@ return [
         'recordAttachmentRoot' => env('HRM_RECORD_ATTACHMENT_ROOT', dirname(ROOT) . '/hrm/storage/hrm-files'),
         'workdayWriteEnabled' => filter_var(env('HRM_WORKDAY_WRITE_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
         'attendanceWriteEnabled' => filter_var(env('HRM_ATTENDANCE_WRITE_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
+        'dutyAnalysisEnabled' => filter_var(env('HRM_DUTY_ANALYSIS_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
     'Session' => [

@@ -68,6 +68,10 @@ return function (RouteBuilder $routes): void {
         $builder->connect('/pages/*', 'Pages::display');
         $builder->connect('/workdays', ['controller' => 'Workdays', 'action' => 'index'])->setMethods(['GET']);
         $builder->connect('/workdays/analyse', ['controller' => 'Workdays', 'action' => 'analyse'])->setMethods(['POST']);
+        $builder->connect('/reports/attendance-timesheet', [
+            'controller' => 'Reports',
+            'action' => 'attendanceTimesheet',
+        ])->setMethods(['GET']);
         $builder->connect('/attendances', ['controller' => 'Attendances', 'action' => 'index'])->setMethods(['GET']);
         $builder->connect('/attendances/calculate', ['controller' => 'Attendances', 'action' => 'calculate'])
             ->setMethods(['POST']);
@@ -76,6 +80,8 @@ return function (RouteBuilder $routes): void {
         $builder->connect('/maternities', ['controller' => 'Maternities', 'action' => 'index'])
             ->setMethods(['GET']);
         $builder->connect('/business-trips', ['controller' => 'BusinessTrips', 'action' => 'index'])
+            ->setMethods(['GET']);
+        $builder->connect('/attendance-symbols', ['controller' => 'AttendanceSymbols', 'action' => 'index'])
             ->setMethods(['GET']);
         $builder->connect('/holidays', ['controller' => 'Holidays', 'action' => 'index'])
             ->setMethods(['GET']);

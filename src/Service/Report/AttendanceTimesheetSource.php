@@ -1,0 +1,320 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Service\Report;
+
+use App\Service\AttendanceConfigurationRules as Rules;
+use App\Service\AttendanceLegacyGrade;
+use App\Service\AttendanceLegacyPeriod;
+use Cake\Database\Connection;
+use Cake\Database\Query\SelectQuery;
+use DateTimeImmutable;
+use Generator;
+
+/** Bounded reads on the Attendance connection. No payroll fields or personal profile data. */
+final class AttendanceTimesheetSource
+{
+    private int $queries = 0;
+    private array $leaveCodes;
+
+    /** Consumer-approved codes, independent of the IDs in any one installation. */
+    public function __construct(private readonly Connection $db)
+    {
+        $this->leaveCodes = (require CONFIG . 'attendance_report.php')['leave_codes'];
+    }
+
+    /** Count executed data statements, excluding authorization and option lists. */
+    public function queryCount(): int
+    {
+        return $this->queries;
+    }
+
+    /** Read scalar projections without creating ORM associations for unrelated catalogs. */
+    private function query(string $table, string $columns): SelectQuery
+    {
+        return $this->db->selectQuery()->from($table)->select(explode(' ', $columns))->where(Rules::active($table));
+    }
+
+    /** Group small batches in PHP so that joins cannot multiply leave, shift or duty rows. */
+    private function grouped(SelectQuery $query, string $key, ?string $date = null): array
+    {
+        $this->queries++;
+        $rows = [];
+        foreach ($query->execute()->fetchAll('assoc') as $row) {
+            if ($date) {
+                $rows[$row[$key]][substr((string)$row[$date], 0, 10)][] = $row;
+            } else {
+                $rows[$row[$key]][] = $row;
+            }
+        }
+
+        return $rows;
+    }
+
+    /** Include the last assignment before the range, not the entire history of each employee. */
+    private function effective(string $table, string $fields, array $ids, string $start, string $stop): array
+    {
+        $previous = $this->db->selectQuery()->from(['prior' => $table]);
+        $previous->select([$previous->func()->max('prior.date_effective')])
+            ->where(Rules::active('prior'))
+            ->where(['prior.date_effective <' => $start])
+            ->where("prior.employee_id = $table.employee_id");
+        if ($table === 'att_grades') {
+            $previous->where(['prior.att_grade_type_id >' => 0]);
+        }
+        $query = $this->query($table, 'id employee_id date_effective ' . $fields)
+            ->where(['employee_id IN' => $ids, 'date_effective <' => $stop])
+            ->where(['OR' => ['date_effective >=' => $start, 'date_effective' => $previous]])
+            ->orderByDesc('date_effective');
+
+        return $this->grouped($query, 'employee_id');
+    }
+
+    /** Yield each employee once, even when the monthly header is absent or duplicated. */
+    public function employees(array $filters): Generator
+    {
+        $this->queries = 0;
+        $month = $filters['attendance_month'];
+        $first = new DateTimeImmutable($month . '-01');
+        $prior = $first->modify('-1 month')->format('Y-m-d 00:00:00');
+        $next = $first->modify('+1 month')->format('Y-m-d 00:00:00');
+        $start = $first->format('Y-m-d 00:00:00');
+        $query = $this->query('employees', 'id code employee_name date_employment date_quit');
+        if (!empty($filters['employee_id'])) {
+            $query->where(['id' => $filters['employee_id']]);
+        }
+        $keyword = $filters['keyword'] ?? '';
+        if ($keyword !== '') {
+            $match = '%' . addcslashes($keyword, '%_\\') . '%';
+            $query->where(['OR' => ['code LIKE' => $match, 'employee_name LIKE' => $match]]);
+        }
+        $inMonth = $this->query('attendances', 'employee_id')
+            ->where(['attendance_month >=' => $start, 'attendance_month <' => $next]);
+        $query->where(['OR' => [
+            ['id IN' => $inMonth],
+            ['AND' => [
+                ['OR' => ['date_employment IS' => null, 'date_employment <' => $next]],
+                ['OR' => ['date_quit IS' => null, 'date_quit >' => $prior]],
+            ]],
+        ]]);
+        $this->queries++;
+        $people = $query->orderByAsc('code')->orderByAsc('id')->execute()->fetchAll('assoc');
+        $this->queries++;
+        $types = $this->query(
+            'att_grade_types',
+            'id w_from w_end business_leave_id holiday_leave_id method_count_type modified',
+        )->execute()->fetchAll('assoc');
+        $this->queries++;
+        $shifts = array_column($this->query('shifts', 'id shift_name work_hours paid_hours modified')
+            ->execute()->fetchAll('assoc'), null, 'id');
+        $this->queries++;
+        $leaves = array_column($this->query('leave_types', 'id name code modified')
+            ->execute()->fetchAll('assoc'), null, 'id');
+        $this->queries++;
+        $units = array_column($this->query('org_structures', 'id org_structure_name order_number')
+            ->execute()->fetchAll('assoc'), null, 'id');
+        $defaultPeriod = (new AttendanceLegacyPeriod())->build($month, []);
+        $selector = new AttendanceLegacyGrade();
+        foreach (array_chunk($people, 100) as $batch) {
+            $ids = array_column($batch, 'id');
+            $previous = $this->grouped(
+                $this->query('attendances', 'employee_id anl_day_remain')
+                ->where(['attendance_month >=' => $prior, 'attendance_month <' => $start, 'employee_id IN' => $ids]),
+                'employee_id',
+            );
+            $headers = $this->grouped($this->query(
+                'attendances',
+                'id employee_id work_history_id real_work_day paid_work_day anl_day_available anl_day_addin '
+                . 'anl_day_using anl_day_remain paid_leave_hours un_paid_leave_hours holiday_hours '
+                . 'holiday_night_hours created modified',
+            )->where([
+                'attendance_month >=' => $start,
+                'attendance_month <' => $next,
+                'employee_id IN' => $ids,
+            ]), 'employee_id');
+            $assignments = $this->effective('att_grades', 'att_grade_type_id modified', $ids, $prior, $next);
+            $fields = 'org_structure_id location_id employee_type_id date_expiry';
+            $histories = $this->effective('work_histories', $fields, $ids, $prior, $next);
+            $linked = [];
+            $attendanceIds = [];
+            foreach ($headers as $rows) {
+                if (count($rows) === 1) {
+                    $attendanceIds[] = $rows[0]['id'];
+                    if ($rows[0]['work_history_id']) {
+                        $linked[] = $rows[0]['work_history_id'];
+                    }
+                }
+            }
+            $byId = $linked ? $this->grouped($this->query('work_histories', 'id employee_id ' . $fields)
+                ->where(['id IN' => $linked, 'employee_id IN' => $ids]), 'id') : [];
+            $contracts = $this->grouped($this->query('contracts', 'employee_id date_start date_end')
+                ->where(['employee_id IN' => $ids, 'date_start <' => $next])
+                ->where(['OR' => ['date_end IS' => null, 'date_end >=' => $prior]]), 'employee_id');
+            $days = $this->grouped(
+                $this->query('workdays', 'employee_id work_date status data_type')
+                ->where(['employee_id IN' => $ids, 'work_date >=' => $prior, 'work_date <' => $next]),
+                'employee_id',
+                'work_date',
+            );
+            $items = $adjustments = [];
+            if ($attendanceIds) {
+                $items = $this->grouped($this->query(
+                    'attendance_items',
+                    'id attendance_id attendance_date workday_type shift_id first_time_in last_time_out '
+                    . 'break_time_start break_time_end work_hours work_paid_hours paid_leave_hours un_paid_leave_hours '
+                    . 'holiday_hours holiday_night_hours weekend_hours weekend_night_hours is_holiday '
+                    . 'late_min early_min late_min_round early_min_round leave_type_id1 leave_type_id2 leave_type_id3 '
+                    . 'leave_hours1 leave_hours2 leave_hours3',
+                )->where(['attendance_id IN' => $attendanceIds])->orderByAsc('id'), 'attendance_id', 'attendance_date');
+                $adjustments = $this->grouped($this->query(
+                    'duty_daily_adjustments',
+                    'attendance_id employee_id work_date worked_mask base_paid_days '
+                    . 'target_paid_days adjustment_paid_days',
+                )->where(['attendance_id IN' => $attendanceIds]), 'attendance_id', 'work_date');
+            }
+
+            foreach ($batch as $person) {
+                $id = (int)$person['id'];
+                $duplicates = count($headers[$id] ?? []) > 1;
+                $header = $duplicates ? null : ($headers[$id][0] ?? null);
+                if ($header) {
+                    $header['previous_remain'] = count($previous[$id] ?? []) === 1
+                        ? $previous[$id][0]['anl_day_remain'] : null;
+                }
+                $assignment = $selector->available($month, [$id], $assignments[$id] ?? [], $types)[$id] ?? null;
+                $period = $assignment['period'] ?? $defaultPeriod;
+                $to = substr($period['attendance_to'], 0, 10);
+                $from = substr($period['attendance_from'], 0, 10);
+                if (
+                    !$header && !$duplicates && (($person['date_quit'] && substr($person['date_quit'], 0, 10) <= $from)
+                    || ($person['date_employment'] && substr($person['date_employment'], 0, 10) > $to))
+                ) {
+                    continue;
+                }
+                $history = null;
+                $warnings = [];
+                if ($duplicates) {
+                    $warnings[] = 'Nhiều bảng công cùng tháng. Không chọn hoặc cộng các bảng trùng.';
+                } elseif ($header && $header['work_history_id']) {
+                    $history = $byId[$header['work_history_id']][0] ?? null;
+                    if ((int)($history['employee_id'] ?? 0) !== $id) {
+                        $history = null;
+                    }
+                } else {
+                    $matches = array_values(array_filter(
+                        $histories[$id] ?? [],
+                        static fn($h) => $h['date_effective'] <= $period['attendance_to']
+                            && (!$h['date_expiry'] || substr($h['date_expiry'], 0, 10) >= $to),
+                    ));
+                    if ($matches && $matches[0]['date_effective'] !== ($matches[1]['date_effective'] ?? null)) {
+                        $history = $matches[0];
+                        if ($header) {
+                            $warnings[] = 'Thiếu liên kết lịch sử. Dùng phân công có hiệu lực cuối kỳ.';
+                        }
+                    }
+                }
+                $unit = $units[$history['org_structure_id'] ?? 0] ?? null;
+                if (!$unit) {
+                    $warnings[] = 'Chưa xác định đơn vị.';
+                }
+                $grade = $assignment['type'] ?? [];
+                $stamp = $header['created'] ?? $header['modified'] ?? null;
+                if (!$assignment) {
+                    $warnings[] = 'Thiếu phương thức. Tháng lịch chỉ dùng làm khung tra cứu.';
+                } elseif ($stamp && max($grade['modified'], $assignment['grade']['modified']) > $stamp) {
+                    $warnings[] = 'Phương thức thay đổi sau khi tính. Cần xác nhận lại kỳ và ký hiệu.';
+                    unset($grade['business_leave_id'], $grade['holiday_leave_id'], $grade['method_count_type']);
+                }
+                $active = array_filter(
+                    $contracts[$id] ?? [],
+                    static fn($c) => substr($c['date_start'], 0, 10) <= $to
+                        && (!$c['date_end'] || substr($c['date_end'], 0, 10) >= $to),
+                );
+                if (count($active) > 1) {
+                    $warnings[] = 'Nhiều hợp đồng bao phủ ngày cuối kỳ.';
+                }
+                $contract = match (count($active)) {
+                    0 => 'none',
+                    1 => 'covered',
+                    default => 'multiple',
+                };
+                $factors = [
+                    'org_structure_ids' => $history['org_structure_id'] ?? null,
+                    'location_ids' => $history['location_id'] ?? null,
+                    'employee_type_ids' => $history['employee_type_id'] ?? null,
+                    'grade_ids' => $grade['id'] ?? null,
+                ];
+                foreach ($factors as $field => $value) {
+                    if (!empty($filters[$field]) && !in_array((int)$value, $filters[$field], true)) {
+                        continue 2;
+                    }
+                }
+                if (!empty($filters['contract_status']) && $filters['contract_status'] !== $contract) {
+                    continue;
+                }
+                $key = $header['id'] ?? 0;
+                $daily = $items[$key] ?? [];
+                $duty = $adjustments[$key] ?? [];
+                foreach ($duty as $day => $snapshots) {
+                    foreach ($snapshots as $snapshot) {
+                        if ((int)$snapshot['employee_id'] !== $id) {
+                            unset($duty[$day]);
+                            $warnings[] = 'Liên kết điều chỉnh trực sai nhân viên ngày ' . $day;
+                            break;
+                        }
+                    }
+                }
+                foreach ($daily as &$records) {
+                    foreach ($records as &$item) {
+                        $this->enrich($item, $shifts, $leaves, $grade, $stamp);
+                    }
+                    unset($item);
+                }
+                unset($records);
+                $workdays = $days[$id] ?? [];
+                yield compact(
+                    'person',
+                    'unit',
+                    'contract',
+                    'from',
+                    'to',
+                    'header',
+                    'daily',
+                    'duty',
+                    'workdays',
+                    'warnings',
+                    'duplicates',
+                    'grade',
+                );
+            }
+        }
+    }
+
+    /** Never use a changed shift or leave definition to reinterpret a historical item. */
+    private function enrich(array &$item, array $shifts, array $leaves, array $grade, ?string $stamp): void
+    {
+        $shift = $shifts[$item['shift_id']] ?? null;
+        $item['shift_name'] = $shift['shift_name'] ?? null;
+        $changed = $stamp && ($shift['modified'] ?? null) > $stamp;
+        $item['shift_hours'] = $changed ? null : ($shift['work_hours'] ?? null);
+        $item['paid_hours'] = $changed ? null : ($shift['paid_hours'] ?? $item['shift_hours']);
+        for ($slot = 1; $slot <= 3; $slot++) {
+            $id = $item['leave_type_id' . $slot];
+            if (!$id || !isset($leaves[$id])) {
+                continue;
+            }
+            $leave = $leaves[$id];
+            $kind = $this->leaveCodes[$leave['code']] ?? null;
+            if ((int)$id === (int)($grade['holiday_leave_id'] ?? null) && $item['workday_type'] === 'Holiday') {
+                $kind = 'Holiday';
+            } elseif ((int)$id === (int)($grade['business_leave_id'] ?? null)) {
+                $kind = 'Trip';
+            }
+            $item['leaves'][$id] = [
+                'name' => $leave['name'],
+                'code' => $leave['code'],
+                'kind' => $stamp && $leave['modified'] > $stamp ? null : $kind,
+            ];
+        }
+    }
+}

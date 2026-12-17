@@ -1,0 +1,193 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Controller;
+
+use App\Exception\ApiProblemException;
+use App\Model\Table\AttendancesTable;
+use App\Service\AttendanceConfigurationRules as Rules;
+use App\Service\AttendanceSymbolService;
+use App\Service\Excel\ExcelResponseService;
+use App\Service\OptionService;
+use App\Service\OrgStructureHierarchyService;
+use App\Service\Report\AttendanceTimesheetExcelExporter;
+use App\Service\Report\AttendanceTimesheetReportService as Report;
+use Cake\Http\Response;
+use DateTimeImmutable;
+
+class ReportsController extends AppController
+{
+    /** Only full-report readers should receive this explicit permission. */
+    public function attendanceTimesheet(): void
+    {
+        $table = $this->authorizeTimesheet();
+        $this->setResponse($this->getResponse()->withHeader('Cache-Control', 'private, no-store'));
+        $this->set([
+            'pageTitle' => 'Báo cáo bảng chấm công',
+            'breadcrumbs' => [['title' => 'Báo cáo'], ['title' => 'Báo cáo chấm công']],
+            'canExport' => $this->Authorization->can($table, 'exportTimesheet'),
+            'month' => date('Y-m'),
+            'contracts' => Report::CONTRACTS,
+            'states' => Report::STATES,
+        ]);
+    }
+
+    /** Options are scoped to the same consumer as the report. */
+    public function getAttendanceTimesheetOptions(): void
+    {
+        $table = $this->authorizeTimesheet();
+        $this->respond([
+            'orgs' => (new OrgStructureHierarchyService($this->fetchTable('OrgStructures')))->getTreeOptions(),
+            'locations' => OptionService::getReferenceList($table->getConnection(), 'locations'),
+            'types' => OptionService::getList($this->fetchTable('EmployeeTypes'), 'employee_type_name'),
+            'grades' => OptionService::getReferenceList($table->getConnection(), 'att_grade_types'),
+        ]);
+    }
+
+    /** Bounded lookup, without granting Employees access. */
+    public function timesheetEmployees(): void
+    {
+        $this->authorizeTimesheet();
+        $search = $this->getStringQueryFilters(['keyword'], 100);
+        $this->respond(OptionService::searchEmployees($this->fetchTable('Employees'), $search['keyword']));
+    }
+
+    /** Provide the complete canonical legend. */
+    public function getAttendanceTimesheetLegend(): void
+    {
+        $table = $this->authorizeTimesheet();
+        $symbols = new AttendanceSymbolService($table->getConnection());
+        $period = $this->getStringQueryFilters(['period'], 21)['period'];
+        if ($period === '') {
+            $this->respond($symbols->options(date('Y-m-d')));
+
+            return;
+        }
+        $parts = explode('_', $period);
+        if (count($parts) !== 2) {
+            throw new ApiProblemException('Kỳ công không hợp lệ.', 422);
+        }
+        $from = $this->parseDate($parts[0]);
+        $to = $this->parseDate($parts[1]);
+        if ((new DateTimeImmutable($from))->diff(new DateTimeImmutable($to))->days > 62) {
+            throw new ApiProblemException('Khoảng tra cứu vượt phạm vi một kỳ công.', 422);
+        }
+        $this->respond($symbols->loadForPeriod($from, $to));
+    }
+
+    /** The page size affects employee rows only. */
+    public function getAttendanceTimesheet(): void
+    {
+        $table = $this->authorizeTimesheet();
+        $filters = $this->filters($table);
+        $page = $this->request->getQuery('page', '1');
+        if (!$this->isValidIntegerId($page, max: 100000)) {
+            throw new ApiProblemException('Trang không hợp lệ.', 400);
+        }
+        $this->respond((new Report($table->getConnection()))->build($filters, (int)$page));
+    }
+
+    /** Require the same month and period for the requested employee. */
+    public function getAttendanceDayDetail(): void
+    {
+        $table = $this->authorizeTimesheet();
+        $filters = $this->filters($table);
+        $date = $this->getStringQueryFilters(['date'], 10)['date'];
+        if (!$filters['employee_id'] || !$filters['period']) {
+            throw new ApiProblemException('Thiếu nhân viên hoặc kỳ công.', 422);
+        }
+        $this->respond((new Report($table->getConnection()))->detail($filters, $this->parseDate($date)));
+    }
+
+    /** Re-read the complete selection. Refuse a stale export when the page supplied its digest. */
+    public function exportAttendanceTimesheet(): Response
+    {
+        $table = $this->authorizeTimesheet();
+        $this->Authorization->authorize($table, 'exportTimesheet');
+        $filters = $this->filters($table);
+        $version = $this->getStringQueryFilters(['version'], 64)['version'];
+        $report = (new Report($table->getConnection()))->build($filters);
+        if (!empty($report['choose_period'])) {
+            throw new ApiProblemException('Hãy chọn một kỳ công trước khi xuất.', 422);
+        }
+        if ($version !== '' && !hash_equals($report['metadata']['version'], $version)) {
+            throw new ApiProblemException('Dữ liệu đã thay đổi. Vui lòng tìm kiếm lại trước khi xuất.', 409);
+        }
+        if (!$report['metadata']['total']) {
+            throw new ApiProblemException('Không có dữ liệu để xuất.', 422);
+        }
+
+        return (new ExcelResponseService())->download(
+            $this->getResponse(),
+            (new AttendanceTimesheetExcelExporter())->create($report),
+            'Bang_cham_cong_' . $filters['attendance_month'] . '.xlsx',
+        );
+    }
+
+    /** Check authorization before opening any report query. */
+    private function authorizeTimesheet(): AttendancesTable
+    {
+        $this->request->allowMethod(['get']);
+        $table = $this->fetchTable('Attendances');
+        $this->Authorization->authorize($table, 'viewTimesheet');
+
+        return $table;
+    }
+
+    /** The same filter contract applies to data, detail and download. */
+    private function filters(AttendancesTable $table): array
+    {
+        $filters = $this->getStringQueryFilters([
+            'attendance_month', 'employee_id', 'period', 'keyword', 'state', 'contract_status',
+        ], 100);
+        if (
+            !preg_match('/\A[1-9]\d{3}-(0[1-9]|1[0-2])\z/', $filters['attendance_month'])
+            || ($filters['period'] !== '' && !preg_match('/\A\d{4}-\d\d-\d\d_\d{4}-\d\d-\d\d\z/', $filters['period']))
+            || ($filters['state'] !== '' && !isset(Report::STATES[$filters['state']]))
+            || ($filters['contract_status'] !== '' && !isset(Report::CONTRACTS[$filters['contract_status']]))
+            || !mb_check_encoding($filters['keyword'], 'UTF-8') || str_contains($filters['keyword'], "\0")
+        ) {
+            throw new ApiProblemException('Tháng công hoặc điều kiện lọc không hợp lệ.', 422);
+        }
+        $references = [
+            'employee_id' => 'employees',
+            'org_structure_ids' => 'org_structures',
+            'employee_type_ids' => 'employee_types',
+            'location_ids' => 'locations',
+            'grade_ids' => 'att_grade_types',
+        ];
+        foreach ($references as $field => $name) {
+            $input = $this->request->getQuery($field, '');
+            $ids = is_array($input) ? $input : ($input === '' ? [] : [$input]);
+            if (!array_is_list($ids) || count($ids) > 300) {
+                throw new ApiProblemException('Danh sách lọc không hợp lệ hoặc vượt 300 lựa chọn.', 400);
+            }
+            foreach ($ids as $id) {
+                if (!$this->isValidIntegerId($id, max: Rules::MAX_UNSIGNED_ID)) {
+                    throw new ApiProblemException('ID lọc không hợp lệ.', 400);
+                }
+            }
+            $ids = array_values(array_unique(array_map('intval', $ids)));
+            if ($ids) {
+                $query = $table->getConnection()->selectQuery()->from($name)->select('id')
+                    ->where(Rules::active($name))->where(['id IN' => $ids]);
+                if (count($query->execute()->fetchAll('assoc')) !== count($ids)) {
+                    throw new ApiProblemException('Giá trị lọc không còn hiệu lực.', 422);
+                }
+                if ($field === 'org_structure_ids') {
+                    $tree = new OrgStructureHierarchyService($this->fetchTable('OrgStructures'));
+                    $ids = array_values(array_unique([...$ids, ...$tree->getSelfAndDescendantIdsForMany($ids)]));
+                }
+            }
+            $filters[$field] = $field === 'employee_id' ? ($ids[0] ?? null) : $ids;
+        }
+
+        return $filters;
+    }
+
+    /** Use the project's non-cacheable JSON envelope. */
+    private function respond(array $data): void
+    {
+        $this->setJsonResponse(['success' => true, 'data' => $data]);
+    }
+}

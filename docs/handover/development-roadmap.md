@@ -1,5 +1,9 @@
 # HRM V2 — Development Roadmap
 
+## 17/12/2026 · RP.1–RP.7 · IMPLEMENTED / UAT_PENDING
+
+Báo cáo đầu tiên dùng [kiến trúc Reports](../development/hrm-reporting-architecture.md). Mốc tiếp theo đề xuất là [UAT bảng chấm công](../testing/attendance-timesheet-report.md) trên dữ liệu test đã duyệt. Cần chốt nguồn ký hiệu, quyền và giới hạn tải trước khi cân nhắc mở rộng. Phase 17 tiếp tục chờ đặc tả.
+
 ## Bổ sung ngoài Phase 17 ngày 16/12/2026
 
 [Attendance Enhancement](../migration/attendance-inputs-review.md) đã có bốn màn hình đầu vào, kiểm thử tự động và preview offline. Tiếp theo là duyệt catalog quyền, UAT phạm vi HR, xử lý kỳ lịch sử và kiểm tra đồng thời trên môi trường test. Không thay đổi kế hoạch Payroll hoặc trạng thái production.

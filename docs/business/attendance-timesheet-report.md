@@ -1,0 +1,54 @@
+# Bảng chấm công theo kỳ
+
+RP · 17/12/2026 · IMPLEMENTED / UAT_PENDING
+
+Báo cáo giúp nhân sự xem công đã lưu theo đơn vị, tra cứu từng ngày, phát hiện dữ liệu thiếu và xuất bảng ký nhận. Chỉ người có [quyền báo cáo](../development/hrm-reporting-architecture.md) mới được đọc. Không có thao tác ghi, chốt kỳ hoặc tính lại công.
+
+## Sử dụng
+
+1. Mở **BÁO CÁO → Báo cáo chấm công → Bảng chấm công**. Chọn tháng bắt buộc. Có thể tìm nhân viên theo mã hoặc tên, chọn đơn vị cha và con, địa điểm, loại nhân viên, hợp đồng cuối kỳ, phương thức hoặc trạng thái dữ liệu.
+2. Nhấn **Tìm kiếm**. Khi có nhiều khoảng ngày, chọn một kỳ. Xem phạm vi ngày, thời điểm truy xuất, tổng và cảnh báo của toàn bộ kết quả. Mỗi trang có tối đa 50 nhân viên. Kéo ngang để xem ngày, thứ, công và phép.
+3. Nhấn tên nhân viên để xem số nguồn, tham chiếu, chênh lệch và cảnh báo. Nhấn ô ngày để xem ca, giờ vào ra, phút trễ/sớm, loại nghỉ, giờ nghỉ, điều chỉnh trực và trạng thái Workdays nếu có. Nhấn **Ký hiệu công** để tìm theo mã hoặc diễn giải trong [48 ký hiệu](attendance-symbol-mapping.md).
+4. Nhấn **Xuất Excel** sau khi tìm kiếm. Thay đổi bộ lọc hoặc dữ liệu nguồn cần tra cứu lại. **Làm mới** đặt lại bộ lọc. Nếu vượt giới hạn xuất, thu hẹp nhóm nhân viên. File chứa dữ liệu nhân sự, chỉ lưu ở nơi được phép.
+
+## Kỳ, nhân viên và đơn vị
+
+- Đọc `attendances.attendance_month` trong tháng từ ngày đầu đến trước tháng kế. Không tìm thấy cặp ngày đầu/cuối đã đóng băng trên bản tổng. Dùng AttendanceLegacyGrade::available với `att_grades.date_effective` và AttendanceLegacyPeriod::build với `att_grade_types.w_from/w_end` để phục dựng. Nếu từ ngày 26 đến 25, tháng 01/2026 cho 26/12/2025–25/01/2026. Sinh cột từng ngày từ đầu đến hết kỳ. Không trộn các kỳ. Thiếu phương thức thì dùng tháng lịch làm khung tra cứu kèm cảnh báo. Thay đổi phương thức sau khi tính hoặc chi tiết ngoài kỳ cần kiểm tra lại.
+- Đọc nhân viên có bảng công hoặc thời gian làm việc giao kỳ. `employees.date_employment` tính từ ngày vào, `date_quit` loại từ ngày nghỉ. Ưu tiên dữ liệu đã lưu nếu hồ sơ hiện tại khác. Nếu thiếu bảng công, phân biệt đã có `workdays` với chưa phân tích. Nếu nhiều bản tổng cùng tháng, cảnh báo và không cộng các bản trùng.
+- Ưu tiên `attendances.work_history_id` khớp nhân viên trong `work_histories`. Khi thiếu ID, chọn lịch sử mới nhất còn hiệu lực cuối kỳ theo `date_effective/date_expiry`. Liên kết sai, thiếu hoặc trùng ngày hiệu lực cao nhất thì đưa vào **Chưa xác định đơn vị**. Điều chuyển giữa kỳ vẫn chỉ có một dòng. Bộ lọc dùng `org_structure_id/location_id/employee_type_id` của phân công tìm được. Tên và thứ tự theo `org_structures.org_structure_name/order_number` hiện có. Tên, cây, ca và danh mục cũ có thể không phục dựng hoàn toàn khi dữ liệu đã bị thay đổi.
+- Hợp đồng chỉ xét khoảng ngày `contracts.date_start ≤ cuối kỳ`, `date_end` trống hoặc từ cuối kỳ trở đi. Hiển thị không thấy, một hoặc nhiều hợp đồng. Cần xác nhận nếu HR muốn phân biệt thử việc, chính thức hay trạng thái phê duyệt. Chưa dùng trạng thái chốt kỳ.
+
+## Từng cột và nguồn
+
+Trong bảng, A là một bản `attendances` duy nhất của tháng, I là `attendance_items` theo A.id. Giá trị ngày dùng số nguồn, hiển thị hai chữ số thập phân trong Excel. Phần tham chiếu lấy từ các ký hiệu xác định được. Tham chiếu đầy đủ cần ít nhất một ngày xác định, không thiếu chi tiết, không có ngày chưa rõ trong thời gian làm việc, không có dữ liệu ngoài kỳ.
+
+| Cột | Nguồn | Đơn vị và cách đọc |
+| --- | --- | --- |
+| STT | Thứ tự nhóm rồi employees.code, id | Liên tục giữa các trang |
+| MSNV, Họ và tên | employees.code, employee_name | Chuỗi, giữ số 0 đầu |
+| Tình trạng hợp đồng | contracts | Số hợp đồng bao phủ cuối kỳ theo quy tắc trên |
+| Ngày và thứ | Kỳ và I.attendance_date, duty_daily_adjustments.work_date | Khóa YYYY-MM-DD, hiển thị dd/mm và thứ. Giữ ngày gốc của ca qua đêm. Nhiều ca hiển thị từng chi tiết, chưa ghép thành một ký hiệu |
+| Công thực tế | A.real_work_day | AttendanceLegacyEngine::calculateEmployee đếm mỗi dòng xử lý có tổng giờ làm, cuối tuần và lễ dương. Có thể khác tổng trọng số công |
+| Nghỉ phép | A.anl_day_using | Ngày phép năm. Khi NULL chỉ dùng tổng Phép nếu tham chiếu đầy đủ |
+| Nghỉ lễ | Ký hiệu từ I và loại nghỉ lễ của phương thức | Tổng trọng số Nghỉ lễ khi đầy đủ |
+| Làm lễ | Ký hiệu từ I.holiday_hours, holiday_night_hours, ca và log | Tổng trọng số Làm lễ khi đầy đủ. Không áp hệ số lương |
+| Công nghỉ theo QĐ trễ, sớm, ra ngoài | Chưa có nguồn ngày được duyệt | Để NULL. late_early_count, late_min và early_min không đủ chuyển sang ngày |
+| Tồn tháng trước | A của tháng liền trước, anl_day_remain | Ngày, cần duy nhất một bản tháng trước và một bản tháng này. Giữ riêng anl_day_available để tra cứu |
+| Cộng trong tháng | A.anl_day_addin | Ngày thực có, không mặc định cộng mỗi tháng |
+| Còn lại | A.anl_day_remain | Ngày theo số dư đã lưu, kể cả âm |
+| Tổng công | A.paid_work_day | Công hưởng đã lưu sau AttendanceLegacyEngine::calculateEmployee và DutyAdjustmentService khi có. Không cộng thêm trực, lễ hoặc trừ lại vi phạm |
+| Ký nhận | Để trống | Dùng khi in |
+
+Các trường anl_day_* có thể thiếu vì luồng Attendance hiện tại không tự phát sinh đủ sổ phép. Danh mục P, B, O, CĐ và Ho vẫn cần HR chốt mã. Chưa có nguồn xác nhận làm online, thứ tự nhiều loại nghỉ trong ngày hoặc toàn bộ các tổ hợp trực lễ. Không lấy dữ liệu thai sản hay đăng ký hiện tại để lấp chỗ thiếu.
+
+## Cộng và đối soát
+
+- Mỗi dòng nhân viên đóng góp một lần vào tổng đơn vị và tổng toàn bộ theo bộ lọc. Cộng các số đã biết, làm tròn hai số thập phân mỗi lần cộng theo độ chính xác cột ngày. Cột chưa có số nào giữ NULL. Tổng có thể chỉ bao gồm một phần nhân viên. KPI số đơn vị loại nhóm chưa xác định. Trạng thái cảnh báo, thiếu và chênh lệch có thể giao nhau.
+- So số dòng có giờ và tổng giờ nghỉ hưởng lương, không lương, lễ ngày, lễ đêm của I với A. Với Addition và đủ dữ liệu, so tổng công với tổng I.work_paid_hours chia cho giờ hưởng từng ca (shifts.paid_hours hoặc work_hours khi NULL) trên các dòng ngoài Weekend, cộng phần điều chỉnh đã lưu một lần ở phía tham chiếu. Không tái tính phương pháp trừ.
+- So từng `target_paid_days` với `base_paid_days + adjustment_paid_days`. Giữ 1.5 và 2 ngày công theo kết quả. Không giới hạn một công mỗi ngày. Không áp chính sách trực mới lên kỳ cũ.
+- Khi tham chiếu đầy đủ, so công thực tế với trọng số Công, phép dùng với Phép, tổng công với tổng bốn cột trọng số. Đây là phép so sánh để HR rà soát. Chênh lệch có thể do khác khái niệm và không chứng minh bảng công sai.
+- Khi đủ bốn số phép, so số dư với tồn trước cộng phát sinh trừ sử dụng. Cần sổ điều chỉnh để giải thích phần lệch. Không ghi lại kết quả đối soát. Chênh lệch bằng nguồn trừ tham chiếu, kiểm trước định dạng với ngưỡng 0.000001, trình bày tới sáu chữ số thập phân.
+
+## Workbook
+
+`Bang_cham_cong_YYYY-MM.xlsx` gồm **Bảng chấm công** và **Ký hiệu công**. Có thêm **Đối soát** nếu có cảnh báo. Tên tổ chức lấy từ App.companyName, dự phòng App.name hoặc HRM. Bốn cột định danh, các ngày động từ E, nhóm Số ngày công và Phép, tổng và ký nhận. Tổng đơn vị nằm trên dòng tên đơn vị. Cố định E7, A3 ngang, vừa chiều rộng, lặp hàng 1–6, không ép chiều cao. [Hướng dẫn nghiệm thu](../testing/attendance-timesheet-report.md).

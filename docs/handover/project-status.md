@@ -1,5 +1,9 @@
 # HRM V2 — Project Status
 
+## 17/12/2026 · RP.1–RP.7 · IMPLEMENTED / UAT_PENDING
+
+Đã triển khai [Bảng chấm công](../business/attendance-timesheet-report.md) và xuất XLSX trên nền a439a7a. Đã mở thử bằng Microsoft Excel 16.0. Chưa chạy SQL quyền hay gán quyền. Chờ HR xác nhận ký hiệu, dữ liệu lịch sử, nghiệp vụ phép, bản in và phân quyền toàn tổ chức. [Kết quả, giới hạn và cảnh báo Composer](../testing/attendance-timesheet-report.md). Không mở Phase 17.
+
 ## Attendance Enhancement · 16/12/2026 · `d4749d5` và working tree
 
 Đã triển khai Pregnancies, Maternities, BusinessTrips và Holidays. [Báo cáo AE.1–AE.7](../migration/attendance-inputs-review.md) ghi schema, điều kiện tính công, phân quyền và kiểm thử. Snapshot đã có trong lần kiểm tra này. PHPUnit đạt 270 test với 3.397 assertions, gồm 8 test riêng và Workday preview trên SQLite. Bốn màn hình đã kiểm bằng Chrome với API mô phỏng. Chưa áp dụng danh mục 17 quyền, ghi MySQL hay UAT tài khoản thật. Chưa có cơ chế khóa kỳ chung. Không thay đổi thuật toán tính công hoặc mở Phase 17.

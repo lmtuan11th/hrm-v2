@@ -1,0 +1,42 @@
+# Kiến trúc báo cáo HRM V2
+
+RP.1–RP.7 · 17/12/2026 · IMPLEMENTED / UAT_PENDING
+
+**BÁO CÁO → Báo cáo chấm công → Bảng chấm công** đứng trước Quản trị hệ thống. Dùng sidebar hiện có. Nhóm Báo cáo nhân sự và Báo cáo tiền lương dành cho các đợt sau. Chưa có menu, quyền hay route cho các báo cáo dự kiến như biến động nhân sự, hợp đồng, đi trễ, nghỉ phép, tăng ca, trực và chi phí nhân sự.
+
+## Hợp đồng HTTP
+
+[ReportsController](../../src/Controller/ReportsController.php) chỉ nhận GET. Các đường dẫn dưới đây theo sau `/reports/`. Trang dùng route tường minh, các action còn lại theo DashedRoute và đăng ký lỗi trong `config/api.php`.
+
+| Action | Đường dẫn | Kết quả |
+| --- | --- | --- |
+| attendanceTimesheet | attendance-timesheet | Trang báo cáo, tháng mặc định và quyền xuất |
+| getAttendanceTimesheetOptions | get-attendance-timesheet-options | Cây đơn vị, địa điểm, loại nhân viên và phương thức |
+| timesheetEmployees | timesheet-employees | Tìm nhân viên qua OptionService, tham số keyword |
+| getAttendanceTimesheetLegend | get-attendance-timesheet-legend | 48 ký hiệu từ AttendanceSymbol |
+| getAttendanceTimesheet | get-attendance-timesheet | Kỳ, cột, nhóm, tổng, thời điểm, phiên bản và trang 50 nhân viên, hoặc danh sách kỳ cần chọn |
+| getAttendanceDayDetail | get-attendance-day-detail | Cùng bộ lọc, bắt buộc employee_id, period và date trong kỳ |
+| exportAttendanceTimesheet | export-attendance-timesheet | XLSX toàn bộ lựa chọn, bỏ qua page |
+
+- Mọi action cần `reports.attendance_timesheet.view`. Xuất cần thêm `reports.attendance_timesheet.export`. Kiểm trên AttendancesTablePolicy qua dịch vụ quyền hiện hành trước khi lấy dữ liệu. Quyền tính công và CRUD không cấp quyền xem báo cáo. ADMIN và quyền từ chối của người dùng theo cơ chế hiện hành.
+- Đây là quyền đọc **toàn tổ chức**, gồm mã, tên, lịch làm, giờ, loại nghỉ, số dư và đối soát. Bộ lọc đơn vị chỉ thu hẹp kết quả người dùng chọn. Chưa có giới hạn theo đơn vị của tài khoản. Chỉ cấp cho vai trò được phép xem toàn bộ. [SQL danh mục](../../data/attendance_timesheet_permissions.sql) bổ sung tối đa hai mã còn thiếu trong hrm.permissions, không gán role hay user. Chưa áp dụng. Trước triển khai cần kiểm tra đích, sao lưu và phê duyệt riêng. Không chạy file trỏ hrm trên database test.
+- Tháng `attendance_month=YYYY-MM`, kỳ `period=YYYY-MM-DD_YYYY-MM-DD`, `employee_id`, `keyword`, danh sách ID dương `org_structure_ids`, `location_ids`, `employee_type_ids`, `grade_ids` tối đa 300 mỗi bộ. Đơn vị gồm cả hậu duệ. `contract_status` nhận covered, none, multiple. `state` nhận calculated, uncalculated, missing, difference, warning. Không gửi tiêu chí tùy chọn nếu muốn lấy tất cả.
+- JSON theo AppController. ID sai cấu trúc trả 400, thiếu quyền 403, không có nhân viên hoặc ngày phù hợp 404, sai phương thức 405, điều kiện nghiệp vụ sai 422. Web gửi `version` từ kết quả để so SHA-256 của dòng, nhóm và chi tiết khi xuất. Lệch trả 409 và yêu cầu tìm lại. Nếu gọi trực tiếp không có version thì đọc kết quả mới theo quyền hiện tại. Mã này không thay thế xác thực hay bảo đảm ảnh chụp nhất quán giữa nhiều SELECT trong lúc có người cập nhật.
+
+## Luồng đọc và hiển thị
+
+1. AttendanceTimesheetSource dùng Cake Database SelectQuery trên kết nối Attendances, lọc bản ghi hoạt động và chỉ lấy các trường cần thiết. Đọc danh mục một lần, gom các nguồn theo lô 100 nhân viên. Gom riêng chi tiết, lịch sử và điều chỉnh để tránh nhân bản dòng khi nối nhiều quan hệ. Không truy vấn theo từng ô.
+2. AttendanceTimesheetReportService dựng kỳ và gọi AttendanceSymbolResolver. Chỉ một nơi tính nhóm, tổng và chênh lệch cho cả JSON và XLSX. Phân trang sau khi tổng hợp. Truy vấn ngày thu hẹp còn một nhân viên. [Nguồn và công thức](../business/attendance-timesheet-report.md) · [Bảng mã](../business/attendance-symbol-mapping.md).
+3. Trang sử dụng FormSearch, EmployeeLookup, cây đơn vị, jqx, Axios và Bootstrap. Bảng HTML cuộn hai chiều dùng tiêu đề ghép, cột cố định và phân trang máy chủ để giữ tổng xuyên trang. Hiển thị chuỗi qua text node. Không sửa Common. Nút tải chỉ dùng bộ lọc đã tra cứu.
+
+## Chuẩn XLSX
+
+- PHP 8.2.0, CakePHP 5.4.3, Composer 2.11.4. Đã chạy `composer require phpoffice/phpspreadsheet --dry-run --no-interaction --no-scripts` trước `composer require phpoffice/phpspreadsheet --no-interaction --no-scripts --no-progress`. Dùng `composer install` theo lock khi triển khai đã duyệt. Kiểm tra PHP CLI và web có cùng extension, đặc biệt GD, ZIP, mbstring và XML. Chạy `composer check-platform-reqs` và `composer audit` theo môi trường.
+- Ràng buộc ^5.13, khóa PhpSpreadsheet 5.13.0 cùng phpoffice/wmf 0.2.1, maennchen/zipstream-php 3.1.2, markbaker/complex 3.0.2 và markbaker/matrix 3.0.1. composer/pcre chuyển sang dependency chạy thật, giữ phiên bản. Không nâng gói cũ, không bỏ qua yêu cầu nền tảng.
+- AttendanceTimesheetExcelExporter tạo Spreadsheet động. Coordinate xác định cột, fromArray theo lô 100, chiều rộng cố định, định dạng theo vùng. StringValueBinder của workbook giữ chuỗi văn bản kể cả số 0 đầu và tiền tố công thức. Truyền số công dạng số, NULL để trống. IOFactory chỉ dùng đọc lại file test.
+- ExcelResponseService nhận quyền quản lý workbook, kiểm tên an toàn, đặt MIME XLSX, Content-Disposition, no-store, nosniff, trả Cake Response với CallbackStream. Xlsx ghi php://output và giải phóng worksheet trong finally. Không tạo file nhân sự trong webroot, không in HTML/debug.
+- Giới hạn xuất đồng bộ 1.000 người, thêm kiểm tra bộ nhớ còn lại trước tạo workbook theo `(nhân viên + nhóm) × (ngày + 24) × 3200 + 16 MiB`. Báo 422 khi vượt ngưỡng, không cắt dữ liệu. Đây là ước lượng sau bước tổng hợp. Dữ liệu báo cáo và workbook vẫn chiếm RAM theo kích thước. [Số đo và giới hạn](../testing/attendance-timesheet-report.md).
+
+## Thêm báo cáo sau này
+
+Chốt quyền, phạm vi bản ghi, trường được đọc và nguồn lịch sử trước. Tạo action, bộ lọc, service truy vấn và tổng hợp riêng cho nghiệp vụ. Tái sử dụng ExcelResponseService, chia sẻ một kết quả giữa web và exporter. Thêm route, xử lý lỗi, giao diện, quyền, test đối chiếu và hồ sơ UAT trước khi mở menu. Kiểm thử tải thực tế cho từng loại workbook. Không dùng ngưỡng của báo cáo này làm bảo đảm cho báo cáo khác.
