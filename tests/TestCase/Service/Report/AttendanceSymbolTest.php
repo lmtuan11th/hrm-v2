@@ -65,6 +65,24 @@ DATA;
         $service = new AttendanceSymbolService($db);
         $actual = $service->options('1900-01-01');
         self::assertCount(48, $actual);
+        $snapshot = [];
+        foreach ($actual as $row) {
+            $snapshot[] = [
+                $row['rule_key'], $row['code'], $row['label'], $row['category'], (string)$row['work_days'],
+                (string)$row['leave_days'], (string)$row['holiday_days'], (string)$row['holiday_work_days'],
+                (string)$row['sort_order'], $row['date_effective'], $row['date_expiry'],
+            ];
+        }
+        // Fingerprint of the 48 supplied tuples, excluding generated IDs and audit columns.
+        self::assertSame(
+            '5d57709ce7404bcd08a2afbbf991a671b692330689cb20d0342dc0cd740567f5',
+            hash('sha256', json_encode($snapshot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)),
+        );
+        $db->update('attendance_symbols', ['label' => 'Custom'], ['rule_key' => 'Work']);
+        $seed = file_get_contents(ROOT . '/data/attendance_symbols_seed.sql');
+        $db->execute(str_replace('NOW()', 'CURRENT_TIMESTAMP', $seed));
+        self::assertCount(48, $service->options('1900-01-01'));
+        self::assertSame('Custom', $service->getByRuleKey('Work', '1900-01-01')['label']);
         foreach (explode("\n", $reference) as $index => $line) {
             $row = $actual[$index];
             $row = array_intersect_key($row, array_flip([

@@ -40,15 +40,16 @@ final class AttendanceFixture
         return [$db, $tables];
     }
 
-    private static function createSchema(Connection $db, array $requiredTables): void
+    /** Read only the requested table definitions, including standalone HRM V2 DDL. */
+    public static function createSchema(Connection $db, array $requiredTables, ?string $file = null): void
     {
-        $source = new SplFileObject(dirname(__DIR__, 2) . '/data/reference/hrm.sql');
+        $source = new SplFileObject($file ?? dirname(__DIR__, 2) . '/data/reference/hrm.sql');
         $table = null;
         $columns = [];
         $indices = [];
         $created = [];
         foreach ($source as $line) {
-            if (preg_match('/^CREATE TABLE \x60([a-z_]+)\x60/', $line, $match)) {
+            if (preg_match('/^CREATE TABLE (?:IF NOT EXISTS )?\x60([a-z_]+)\x60/', $line, $match)) {
                 $table = in_array($match[1], $requiredTables, true) ? $match[1] : null;
             }
             if ($table === null) {
@@ -70,7 +71,11 @@ final class AttendanceFixture
                 if (!array_filter($columns, static fn(string $column): bool => str_contains($column, 'PRIMARY KEY'))) {
                     $columns[] = "PRIMARY KEY ({$match[1]})";
                 }
-            } elseif (preg_match('/^\s+(UNIQUE )?INDEX \x60([a-z0-9_]+)\x60\s*\(([\x60a-z0-9_, ]+)\)/i', $line, $match)) {
+            } elseif (preg_match(
+                '/^\s+(UNIQUE )?(?:INDEX|KEY) \x60([a-z0-9_]+)\x60\s*\(([\x60a-z0-9_, ]+)\)/i',
+                $line,
+                $match,
+            )) {
                 $indices[] = "CREATE {$match[1]}INDEX {$match[2]} ON {$table} ({$match[3]})";
             } elseif (preg_match('/^\) ENGINE\s*=/', $line)) {
                 $db->execute("CREATE TABLE {$table} (" . implode(', ', $columns) . ')');

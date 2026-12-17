@@ -13,8 +13,10 @@ final class TimesheetFixture
     public static function environment(): array
     {
         [$db, $tables] = AttendanceFixture::environment(extraAliases: [
-            'Contracts', 'EmployeeTypes', 'Locations', 'AttendanceSymbols',
+            'Contracts', 'EmployeeTypes', 'Locations',
         ]);
+        $tables->setConfig('AttendanceSymbols', ['connection' => $db]);
+        AttendanceFixture::createSchema($db, ['attendance_symbols'], ROOT . '/data/attendance_symbols.sql');
         AttendanceFixture::calendars($db);
         $sql = file_get_contents(ROOT . '/data/attendance_symbols_seed.sql');
         $db->execute(str_replace('NOW()', 'CURRENT_TIMESTAMP', $sql));

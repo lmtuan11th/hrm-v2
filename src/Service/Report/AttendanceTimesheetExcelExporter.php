@@ -186,6 +186,9 @@ final class AttendanceTimesheetExcelExporter
         $end = count($rows);
         $this->grid($sheet, "A1:I$end");
         $this->band($sheet, 'A1:I1', 'DDEBF7');
+        if ($end > 1) {
+            $sheet->getStyle("D2:G$end")->getNumberFormat()->setFormatCode('0.00####');
+        }
         $sheet->getStyle("B2:B$end")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
         $sheet->getColumnDimension('B')->setWidth(46);
         $sheet->getDefaultColumnDimension()->setWidth(14);

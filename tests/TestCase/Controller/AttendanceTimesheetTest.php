@@ -319,6 +319,10 @@ final class AttendanceTimesheetTest extends TestCase
         self::assertSame('Work 11', $book->getSheet(1)->getCell('B11')->getValue());
         self::assertSame('2025-12-11', $book->getSheet(1)->getCell('H11')->getValue());
         self::assertSame('2025-12-20', $book->getSheet(1)->getCell('I11')->getValue());
+        self::assertSame(DataType::TYPE_NUMERIC, $book->getSheet(1)->getCell('D11')->getDataType());
+        self::assertEqualsWithDelta(1.123456, $book->getSheet(1)->getCell('D11')->getValue(), 0.0000001);
+        self::assertEqualsWithDelta(0.000001, $book->getSheet(1)->getCell('F11')->getValue(), 0.0000001);
+        self::assertSame('0.00####', $book->getSheet(1)->getStyle('F11')->getNumberFormat()->getFormatCode());
         $book->disconnectWorksheets();
         $this->db->update('attendance_symbols', ['label' => 'Different'], ['code' => 'W']);
         $this->get(self::EXPORT . '&version=' . $view['metadata']['version']);

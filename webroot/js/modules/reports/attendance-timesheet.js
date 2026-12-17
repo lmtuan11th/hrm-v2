@@ -10,7 +10,8 @@
     const rows = new Map();
     const format = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 6 });
     const number = value => value == null ? '—' : format.format(value);
-    const date = value => value ? value.split('-').reverse().join('/') : '—';
+    const date = value => typeof value === 'string' && moment(value, 'YYYY-MM-DD', true).isValid()
+        ? value.split('-').reverse().join('/') : '—';
     const element = (tag, text) => $('<' + tag + '>').text(text ?? '');
     const sign = {
         missing: '?', missing_log: '! log', outside: '·', future: '…', uncalculated: 'Chưa',
