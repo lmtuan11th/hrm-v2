@@ -12,7 +12,7 @@ Schema tham chiếu giữ nguyên PK INT có dấu, index thường, DATETIME t�
 | `date_start` | DATETIME | NULL / NULL | Bắt đầu nghỉ | DateTime bắt buộc | Có | Biên đầu, lọc danh sách theo mốc này, Workday/Attendance giao khoảng kỳ |
 | `date_end` | DATETIME | NULL / NULL | Kết thúc nghỉ | DateTime bắt buộc, bằng hoặc sau bắt đầu | Có | Biên cuối của đơn, gồm cả giây |
 | `leave_type_id` | INT | NULL / NULL | Loại nghỉ phép | Dropdown LeaveTypes bắt buộc, ID dương, bản ghi mới cần cờ 0 | Có | LeaveTypes.company_rate và remove_holiday trong Attendance |
-| `duration_type` | VARCHAR(32) | NULL / NULL | Thời lượng nghỉ / Hình thức | Text tùy chọn, tối đa 32 | Có | LeaveDays có bốn mã engine nhận. Overtimes là metadata text trong CRUD |
+| `duration_type` | VARCHAR(32) | NULL / NULL | Hình thức nghỉ | Dropdown tùy chọn theo [LeaveDurationType](../../src/Enum/LeaveDurationType.php) | Có | API giữ nguyên mã chuỗi. PUT bỏ qua trường này nếu giữ mã lịch sử. Workday và Attendance tiếp tục đọc bốn mã cũ. |
 | `status` | VARCHAR(32) | NULL / NULL | Trạng thái | Text tùy chọn, tối đa 32 | Có | Hai runner lọc Approved cho nghiệp vụ có sử dụng |
 | `current_approve_by` | INT | NULL / NULL | Người đang duyệt | Employee Lookup tùy chọn, ID dương tồn tại | Có | Employees qua CurrentApprovers, độc lập audit actor |
 | `next_approve_by` | INT | NULL / NULL | Người duyệt tiếp | Employee Lookup tùy chọn, ID dương tồn tại | Có | Employees qua NextApprovers, độc lập audit actor |

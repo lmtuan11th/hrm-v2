@@ -1,5 +1,11 @@
 # HRM V2 — Project Status
 
+## 18/12/2026 · LeaveDays · IMPLEMENTED / UAT_PENDING
+
+Nền 3da6155. [Hình thức nghỉ](../requirements/leave-days.md) dùng PHP string-backed enum và dropdown. Giữ VARCHAR(32) nullable, không cần migration. Đối chiếu chỉ đọc trên MySQL local phát hiện một mã lịch sử `1` chưa rõ nghĩa. Giữ nguyên để HR xác minh. Kiểm thử HTTP với SQLite tách biệt cho cả bốn mã, lỗi 422, bỏ chọn và sửa đơn có mã cũ.
+
+PHP 8.2 và CakePHP 5.4.3. Toàn bộ 299 test PHPUnit đạt với 3.871 kiểm tra. Chrome headless đã kiểm tra danh sách, chi tiết, thêm, sửa, mở lại và reset form trên PHP-CGI với SQLite, tắt debug ứng dụng riêng cho lần chạy thử. Có lần tiến trình PHP thử nghiệm tự dừng khi bật debug, chưa xác định nguyên nhân.
+
 ## 18/12/2026 · RP · IMPLEMENTED / UAT_PENDING
 
 Trên nền 8f15013, [Bảng chấm công](../business/attendance-timesheet-report.md) dùng danh mục ký hiệu theo hiệu lực và hiển thị mã nghỉ từ chi tiết hoặc đơn đã duyệt. Đã kiểm tra trên dữ liệu giả lập và đối chiếu chỉ đọc tại local. [Mức kiểm chứng và UAT](../testing/attendance-timesheet-report.md).

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Service\Report;
 
+use App\Enum\LeaveDurationType;
 use App\Service\AttendanceConfigurationRules as Rules;
 use App\Service\AttendanceLegacyGrade;
 use App\Service\AttendanceLegacyPeriod;
@@ -342,16 +343,17 @@ final class AttendanceTimesheetSource
                 $type = $types[$request['leave_type_id']] ?? null;
                 $start = $request['date_start'];
                 $end = $request['date_end'];
-                $duration = $request['duration_type'];
+                $duration = LeaveDurationType::tryFrom((string)$request['duration_type']);
                 if (
                     !$type || trim((string)$type['code']) === '' || !$start || $end < $start
                     || $start > $period['leave_to'] || $end < $period['leave_from']
-                    || !in_array($duration, ['Full', 'FirstHalfShift', 'LastHalfShift', 'MiddleShift'], true)
-                    || ($duration === 'MiddleShift' && $start === $end)
+                    || $duration === null
+                    || ($duration === LeaveDurationType::MiddleShift && $start === $end)
                 ) {
                     continue;
                 }
                 $request += [
+                    'duration_type_label' => $duration->label(),
                     'code' => $type['code'],
                     'name' => $type['name'],
                     'remove_holiday' => (int)$type['remove_holiday'],

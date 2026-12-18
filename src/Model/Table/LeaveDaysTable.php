@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
+use App\Enum\LeaveDurationType;
 use App\Model\Entity\LeaveDay;
 use App\Service\AttendanceConfigurationRules as Rules;
 use Cake\ORM\Query\SelectQuery;
@@ -65,9 +66,10 @@ class LeaveDaysTable extends Table
         foreach (['is_feedback', 'is_send_mail', 'is_document_ins', 'is_pregnant'] as $field) {
             Rules::boolean($validator, $field);
         }
+        $validator->allowEmptyString('duration_type')
+            ->inList('duration_type', LeaveDurationType::values(), 'Hình thức nghỉ không hợp lệ.');
         foreach ([
             'code' => 32,
-            'duration_type' => 32,
             'status' => 32,
             'feedback_comment' => 1000,
             'reject_comment' => 1000,

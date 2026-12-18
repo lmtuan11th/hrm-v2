@@ -24,9 +24,6 @@
     const people = {
         employee_id: 'employee', current_approve_by: 'current_approver', next_approve_by: 'next_approver'
     };
-    const durations = {
-        Full: 'Nguyên ca', FirstHalfShift: 'Nửa đầu ca', LastHalfShift: 'Nửa cuối ca', MiddleShift: 'Giữa ca'
-    };
 
     $(function () {
         ({ api, permissions } = JSON.parse($('#LeaveDaysConfig').text()));
@@ -56,7 +53,7 @@
                 { text: 'Loại nghỉ phép', datafield: 'leave_type_name', minwidth: 185, cellsrenderer: GridCommon.textCell },
                 { text: 'Bắt đầu nghỉ', datafield: 'date_start', minwidth: 178, cellsrenderer: dateCell },
                 { text: 'Kết thúc nghỉ', datafield: 'date_end', minwidth: 178, cellsrenderer: dateCell },
-                { text: 'Thời lượng', datafield: 'duration_type', minwidth: 130, cellsrenderer: durationCell },
+                { text: 'Hình thức nghỉ', datafield: 'duration_type_label', minwidth: 270, cellsrenderer: GridCommon.textCell },
                 { text: 'Trạng thái', datafield: 'status', minwidth: 115, cellsrenderer: statusCell },
                 { text: 'Người đang duyệt', datafield: 'current_approver_name', minwidth: 160, cellsrenderer: GridCommon.textCell },
                 { text: 'Người duyệt tiếp', datafield: 'next_approver_name', minwidth: 160, cellsrenderer: GridCommon.textCell },
@@ -74,7 +71,7 @@
                 { name: 'leave_type_name', type: 'string' },
                 { name: 'date_start', type: 'string' },
                 { name: 'date_end', type: 'string' },
-                { name: 'duration_type', type: 'string' },
+                { name: 'duration_type_label', type: 'string' },
                 { name: 'status', type: 'string' },
                 { name: 'current_approver_name', type: 'string' },
                 { name: 'next_approver_name', type: 'string' },
@@ -107,10 +104,6 @@
 
     function statusCell(row, field, value) {
         return GridCommon.textCell(row, field, value === 'Approved' ? 'Đã duyệt' : value === '-1' ? '' : value);
-    }
-
-    function durationCell(row, field, value) {
-        return GridCommon.textCell(row, field, Object.hasOwn(durations, value) ? durations[value] : value);
     }
 
     function flagCell(row, field, value) {

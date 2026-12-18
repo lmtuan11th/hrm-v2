@@ -281,7 +281,7 @@ return [
                 'icon' => 'feather icon-clock',
                 'children' => [
                     [
-                        'title' => 'Nghỉ phép',
+                        'title' => 'Ngày nghỉ',
                         'icon' => 'feather icon-calendar',
                         'url' => ['controller' => 'LeaveDays', 'action' => 'index'],
                         'permission' => 'leave_days.view',

@@ -103,6 +103,8 @@ final class AttendanceTimesheetLeaveTest extends TestCase
         self::assertSame('missing_log', $days[2]['resolution_status']);
         self::assertStringContainsString('Thiếu log', implode(' ', $days[2]['warnings']));
         self::assertSame('2025-12-04 10:30:00', $days[3]['requests'][0]['date_end']);
+        self::assertSame('MiddleShift', $days[3]['requests'][0]['duration_type']);
+        self::assertSame('Nghỉ theo khoảng thời gian trong ca', $days[3]['requests'][0]['duration_type_label']);
     }
 
     public function testConflictsDuplicateRequestsAndComplementaryHalves(): void

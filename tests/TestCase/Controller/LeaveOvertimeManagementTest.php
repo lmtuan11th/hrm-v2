@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Test\TestCase\Controller;
 
 use App\Application;
+use App\Enum\LeaveDurationType;
 use Cake\Database\Connection;
 use Cake\Database\Driver\Sqlite;
 use Cake\Datasource\FactoryLocator;
@@ -196,6 +197,83 @@ final class LeaveOvertimeManagementTest extends TestCase
         self::assertSame(19, $this->row('leave_days', $id)['modified_by']);
         $this->get('/leave-days/view/' . $id);
         $this->assertResponseCode(404);
+    }
+
+    public function testLeaveDurationOptionsAndLabels(): void
+    {
+        $this->grant('leave_days', 'view', 'create', 'edit');
+        $expected = [
+            'Full' => 'Nghỉ cả ngày',
+            'FirstHalfShift' => 'Nghỉ nửa ca đầu',
+            'LastHalfShift' => 'Nghỉ nửa ca cuối',
+            'MiddleShift' => 'Nghỉ theo khoảng thời gian trong ca',
+        ];
+        self::assertSame(array_keys($expected), LeaveDurationType::values());
+        self::assertSame($expected, array_column(LeaveDurationType::options(), 'name', 'id'));
+        $this->get('/leave-days');
+        $this->assertResponseOk();
+        $this->assertResponseContains('data-field="duration_type" data-control="jqx-dropdown" data-att-option="enum"');
+        $this->assertResponseContains('data-placeholder="Chọn hình thức nghỉ"');
+        $this->assertResponseContains('data-choices="' . h(json_encode($expected, JSON_THROW_ON_ERROR)) . '"');
+        $this->assertResponseNotContains('LeaveDay-duration_type-suggestions');
+        $this->assertResponseContains('LeaveDay-status-suggestions');
+        foreach ($expected as $value => $label) {
+            $this->post('/leave-days/add', [
+                'employee_id' => 4,
+                'leave_type_id' => 7,
+                'date_start' => '2025-01-03 09:00:00',
+                'date_end' => '2025-01-03 11:00:00',
+                'duration_type' => $value,
+            ]);
+            $this->assertResponseOk();
+            $id = $this->body()['data']['id'];
+            self::assertSame($value, $this->row('leave_days', $id)['duration_type']);
+            $this->get('/leave-days/view/' . $id);
+            $this->assertResponseOk();
+            self::assertSame($value, $this->body()['data']['duration_type']);
+            self::assertSame($label, $this->body()['data']['stored_labels']['duration_type']);
+        }
+        $this->get('/leave-days/get-list');
+        $this->assertResponseOk();
+        $rows = array_column($this->body()['data'], 'duration_type_label', 'duration_type');
+        self::assertSame($expected, array_reverse($rows, true));
+    }
+
+    public function testLeaveDurationNullableAndHistoricalValues(): void
+    {
+        $this->grant('leave_days', 'view', 'create', 'edit');
+        $form = [
+            'employee_id' => 4,
+            'leave_type_id' => 7,
+            'date_start' => '2025-01-03 09:00:00',
+            'date_end' => '2025-01-03 11:00:00',
+        ];
+        foreach (['1', 'full', 'Nghỉ cả ngày', ['Full'], 'Other'] as $invalid) {
+            $this->post('/leave-days/add', $form + ['duration_type' => $invalid]);
+            $this->assertResponseCode(422);
+            self::assertArrayHasKey('duration_type', $this->body()['errors']);
+        }
+        $this->post('/leave-days/add', $form);
+        $this->assertResponseOk();
+        $id = $this->body()['data']['id'];
+        self::assertNull($this->row('leave_days', $id)['duration_type']);
+        $this->db->update('leave_days', ['duration_type' => '1'], ['id' => $id]);
+        $this->get('/leave-days/view/' . $id);
+        $this->assertResponseOk();
+        self::assertSame('1', $this->body()['data']['duration_type']);
+        self::assertSame('Mã cũ · 1', $this->body()['data']['stored_labels']['duration_type']);
+        $this->put('/leave-days/edit/' . $id, ['description' => 'Giữ mã cũ']);
+        $this->assertResponseOk();
+        self::assertSame('1', $this->row('leave_days', $id)['duration_type']);
+        $this->put('/leave-days/edit/' . $id, ['duration_type' => 'Invalid']);
+        $this->assertResponseCode(422);
+        self::assertSame('Hình thức nghỉ không hợp lệ.', $this->body()['message']);
+        self::assertSame('1', $this->row('leave_days', $id)['duration_type']);
+        foreach (['LastHalfShift', '', 'FirstHalfShift', null] as $duration) {
+            $this->put('/leave-days/edit/' . $id, ['duration_type' => $duration]);
+            $this->assertResponseOk();
+            self::assertSame($duration ?: null, $this->row('leave_days', $id)['duration_type']);
+        }
     }
 
     public function testOvertimePrecisionTimestampsAndFourReferences(): void

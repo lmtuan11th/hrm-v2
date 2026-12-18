@@ -148,9 +148,6 @@
             leave_days: 'Đơn nghỉ đã duyệt', attendance_items: 'Chi tiết công đã lưu',
             workdays: 'Phân tích ngày công', calendar: 'Lịch làm việc', duty_daily_adjustments: 'Điều chỉnh trực'
         };
-        const durations = {
-            Full: 'Cả ngày', FirstHalfShift: 'Nửa ca đầu', LastHalfShift: 'Nửa ca cuối', MiddleShift: 'Giữa ca'
-        };
         const lines = [];
         if (cell.source) lines.push('Nguồn ký hiệu · ' + sources[cell.source]);
         if (cell.source === 'attendance_items') {
@@ -159,7 +156,7 @@
             }
         }
         for (const request of cell.requests || []) {
-            lines.push(['Đơn đã duyệt', request.code, request.name, durations[request.duration_type],
+            lines.push(['Đơn đã duyệt', request.code, request.name, request.duration_type_label,
                 request.date_start + ' → ' + request.date_end].join(' · '));
         }
         return lines;

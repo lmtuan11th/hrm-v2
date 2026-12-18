@@ -5,7 +5,7 @@ $required = $definition[3] ?? false;
 $filter ??= false;
 $widget = in_array($kind, ['boolean', 'enum', 'reference', 'date', 'datetime', 'employee'], true);
 $columns = $kind === 'textarea' ? 'col-12' : ($kind === 'employee' ? 'col-12 col-md-6' : 'col-12 col-sm-6 col-lg-4');
-$placeholder = $filter ? 'Tất cả' : 'Chưa chọn';
+$placeholder = $filter ? 'Tất cả' : ($definition['placeholder'] ?? 'Chưa chọn');
 $describedBy = $filter ? '' : ' aria-describedby="' . h($id) . '-error"';
 ?>
 <div class="<?= h($columns) ?> crud-field">

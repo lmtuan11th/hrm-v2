@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Enum\LeaveDurationType;
 use App\Exception\ApiProblemException;
 use App\Model\Entity\LeaveDay;
 use App\Model\Table\LeaveDaysTable;
@@ -18,6 +19,7 @@ class LeaveDaysController extends AppController
         $this->Authorization->authorize($table, 'index');
         $this->set([
             'pageTitle' => 'Nghỉ phép',
+            'durationTypes' => array_column(LeaveDurationType::options(), 'name', 'id'),
             'breadcrumbs' => [['title' => 'Chấm công', 'url' => null]],
             'crudPermissions' => $this->getCrudPermissions($table),
         ]);
@@ -59,7 +61,11 @@ class LeaveDaysController extends AppController
             'created',
         ]))->orderBy(['LeaveDays.date_start' => 'DESC', 'LeaveDays.id' => 'DESC'])
             ->enableHydration(false)->all()
-            ->map(static fn(array $row): array => Rules::dates($row, LeaveDaysTable::DATES))->toList();
+            ->map(static function (array $row): array {
+                $row['duration_type_label'] = LeaveDurationType::labelOf($row['duration_type']);
+
+                return Rules::dates($row, LeaveDaysTable::DATES);
+            })->toList();
         $this->setJsonResponse(['success' => true, 'data' => $rows]);
     }
 
@@ -74,6 +80,7 @@ class LeaveDaysController extends AppController
             ->enableHydration(false)->first() ?? throw new ApiProblemException('Không tìm thấy bản ghi.', 404);
         $row['stored_labels'] = [
             'leave_type_id' => $row['leave_type_name'] ?: $row['leave_type_code'],
+            'duration_type' => LeaveDurationType::labelOf($row['duration_type']),
         ];
         $this->setJsonResponse(['success' => true, 'data' => Rules::dates($row, LeaveDaysTable::DATES)]);
     }

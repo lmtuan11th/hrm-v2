@@ -7,23 +7,13 @@
             'leave_type_id' => ['Loại nghỉ phép', 'reference', 'leave_types', true],
             'date_start' => ['Bắt đầu nghỉ', 'datetime', null, true],
             'date_end' => ['Kết thúc nghỉ', 'datetime', null, true],
-            'duration_type' => ['Thời lượng nghỉ', 'text', 32],
+            'duration_type' => ['Hình thức nghỉ', 'enum', $durationTypes, 'placeholder' => 'Chọn hình thức nghỉ'],
             'description' => ['Ghi chú', 'textarea', 100],
         ] as $field => $definition): ?>
             <?= $this->element('AttendanceConfiguration/field', [
                 'prefix' => 'LeaveDay',
                 'field' => $field,
                 'definition' => $definition,
-                'suggestions' => match ($field) {
-                    'status' => ['Approved' => 'Đã duyệt'],
-                    'duration_type' => [
-                        'Full' => 'Nguyên ca',
-                        'FirstHalfShift' => 'Nửa đầu ca',
-                        'LastHalfShift' => 'Nửa cuối ca',
-                        'MiddleShift' => 'Giữa ca',
-                    ],
-                    default => [],
-                },
             ]) ?>
         <?php endforeach; ?>
     </div>
@@ -48,16 +38,7 @@
                 'prefix' => 'LeaveDay',
                 'field' => $field,
                 'definition' => $definition,
-                'suggestions' => match ($field) {
-                    'status' => ['Approved' => 'Đã duyệt'],
-                    'duration_type' => [
-                        'Full' => 'Nguyên ca',
-                        'FirstHalfShift' => 'Nửa đầu ca',
-                        'LastHalfShift' => 'Nửa cuối ca',
-                        'MiddleShift' => 'Giữa ca',
-                    ],
-                    default => [],
-                },
+                'suggestions' => $field === 'status' ? ['Approved' => 'Đã duyệt'] : [],
             ]) ?>
         <?php endforeach; ?>
     </div>
