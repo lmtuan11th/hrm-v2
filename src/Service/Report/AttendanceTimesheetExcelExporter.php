@@ -36,6 +36,7 @@ final class AttendanceTimesheetExcelExporter
             if ($report['metadata']['warned']) {
                 $this->warnings($book->createSheet()->setTitle('Đối soát'), $report['groups']);
             }
+            $this->dutySummary($book, $report);
             $book->setActiveSheetIndex(0);
 
             return $book;
@@ -150,11 +151,13 @@ final class AttendanceTimesheetExcelExporter
             $cell = $row['days'][$day['date']];
             $values[] = $cell['symbol'];
             $symbol = $symbols[$cell['symbol_version_id'] ?? 0] ?? null;
+            $duty = $cell['resolution_status'] === 'resolved'
+                && in_array($cell['source'] ?? '', ['duty', 'duty_daily_adjustments'], true);
             if (
-                $cell['resolution_status'] === 'off'
+                $duty || $cell['resolution_status'] === 'off'
                 || !empty($symbol['holiday_days']) || !empty($symbol['holiday_work_days'])
             ) {
-                $color = $symbol ? 'E0F3E9' : 'F0F2F5';
+                $color = $duty ? 'E6EFFF' : ($symbol ? 'E0F3E9' : 'F0F2F5');
                 $col = Coordinate::stringFromColumnIndex(5 + $i);
                 $runs = &$tints[$color][$col];
                 $runs ??= [];
@@ -200,6 +203,42 @@ final class AttendanceTimesheetExcelExporter
             'OFF · Nghỉ theo lịch. Loại nghỉ chỉ hiển thị mã, không tự quy đổi công hoặc phép.',
         );
         $this->printSetup($sheet, 'I', $end, 1);
+    }
+
+    /** Keep informational duty measures separate from the official payroll totals. */
+    private function dutySummary(Spreadsheet $book, array $report): void
+    {
+        $rows = [];
+        foreach ($report['groups'] as $group) {
+            foreach ($group['rows'] as $row) {
+                if (!array_filter($row['duty_summary'] ?? [], static fn($v) => $v !== null)) {
+                    continue;
+                }
+                $rows[] = [
+                    (string)$row['employee_code'],
+                    $row['employee_name'],
+                    $group['org_structure_name'],
+                    ...array_values($row['duty_summary']),
+                ];
+            }
+        }
+        if (!$rows) {
+            return;
+        }
+        $sheet = $book->createSheet()->setTitle('Tổng hợp trực');
+        $labels = ['MSNV', 'Họ và tên', 'Đơn vị', ...array_values($report['duty_columns'])];
+        $last = Coordinate::stringFromColumnIndex(count($labels));
+        $end = count($rows) + 1;
+        $sheet->fromArray($labels);
+        $sheet->fromArray($rows, null, 'A2', true);
+        $this->grid($sheet, "A1:$last$end");
+        $this->band($sheet, "A1:{$last}1", 'DDEBF7');
+        $sheet->getDefaultColumnDimension()->setWidth(22);
+        $sheet->getColumnDimension('B')->setWidth(32);
+        $sheet->getColumnDimension('C')->setWidth(38);
+        $sheet->getDefaultRowDimension()->setRowHeight(23);
+        $sheet->freezePane('D2');
+        $this->printSetup($sheet, $last, $end, 1);
     }
 
     /** Only emit an issues sheet when there are actual warnings. */

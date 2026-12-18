@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Service\Report;
 
 use App\Service\AttendanceSymbolService;
+use App\Service\DutyEvidenceService as Duty;
 
 /** Saved items determine reference values. Approved requests can supplement the display only. */
 final class AttendanceSymbolResolver
@@ -32,6 +33,7 @@ final class AttendanceSymbolResolver
         return in_array($rule, [
             'Work', 'HalfWork', 'MorningWork', 'AfternoonWork', 'HalfLeave', 'HolidayWork',
             'Rest', 'WorkRest', 'RestWork', 'Annual', 'Compensatory', 'Trip', 'Study', 'Special', 'Holiday',
+            'WorkDuty', 'RestDuty', 'RestHoliday', 'DayNightDuty', 'NightDuty',
             ...array_merge(...array_values(self::PAIRS)),
         ], true);
     }
@@ -111,6 +113,145 @@ final class AttendanceSymbolResolver
         }
 
         return $this->leave($date, $item, [], $requests, $cell);
+    }
+
+    /** Overlay a confirmed turn only when it is compatible with the saved daytime result. */
+    public function withDuty(
+        string $date,
+        array $cell,
+        array $info,
+        array $items,
+        array $snapshots,
+        bool $calculated,
+    ): array {
+        $turns = $info['turns'] ?? [];
+        $rests = $info['rests'] ?? [];
+        $item = $items[0] ?? [];
+        $snapshot = $snapshots[0] ?? null;
+        $warnings = $cell['warnings'] ?? [];
+        foreach ($rests as $rest) {
+            if (!$rest['linked']) {
+                $warnings[] = 'Đơn ra trực không khớp lịch trực đêm đã duyệt.';
+            } elseif (!$snapshot) {
+                $warnings[] = 'Đơn ra trực đã duyệt chưa có kết quả điều chỉnh công.';
+            } elseif (
+                (int)$rest['id'] !== (int)$snapshot['duty_rest_id']
+                || (int)$rest['duty_policy_id'] !== (int)$snapshot['duty_policy_id']
+            ) {
+                $warnings[] = 'Nguồn ra trực khác kết quả đã tính.';
+            }
+            if ((int)$rest['rest_type'] === 3 && $this->worked($item)) {
+                $warnings[] = 'Đơn ra trực cả ngày nhưng có log hoặc giờ làm.';
+            }
+        }
+        if (count($rests) > 1 || count($snapshots) > 1) {
+            $warnings[] = 'Nhiều kết quả ra trực cùng ngày. Cần đối soát.';
+        }
+        $conflicts = $info['conflicts'] ?? [];
+        for ($slot = 1; $slot <= 4; $slot++) {
+            if (($item['overtime_hours' . $slot] ?? 0) > 0) {
+                $conflicts[] = 'tăng ca';
+                break;
+            }
+        }
+        // Legacy creates a full missing-punch absence BEFORE the validated rest adjustment.
+        // Suppress only that synthetic bucket in this projection. Preserve the original detail and totals.
+        $buckets = $this->buckets($item);
+        $leaveHours = (float)($item['paid_leave_hours'] ?? 0) + (float)($item['un_paid_leave_hours'] ?? 0);
+        $holiday = ($item['workday_type'] ?? null) === 'Holiday' || !empty($item['is_holiday']);
+        $fullHolidayWork = $holiday && ($item['shift_hours'] ?? 0) > 0
+            && $this->same((float)($item['holiday_hours'] ?? 0), (float)$item['shift_hours']);
+        $autoHoliday = $fullHolidayWork && count($buckets) === 1 && ($buckets[0]['kind'] ?? '') === 'Holiday'
+            && $this->same((float)$buckets[0]['hours'], $leaveHours);
+        $autoAbsence = !$warnings && !$conflicts && !$this->worked($item) && !$this->specialHours($item)
+            && count($items) === 1 && count($rests) === 1 && (int)$rests[0]['rest_type'] === 3
+            && $snapshot && (int)$snapshot['worked_mask'] === 0 && $item['workday_type'] === 'Workday'
+            && empty($item['is_holiday']) && empty($cell['requests']) && count($buckets) === 1
+            && (int)$buckets[0]['id'] === ($info['miss_in_out_leave_id'] ?? null)
+            && $item['shift_hours'] > 0
+            && $this->same((float)$buckets[0]['hours'], (float)$item['shift_hours'])
+            && $this->same($leaveHours, (float)$item['shift_hours']);
+        if ($autoAbsence) {
+            $cell = $this->standard($date, [], $snapshots);
+        } elseif (!empty($cell['requests']) || (!$autoHoliday && ($buckets || $leaveHours > 0))) {
+            $conflicts[] = 'nghỉ';
+        }
+        if ($conflicts) {
+            $warnings[] = 'Trực giao ' . implode(', ', array_unique($conflicts)) . '. Cần đối soát.';
+        }
+        if ($snapshot && $cell['resolution_status'] === 'resolved') {
+            $cell['source'] = 'duty_daily_adjustments';
+        }
+        $cell['duty'] = $info;
+        $mask = 0;
+        foreach ($turns as $turn) {
+            if (isset($turn['warning'])) {
+                $warnings[] = $turn['warning'];
+                continue;
+            }
+            if ($mask & $turn['verified_mask']) {
+                $warnings[] = 'Các lượt trực trùng phần ca. Không cộng trùng.';
+            }
+            $mask |= $turn['verified_mask'];
+        }
+        $cell['warnings'] = array_values(array_unique($warnings));
+        // The current credit engine rejects holidays. Only an existing linked result can support this case.
+        $holidayRest = $snapshot && count($rests) === 1 && (int)$rests[0]['rest_type'] === 0
+            && $fullHolidayWork && $mask === Duty::DAY
+            && (int)$snapshot['worked_mask'] === Duty::DAY
+            && $this->same(
+                (float)$snapshot['base_paid_days'] + (float)$snapshot['adjustment_paid_days'],
+                (float)$snapshot['target_paid_days'],
+            );
+        if ($snapshot && $cell['resolution_status'] !== 'resolved' && !$holidayRest) {
+            $cell['warnings'][] = $cell['reason'];
+        }
+        if (!$turns) {
+            return $cell;
+        }
+        if (!$calculated || count($items) !== 1) {
+            $cell['warnings'][] = 'Chưa có duy nhất một chi tiết công để ghép ký hiệu trực.';
+        }
+        if (!$mask || $cell['warnings']) {
+            return $cell;
+        }
+        // A missing display code must not erase a verified turn from the employee summary.
+        $cell['duty']['verified'] = true;
+        $base = $cell['rule_key'] ?? null;
+        $night = $mask === Duty::NIGHT;
+        $window = $turns[0]['windows'][Duty::NIGHT] ?? null;
+        $workedDay = $base === 'Work' && $window && $item['last_time_out'] <= $window['start'];
+        $nightOnly = $night && ($cell['resolution_status'] === 'off'
+            || ($window && $turns[0]['night_shift_id'] && (int)$turns[0]['night_shift_id'] === (int)$item['shift_id']
+            && $item['first_time_in'] === $window['start']
+            && $item['last_time_out'] >= $window['end']));
+        $rule = match (true) {
+            $night && $base === 'Rest' && !$this->worked($item) => 'RestDuty',
+            $night && $workedDay => 'WorkDuty',
+            $nightOnly && !$snapshot && !$holiday => 'NightDuty',
+            $mask === (Duty::DAY | Duty::NIGHT) && !$snapshot
+                && ($base === 'Work' || $fullHolidayWork || ($item['weekend_hours'] ?? 0) > 0) => 'DayNightDuty',
+            $holidayRest => 'RestHoliday',
+            default => null,
+        };
+        $version = $rule ? $this->symbols->getByRuleKey($rule, $date) : null;
+        if (!$version) {
+            $cell['warnings'][] = $rule
+                ? "Thiếu phiên bản ký hiệu trực có hiệu lực cho $rule."
+                : 'Đã xác nhận trực nhưng chưa đủ căn cứ ghép ký hiệu với kết quả trong ngày.';
+
+            return $cell;
+        }
+
+        return [
+            'symbol' => $version['code'],
+            'symbol_version_id' => $version['id'],
+            'rule_key' => $rule,
+            'resolution_status' => 'resolved',
+            'source' => 'duty',
+            'duty' => $cell['duty'],
+            'warnings' => [],
+        ];
     }
 
     /** The engine accepts a full day or two complementary parts. */
@@ -250,6 +391,10 @@ final class AttendanceSymbolResolver
             return $cell + $this->unknown('Thiếu phiên bản ký hiệu có hiệu lực cho ' . $cell['rule_key'] . '.');
         }
 
+        if ($snapshots && !$this->same((float)$snapshots[0]['target_paid_days'], (float)$version['work_days'])) {
+            return $this->unknown('Công mục tiêu đã lưu khác trọng số ký hiệu ra trực có hiệu lực.');
+        }
+
         return $cell + [
             'symbol' => $version['code'],
             'symbol_version_id' => $version['id'],
@@ -281,10 +426,10 @@ final class AttendanceSymbolResolver
                     return $this->unknown('Ra trực giao ngày lễ hoặc nghỉ. Chưa đủ căn cứ ghép ký hiệu.');
                 }
             }
-            $rule = match (true) {
-                $mask === 0 && $this->same($target, 1) => 'Rest',
-                $mask === 1 && $this->same($target, 1.5) => 'WorkRest',
-                in_array($mask, [2, 3], true) && $this->same($target, 2) => 'RestWork',
+            $rule = match ($mask) {
+                0 => 'Rest',
+                Duty::MORNING => 'WorkRest',
+                Duty::AFTERNOON, Duty::DAY => 'RestWork',
                 default => null,
             };
 

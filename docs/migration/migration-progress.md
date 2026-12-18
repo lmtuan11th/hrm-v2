@@ -1,5 +1,9 @@
 # Tiến độ chuyển đổi HRM V2
 
+## 18/12/2026 · Xác nhận trực đêm · IMPLEMENTED / UAT_PENDING
+
+Nền `9607532`. Dùng lịch và đơn Approved đúng liên kết để xác nhận trực đêm, tách khỏi điều chỉnh công ngày sau. Giữ công thức legacy, điều kiện ghi và bảo vệ thay thế kỳ. Không cần migration hay cập nhật dữ liệu cũ. [Đối chiếu trên SQLite và MySQL local chỉ đọc](../testing/attendance-timesheet-report.md).
+
 ## 18/12/2026 · RP · Ký hiệu ngày nghỉ · IMPLEMENTED / UAT_PENDING
 
 Nền 8f15013. Sửa luồng hiển thị ngày nghỉ và cảnh báo chưa đồng bộ trên báo cáo. Không cần migration. Không ghi dữ liệu dùng chung, không chạy lại Workday hoặc Attendance. [Kiểm thử và đối chiếu](../testing/attendance-timesheet-report.md).

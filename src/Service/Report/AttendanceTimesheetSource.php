@@ -8,6 +8,7 @@ use App\Service\AttendanceConfigurationRules as Rules;
 use App\Service\AttendanceLegacyGrade;
 use App\Service\AttendanceLegacyPeriod;
 use App\Service\AttendanceLegacyRoster;
+use App\Service\DutyEvidenceService;
 use Cake\Database\Connection;
 use Cake\Database\Query\SelectQuery;
 use DateTimeImmutable;
@@ -104,7 +105,8 @@ final class AttendanceTimesheetSource
         $this->queries++;
         $types = $this->query(
             'att_grade_types',
-            'id w_from w_end l_from l_end business_leave_id holiday_leave_id method_count_type modified',
+            'id w_from w_end w_deposit l_from l_end business_leave_id holiday_leave_id miss_in_out_leave_id '
+            . 'method_count_type tracking_method_type modified',
         )->execute()->fetchAll('assoc');
         $this->queries++;
         $shifts = array_column($this->query('shifts', 'id shift_name work_hours paid_hours modified')
@@ -117,6 +119,7 @@ final class AttendanceTimesheetSource
             ->execute()->fetchAll('assoc'), null, 'id');
         $defaultPeriod = (new AttendanceLegacyPeriod())->build($month, []);
         $selector = new AttendanceLegacyGrade();
+        $evidence = new DutyEvidenceService();
         foreach (array_chunk($people, 100) as $batch) {
             $ids = array_column($batch, 'id');
             $previous = $this->grouped(
@@ -140,7 +143,17 @@ final class AttendanceTimesheetSource
                 $selected[$id] = $selector->available($month, [$id], $assignments[$id] ?? [], $types)[$id] ?? null;
                 $periods[$id] = $selected[$id]['period'] ?? $defaultPeriod;
             }
-            $requestsByEmployee = $this->requests($periods, $leaves);
+            [$requestsByEmployee, $leaveRanges] = $this->requests($periods, $leaves);
+            $firstDate = min(array_column($periods, 'attendance_from'));
+            $lastDate = max(array_column($periods, 'attendance_to'));
+            $assignmentsByEmployee = $evidence->load(
+                $this->db,
+                $ids,
+                substr($firstDate, 0, 10),
+                substr($lastDate, 0, 10),
+            );
+            $this->queries += 2;
+            $conflicts = $this->dutyConflicts(array_keys($assignmentsByEmployee), $firstDate, $lastDate);
             $fields = 'org_structure_id location_id employee_type_id date_expiry';
             $histories = $this->effective('work_histories', $fields, $ids, $prior, $next);
             $linked = [];
@@ -162,7 +175,7 @@ final class AttendanceTimesheetSource
                 $this->query(
                     'workdays',
                     'id employee_id work_date status data_type workday_type shift_id created modified '
-                    . 'leave_type_id in_time out_time '
+                    . 'leave_type_id in_time out_time in_time_root out_time_root '
                     . 'work_hours holiday_hours holiday_night_hours weekend_hours weekend_night_hours',
                 )->where(['employee_id IN' => $ids, 'work_date >=' => $prior, 'work_date <' => $next])
                     ->orderByAsc('id'),
@@ -177,12 +190,13 @@ final class AttendanceTimesheetSource
                     . 'break_time_start break_time_end work_hours work_paid_hours paid_leave_hours un_paid_leave_hours '
                     . 'holiday_hours holiday_night_hours weekend_hours weekend_night_hours is_holiday '
                     . 'late_min early_min late_min_round early_min_round leave_type_id1 leave_type_id2 leave_type_id3 '
-                    . 'leave_hours1 leave_hours2 leave_hours3',
+                    . 'leave_hours1 leave_hours2 leave_hours3 '
+                    . 'overtime_hours1 overtime_hours2 overtime_hours3 overtime_hours4',
                 )->where(['attendance_id IN' => $attendanceIds])->orderByAsc('id'), 'attendance_id', 'attendance_date');
                 $adjustments = $this->grouped($this->query(
                     'duty_daily_adjustments',
-                    'attendance_id employee_id work_date worked_mask base_paid_days '
-                    . 'target_paid_days adjustment_paid_days',
+                    'id attendance_id employee_id work_date duty_rest_id duty_policy_id calculated_at '
+                    . 'worked_mask base_paid_days target_paid_days adjustment_paid_days',
                 )->where(['attendance_id IN' => $attendanceIds]), 'attendance_id', 'work_date');
             }
 
@@ -246,6 +260,7 @@ final class AttendanceTimesheetSource
                 } elseif ($stamp && max($grade['modified'], $assignment['grade']['modified']) > $stamp) {
                     $warnings[] = 'Phương thức thay đổi sau khi tính. Cần xác nhận lại kỳ và ký hiệu.';
                     unset($grade['business_leave_id'], $grade['holiday_leave_id'], $grade['method_count_type']);
+                    unset($grade['miss_in_out_leave_id']);
                 }
                 $active = array_filter(
                     $contracts[$id] ?? [],
@@ -294,6 +309,26 @@ final class AttendanceTimesheetSource
                 }
                 unset($records);
                 $workdays = $days[$id] ?? [];
+                $dutyDays = $evidence->period(
+                    $assignmentsByEmployee[$id] ?? [],
+                    $from,
+                    $to,
+                    empty($assignmentsByEmployee[$id]['duties'])
+                        ? [] : $this->recordedShifts($grade, $daily, $workdays),
+                    $stamp,
+                );
+                $ranges = array_merge($conflicts[$id] ?? [], $leaveRanges[$id] ?? []);
+                foreach ($dutyDays as $date => &$info) {
+                    if (!empty($info['rests']) && !empty($grade['miss_in_out_leave_id'])) {
+                        $info['miss_in_out_leave_id'] = (int)$grade['miss_in_out_leave_id'];
+                    }
+                    foreach ($ranges as [$startDay, $endDay, $reason]) {
+                        if ($date >= $startDay && $date <= $endDay) {
+                            $info['conflicts'][] = $reason;
+                        }
+                    }
+                }
+                unset($info);
                 $requests = $requestsByEmployee[$id] ?? [];
                 $schedule = $calendar[$id] ?? [];
                 foreach (array_diff_key($requests, $daily) as $date => $applications) {
@@ -313,6 +348,7 @@ final class AttendanceTimesheetSource
                     'header',
                     'daily',
                     'duty',
+                    'dutyDays',
                     'workdays',
                     'requests',
                     'schedule',
@@ -322,6 +358,86 @@ final class AttendanceTimesheetSource
                 );
             }
         }
+    }
+
+    /** NoInOut and end-of-period deposits can supply times without a pair of punches. */
+    private function recordedShifts(array $grade, array $daily, array $workdays): array
+    {
+        if (($grade['tracking_method_type'] ?? null) === 'NoInOut') {
+            return [];
+        }
+        if (empty($grade['w_deposit'])) {
+            return $daily;
+        }
+        $matched = [];
+        foreach ($daily as $date => $items) {
+            foreach ($items as $item) {
+                foreach ($workdays[$date] ?? [] as $day) {
+                    if (
+                        $day['shift_id'] === $item['shift_id'] && $day['in_time_root'] === $item['first_time_in']
+                        && $day['out_time_root'] === $item['last_time_out']
+                    ) {
+                        $matched[$date][] = $item;
+                        break;
+                    }
+                }
+            }
+        }
+
+        return $matched;
+    }
+
+    /** Use the same activity and interval tests as Attendance without disclosing personal notes. */
+    private function dutyConflicts(array $ids, string $start, string $end): array
+    {
+        if (!$ids) {
+            return [];
+        }
+        $result = [];
+        $trips = $this->grouped($this->query('business_trips', 'employee_id date_start_actual date_end_actual')
+            ->where([
+                'employee_id IN' => $ids,
+                'status' => 'Approved',
+                'date_start_actual <=' => $end,
+                'date_end_actual >=' => $start,
+            ]), 'employee_id');
+        foreach ($trips as $id => $rows) {
+            foreach ($rows as $row) {
+                $result[$id][] = [
+                    substr($row['date_start_actual'], 0, 10),
+                    substr($row['date_end_actual'], 0, 10),
+                    'công tác',
+                ];
+            }
+        }
+        $maternity = $this->grouped($this->query('maternities', 'employee_id date_start date_end date_end_real')
+            ->where(['employee_id IN' => $ids, 'date_start <=' => $end])
+            ->where(['OR' => ['date_end >=' => $start, 'date_end_real >=' => $start]]), 'employee_id');
+        foreach ($maternity as $id => $rows) {
+            foreach ($rows as $row) {
+                $result[$id][] = [
+                    substr($row['date_start'], 0, 10),
+                    substr(max($row['date_end'], $row['date_end_real']), 0, 10),
+                    'thai sản',
+                ];
+            }
+        }
+        $overtime = $this->grouped($this->query('overtimes', 'employee_id work_date')
+            ->where([
+                'employee_id IN' => $ids,
+                'status' => 'Approved',
+                'approved_hours >' => 0,
+                'work_date >=' => $start,
+                'work_date <=' => $end,
+            ]), 'employee_id');
+        foreach ($overtime as $id => $rows) {
+            foreach ($rows as $row) {
+                $date = substr($row['work_date'], 0, 10);
+                $result[$id][] = [$date, $date, 'tăng ca'];
+            }
+        }
+
+        return $result;
     }
 
     /** Match the engine's leave period, then expand only the visible work dates, inclusive. */
@@ -336,13 +452,15 @@ final class AttendanceTimesheetSource
             'date_start <=' => max(array_column($periods, 'attendance_to')),
             'date_end >=' => min(array_column($periods, 'attendance_from')),
         ])->orderByAsc('date_start')->orderByAsc('id'), 'employee_id');
-        $result = [];
+        $result = $ranges = [];
         foreach ($rows as $id => $applications) {
             $period = $periods[$id];
             foreach ($applications as $request) {
                 $type = $types[$request['leave_type_id']] ?? null;
                 $start = $request['date_start'];
                 $end = $request['date_end'];
+                // Legacy requests with unknown codes still block a conflicting duty overlay.
+                $ranges[$id][] = [substr($start, 0, 10), substr($end, 0, 10), 'nghỉ'];
                 $duration = LeaveDurationType::tryFrom((string)$request['duration_type']);
                 if (
                     !$type || trim((string)$type['code']) === '' || !$start || $end < $start
@@ -367,7 +485,7 @@ final class AttendanceTimesheetSource
             }
         }
 
-        return $result;
+        return [$result, $ranges];
     }
 
     /** Only consult current rosters for approved dates with neither a workday nor a saved item. */

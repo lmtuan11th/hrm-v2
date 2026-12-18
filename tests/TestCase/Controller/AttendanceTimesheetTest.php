@@ -5,6 +5,7 @@ namespace App\Test\TestCase\Controller;
 
 use App\Service\Report\AttendanceTimesheetExcelExporter;
 use App\Service\Report\AttendanceTimesheetReportService as Report;
+use App\Test\Support\AttendanceFixture;
 use App\Test\Support\TimesheetFixture;
 use App\Test\Support\WorkdayFixture;
 use App\Test\Support\WorkHistoryTestApplication;
@@ -118,6 +119,47 @@ final class AttendanceTimesheetTest extends TestCase
         $this->db->update('roles', ['code' => 'ADMIN'], ['id' => 1]);
         $this->get('/reports/attendance-timesheet');
         $this->assertResponseContains('id="tsExcel"');
+    }
+
+    public function testConfirmedNightOnWebDetailWorkbookAndStaleExport(): void
+    {
+        TimesheetFixture::populate($this->db, 1);
+        AttendanceFixture::dutyConfiguration($this->db);
+        AttendanceFixture::rest($this->db, 1, '2025-12-10', '2025-12-11');
+        $this->grant('view');
+        $this->grant('export');
+        $view = $this->data(self::DATA);
+        $row = $view['groups'][0]['rows'][0];
+        $cell = $row['days']['2025-12-10'];
+        self::assertSame('X/T', $cell['symbol']);
+        self::assertSame('X', $row['days']['2025-12-11']['symbol']);
+        self::assertCount(2, $row['days']['2025-12-11']['warnings']);
+        self::assertSame(31, $row['summary']['total_work_days']);
+        self::assertSame(1, $row['duty_summary']['nights']);
+        self::assertNull($row['duty_summary']['hours']);
+        $detail = $this->data('/reports/get-attendance-day-detail?attendance_month=2025-12'
+            . '&period=2025-12-01_2025-12-31&employee_id=1&date=2025-12-10');
+        self::assertSame($cell, $detail['cell']);
+        self::assertSame('approved_rest', $detail['turns'][0]['evidence']);
+        $book = (new AttendanceTimesheetExcelExporter())->create($view);
+        try {
+            self::assertSame($cell['symbol'], $book->getSheet(0)->getCell('N8')->getValue());
+            self::assertContains('X/T', array_column($book->getSheet(1)->toArray(), 2));
+            $warning = $row['days']['2025-12-11']['warnings'][0];
+            self::assertContains('2025-12-11 · ' . $warning, array_column($book->getSheet(2)->toArray(), 2));
+            $sheet = $book->getSheetByName('Tổng hợp trực');
+            self::assertSame(1, $sheet->getCell('E2')->getValue());
+            self::assertNull($sheet->getCell('G2')->getValue());
+            self::assertSame(DataType::TYPE_STRING, $sheet->getCell('B2')->getDataType());
+        } finally {
+            $book->disconnectWorksheets();
+        }
+        $this->db->update('duty_rests', ['status' => 'Pending'], ['employee_id' => 1]);
+        $this->get(self::EXPORT . '&version=' . $view['metadata']['version']);
+        $this->assertResponseCode(409);
+        $pending = $this->data(self::DATA)['groups'][0]['rows'][0]['days']['2025-12-10'];
+        self::assertSame('X', $pending['symbol']);
+        self::assertNotEmpty($pending['warnings']);
     }
 
     public function testWorkbookAndStaleData(): void

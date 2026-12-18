@@ -8,6 +8,7 @@
     const detail = $('#tsDetail');
     const labels = new Map();
     const rows = new Map();
+    let dutyColumns = {};
     const format = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 6 });
     const number = value => value == null ? '—' : format.format(value);
     const date = value => typeof value === 'string' && moment(value, 'YYYY-MM-DD', true).isValid()
@@ -146,10 +147,29 @@
     function dayNotes(cell) {
         const sources = {
             leave_days: 'Đơn nghỉ đã duyệt', attendance_items: 'Chi tiết công đã lưu',
-            workdays: 'Phân tích ngày công', calendar: 'Lịch làm việc', duty_daily_adjustments: 'Điều chỉnh trực'
+            workdays: 'Phân tích ngày công', calendar: 'Lịch làm việc', duty_daily_adjustments: 'Điều chỉnh trực',
+            duty: 'Trực đã xác nhận và chi tiết công đã lưu'
         };
         const lines = [];
         if (cell.source) lines.push('Nguồn ký hiệu · ' + sources[cell.source]);
+        const restNote = rest => ['Ra trực đã duyệt', date(rest.rest_date), rest.rest_type_label]
+            .filter(Boolean).join(' · ');
+        for (const turn of cell.duty?.turns || []) {
+            lines.push([date(turn.duty_date), turn.duty_type_name, turn.status_label, turn.policy_name].filter(Boolean).join(' · '));
+            for (const interval of Object.values(turn.windows)) {
+                lines.push('Theo chính sách · ' + interval.start + ' → ' + interval.end);
+            }
+            if (!turn.warning && turn.evidence) {
+                lines.push(turn.evidence === 'approved_rest'
+                    ? 'Xác nhận trực đêm bằng đơn ra trực đã duyệt' : 'Xác nhận bằng giờ vào, ra của ca');
+            }
+            if (turn.hours != null) lines.push('Giờ trực có log · ' + number(turn.hours));
+            if (turn.rest) lines.push(restNote(turn.rest));
+        }
+        for (const rest of cell.duty?.rests || []) {
+            lines.push([restNote(rest), rest.duty_date && 'Sau ngày ' + date(rest.duty_date),
+                rest.duty_type_name, rest.policy_name].filter(Boolean).join(' · '));
+        }
         if (cell.source === 'attendance_items') {
             for (const type of cell.leave_types || []) {
                 lines.push([type.code, type.name, number(type.hours) + ' giờ'].join(' · '));
@@ -164,6 +184,7 @@
 
     function draw(report) {
         const { dates, groups, columns, grand_total: totals } = report;
+        dutyColumns = report.duty_columns;
         const kpis = $('#tsKpi').empty();
         for (const [label, value] of [
             ['Nhân viên', page.total], ['Đơn vị', page.units], ['Công thực tế', totals.real_work_days],
@@ -215,6 +236,9 @@
                     const td = $('<td>').addClass('ts-day ts-' + state);
                     if (version?.holiday_days || version?.holiday_work_days) td.addClass('ts-holiday');
                     if (cell.leave_types && state !== 'missing_log') td.addClass('ts-leave');
+                    if (state === 'resolved' && ['duty', 'duty_daily_adjustments'].includes(cell.source)) {
+                        td.addClass('ts-duty');
+                    }
                     if (cell.warnings?.length) td.addClass('ts-review');
                     tr.append(td.append(element('button', text).attr({
                         type: 'button', title: d.date + ' · ' + label, 'data-date': d.date,
@@ -236,6 +260,10 @@
 
     function reconciliation(body, row) {
         body.append(element('h6', 'Đối soát trong kỳ'));
+        const duty = Object.entries(dutyColumns).filter(([key]) => row.duty_summary[key] != null);
+        if (duty.length) {
+            body.append(element('p', duty.map(([key, label]) => label + ' ' + number(row.duty_summary[key])).join(' · ')));
+        }
         if (row.reference) {
             body.append(element('p', (row.reference_complete ? 'Theo ký hiệu' : 'Chỉ các ngày xác định') +
                 ' · Công ' + number(row.reference.work_days) + ' · Phép ' + number(row.reference.leave_days) +
@@ -265,7 +293,7 @@
                 (data.cell.warnings || []).forEach(w => body.append(element('p', w).addClass('text-warning-emphasis')));
                 if (data.reference) {
                     const r = data.reference;
-                    body.append(element('p', 'Công ' + number(r.work_days) + ' · Phép ' + number(r.leave_days) +
+                    body.append(element('p', 'Quy đổi ký hiệu · Công ' + number(r.work_days) + ' · Phép ' + number(r.leave_days) +
                         ' · Nghỉ lễ ' + number(r.holiday_days) + ' · Làm lễ ' + number(r.holiday_work_days)));
                 }
                 data.items.forEach(item => {
@@ -280,7 +308,8 @@
                     }
                 });
                 data.snapshots.forEach(s => body.append(element('p', 'Ra trực đã lưu · Gốc ' + number(s.base_paid_days) +
-                    ' · Điều chỉnh ' + number(s.adjustment_paid_days) + ' · Mục tiêu ' + number(s.target_paid_days))));
+                    ' · Điều chỉnh ' + number(s.adjustment_paid_days) + ' · Mục tiêu ' + number(s.target_paid_days) +
+                    (s.calculated_at ? ' · Tính lúc ' + s.calculated_at : ''))));
                 data.workdays.forEach(w => body.append(element('p', 'Workdays tham khảo · ' + [w.status, w.data_type].filter(Boolean).join(' · '))));
                 body.append('<hr>');
             }

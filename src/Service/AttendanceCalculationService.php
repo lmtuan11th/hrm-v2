@@ -133,6 +133,8 @@ class AttendanceCalculationService
 
         // Opt-in: giữ nguyên tính công hiện tại khi chưa bật chức năng trực.
         $dutyEnabled = (bool)Configure::read('HRM.dutyCreditEnabled', false);
+        $reviewDuty = $dutyEnabled || Configure::read('HRM.dutyAnalysisEnabled', false);
+        $evidence = new DutyEvidenceService();
         $result['duty_enabled'] = $dutyEnabled;
 
         $attendanceTable = $preview ? null : $this->table('Attendances');
@@ -140,6 +142,12 @@ class AttendanceCalculationService
         // Theo C#: chia thành nhóm 100 nhân viên; không giới hạn tổng số khi chọn All.
         foreach (array_chunk($employeeRows, self::MAX_EMPLOYEES) as $employees) {
             $ids = array_column($employees, 'id');
+            $assignments = $reviewDuty ? $evidence->load(
+                $employeesTable->getConnection(),
+                $ids,
+                substr($from, 0, 10),
+                $m->format('Y-m-t'),
+            ) : [];
             $dutyContext = $dutyEnabled
                 ? $this->dutyService->preload(
                     $ids,
@@ -291,6 +299,12 @@ class AttendanceCalculationService
                         ]);
                     }
 
+                    $dutySummary = $evidence->processingSummary(
+                        $assignments[$employeeId] ?? [],
+                        substr($attStart, 0, 10),
+                        substr($attEnd, 0, 10),
+                        ($grade['tracking_method_type'] ?? null) === 'NoInOut' ? [] : $persistedWorkdays,
+                    );
                     if ($capture !== null) {
                         $capture($employeeId, $data);
                     }
@@ -321,6 +335,7 @@ class AttendanceCalculationService
                         'std_work_day' => $data['header']['std_work_day'] ?? null,
                         'real_work_day' => $data['header']['real_work_day'] ?? null,
                         'duty_adjustment_days' => $data['duty_adjustment_days'] ?? 0,
+                        'duty_summary' => $dutySummary,
                         'duty_adjustments' => $data['duty_adjustments'] ?? [],
                         'duty_checks' => $data['duty_checks'] ?? [],
                     ];

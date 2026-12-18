@@ -452,6 +452,7 @@ return [
         'workdayWriteEnabled' => filter_var(env('HRM_WORKDAY_WRITE_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
         'attendanceWriteEnabled' => filter_var(env('HRM_ATTENDANCE_WRITE_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
         'dutyAnalysisEnabled' => filter_var(env('HRM_DUTY_ANALYSIS_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
+        'dutyCreditEnabled' => filter_var(env('HRM_DUTY_CREDIT_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
     'Session' => [

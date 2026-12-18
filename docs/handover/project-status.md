@@ -1,5 +1,9 @@
 # HRM V2 — Project Status
 
+## 18/12/2026 · Trực đêm và bảng chấm công · IMPLEMENTED / UAT_PENDING
+
+Nền `9607532`. Đã tích hợp [xác nhận trực](../business/duty-management.md) và [báo cáo Web, Excel](../business/attendance-timesheet-report.md). Không thay schema, dữ liệu dùng chung hoặc hệ số. Cờ điều chỉnh công mặc định tắt. Chờ HR đối soát ngày có log trùng đơn nghỉ và nghiệm thu trên kỳ được phép ghi.
+
 ## 18/12/2026 · LeaveDays · IMPLEMENTED / UAT_PENDING
 
 Nền 3da6155. [Hình thức nghỉ](../requirements/leave-days.md) dùng PHP string-backed enum và dropdown. Giữ VARCHAR(32) nullable, không cần migration. Đối chiếu chỉ đọc trên MySQL local phát hiện một mã lịch sử `1` chưa rõ nghĩa. Giữ nguyên để HR xác minh. Kiểm thử HTTP với SQLite tách biệt cho cả bốn mã, lỗi 422, bỏ chọn và sửa đơn có mã cũ.

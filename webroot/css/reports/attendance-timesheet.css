@@ -52,6 +52,7 @@
 .ts-table button:hover { color: #065c9a; text-decoration: underline; }
 .ts-table .ts-off, .ts-table .ts-outside, .ts-table .ts-future { background: #f2f5f8; color: #546477; }
 .ts-table .ts-holiday { background: #e2f6ef; color: #155643; }
+.ts-table .ts-duty { background: #e6efff; color: #194888; font-weight: 600; }
 .ts-table .ts-leave { background: #edf3fa; color: #174e80; }
 .ts-table .ts-review { box-shadow: inset 0 -3px #d28a14; }
 .ts-table .ts-day button { white-space: normal; overflow-wrap: anywhere; }

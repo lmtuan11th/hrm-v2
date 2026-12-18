@@ -244,8 +244,9 @@
             if (detail.duty_summary?.approved_duties || detail.duty_summary?.approved_rests) {
                 const duty = detail.duty_summary;
                 $row.append($('<div>').text(
-                    `Trực đã duyệt ${duty.approved_duties} · Trực đêm ${duty.approved_night_duties} · Ra trực ${duty.approved_rests}`
+                    `Lịch đã duyệt ${duty.approved_duties} · Lịch đêm ${duty.approved_night_duties} · Đã xác nhận trực ${duty.verified_duties} · Ra trực ${duty.approved_rests}`
                 ));
+                duty.warnings.forEach(warning => $row.append($('<div class="text-warning-emphasis">').text(warning)));
             }
             $results.append($row);
         }

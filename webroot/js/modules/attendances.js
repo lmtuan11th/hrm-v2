@@ -407,6 +407,16 @@
                             `Công chuẩn ${detail.std_work_day ?? '—'} · Công thực tế ${detail.real_work_day ?? '—'} · Công hưởng lương ${detail.paid_work_day ?? '—'}`
                         ));
                     }
+                    const duty = detail.duty_summary;
+                    if (duty?.approved_duties || duty?.approved_rests) {
+                        $result.append($('<div>').text(
+                            `Lịch đã duyệt ${duty.approved_duties} · Đã xác nhận trực ${duty.verified_duties} · Ra trực ${duty.approved_rests}`
+                        ));
+                        if (detail.duty_adjustments.length) {
+                            $result.append($('<div>').text('Công điều chỉnh ra trực · ' + detail.duty_adjustment_days));
+                        }
+                        duty.warnings.forEach(warning => $result.append($('<div class="text-warning-emphasis">').text(warning)));
+                    }
                     $results.append($result);
                 }
                 previewReport = preview ? { key, requested: report.requested, calculated: report.calculated } : null;

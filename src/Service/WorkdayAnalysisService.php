@@ -32,9 +32,6 @@ final class WorkdayAnalysisService
         ],
         'LeaveTypes' => ['id', 'remove_holiday'],
         'Holidays' => ['holiday_date'],
-        'DutyTypes' => ['id', 'period_mask'],
-        'EmployeeDuties' => ['employee_id', 'duty_date', 'duty_type_id'],
-        'DutyRests' => ['employee_id'],
         'WorkHistories' => ['employee_id', 'org_structure_id', 'date_effective'],
         'Rosters' => [
             'employee_id', 'date_start', 'date_end', 'roster_type', 'sun_shift_id', 'mon_shift_id', 'tue_shift_id',
@@ -108,7 +105,9 @@ final class WorkdayAnalysisService
         $gradeTypes = array_column($this->load('AttGradeTypes'), null, 'id');
         $leaveTypes = array_column($this->load('LeaveTypes'), null, 'id');
         $dutyEnabled = (bool)Configure::read('HRM.dutyAnalysisEnabled', false);
-        $dutyTypes = $dutyEnabled ? array_column($this->load('DutyTypes'), null, 'id') : [];
+        $evidence = new DutyEvidenceService();
+        $first = $firstDay->format('Y-m-d');
+        $last = $firstDay->format('Y-m-t');
         $holidays = [];
         foreach ($this->load('Holidays', ['holiday_date >=' => $start, 'holiday_date <' => $logStop]) as $holiday) {
             if (substr((string)$holiday['holiday_date'], 11, 8) === '00:00:00') {
@@ -128,19 +127,9 @@ final class WorkdayAnalysisService
         foreach (array_chunk($employees, self::MAX_EMPLOYEES) as $batch) {
             $ids = array_column($batch, 'id');
             $byEmployee = ['employee_id IN' => $ids];
-            $duty = $rest = [];
-            if ($dutyEnabled) {
-                $duty = $this->group($this->load('EmployeeDuties', $byEmployee + [
-                    'duty_date >=' => $firstDay->format('Y-m-d'),
-                    'duty_date <' => $nextMonth->format('Y-m-d'),
-                    'status' => 'Approved',
-                ]));
-                $rest = $this->group($this->load('DutyRests', $byEmployee + [
-                    'rest_date >=' => $firstDay->format('Y-m-d'),
-                    'rest_date <' => $nextMonth->format('Y-m-d'),
-                    'status' => 'Approved',
-                ]));
-            }
+            $duty = $dutyEnabled
+                ? $evidence->load($this->tables->get('Employees')->getConnection(), $ids, $first, $last)
+                : [];
 
             $histories = $this->group($this->load('WorkHistories', $byEmployee));
             $orgIds = [];
@@ -197,15 +186,25 @@ final class WorkdayAnalysisService
                         $employeeLeaves, $pregnancies[$id] ?? [], $maternities[$id] ?? [], $trips[$id] ?? [], $manualRows
                     );
                     $generated = $preview
-                        ? count($generate($manual[$id] ?? []))
+                        ? $generate($manual[$id] ?? [])
                         : $this->replaceMachineRows($workdays, $id, $start, $stop, $userId, $generate);
 
+                    $recorded = [];
+                    if (!empty($duty[$id]['duties'])) {
+                        foreach ($generated as $row) {
+                            $date = substr($row['work_date'], 0, 10);
+                            $grade = $this->gradeOnDay($employeeGrades, $gradeTypes, $date);
+                            if (($grade['tracking_method_type'] ?? null) !== 'NoInOut') {
+                                $recorded[] = $row;
+                            }
+                        }
+                    }
                     $result['calculated']++;
                     $result['details'][] = [
                         'employee_id' => $id,
                         'status' => 'success',
-                        'message' => $generated . ' Workday; các dòng Manual được giữ nguyên',
-                        'duty_summary' => $this->summarizeDuty($duty[$id] ?? [], $rest[$id] ?? [], $dutyTypes),
+                        'message' => count($generated) . ' Workday; các dòng Manual được giữ nguyên',
+                        'duty_summary' => $evidence->processingSummary($duty[$id] ?? [], $first, $last, $recorded),
                     ];
                 } catch (Throwable $exception) {
                     Log::warning('Analyse Workday #' . $id . ': ' . $exception::class);
@@ -300,13 +299,13 @@ final class WorkdayAnalysisService
         string $stop,
         int $userId,
         callable $generate
-    ): int {
+    ): array {
         $connection = $workdays->getConnection();
         if ($connection !== $this->tables->get('Employees')->getConnection()) {
             throw new ApiProblemException('Bảng ngày công và nhân viên phải dùng chung kết nối.', 500);
         }
 
-        return $connection->transactional(function () use ($connection, $workdays, $employeeId, $start, $stop, $userId, $generate): int {
+        return $connection->transactional(function () use ($connection, $workdays, $employeeId, $start, $stop, $userId, $generate): array {
             DutyFields::lockEmployee($connection, $employeeId, activeOnly: true);
             $manual = $this->rows($workdays->find('manual', employeeIds: [$employeeId], start: $start, stop: $stop)
                 ->useWriteRole());
@@ -325,25 +324,8 @@ final class WorkdayAnalysisService
                 $workdays->saveOrFail($entity, ['checkRules' => false, 'atomic' => false]);
             }
 
-            return count($generated);
+            return $generated;
         });
-    }
-
-    private function summarizeDuty(array $duties, array $rests, array $types): array
-    {
-        $nightDates = [];
-        foreach ($duties as $duty) {
-            if (((int)($types[(int)$duty['duty_type_id']]['period_mask'] ?? 0) & 4) !== 0) {
-                $nightDates[] = substr((string)$duty['duty_date'], 0, 10);
-            }
-        }
-
-        return [
-            'approved_duties' => count($duties),
-            'approved_night_duties' => count($nightDates),
-            'approved_rests' => count($rests),
-            'night_duty_dates' => $nightDates,
-        ];
     }
 
     private function gradeOnDay(array $rows, array $types, string $day): array

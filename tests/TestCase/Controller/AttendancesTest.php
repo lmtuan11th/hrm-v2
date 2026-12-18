@@ -6,6 +6,7 @@ namespace App\Test\TestCase\Controller;
 use App\Application;
 use App\Command\CalculateAttendancesCommand;
 use App\Service\AttendanceCalculationService;
+use App\Service\WorkdayAnalysisService;
 use App\Test\Support\AttendanceFixture as Fixture;
 use App\Test\Support\WorkdayFixture as Workdays;
 use Cake\Console\Arguments;
@@ -137,6 +138,45 @@ final class AttendancesTest extends TestCase
         $this->assertResponseCode(422);
         foreach (['attendances', 'attendance_items', 'duty_daily_adjustments'] as $table) {
             self::assertSame(0, $this->countRows($table));
+        }
+    }
+
+    public function testConfirmedNightAndNextDayCreditAreIdempotentAndRespectReplacementGate(): void
+    {
+        Fixture::dutyConfiguration($this->db);
+        Fixture::rest($this->db, 1, '2025-12-10', '2025-12-11');
+        Workdays::logs($this->db, 1, '2025-12-10', [['08:00:00', 'In', 'UAT'], ['17:00:00', 'Out', 'UAT']]);
+        Configure::write([
+            'HRM.workdayWriteEnabled' => true,
+            'HRM.attendanceWriteEnabled' => true,
+            'HRM.dutyAnalysisEnabled' => true,
+            'HRM.dutyCreditEnabled' => true,
+        ]);
+        $workdays = new WorkdayAnalysisService($this->tables);
+        $attendance = new AttendanceCalculationService($this->tables);
+        $paid = null;
+        try {
+            foreach ([false, true] as $replace) {
+                Configure::write('HRM.attendanceReplaceEnabled', $replace);
+                $analysis = $workdays->analyse(Fixture::MONTH, [1], 42, false);
+                self::assertSame(1, $analysis['details'][0]['duty_summary']['verified_duties']);
+                $result = $attendance->calculate(Fixture::MONTH, [1], 42, false);
+                $detail = $result['details'][0];
+                self::assertSame(1, $result['calculated'], $detail['message']);
+                self::assertSame(1, $detail['duty_summary']['verified_duties']);
+                self::assertCount(1, $detail['duty_adjustments']);
+                self::assertSame('2025-12-11', $detail['duty_adjustments'][0]['work_date']);
+                self::assertSame(1, $this->countRows('duty_daily_adjustments', ['is_deleted' => 0]));
+                self::assertSame(1, $this->countRows('employee_duties'));
+                $paid ??= $detail['paid_work_day'];
+                self::assertSame($paid, $detail['paid_work_day']);
+            }
+            Configure::write('HRM.attendanceReplaceEnabled', false);
+            $before = $this->db->execute('SELECT * FROM duty_daily_adjustments')->fetchAll('assoc');
+            self::assertSame(1, $attendance->calculate(Fixture::MONTH, [1], 42, false)['skipped']);
+            self::assertSame($before, $this->db->execute('SELECT * FROM duty_daily_adjustments')->fetchAll('assoc'));
+        } finally {
+            Configure::delete('HRM.dutyAnalysisEnabled');
         }
     }
 

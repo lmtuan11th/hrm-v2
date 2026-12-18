@@ -30,8 +30,8 @@ Từ 18/12/2026, Web và Excel còn hiển thị `leave_types.code` theo loại 
 | 20 | CT/X | Sáng đi công tác, chiều làm | 1 | 0 | 0 | 0 | Công tác · Khớp business_leave_id nửa ca và nửa ca làm có thứ tự |
 | 21 | X/CT | Sáng làm, chiều đi công tác | 1 | 0 | 0 | 0 | Công tác · Khớp business_leave_id nửa ca và nửa ca làm có thứ tự |
 | 22 | X/RT | Sáng làm, chiều ra trực | 1.5 | 0 | 0 | 0 | Ra trực · worked_mask 1, mục tiêu 1.5 |
-| 23 | X/T | Làm cả ngày, tối trực | 1 | 0 | 0 | 0 | Chờ · Thiếu phần trực đêm lịch sử gắn kỳ |
-| 24 | RT/T | Ngày ra trực, tối trực | 1 | 0 | 0 | 0 | Chờ · Thiếu phần trực đêm lịch sử gắn kỳ |
+| 23 | X/T | Làm cả ngày, tối trực | 1 | 0 | 0 | 0 | WorkDuty · Đủ công ngày, kết thúc trước hoặc đúng giờ trực đêm đã xác nhận |
+| 24 | RT/T | Ngày ra trực, tối trực | 1 | 0 | 0 | 0 | RestDuty · Có kết quả RT cả ngày và xác nhận trực đêm kế tiếp |
 | 25 | X/B | Sáng làm, chiều nghỉ bù | 1 | 0 | 0 | 0 | Danh mục · Đúng loại, nửa ca nghỉ và nửa ca làm có thứ tự |
 | 26 | B/X | Sáng nghỉ bù, chiều làm | 1 | 0 | 0 | 0 | Danh mục · Đúng loại, nửa ca nghỉ và nửa ca làm có thứ tự |
 | 27 | B/Nc | Sáng nghỉ bù, chiều off | 0.5 | 0 | 0 | 0 | Chờ · Thiếu thứ tự nửa ca nghỉ và nửa ca phép/bù |
@@ -44,8 +44,8 @@ Từ 18/12/2026, Web và Excel còn hiển thị `leave_types.code` theo loại 
 | 34 | Ns/I | Sáng nghỉ, chiều làm online | 0.5 | 0 | 0 | 0 | Chờ · Thiếu căn cứ làm online theo phần ca |
 | 35 | I/Nc | Sáng làm online, chiều nghỉ | 0.5 | 0 | 0 | 0 | Chờ · Thiếu căn cứ làm online theo phần ca |
 | 36 | RT/X | Ra trực nhưng ở lại làm | 2 | 0 | 0 | 0 | Ra trực · worked_mask 2 hoặc 3, mục tiêu 2 |
-| 37 | RT/L | Ra trực nhưng ở lại trực lễ | 1 | 0 | 0 | 1 | Chờ · Chưa chứng minh ra trực kèm trực lễ |
-| 38 | Tn/T | Trực cả ngày, tối trực | 1 | 0 | 0 | 0 | Chờ · Thiếu phần trực đêm lịch sử gắn kỳ |
+| 37 | RT/L | Ra trực nhưng ở lại trực lễ | 1 | 0 | 0 | 1 | RestHoliday · Đã có kết quả đi làm sau trực, có giờ lễ và có trực sáng, chiều |
+| 38 | Tn/T | Trực cả ngày, tối trực | 1 | 0 | 0 | 0 | DayNightDuty · Xác nhận đủ ba phần sáng, chiều và đêm |
 | 39 | CT/P | Sáng đi công tác, chiều nghỉ phép | 0.5 | 0.5 | 0 | 0 | Chờ · Các ô giờ nghỉ không chứng minh thứ tự hai loại |
 | 40 | P/CT | Sáng nghỉ phép, chiều đi công tác | 0.5 | 0.5 | 0 | 0 | Chờ · Các ô giờ nghỉ không chứng minh thứ tự hai loại |
 | 41 | Ho/P | Sáng đi học, chiều nghỉ phép | 0.5 | 0.5 | 0 | 0 | Chờ · Các ô giờ nghỉ không chứng minh thứ tự hai loại |

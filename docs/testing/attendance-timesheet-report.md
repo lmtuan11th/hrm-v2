@@ -2,6 +2,14 @@
 
 17/12/2026 · RP.1–RP.7 · IMPLEMENTED / UAT_PENDING · Nền Git `a439a7a` và thay đổi chưa commit.
 
+## 18/12/2026 · Trực đêm · Nền 9607532
+
+- PHP 8.2.0, SQLite trong bộ nhớ, PHPUnit 10.5.66 với Xdebug tắt. Chạy `php -d xdebug.mode=off vendor/bin/phpunit --do-not-cache-result` đạt 308 test, 3.959 xác nhận. Đã kiểm tra cú pháp PHP, JS và PHPCS cho dịch vụ bằng chứng trực, các file báo cáo và test dịch vụ mới.
+- `AttendanceTimesheetDutyTest` kiểm tra đêm qua tháng, ca và tăng ca riêng, nhiều lượt, thiếu IN/OUT, giờ tạm tính, NoInOut, đúng liên kết, duyệt sau kỳ tính, lễ, cuối tuần, đơn nghỉ, công tác, thai sản và số truy vấn theo lô. `AttendanceTimesheetTest` kiểm tra Web, API ngày, XLSX và từ chối xuất bản cũ với HTTP 409. `AttendancesTest` chạy lại Workdays và Attendances, xác nhận chỉ còn một điều chỉnh và không thay kết quả khi cấm thay thế.
+- Chrome headless với ứng dụng local và SQLite giả lập kiểm tra màu X/T, cảnh báo ô kế tiếp, modal chi tiết, nguồn phê duyệt, chính sách, khung qua ngày và số lượt. Không ghi vào database dùng chung.
+- Đo thử riêng với fixture của `tests/smoke/attendance-timesheet.php`, thêm một cặp lịch và đơn đã duyệt cho mỗi người qua `AttendanceFixture::rest`. 500 người, 31 ngày, 81 truy vấn theo lô mỗi báo cáo. Web 554 ms, đỉnh 26 MiB. XLSX gồm truy vấn 2.745 ms, đỉnh 74 MiB. Đã kiểm tra X/T và 500 dòng Tổng hợp trực. Chưa xác định ngưỡng production từ phép đo SQLite này.
+- MySQL local chỉ đọc, kỳ 12/2026. Ngày 10 trả X/T ở dữ liệu bảng, API chi tiết và ô XLSX. Ngày 11 giữ X, cảnh báo nghỉ cả ngày trùng log và chưa có điều chỉnh. Tổng hưởng khớp `attendances.paid_work_day`. Chưa chạy tính lại hoặc kiểm thử ghi MySQL. Cần HR đối soát trước khi xử lý ngày 11.
+
 ## 18/12/2026 · Ký hiệu ngày nghỉ · Nền 8f15013
 
 Kiểm thử trên PHP 8.2 với [danh mục theo hiệu lực](attendance-symbols.md). PHPUnit toàn dự án đạt 297 test và 3.811 kiểm tra. Smoke 100 nhân viên × 31 ngày dùng 16 truy vấn dữ liệu, Web 1,034 giây và 16 MiB, tạo XLSX gồm truy vấn 13,67 giây và 44 MiB. Số đo với Xdebug và dữ liệu tổng hợp, không đại diện cho tải thực tế nhiều đơn nghỉ.

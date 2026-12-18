@@ -11,6 +11,17 @@ Báo cáo giúp nhân sự xem công đã lưu theo đơn vị, tra cứu từng
 3. Nhấn tên nhân viên để xem số nguồn, tham chiếu, chênh lệch và cảnh báo. Di chuột hoặc nhấn ô ngày để xem nguồn ký hiệu, đơn đã duyệt, thời gian nghỉ và chi tiết công. **Ký hiệu công** gồm [danh mục có hiệu lực](attendance-symbol-mapping.md) và các loại nghỉ xuất hiện trên toàn bộ kết quả lọc.
 4. Nhấn **Xuất Excel** sau khi tìm kiếm. Thay đổi bộ lọc hoặc dữ liệu nguồn cần tra cứu lại. **Làm mới** đặt lại bộ lọc. Nếu vượt giới hạn xuất, thu hẹp nhóm nhân viên. File chứa dữ liệu nhân sự, chỉ lưu ở nơi được phép.
 
+## Đối chiếu trực
+
+1. Chọn loại trực, chính sách hiệu lực, quy tắc ra trực và ca đêm nếu có. Tại Phân công trực, chọn nhân viên và ngày bắt đầu, gửi duyệt rồi duyệt. Tại Ra trực, kiểm tra đơn gợi ý hoặc tạo đơn gắn đúng lịch. Chọn phần nghỉ thực tế, gửi duyệt rồi duyệt.
+2. Với kỳ được phép xử lý, xem trước phân tích ngày công và tính công theo phạm vi đã chọn. Kiểm tra cảnh báo trước khi ghi từng bước. Chức năng thay thế kết quả và điều chỉnh ra trực có điều kiện riêng. Báo cáo không chạy lại hai bước này.
+3. Chọn tháng, nhân viên, mở ô xanh để xem lịch, chính sách, căn cứ xác nhận và điều chỉnh theo ngày. Ví dụ ngày 10/12/2026 có công ngày đầy đủ và cặp phê duyệt đúng nguồn cho ngày 11 thì hiển thị X/T. Nếu duyệt sau thời điểm tính đã biết, giữ kết quả gốc và yêu cầu đối soát. Ngày 11 có đơn nghỉ cả ngày và log làm việc phải kiểm tra riêng.
+4. Nhấn tên nhân viên hoặc xem sheet **Tổng hợp trực** khi có số liệu. Lượt chỉ tính khi đã xác nhận, đủ chi tiết công và không có xung đột. Chỉ hiện tổng giờ khi mọi lượt đều có giờ làm đã lưu đúng khung ca đêm. Ngày ra trực đếm ngày có kết quả nghỉ, kể cả nghỉ một phần. Công điều chỉnh là tổng chênh lệch có dấu, đã nằm trong công hưởng lương.
+
+Phiên bản xuất gồm nguồn xác nhận và điều chỉnh. Thay đổi kết quả sau khi xem cần tải lại trước khi xuất. Mã tùy chọn `NightDuty` dùng cho chỉ trực đêm. HR có thể khai báo T với ngày hiệu lực và trọng số đã duyệt. Khi thiếu mã, giữ ký hiệu nền kèm cảnh báo.
+
+Với RT cả ngày, engine có thể tự ghi loại nghỉ thiếu log trước khi tính điều chỉnh. Chỉ bỏ qua loại này lúc ghép ký hiệu nếu khớp phương thức, đủ giờ ca, không có log, có đúng đơn và điều chỉnh tương ứng, không giao đơn nghỉ hay nghiệp vụ khác. Giữ nguyên chi tiết nguồn để đối soát.
+
 ## Kỳ, nhân viên và đơn vị
 
 - Đọc `attendances.attendance_month` trong tháng từ ngày đầu đến trước tháng kế. Không tìm thấy cặp ngày đầu/cuối đã đóng băng trên bản tổng. Dùng AttendanceLegacyGrade::available với `att_grades.date_effective` và AttendanceLegacyPeriod::build với `att_grade_types.w_from/w_end` để phục dựng. Nếu từ ngày 26 đến 25, tháng 01/2026 cho 26/12/2025–25/01/2026. Sinh cột từng ngày từ đầu đến hết kỳ. Không trộn các kỳ. Thiếu phương thức thì dùng tháng lịch làm khung tra cứu kèm cảnh báo. Thay đổi phương thức sau khi tính hoặc chi tiết ngoài kỳ cần kiểm tra lại.

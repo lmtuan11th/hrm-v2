@@ -6,6 +6,7 @@ namespace App\Service\Report;
 use App\Exception\ApiProblemException;
 use App\Service\AttendanceLegacyWorkday;
 use App\Service\AttendanceSymbolService;
+use App\Service\DutyEvidenceService;
 use Cake\Core\Configure;
 use Cake\Database\Connection;
 use DateTimeImmutable;
@@ -28,6 +29,14 @@ final class AttendanceTimesheetReportService
         'covered' => 'Có HĐ bao phủ cuối kỳ',
         'none' => 'Không thấy HĐ cuối kỳ',
         'multiple' => 'Nhiều HĐ cuối kỳ',
+    ];
+    public const DUTY_COLUMNS = [
+        'turns' => 'Lượt trực xác nhận',
+        'nights' => 'Lượt trực đêm',
+        'holidays' => 'Lượt trực lễ',
+        'hours' => 'Giờ trực có log',
+        'rest_days' => 'Ngày ra trực đã tính',
+        'adjustment' => 'Công điều chỉnh',
     ];
     public const STATES = [
         'calculated' => 'Đã tính công',
@@ -100,6 +109,7 @@ final class AttendanceTimesheetReportService
             hash_update($hash, serialize([
                 $employee['daily'],
                 $employee['duty'],
+                $employee['dutyDays'],
                 $employee['requests'],
                 array_intersect_key($employee['workdays'], $employee['requests']),
                 $employee['schedule'],
@@ -164,6 +174,7 @@ final class AttendanceTimesheetReportService
             'dates' => $calendars[$key],
             'legend' => array_merge($versions, array_values($leaveLegend)),
             'columns' => self::COLUMNS,
+            'duty_columns' => self::DUTY_COLUMNS,
             'groups' => $visible,
             'grand_total' => $sum,
             'filters' => array_filter($filters, static fn($v) => $v !== '' && $v !== [] && $v !== null),
@@ -207,6 +218,8 @@ final class AttendanceTimesheetReportService
                 'reference' => $this->legend[$cell['symbol_version_id'] ?? 0] ?? null,
                 'items' => $employee['daily'][$date] ?? [],
                 'snapshots' => $employee['duty'][$date] ?? [],
+                'turns' => $employee['dutyDays'][$date]['turns'] ?? [],
+                'rests' => $employee['dutyDays'][$date]['rests'] ?? [],
                 'workdays' => $employee['workdays'][$date] ?? [],
                 'requests' => $employee['requests'][$date] ?? [],
                 'warnings' => $row['warnings'],
@@ -309,7 +322,18 @@ final class AttendanceTimesheetReportService
         $real = 0;
         foreach ($dates as $column) {
             $date = $column['date'];
-            $cell = $days[$date] = $this->cell($employee, $date);
+            $cell = $this->cell($employee, $date);
+            if (isset($employee['dutyDays'][$date]) || isset($employee['duty'][$date])) {
+                $cell = $this->resolver->withDuty(
+                    $date,
+                    $cell,
+                    $employee['dutyDays'][$date] ?? [],
+                    $employee['daily'][$date] ?? [],
+                    $employee['duty'][$date] ?? [],
+                    (bool)$header,
+                );
+            }
+            $days[$date] = $cell;
             $state = $cell['resolution_status'];
             foreach ($cell['warnings'] ?? [] as $warning) {
                 $warnings[] = $date . ' · ' . $warning;
@@ -432,6 +456,7 @@ final class AttendanceTimesheetReportService
             'status' => $status,
             'days' => $days,
             'summary' => $summary,
+            'duty_summary' => $this->dutySummary($employee, $days),
             'reference' => $counted ? $reference : null,
             'reference_complete' => $complete,
             'anl_day_available' => $header['anl_day_available'] ?? null,
@@ -439,6 +464,42 @@ final class AttendanceTimesheetReportService
             'warnings' => $warnings,
             'differences' => $differences,
         ];
+    }
+
+    /** Counts and signed adjustments are informational. Never add them to the paid header. */
+    private function dutySummary(array $employee, array $days): array
+    {
+        $totals = array_fill_keys(array_keys(self::DUTY_COLUMNS), null);
+        $hoursKnown = true;
+        foreach ($days as $date => $cell) {
+            $snapshots = $employee['duty'][$date] ?? [];
+            if (count($snapshots) === 1) {
+                $snapshot = $snapshots[0];
+                $totals['adjustment'] = round(($totals['adjustment'] ?? 0) + $snapshot['adjustment_paid_days'], 2);
+                $rest = $cell['duty']['rests'][0] ?? null;
+                if (
+                    (int)$snapshot['worked_mask'] !== DutyEvidenceService::DAY
+                    && (!$rest || (int)$rest['rest_type'] !== 0)
+                ) {
+                    $totals['rest_days'] = ($totals['rest_days'] ?? 0) + 1;
+                }
+            }
+            if (empty($cell['duty']['verified'])) {
+                continue;
+            }
+            $item = $employee['daily'][$date][0];
+            foreach ($cell['duty']['turns'] as $turn) {
+                $totals['turns'] = ($totals['turns'] ?? 0) + 1;
+                $totals['nights'] = ($totals['nights'] ?? 0)
+                    + (int)(bool)($turn['verified_mask'] & DutyEvidenceService::NIGHT);
+                $totals['holidays'] = ($totals['holidays'] ?? 0)
+                    + (int)($item['workday_type'] === 'Holiday' || !empty($item['is_holiday']));
+                $hoursKnown = $hoursKnown && $turn['hours'] !== null;
+                $totals['hours'] = $hoursKnown ? round(($totals['hours'] ?? 0) + $turn['hours'], 2) : null;
+            }
+        }
+
+        return $totals;
     }
 
     /** Compare DECIMAL values before formatting them for display. */
