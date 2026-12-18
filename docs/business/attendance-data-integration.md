@@ -1,5 +1,7 @@
 # Tiếp nhận dữ liệu máy chấm công
 
+**Cập nhật V2 ngày 18/12/2026.** Đã có [quản lý nhật ký và tải log theo yêu cầu](../architecture/attendance-log-sync-guide.md). Dữ liệu mới dùng `MAN:` hoặc `SQL:` trong mã nhật ký. Phân loại này độc lập với `workdays.status`. Các nhận định dưới đây về nguồn V1 và scheduler là hồ sơ khảo sát trước checkpoint. Đối soát nguồn thật, writer cũ và lịch vận hành vẫn còn mở.
+
 Reader đã xác minh là `WorkdayAnalysisService::analyse` trên MySQL `attendance_logs`. Entity/Table V1 thuộc app, chưa có Controller, Policy, menu, API ghi hoặc danh sách raw log trong repo. `code` là mã log tùy chọn, `card_code` là định danh thẻ, `machine_no`/location mô tả thiết bị. ID cục bộ UNSIGNED tự tăng là PK duy nhất. Chưa có bằng chứng cột ID sự kiện bên SQL Server, verification type, khóa ghép hay watermark. Các index `(employee_id,time_log)`, `(card_code,time_log)`, `(machine_no,time_log)` đều thường. `created`/audit nullable có thể phản ánh writer cũ; DDL chưa quy định chúng là mốc đồng bộ. [DDL](../../data/reference/hrm.sql#L283)
 
 Workday nhận log đã map theo `employee_id`. Log NULL employee tồn tại theo schema, bên phân tích được chọn theo nhóm ID nên không lấy chúng; không suy ra thẻ dựa vào Employees hiện tại. Cùng timestamp vẫn có thể là nhiều dòng thiết bị và tham gia phép chọn lượt của V1. Manual là `workdays.status`, chưa xác minh writer tạo Manual hay writer gốc của log.

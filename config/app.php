@@ -3,6 +3,7 @@
 use Cake\Cache\Engine\FileEngine;
 use Cake\Database\Connection;
 use Cake\Database\Driver\Mysql;
+use Cake\Database\Driver\Sqlserver;
 use Cake\Log\Engine\FileLog;
 use Cake\Mailer\Transport\MailTransport;
 
@@ -308,6 +309,20 @@ return [
      *   other RDBMS.
      */
     'Datasources' => [
+        'attlog' => [
+            'className' => Connection::class,
+            'driver' => Sqlserver::class,
+            'host' => env('ATTLOG_HOST', ''),
+            'port' => (int)env('ATTLOG_PORT', 1433),
+            'database' => env('ATTLOG_DATABASE', ''),
+            'username' => env('ATTLOG_USERNAME', ''),
+            'password' => env('ATTLOG_PASSWORD', ''),
+            'persistent' => false,
+            'loginTimeout' => 8,
+            'encrypt' => 'yes',
+            'trustServerCertificate' => 'no',
+            'log' => false,
+        ],
         /*
          * These configurations should contain permanent settings used
          * by all environments.
@@ -447,6 +462,9 @@ return [
      * To use database sessions, load the SQL file located at config/schema/sessions.sql
      */
     'HRM' => [
+        'attendanceLogDevices' => json_decode((string)env('ATTLOG_DEVICES', '[]'), true),
+        'attendanceLogTimezone' => env('ATTLOG_TIMEZONE', ''),
+        'attendanceLogSourceId' => env('ATTLOG_SOURCE_ID', ''),
         'singleDefaultCurrency' => filter_var(env('HRM_SINGLE_DEFAULT_CURRENCY', false), FILTER_VALIDATE_BOOLEAN),
         'recordAttachmentRoot' => env('HRM_RECORD_ATTACHMENT_ROOT', dirname(ROOT) . '/hrm/storage/hrm-files'),
         'workdayWriteEnabled' => filter_var(env('HRM_WORKDAY_WRITE_ENABLED', false), FILTER_VALIDATE_BOOLEAN),

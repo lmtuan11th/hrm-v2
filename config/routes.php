@@ -67,6 +67,12 @@ return function (RouteBuilder $routes): void {
          */
         $builder->connect('/pages/*', 'Pages::display');
         $builder->connect('/workdays', ['controller' => 'Workdays', 'action' => 'index'])->setMethods(['GET']);
+        $builder->connect('/attendance-logs', ['controller' => 'AttendanceLogs', 'action' => 'index'])
+            ->setMethods(['GET']);
+        $builder->connect('/attendance-logs/sync-attendance-log', [
+            'controller' => 'AttendanceLogs',
+            'action' => 'syncAttendanceLog',
+        ])->setMethods(['POST']);
         $builder->connect('/workdays/analyse', ['controller' => 'Workdays', 'action' => 'analyse'])->setMethods(['POST']);
         $builder->connect('/reports/attendance-timesheet', [
             'controller' => 'Reports',

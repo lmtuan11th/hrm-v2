@@ -1,5 +1,9 @@
 # Tiến độ chuyển đổi HRM V2
 
+## 18/12/2026 · AttendanceLogs
+
+Nền `1fc8a67`. Dùng lại `attendance_logs`. Nhập bổ sung qua ORM theo lô 500 dòng. [Hướng dẫn và giới hạn](../architecture/attendance-log-sync-guide.md). Giữ nguyên Workday, Attendance và báo cáo. PHPUnit 322 test, 4.137 assertions. Smoke V2 Workday và Attendance chạy thành công. Chưa so sánh lại với runtime V1. Đã kiểm tra metadata và số liệu tổng hợp MySQL local chỉ đọc. Không triển khai migration, seed hoặc lịch chạy. SQL Server thật và kiểm thử đồng thời trên MySQL còn mở.
+
 ## 18/12/2026 · Rà soát nguồn công chính thức
 
 Nền `7e688e8`. Đối soát đơn bằng `duty_rest_id` khi thống kê ngày ra trực. Không có migration hoặc cập nhật dữ liệu cũ. [Kiểm thử trước và sau](../testing/attendance-timesheet-report.md) · [Ranh giới tính công và báo cáo](../architecture/attendance-reporting-architecture.md). Chưa triển khai Payroll hoặc quy tắc mới.

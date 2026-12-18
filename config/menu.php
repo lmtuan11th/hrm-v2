@@ -247,6 +247,17 @@ return [
         'label' => 'CHẤM CÔNG',
         'items' => [
             [
+                'title' => 'Dữ liệu chấm công',
+                'icon' => 'feather icon-clock',
+                'children' => [
+                    [
+                        'title' => 'Nhật ký chấm công',
+                        'url' => ['controller' => 'AttendanceLogs', 'action' => 'index'],
+                        'permission' => 'attendance_logs.view',
+                    ],
+                ],
+            ],
+            [
                 'title' => 'Phân tích ngày công',
                 'icon' => 'feather icon-clock',
                 'url' => ['controller' => 'Workdays', 'action' => 'index'],
