@@ -121,6 +121,47 @@ final class AttendanceTimesheetTest extends TestCase
         $this->assertResponseContains('id="tsExcel"');
     }
 
+    public function testAllTimesheetActionsWorkOnReadOnlyConnection(): void
+    {
+        TimesheetFixture::populate($this->db, 1);
+        AttendanceFixture::dutyConfiguration($this->db);
+        AttendanceFixture::rest($this->db, 1, '2025-12-10', '2025-12-11');
+        $this->grant('view');
+        $this->grant('export');
+        $this->db->update('attendances', [
+            'paid_work_day' => 29.75,
+            'anl_day_using' => null,
+            'anl_day_remain' => null,
+        ], ['id' => 1]);
+        $before = $this->db->execute('SELECT total_changes()')->fetchColumn(0);
+        $this->db->execute('PRAGMA query_only = ON');
+        $this->get('/reports/attendance-timesheet');
+        $this->assertResponseOk();
+        $this->data('/reports/get-attendance-timesheet-options');
+        $this->data('/reports/get-attendance-timesheet-legend');
+        $this->data('/reports/timesheet-employees?keyword=00001');
+        $view = $this->data(self::DATA);
+        $row = $view['groups'][0]['rows'][0];
+        self::assertSame(31, $row['reference']['work_days']);
+        self::assertSame(29.75, $row['summary']['total_work_days']);
+        self::assertSame(29.75, $view['grand_total']['total_work_days']);
+        self::assertNull($view['grand_total']['leave_days']);
+        self::assertNull($view['grand_total']['leave_remaining']);
+        $detail = $this->data('/reports/get-attendance-day-detail?attendance_month=2025-12'
+            . '&period=2025-12-01_2025-12-31&employee_id=1&date=2025-12-10');
+        self::assertSame($row['days']['2025-12-10'], $detail['cell']);
+        $this->get(self::EXPORT . '&version=' . $view['metadata']['version']);
+        $this->assertResponseOk();
+        ob_start();
+        try {
+            $this->_response->getBody()->getContents();
+        } finally {
+            $bytes = ob_get_clean();
+        }
+        self::assertStringStartsWith('PK', $bytes);
+        self::assertSame($before, $this->db->execute('SELECT total_changes()')->fetchColumn(0));
+    }
+
     public function testConfirmedNightOnWebDetailWorkbookAndStaleExport(): void
     {
         TimesheetFixture::populate($this->db, 1);

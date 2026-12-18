@@ -476,7 +476,9 @@ final class AttendanceTimesheetReportService
             if (count($snapshots) === 1) {
                 $snapshot = $snapshots[0];
                 $totals['adjustment'] = round(($totals['adjustment'] ?? 0) + $snapshot['adjustment_paid_days'], 2);
-                $rest = $cell['duty']['rests'][0] ?? null;
+                // Legacy requests can share a date. Only the source of this adjustment determines its rest type.
+                $rests = array_column($cell['duty']['rests'] ?? [], null, 'id');
+                $rest = $rests[$snapshot['duty_rest_id']] ?? null;
                 if (
                     (int)$snapshot['worked_mask'] !== DutyEvidenceService::DAY
                     && (!$rest || (int)$rest['rest_type'] !== 0)

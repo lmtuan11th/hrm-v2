@@ -1,5 +1,9 @@
 # HRM V2 — Project Status
 
+## 18/12/2026 · Attendance, Duty, Reporting · Đã rà soát
+
+Nền `7e688e8`. [Kiến trúc và nguồn Payroll](../architecture/attendance-reporting-architecture.md) · [Hướng dẫn cấu hình](../architecture/duty-calculation-guide.md). Sửa duy nhất cách chọn đơn nguồn khi thống kê ngày ra trực có dữ liệu cũ trùng ngày. Không đổi cách tính, chính sách, quyền, Excel hoặc schema. Kiểm tra tự động trên SQLite. Payroll và định mức theo loại ngày chờ đặc tả.
+
 ## 18/12/2026 · Trực đêm và bảng chấm công · IMPLEMENTED / UAT_PENDING
 
 Nền `9607532`. Đã tích hợp [xác nhận trực](../business/duty-management.md) và [báo cáo Web, Excel](../business/attendance-timesheet-report.md). Không thay schema, dữ liệu dùng chung hoặc hệ số. Cờ điều chỉnh công mặc định tắt. Chờ HR đối soát ngày có log trùng đơn nghỉ và nghiệm thu trên kỳ được phép ghi.

@@ -85,6 +85,21 @@ final class AttendanceTimesheetDutyTest extends TestCase
         self::assertNull($this->row()['days']['2025-12-11']['symbol']);
     }
 
+    public function testRestDayCountFollowsSavedRestIdWhenLegacyRequestsOverlap(): void
+    {
+        // Simulate legacy rows that predate the one-request-per-day validation.
+        AttendanceFixture::rest($this->db, 1, '2025-12-10', '2025-12-11', 0);
+        AttendanceFixture::rest($this->db, 1, '2025-12-10', '2025-12-11', 3);
+        $this->item('2025-12-11', ['work_hours' => null, 'first_time_in' => null, 'last_time_out' => null]);
+        $this->snapshot('2025-12-11');
+        $this->db->update('duty_daily_adjustments', ['duty_rest_id' => 2], ['attendance_id' => 1]);
+        $row = $this->row();
+        self::assertNotEmpty($row['days']['2025-12-11']['warnings']);
+        self::assertSame(1, $row['duty_summary']['rest_days']);
+        self::assertEquals(1, $row['duty_summary']['adjustment']);
+        self::assertEquals(31, $row['summary']['total_work_days']);
+    }
+
     public function testCrossMonthAndManyEmployeesHaveOneTurnAndBoundedReads(): void
     {
         foreach ([1, 2, 3] as $id) {

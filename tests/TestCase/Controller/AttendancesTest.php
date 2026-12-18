@@ -141,6 +141,49 @@ final class AttendancesTest extends TestCase
         }
     }
 
+    public function testDutyTargetsProduceSignedDeltasInsteadOfBonuses(): void
+    {
+        Fixture::dutyConfiguration($this->db);
+        Fixture::rest($this->db, 1, '2025-12-16', '2025-12-17', 0);
+        $key = ['duty_policy_id' => 1, 'rest_type' => 0, 'worked_mask' => 3];
+        $this->db->insert('duty_credit_rules', $key + ['target_paid_days' => 2]);
+        $service = new AttendanceCalculationService($this->tables);
+        $preview = static fn() => $service->calculate(Fixture::MONTH, [1], 42, true)['details'][0];
+        self::assertEquals(1, $preview()['paid_work_day']);
+        Configure::write('HRM.dutyCreditEnabled', true);
+        foreach ([[2, 1], [1, 0], [0.5, -0.5], [0, -1]] as [$target, $delta]) {
+            $this->db->update('duty_credit_rules', ['target_paid_days' => $target], $key);
+            $detail = $preview();
+            self::assertSame('success', $detail['status'], $detail['message']);
+            self::assertCount(1, $detail['duty_adjustments']);
+            self::assertEquals(1, $detail['duty_adjustments'][0]['base_paid_days']);
+            self::assertEquals($delta, $detail['duty_adjustment_days']);
+            self::assertEquals($target, $detail['paid_work_day']);
+        }
+        self::assertSame(0, $this->countRows('duty_daily_adjustments'));
+    }
+
+    public function testPreviousMonthNightUsesOnlyTheNextPeriodsHalfDayRest(): void
+    {
+        Fixture::dutyConfiguration($this->db);
+        Fixture::rest($this->db, 1, '2025-11-30', '2025-12-01', 2);
+        Fixture::workday($this->db, 1, '2025-12-01', [
+            'out_time' => '2025-12-01 12:00:00',
+            'early_min_round' => 240,
+        ]);
+        Configure::write('HRM.dutyCreditEnabled', true);
+        $service = new AttendanceCalculationService($this->tables);
+        $detail = $service->calculate(Fixture::MONTH, [1], 42, true)['details'][0];
+        self::assertSame('success', $detail['status'], $detail['message']);
+        self::assertCount(1, $detail['duty_adjustments']);
+        $snapshot = $detail['duty_adjustments'][0];
+        self::assertSame('2025-12-01', $snapshot['work_date']);
+        self::assertSame(1, $snapshot['worked_mask']);
+        self::assertEquals(0.5, $snapshot['base_paid_days']);
+        self::assertEquals(0.5, $snapshot['adjustment_paid_days']);
+        self::assertEquals(2, $detail['paid_work_day']);
+    }
+
     public function testConfirmedNightAndNextDayCreditAreIdempotentAndRespectReplacementGate(): void
     {
         Fixture::dutyConfiguration($this->db);

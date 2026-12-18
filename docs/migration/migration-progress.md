@@ -1,5 +1,9 @@
 # Tiến độ chuyển đổi HRM V2
 
+## 18/12/2026 · Rà soát nguồn công chính thức
+
+Nền `7e688e8`. Đối soát đơn bằng `duty_rest_id` khi thống kê ngày ra trực. Không có migration hoặc cập nhật dữ liệu cũ. [Kiểm thử trước và sau](../testing/attendance-timesheet-report.md) · [Ranh giới tính công và báo cáo](../architecture/attendance-reporting-architecture.md). Chưa triển khai Payroll hoặc quy tắc mới.
+
 ## 18/12/2026 · Xác nhận trực đêm · IMPLEMENTED / UAT_PENDING
 
 Nền `9607532`. Dùng lịch và đơn Approved đúng liên kết để xác nhận trực đêm, tách khỏi điều chỉnh công ngày sau. Giữ công thức legacy, điều kiện ghi và bảo vệ thay thế kỳ. Không cần migration hay cập nhật dữ liệu cũ. [Đối chiếu trên SQLite và MySQL local chỉ đọc](../testing/attendance-timesheet-report.md).

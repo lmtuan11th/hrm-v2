@@ -2,6 +2,22 @@
 
 17/12/2026 · RP.1–RP.7 · IMPLEMENTED / UAT_PENDING · Nền Git `a439a7a` và thay đổi chưa commit.
 
+## 18/12/2026 · Rà soát kiến trúc và cấu hình trực · Nền 7e688e8
+
+PHP 8.2.0, CakePHP 5.4.3, SQLite trong bộ nhớ. Lệnh `php -d xdebug.mode=off vendor/bin/phpunit --do-not-cache-result` đạt 308 test và 3.959 xác nhận trước khi sửa. Sau khi bổ sung bốn test và sửa tra cứu đơn, đạt 312 test và 4.007 xác nhận. Không thao tác trên cơ sở dữ liệu thật. Chưa kiểm thử lại trên trình duyệt hay xác nhận số lương.
+
+| Ca trong yêu cầu | Bằng chứng và kết quả |
+| --- | --- |
+| 1–7 | AttendanceSymbolResolverTest, AttendanceTimesheetLeaveTest kiểm tra X, nghỉ cả ngày, nửa ngày, nghỉ không lương, OFF, L, TL, giữ mã loại nghỉ và số phép chưa xác định |
+| 8–11 | Đối chiếu preview SQLite riêng, Addition, ca 8 giờ, cùng dữ liệu trước và sau khi thêm lịch trực sáng và chiều đã duyệt. Workday giữ 1 công, Weekend có 8 giờ nghỉ lịch làm việc giữ 0, Holiday có 8 giờ lễ giữ 0 trong fixture. Không có quy tắc tự cấp 2 công cho D. Khi thêm đơn đi làm sau trực đêm hôm trước và quy tắc mục tiêu 2, Workday đạt 2, ngày có giờ nghỉ lịch hoặc trùng lễ bị chặn. Weekend không giờ và có đơn nghỉ đủ hợp lệ nhận mục tiêu 1 trong fixture khác. Đây là kiểm tra giới hạn, không phải định mức áp dụng |
+| 12–17 | AttendanceTimesheetDutyTest và AttendancesTest kiểm tra qua đêm, qua kỳ, X/T, RT, RT/T và nghỉ chiều ngày 01/12 sau lượt 30/11. Gốc 0,5 và đích 1 cho điều chỉnh +0,5 |
+| 18–21 | DutyManagementTest và AttendanceTimesheetDutyTest kiểm tra loại không có phần đêm, lịch chưa đủ bằng chứng, thiếu log, trùng nghỉ, OT, lễ, nhiều lượt và NoInOut |
+| 22–23 | Tính lại giữ một đối soát, cấm thay thế bảo vệ kết quả cũ. Preview gốc 1, mục tiêu 2, 1, 0,5 và 0 trả chênh +1, 0, −0,5 và −1. Web giữ 29,75 công đã lưu dù tham chiếu là 31 |
+| 24–25 | AttendanceTimesheetTest so Web, API ngày và XLSX. Bật SQLite `PRAGMA query_only = ON` sau khi tạo fixture, gọi đủ 7 action, đọc cả luồng XLSX. `total_changes()` giữ nguyên |
+| 26 | Cùng số truy vấn cho một và ba nhân viên có trực trong một lô. Smoke `php tests/smoke/attendance-timesheet.php 100` dùng 18 truy vấn mỗi báo cáo, Web 145 ms, XLSX gồm truy vấn 594 ms và đỉnh 44 MiB trên fixture thông thường |
+
+Lỗi tái hiện riêng bằng `testRestDayCountFollowsSavedRestIdWhenLegacyRequestsOverlap`. Hai đơn cùng ngày, đơn thứ nhất đi làm, đơn thứ hai nghỉ cả ngày và có điều chỉnh. Trước sửa, số ngày ra trực là NULL. Sau sửa là 1, vẫn có cảnh báo và tổng hưởng giữ 31. Truy vấn trong [hướng dẫn](../architecture/duty-calculation-guide.md) đã chạy trên fixture SQLite chỉ đọc sau khi tạo dữ liệu.
+
 ## 18/12/2026 · Trực đêm · Nền 9607532
 
 - PHP 8.2.0, SQLite trong bộ nhớ, PHPUnit 10.5.66 với Xdebug tắt. Chạy `php -d xdebug.mode=off vendor/bin/phpunit --do-not-cache-result` đạt 308 test, 3.959 xác nhận. Đã kiểm tra cú pháp PHP, JS và PHPCS cho dịch vụ bằng chứng trực, các file báo cáo và test dịch vụ mới.

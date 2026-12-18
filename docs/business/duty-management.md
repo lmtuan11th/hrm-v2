@@ -1,5 +1,7 @@
 # Trực, ra trực và đối soát công
 
+Hướng dẫn vận hành V2 tại [Cấu hình trực và công ra trực](../architecture/duty-calculation-guide.md). Các liên kết `DutyCatalogService` và `DutyCatalogCrudTrait` bên dưới là tham chiếu V1. Trong V2, các Table kiểm tra cấu hình và phạm vi, [DutyWorkflowService](../../src/Service/DutyWorkflowService.php) xử lý duyệt và gợi ý đơn.
+
 | Module | Mục đích và đường vào |
 | --- | --- |
 | DutyTypes | Danh mục mã cũ, period mask và active. |
