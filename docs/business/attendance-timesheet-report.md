@@ -8,7 +8,7 @@ Báo cáo giúp nhân sự xem công đã lưu theo đơn vị, tra cứu từng
 
 1. Mở **BÁO CÁO → Báo cáo chấm công → Bảng chấm công**. Chọn tháng bắt buộc. Có thể tìm nhân viên theo mã hoặc tên, chọn đơn vị cha và con, địa điểm, loại nhân viên, hợp đồng cuối kỳ, phương thức hoặc trạng thái dữ liệu.
 2. Nhấn **Tìm kiếm**. Khi có nhiều khoảng ngày, chọn một kỳ. Xem phạm vi ngày, thời điểm truy xuất, tổng và cảnh báo của toàn bộ kết quả. Mỗi trang có tối đa 50 nhân viên. Kéo ngang để xem ngày, thứ, công và phép.
-3. Nhấn tên nhân viên để xem số nguồn, tham chiếu, chênh lệch và cảnh báo. Nhấn ô ngày để xem ca, giờ vào ra, phút trễ/sớm, loại nghỉ, giờ nghỉ, điều chỉnh trực và trạng thái Workdays nếu có. Nhấn **Ký hiệu công** để tìm theo mã hoặc diễn giải trong [48 ký hiệu](attendance-symbol-mapping.md).
+3. Nhấn tên nhân viên để xem số nguồn, tham chiếu, chênh lệch và cảnh báo. Di chuột hoặc nhấn ô ngày để xem nguồn ký hiệu, đơn đã duyệt, thời gian nghỉ và chi tiết công. **Ký hiệu công** gồm [danh mục có hiệu lực](attendance-symbol-mapping.md) và các loại nghỉ xuất hiện trên toàn bộ kết quả lọc.
 4. Nhấn **Xuất Excel** sau khi tìm kiếm. Thay đổi bộ lọc hoặc dữ liệu nguồn cần tra cứu lại. **Làm mới** đặt lại bộ lọc. Nếu vượt giới hạn xuất, thu hẹp nhóm nhân viên. File chứa dữ liệu nhân sự, chỉ lưu ở nơi được phép.
 
 ## Kỳ, nhân viên và đơn vị
@@ -17,6 +17,13 @@ Báo cáo giúp nhân sự xem công đã lưu theo đơn vị, tra cứu từng
 - Đọc nhân viên có bảng công hoặc thời gian làm việc giao kỳ. `employees.date_employment` tính từ ngày vào, `date_quit` loại từ ngày nghỉ. Ưu tiên dữ liệu đã lưu nếu hồ sơ hiện tại khác. Nếu thiếu bảng công, phân biệt đã có `workdays` với chưa phân tích. Nếu nhiều bản tổng cùng tháng, cảnh báo và không cộng các bản trùng.
 - Ưu tiên `attendances.work_history_id` khớp nhân viên trong `work_histories`. Khi thiếu ID, chọn lịch sử mới nhất còn hiệu lực cuối kỳ theo `date_effective/date_expiry`. Liên kết sai, thiếu hoặc trùng ngày hiệu lực cao nhất thì đưa vào **Chưa xác định đơn vị**. Điều chuyển giữa kỳ vẫn chỉ có một dòng. Bộ lọc dùng `org_structure_id/location_id/employee_type_id` của phân công tìm được. Tên và thứ tự theo `org_structures.org_structure_name/order_number` hiện có. Tên, cây, ca và danh mục cũ có thể không phục dựng hoàn toàn khi dữ liệu đã bị thay đổi.
 - Hợp đồng chỉ xét khoảng ngày `contracts.date_start ≤ cuối kỳ`, `date_end` trống hoặc từ cuối kỳ trở đi. Hiển thị không thấy, một hoặc nhiều hợp đồng. Cần xác nhận nếu HR muốn phân biệt thử việc, chính thức hay trạng thái phê duyệt. Chưa dùng trạng thái chốt kỳ.
+
+## Đọc ngày nghỉ
+
+- Ưu tiên ba ô loại nghỉ và giờ tương ứng trong chi tiết công. Mã và tên lấy từ danh mục loại nghỉ còn hoạt động. Một mã mới có thể hiển thị ngay cả khi chưa được cấu hình quy đổi.
+- Nếu chi tiết chưa ghi nhận nghỉ, báo cáo tra đơn đã duyệt giao kỳ. Khi không có xung đột, ô hiển thị mã từ đơn với gạch chân màu vàng và cảnh báo trong **Đối soát**. Nếu đơn khác kết quả đã lưu, kiểm tra cả hai nguồn trong chi tiết. Giờ hưởng công riêng lẻ không chứng minh nhân viên có đi làm.
+- Nghỉ nửa ca chỉ ghép ký hiệu làm việc khi có cặp log, giờ làm và thứ tự hai phần ca phù hợp. Thiếu log phần còn lại vẫn có cảnh báo. Nghỉ giữa ca hiển thị khoảng giờ của đơn. Hai nửa ca khác loại hiển thị theo thứ tự đầu và cuối ca. Khi chưa rõ thứ tự, các mã cách nhau bằng dấu · và cần đối soát.
+- Nếu sai hoặc thiếu ngày công, kiểm tra lịch ca, ngày lễ và đơn đã duyệt trước khi phân tích lại. Nếu phân tích đã đúng nhưng chi tiết tính công còn thiếu, người có quyền kiểm tra và tính lại kỳ theo quy trình. Kỳ đã chốt cần xử lý theo quy trình điều chỉnh của đơn vị.
 
 ## Từng cột và nguồn
 
@@ -29,7 +36,7 @@ Trong bảng, A là một bản `attendances` duy nhất của tháng, I là `at
 | Tình trạng hợp đồng | contracts | Số hợp đồng bao phủ cuối kỳ theo quy tắc trên |
 | Ngày và thứ | Kỳ và I.attendance_date, duty_daily_adjustments.work_date | Khóa YYYY-MM-DD, hiển thị dd/mm và thứ. Giữ ngày gốc của ca qua đêm. Nhiều ca hiển thị từng chi tiết, chưa ghép thành một ký hiệu |
 | Công thực tế | A.real_work_day | AttendanceLegacyEngine::calculateEmployee đếm mỗi dòng xử lý có tổng giờ làm, cuối tuần và lễ dương. Có thể khác tổng trọng số công |
-| Nghỉ phép | A.anl_day_using | Ngày phép năm. Khi NULL chỉ dùng tổng Phép nếu tham chiếu đầy đủ |
+| Nghỉ phép | A.anl_day_using | Giữ số ngày phép năm đã lưu, kể cả 0. NULL hiển thị trống và không được suy ra từ ký hiệu |
 | Nghỉ lễ | Ký hiệu từ I và loại nghỉ lễ của phương thức | Tổng trọng số Nghỉ lễ khi đầy đủ |
 | Làm lễ | Ký hiệu từ I.holiday_hours, holiday_night_hours, ca và log | Tổng trọng số Làm lễ khi đầy đủ. Không áp hệ số lương |
 | Công nghỉ theo QĐ trễ, sớm, ra ngoài | Chưa có nguồn ngày được duyệt | Để NULL. late_early_count, late_min và early_min không đủ chuyển sang ngày |
@@ -39,7 +46,7 @@ Trong bảng, A là một bản `attendances` duy nhất của tháng, I là `at
 | Tổng công | A.paid_work_day | Công hưởng đã lưu sau AttendanceLegacyEngine::calculateEmployee và DutyAdjustmentService khi có. Không cộng thêm trực, lễ hoặc trừ lại vi phạm |
 | Ký nhận | Để trống | Dùng khi in |
 
-Các trường anl_day_* có thể thiếu vì luồng Attendance hiện tại không tự phát sinh đủ sổ phép. Danh mục P, B, O, CĐ và Ho vẫn cần HR chốt mã. Chưa có nguồn xác nhận làm online, thứ tự nhiều loại nghỉ trong ngày hoặc toàn bộ các tổ hợp trực lễ. Không lấy dữ liệu thai sản hay đăng ký hiện tại để lấp chỗ thiếu.
+Các trường anl_day_* có thể thiếu vì luồng Attendance hiện tại không tự phát sinh đủ sổ phép. Chỉ dùng trọng số khi có quy tắc quy đổi đã xác nhận. Ngày chỉ có mã hiển thị làm phần tham chiếu của kỳ chưa đầy đủ. Tổng công và công thực tế tiếp tục lấy từ bảng công.
 
 ## Cộng và đối soát
 

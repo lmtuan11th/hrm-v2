@@ -2,7 +2,15 @@
 
 17/12/2026 · RP.1–RP.7 · IMPLEMENTED / UAT_PENDING · Nền Git `a439a7a` và thay đổi chưa commit.
 
-## Phạm vi và mức kiểm chứng
+## 18/12/2026 · Ký hiệu ngày nghỉ · Nền 8f15013
+
+Kiểm thử trên PHP 8.2 với [danh mục theo hiệu lực](attendance-symbols.md). PHPUnit toàn dự án đạt 297 test và 3.811 kiểm tra. Smoke 100 nhân viên × 31 ngày dùng 16 truy vấn dữ liệu, Web 1,034 giây và 16 MiB, tạo XLSX gồm truy vấn 13,67 giây và 44 MiB. Số đo với Xdebug và dữ liệu tổng hợp, không đại diện cho tải thực tế nhiều đơn nghỉ.
+
+- MySQL local chỉ đọc cho thấy một ngày có đơn Approved cả ngày, loại nghỉ trùng với Workdays và chi tiết công có giờ hưởng nhưng thiếu cả ba ô nghỉ. Sau sửa, báo cáo hiển thị mã của đơn kèm cảnh báo chưa đồng bộ. Chưa xác định nguyên nhân thiếu dữ liệu tại thời điểm chạy tính công.
+- [Kiểm thử ngày nghỉ](../../tests/TestCase/Service/Report/AttendanceTimesheetLeaveTest.php) dùng SQLite tách biệt. Bao phủ các ô nghỉ, ca đêm, giữa ca, trùng đơn, xung đột, kỳ lệch, lịch nghỉ, ngày lễ, dữ liệu đã xóa, phép NULL và số truy vấn cùng lô. [Kiểm thử HTTP và XLSX](../../tests/TestCase/Controller/AttendanceTimesheetTest.php) đối chiếu ô ngày, chú giải, cảnh báo, mã dạng công thức và từ chối xuất khi dữ liệu thay đổi.
+- Chrome headless với SQLite đã kiểm tra mã nghỉ, thiếu log, tooltip, chi tiết, chú giải và tên chứa thẻ HTML. Cần HR nghiệm thu dữ liệu kỳ thực, đặc biệt trường hợp nhiều ca và kỳ đã chốt.
+
+## Phạm vi và mức kiểm chứng ngày 17/12
 
 | Mốc | Đã triển khai và kiểm tra | Còn mở |
 | --- | --- | --- |
@@ -65,7 +73,7 @@ Chạy lần lượt `php tests/smoke/attendance-timesheet.php 100`, thay đối
 | [docs/business/attendance-timesheet-report.md](../../docs/business/attendance-timesheet-report.md) | Nghiệp vụ và thao tác |
 | [docs/development/hrm-reporting-architecture.md](../../docs/development/hrm-reporting-architecture.md) | Kiến trúc, API, XLSX |
 | [src/Controller/ReportsController.php](../../src/Controller/ReportsController.php) | GET, kiểm quyền và bộ lọc |
-| [src/Enum/AttendanceSymbol.php](../../src/Enum/AttendanceSymbol.php) | Giá trị tham chiếu |
+| [src/Service/AttendanceSymbolService.php](../../src/Service/AttendanceSymbolService.php) | Phiên bản giá trị tham chiếu |
 | [src/Service/Excel/ExcelResponseService.php](../../src/Service/Excel/ExcelResponseService.php) | HTTP tải file |
 | [src/Service/Report/AttendanceSymbolResolver.php](../../src/Service/Report/AttendanceSymbolResolver.php) | Giải mã chi tiết ngày |
 | [src/Service/Report/AttendanceTimesheetExcelExporter.php](../../src/Service/Report/AttendanceTimesheetExcelExporter.php) | Workbook động |

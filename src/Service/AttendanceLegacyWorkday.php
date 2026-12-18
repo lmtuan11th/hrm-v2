@@ -178,6 +178,32 @@ final class AttendanceLegacyWorkday
         if ($hasMaternity && !$hasFull) {
             $w['leave_type_id'] = $grade['pregnant_leave_id'] ?? null;
         }
+
+        /**
+         * Ghi nhận loại nghỉ phép cả ngày.
+         *
+         * Không phụ thuộc vào dữ liệu IN/OUT.
+         * Không ghi đè loại nghỉ đặc biệt đã được xác định.
+         */
+        if ($hasFull && ($w['workday_type'] ?? '') === 'Workday' && empty($w['leave_type_id'])) {
+            $leaveTypeIds = [];
+
+            foreach ($dailyLeaves as $leave) {
+                if (!in_array($leave['duration_type'] ?? '', ['Full', 'FirstHalfShift', 'LastHalfShift'], true)) {
+                    continue;
+                }
+                $leaveTypeId = (int)($leave['leave_type_id'] ?? 0);
+                if ($leaveTypeId > 0) {
+                    $leaveTypeIds[] = $leaveTypeId;
+                }
+            }
+            $leaveTypeIds = array_values(array_unique($leaveTypeIds));
+            // Chỉ gán khi xác định được một loại nghỉ duy nhất.
+            if (count($leaveTypeIds) === 1) {
+                $w['leave_type_id'] = $leaveTypeIds[0];
+            }
+        }
+        
         $w['data_type'] = $this->dataType($w, $hasFull || $hasMaternity || $hasTrip || $isHoliday);
         $this->analyseOvertime($w, $times, $rosters, $histories, $orgRosters, $holidayDates);
         if ($w['in_time'] !== null && $w['out_time'] !== null) {

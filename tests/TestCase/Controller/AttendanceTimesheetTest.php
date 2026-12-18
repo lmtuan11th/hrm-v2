@@ -136,7 +136,21 @@ final class AttendanceTimesheetTest extends TestCase
             ]);
         }
         $this->db->update('attendances', ['paid_work_day' => 32.5], ['id' => 1]);
+        $this->db->update('leave_types', ['code' => '=NEW', 'name' => 'Nghỉ <mới>'], ['id' => 7]);
+        $this->db->update('attendance_items', [
+            'work_hours' => null, 'first_time_in' => null, 'last_time_out' => null,
+        ], ['attendance_id' => 3, 'attendance_date' => '2025-12-17 00:00:00']);
+        $this->db->insert('leave_days', [
+            'employee_id' => 3, 'leave_type_id' => 7, 'date_start' => '2025-12-17 00:00:00',
+            'date_end' => '2025-12-17 00:00:00', 'status' => 'Approved', 'duration_type' => 'Full',
+        ]);
         $view = $this->data(self::DATA);
+        $cell = $view['groups'][0]['rows'][1]['days']['2025-12-17'];
+        $detail = $this->data('/reports/get-attendance-day-detail?attendance_month=2025-12'
+            . '&period=2025-12-01_2025-12-31&employee_id=3&date=2025-12-17');
+        self::assertSame('=NEW', $cell['symbol']);
+        self::assertSame($cell, $detail['cell']);
+        self::assertSame('leave_days', $cell['source']);
         $this->db->insert('duty_credit_rules', [
             'duty_policy_id' => 9, 'rest_type' => 2, 'worked_mask' => 1, 'target_paid_days' => 0,
         ]);
@@ -169,6 +183,13 @@ final class AttendanceTimesheetTest extends TestCase
             self::assertSame('Ký hiệu công', $book->getSheet(1)->getTitle());
             self::assertSame('Đối soát', $book->getSheet(2)->getTitle());
             self::assertSame('TL/L', $book->getSheet(1)->getCell('C49')->getValue());
+            self::assertSame('Nghỉ <mới>', $book->getSheet(1)->getCell('B50')->getValue());
+            self::assertSame($cell['symbol'], $book->getSheet(1)->getCell('C50')->getValue());
+            self::assertNull($book->getSheet(1)->getCell('D50')->getValue());
+            self::assertSame($cell['symbol'], $sheet->getCell('U9')->getValue());
+            self::assertSame(DataType::TYPE_STRING, $sheet->getCell('U9')->getDataType());
+            $messages = array_column($book->getSheet(2)->toArray(), 2);
+            self::assertContains('2025-12-17 · ' . $cell['warnings'][0], $messages);
             self::assertSame('E7', $sheet->getFreezePane());
             self::assertContains('AJ5:AN5', $sheet->getMergeCells());
             self::assertSame('31/12', $sheet->getCell('AI5')->getValue());
@@ -187,6 +208,14 @@ final class AttendanceTimesheetTest extends TestCase
         } finally {
             unlink($file);
         }
+        $this->db->update('leave_types', ['name' => 'Tên khác'], ['id' => 7]);
+        $this->get($query);
+        $this->assertResponseCode(409);
+        $this->db->update('leave_types', ['name' => 'Nghỉ <mới>'], ['id' => 7]);
+        $this->db->update('leave_days', ['modified' => '2025-12-19 12:00:00'], ['employee_id' => 3]);
+        $this->get($query);
+        $this->assertResponseCode(409);
+        $this->db->update('leave_days', ['modified' => null], ['employee_id' => 3]);
         $this->db->update('attendances', ['paid_work_day' => 30], ['id' => 1]);
         $this->get($query);
         $this->assertResponseCode(409);

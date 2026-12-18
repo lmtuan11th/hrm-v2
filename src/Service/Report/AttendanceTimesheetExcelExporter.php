@@ -171,7 +171,7 @@ final class AttendanceTimesheetExcelExporter
         return [...$values, ...array_values($row['summary'])];
     }
 
-    /** The extra notes are separate from the 48 standard entries. */
+    /** The report also supplies display-only leave codes with blank conversion values. */
     private function legend(Worksheet $sheet, array $versions): void
     {
         $rows = [['STT', 'Diễn giải', 'Ký hiệu', 'Công', 'Phép', 'Nghỉ lễ', 'Làm lễ', 'Hiệu lực từ', 'Đến hết']];
@@ -197,7 +197,7 @@ final class AttendanceTimesheetExcelExporter
         $end++;
         $sheet->mergeCells("A$end:I$end")->setCellValue(
             'A' . $end,
-            'OFF · Nghỉ theo lịch. Nn · Chưa xác định. Giá trị ký hiệu chỉ để đối soát.',
+            'OFF · Nghỉ theo lịch. Loại nghỉ chỉ hiển thị mã, không tự quy đổi công hoặc phép.',
         );
         $this->printSetup($sheet, 'I', $end, 1);
     }
@@ -213,7 +213,9 @@ final class AttendanceTimesheetExcelExporter
                     continue;
                 }
                 $person = [(string)$row['employee_code'], $row['employee_name']];
-                $sheet->fromArray([...$person, implode(' ', $row['warnings'])], null, 'A' . $line++, true);
+                foreach ($row['warnings'] as $warning) {
+                    $sheet->fromArray([...$person, $warning], null, 'A' . $line++, true);
+                }
                 foreach ($row['differences'] as $difference) {
                     $sheet->fromArray([...$person, ...array_values($difference)], null, 'A' . $line++, true);
                 }

@@ -13,7 +13,7 @@ RP.1–RP.7 · 17/12/2026 · IMPLEMENTED / UAT_PENDING
 | attendanceTimesheet | attendance-timesheet | Trang báo cáo, tháng mặc định và quyền xuất |
 | getAttendanceTimesheetOptions | get-attendance-timesheet-options | Cây đơn vị, địa điểm, loại nhân viên và phương thức |
 | timesheetEmployees | timesheet-employees | Tìm nhân viên qua OptionService, tham số keyword |
-| getAttendanceTimesheetLegend | get-attendance-timesheet-legend | 48 ký hiệu từ AttendanceSymbol |
+| getAttendanceTimesheetLegend | get-attendance-timesheet-legend | Ký hiệu chuẩn có hiệu lực theo ngày hoặc giao kỳ. Kết quả tìm kiếm bổ sung loại nghỉ thực tế trong legend |
 | getAttendanceTimesheet | get-attendance-timesheet | Kỳ, cột, nhóm, tổng, thời điểm, phiên bản và trang 50 nhân viên, hoặc danh sách kỳ cần chọn |
 | getAttendanceDayDetail | get-attendance-day-detail | Cùng bộ lọc, bắt buộc employee_id, period và date trong kỳ |
 | exportAttendanceTimesheet | export-attendance-timesheet | XLSX toàn bộ lựa chọn, bỏ qua page |
@@ -36,6 +36,12 @@ RP.1–RP.7 · 17/12/2026 · IMPLEMENTED / UAT_PENDING
 - AttendanceTimesheetExcelExporter tạo Spreadsheet động. Coordinate xác định cột, fromArray theo lô 100, chiều rộng cố định, định dạng theo vùng. StringValueBinder của workbook giữ chuỗi văn bản kể cả số 0 đầu và tiền tố công thức. Truyền số công dạng số, NULL để trống. IOFactory chỉ dùng đọc lại file test.
 - ExcelResponseService nhận quyền quản lý workbook, kiểm tên an toàn, đặt MIME XLSX, Content-Disposition, no-store, nosniff, trả Cake Response với CallbackStream. Xlsx ghi php://output và giải phóng worksheet trong finally. Không tạo file nhân sự trong webroot, không in HTML/debug.
 - Giới hạn xuất đồng bộ 1.000 người, thêm kiểm tra bộ nhớ còn lại trước tạo workbook theo `(nhân viên + nhóm) × (ngày + 24) × 3200 + 16 MiB`. Báo 422 khi vượt ngưỡng, không cắt dữ liệu. Đây là ước lượng sau bước tổng hợp. Dữ liệu báo cáo và workbook vẫn chiếm RAM theo kích thước. [Số đo và giới hạn](../testing/attendance-timesheet-report.md).
+
+## Nguồn ngày nghỉ
+
+`AttendanceTimesheetSource` đọc `leave_days` theo lô với trạng thái Approved, lọc theo kỳ nghỉ của phương thức và trải ngày trong kỳ công. Ghép theo ID với danh mục loại nghỉ đã nạp. Ngày gốc của ca qua đêm giữ nguyên. Nếu thiếu cả chi tiết và phân tích ngày, tra lịch lễ cùng lịch cá nhân và đơn vị qua AttendanceLegacyRoster. Weekend được giữ theo lịch. Loại nghỉ có remove_holiday cần phủ cả ngày để thay lễ.
+
+`cell.source` phân biệt attendance_items và leave_days. `leave_pending` cho biết đơn dùng bổ sung hiển thị, `missing_log` có thể kèm mã nghỉ một phần. Chỉ trạng thái resolved có phiên bản được xác nhận mới đóng góp trọng số. Chữ ký xuất gồm kết quả, chi tiết, phiên bản danh mục, đơn nghỉ, loại nghỉ liên quan, ngày công và lịch dùng đối soát.
 
 ## Thêm báo cáo sau này
 

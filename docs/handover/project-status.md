@@ -1,5 +1,9 @@
 # HRM V2 — Project Status
 
+## 18/12/2026 · RP · IMPLEMENTED / UAT_PENDING
+
+Trên nền 8f15013, [Bảng chấm công](../business/attendance-timesheet-report.md) dùng danh mục ký hiệu theo hiệu lực và hiển thị mã nghỉ từ chi tiết hoặc đơn đã duyệt. Đã kiểm tra trên dữ liệu giả lập và đối chiếu chỉ đọc tại local. [Mức kiểm chứng và UAT](../testing/attendance-timesheet-report.md).
+
 ## 17/12/2026 · RP.1–RP.7 · IMPLEMENTED / UAT_PENDING
 
 Đã triển khai [Bảng chấm công](../business/attendance-timesheet-report.md) và xuất XLSX trên nền a439a7a. Đã mở thử bằng Microsoft Excel 16.0. Chưa chạy SQL quyền hay gán quyền. Chờ HR xác nhận ký hiệu, dữ liệu lịch sử, nghiệp vụ phép, bản in và phân quyền toàn tổ chức. [Kết quả, giới hạn và cảnh báo Composer](../testing/attendance-timesheet-report.md). Không mở Phase 17.

@@ -6,6 +6,7 @@ namespace App\Service\Report;
 use App\Service\AttendanceConfigurationRules as Rules;
 use App\Service\AttendanceLegacyGrade;
 use App\Service\AttendanceLegacyPeriod;
+use App\Service\AttendanceLegacyRoster;
 use Cake\Database\Connection;
 use Cake\Database\Query\SelectQuery;
 use DateTimeImmutable;
@@ -102,13 +103,13 @@ final class AttendanceTimesheetSource
         $this->queries++;
         $types = $this->query(
             'att_grade_types',
-            'id w_from w_end business_leave_id holiday_leave_id method_count_type modified',
+            'id w_from w_end l_from l_end business_leave_id holiday_leave_id method_count_type modified',
         )->execute()->fetchAll('assoc');
         $this->queries++;
         $shifts = array_column($this->query('shifts', 'id shift_name work_hours paid_hours modified')
             ->execute()->fetchAll('assoc'), null, 'id');
         $this->queries++;
-        $leaves = array_column($this->query('leave_types', 'id name code modified')
+        $leaves = array_column($this->query('leave_types', 'id name code remove_holiday modified')
             ->execute()->fetchAll('assoc'), null, 'id');
         $this->queries++;
         $units = array_column($this->query('org_structures', 'id org_structure_name order_number')
@@ -133,6 +134,12 @@ final class AttendanceTimesheetSource
                 'employee_id IN' => $ids,
             ]), 'employee_id');
             $assignments = $this->effective('att_grades', 'att_grade_type_id modified', $ids, $prior, $next);
+            $periods = $selected = [];
+            foreach ($ids as $id) {
+                $selected[$id] = $selector->available($month, [$id], $assignments[$id] ?? [], $types)[$id] ?? null;
+                $periods[$id] = $selected[$id]['period'] ?? $defaultPeriod;
+            }
+            $requestsByEmployee = $this->requests($periods, $leaves);
             $fields = 'org_structure_id location_id employee_type_id date_expiry';
             $histories = $this->effective('work_histories', $fields, $ids, $prior, $next);
             $linked = [];
@@ -151,8 +158,13 @@ final class AttendanceTimesheetSource
                 ->where(['employee_id IN' => $ids, 'date_start <' => $next])
                 ->where(['OR' => ['date_end IS' => null, 'date_end >=' => $prior]]), 'employee_id');
             $days = $this->grouped(
-                $this->query('workdays', 'employee_id work_date status data_type')
-                ->where(['employee_id IN' => $ids, 'work_date >=' => $prior, 'work_date <' => $next]),
+                $this->query(
+                    'workdays',
+                    'id employee_id work_date status data_type workday_type shift_id created modified '
+                    . 'leave_type_id in_time out_time '
+                    . 'work_hours holiday_hours holiday_night_hours weekend_hours weekend_night_hours',
+                )->where(['employee_id IN' => $ids, 'work_date >=' => $prior, 'work_date <' => $next])
+                    ->orderByAsc('id'),
                 'employee_id',
                 'work_date',
             );
@@ -173,6 +185,15 @@ final class AttendanceTimesheetSource
                 )->where(['attendance_id IN' => $attendanceIds]), 'attendance_id', 'work_date');
             }
 
+            $unscheduled = [];
+            foreach ($requestsByEmployee as $id => $dates) {
+                $key = $headers[$id][0]['id'] ?? 0;
+                $gaps = array_diff_key($dates, $days[$id] ?? [], $items[$key] ?? []);
+                if ($gaps) {
+                    $unscheduled[$id] = array_keys($gaps);
+                }
+            }
+            $calendar = $this->calendar($unscheduled, $histories, $prior, $next);
             foreach ($batch as $person) {
                 $id = (int)$person['id'];
                 $duplicates = count($headers[$id] ?? []) > 1;
@@ -181,8 +202,8 @@ final class AttendanceTimesheetSource
                     $header['previous_remain'] = count($previous[$id] ?? []) === 1
                         ? $previous[$id][0]['anl_day_remain'] : null;
                 }
-                $assignment = $selector->available($month, [$id], $assignments[$id] ?? [], $types)[$id] ?? null;
-                $period = $assignment['period'] ?? $defaultPeriod;
+                $assignment = $selected[$id];
+                $period = $periods[$id];
                 $to = substr($period['attendance_to'], 0, 10);
                 $from = substr($period['attendance_from'], 0, 10);
                 if (
@@ -272,6 +293,16 @@ final class AttendanceTimesheetSource
                 }
                 unset($records);
                 $workdays = $days[$id] ?? [];
+                $requests = $requestsByEmployee[$id] ?? [];
+                $schedule = $calendar[$id] ?? [];
+                foreach (array_diff_key($requests, $daily) as $date => $applications) {
+                    $workday = $workdays[$date][0] ?? null;
+                    $shift = $shifts[$workday['shift_id'] ?? 0] ?? null;
+                    $analyzed = $workday['modified'] ?? $workday['created'] ?? null;
+                    if ($shift && (!$shift['modified'] || $shift['modified'] <= $analyzed)) {
+                        $workdays[$date][0]['shift_hours'] = $shift['work_hours'];
+                    }
+                }
                 yield compact(
                     'person',
                     'unit',
@@ -282,12 +313,103 @@ final class AttendanceTimesheetSource
                     'daily',
                     'duty',
                     'workdays',
+                    'requests',
+                    'schedule',
                     'warnings',
                     'duplicates',
                     'grade',
                 );
             }
         }
+    }
+
+    /** Match the engine's leave period, then expand only the visible work dates, inclusive. */
+    private function requests(array $periods, array $types): array
+    {
+        $rows = $this->grouped($this->query(
+            'leave_days',
+            'id employee_id leave_type_id date_start date_end duration_type status modified',
+        )->where([
+            'employee_id IN' => array_keys($periods),
+            'status' => 'Approved',
+            'date_start <=' => max(array_column($periods, 'attendance_to')),
+            'date_end >=' => min(array_column($periods, 'attendance_from')),
+        ])->orderByAsc('date_start')->orderByAsc('id'), 'employee_id');
+        $result = [];
+        foreach ($rows as $id => $applications) {
+            $period = $periods[$id];
+            foreach ($applications as $request) {
+                $type = $types[$request['leave_type_id']] ?? null;
+                $start = $request['date_start'];
+                $end = $request['date_end'];
+                $duration = $request['duration_type'];
+                if (
+                    !$type || trim((string)$type['code']) === '' || !$start || $end < $start
+                    || $start > $period['leave_to'] || $end < $period['leave_from']
+                    || !in_array($duration, ['Full', 'FirstHalfShift', 'LastHalfShift', 'MiddleShift'], true)
+                    || ($duration === 'MiddleShift' && $start === $end)
+                ) {
+                    continue;
+                }
+                $request += [
+                    'code' => $type['code'],
+                    'name' => $type['name'],
+                    'remove_holiday' => (int)$type['remove_holiday'],
+                    'type_modified' => $type['modified'],
+                ];
+                $from = substr(max($start, $period['attendance_from']), 0, 10);
+                $to = new DateTimeImmutable(substr(min($end, $period['attendance_to']), 0, 10));
+                for ($day = new DateTimeImmutable($from); $day <= $to; $day = $day->modify('+1 day')) {
+                    $result[$id][$day->format('Y-m-d')][] = $request;
+                }
+            }
+        }
+
+        return $result;
+    }
+
+    /** Only consult current rosters for approved dates with neither a workday nor a saved item. */
+    private function calendar(array $gaps, array $histories, string $from, string $stop): array
+    {
+        if (!$gaps) {
+            return [];
+        }
+        $fields = $orgFields = '';
+        foreach (['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as $weekday) {
+            $fields .= " {$weekday}_shift_id";
+            $orgFields .= " {$weekday}_shift_id1 {$weekday}_shift_id2";
+        }
+        $personal = $this->grouped($this->query('rosters', 'employee_id date_start date_end roster_type' . $fields)
+            ->where(['employee_id IN' => array_keys($gaps), 'date_start <' => $stop])
+            ->where(['OR' => ['date_end IS' => null, 'date_end >=' => $from]]), 'employee_id');
+        $units = [];
+        foreach ($gaps as $id => $dates) {
+            foreach ($histories[$id] ?? [] as $history) {
+                $units[$history['org_structure_id']] = true;
+            }
+        }
+        $orgs = $units ? $this->grouped(
+            $this->query('org_rosters', 'org_structure_id date_effective' . $orgFields)
+                ->where(['org_structure_id IN' => array_keys($units), 'date_effective <' => $stop]),
+            'org_structure_id',
+        ) : [];
+        $holidays = $this->grouped($this->query('holidays', 'holiday_date')
+            ->where(['holiday_date >=' => $from, 'holiday_date <' => $stop]), 'holiday_date');
+        $roster = new AttendanceLegacyRoster();
+        $result = [];
+        foreach ($gaps as $id => $dates) {
+            $history = $histories[$id] ?? [];
+            $unitIds = array_filter(array_column($history, 'org_structure_id'));
+            $assigned = array_intersect_key($orgs, array_flip($unitIds));
+            $schedules = array_merge(...array_values($assigned));
+            foreach ($dates as $date) {
+                $shifts = $roster->getShifts($date, $personal[$id] ?? [], $history, $schedules);
+                $result[$id][$date] = isset($holidays[$date . ' 00:00:00']) ? 'Holiday'
+                    : ($shifts || (!$assigned && empty($personal[$id])) ? 'Workday' : 'Weekend');
+            }
+        }
+
+        return $result;
     }
 
     /** Never use a changed shift or leave definition to reinterpret a historical item. */
@@ -313,6 +435,7 @@ final class AttendanceTimesheetSource
             $item['leaves'][$id] = [
                 'name' => $leave['name'],
                 'code' => $leave['code'],
+                'modified' => $leave['modified'],
                 'kind' => $stamp && $leave['modified'] > $stamp ? null : $kind,
             ];
         }

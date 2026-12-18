@@ -1,5 +1,9 @@
 # Tiến độ chuyển đổi HRM V2
 
+## 18/12/2026 · RP · Ký hiệu ngày nghỉ · IMPLEMENTED / UAT_PENDING
+
+Nền 8f15013. Sửa luồng hiển thị ngày nghỉ và cảnh báo chưa đồng bộ trên báo cáo. Không cần migration. Không ghi dữ liệu dùng chung, không chạy lại Workday hoặc Attendance. [Kiểm thử và đối chiếu](../testing/attendance-timesheet-report.md).
+
 ## 17/12/2026 · RP.1–RP.7 · IMPLEMENTED / UAT_PENDING
 
 Nền a439a7a. Thêm báo cáo theo kỳ và XLSX. Đối chiếu MySQL local chỉ đọc, kiểm thử ghi bằng fixture SQLite tách biệt. Không đổi schema, thuật toán Workday/Attendance, feature flag hay dữ liệu nguồn. Hai mã quyền chưa áp dụng. Xem [hồ sơ RP](../testing/attendance-timesheet-report.md) và [điều kiện nhận diện từng ký hiệu](../business/attendance-symbol-mapping.md).

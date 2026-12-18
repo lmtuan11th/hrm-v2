@@ -42048,3 +42048,7 @@ Yêu cầu bổ sung quản lý thai kỳ, thai sản, công tác và ngày lễ
 ## 17/12/2026 · RP.1–RP.7 · IMPLEMENTED / UAT_PENDING
 
 Reporting Foundation & Attendance Timesheet Report cùng yêu cầu chuẩn hóa Excel. Báo cáo chỉ đọc kết quả đã tính, theo kỳ và đơn vị lịch sử, dùng chung service cho web và xuất PhpSpreadsheet, bảo toàn công trực, đối chiếu 48 ký hiệu và cảnh báo dữ liệu thiếu. [Phạm vi, kết quả và UAT](../testing/attendance-timesheet-report.md). Dừng tại RP.
+
+## 18/12/2026 · RP · Ký hiệu ngày nghỉ
+
+Nền 8f15013. Hiển thị mã từ danh mục loại nghỉ, đối soát đơn đã duyệt với kết quả công trên Web và XLSX. [Quy tắc](../business/attendance-timesheet-report.md) và [kiểm thử](../testing/attendance-timesheet-report.md).

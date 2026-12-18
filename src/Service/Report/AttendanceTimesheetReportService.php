@@ -59,6 +59,7 @@ final class AttendanceTimesheetReportService
         $retrieved = date(DATE_ATOM);
         $periods = $groups = $calendars = [];
         $versions = null;
+        $leaveLegend = [];
         $total = $warned = $uncomputed = 0;
         $sum = $this->emptyTotals();
         $selected = $filters['period'] ?? '';
@@ -96,7 +97,26 @@ final class AttendanceTimesheetReportService
             $this->accumulate($groups[$id]['summary'], $row['summary']);
             $this->accumulate($sum, $row['summary']);
             hash_update($hash, serialize([$key, $id, $groups[$id]['org_structure_name'], $row]));
-            hash_update($hash, serialize([$employee['daily'], $employee['duty']]));
+            hash_update($hash, serialize([
+                $employee['daily'],
+                $employee['duty'],
+                $employee['requests'],
+                array_intersect_key($employee['workdays'], $employee['requests']),
+                $employee['schedule'],
+            ]));
+            foreach ($row['days'] as $cell) {
+                foreach ($cell['leave_types'] ?? [] as $type) {
+                    $leaveLegend[$type['id']] = [
+                        'id' => 'leave-' . $type['id'],
+                        'source' => 'leave_types',
+                        'code' => $type['code'],
+                        'label' => $type['name'],
+                        'category' => 'Loại nghỉ',
+                        'date_effective' => null,
+                        'date_expiry' => null,
+                    ] + array_fill_keys(self::MEASURES, null);
+                }
+            }
             $groups[$id]['rows'][] = $row;
         }
         $options = array_values($periods);
@@ -142,7 +162,7 @@ final class AttendanceTimesheetReportService
             'period' => $period,
             'periods' => $options,
             'dates' => $calendars[$key],
-            'legend' => $versions,
+            'legend' => array_merge($versions, array_values($leaveLegend)),
             'columns' => self::COLUMNS,
             'groups' => $visible,
             'grand_total' => $sum,
@@ -188,6 +208,7 @@ final class AttendanceTimesheetReportService
                 'items' => $employee['daily'][$date] ?? [],
                 'snapshots' => $employee['duty'][$date] ?? [],
                 'workdays' => $employee['workdays'][$date] ?? [],
+                'requests' => $employee['requests'][$date] ?? [],
                 'warnings' => $row['warnings'],
             ];
         }
@@ -238,10 +259,21 @@ final class AttendanceTimesheetReportService
     {
         $items = $employee['daily'][$date] ?? [];
         $snapshots = $employee['duty'][$date] ?? [];
-        if ($items || $snapshots) {
-            return $this->resolver->resolve($date, $items, $snapshots);
-        }
         $workdays = $employee['workdays'][$date] ?? [];
+        $requests = $employee['requests'][$date] ?? [];
+        if (
+            $items || $snapshots || ($requests && !$employee['duplicates']
+            && !$this->workday->notEmployed($employee['person'], $date))
+        ) {
+            return $this->resolver->resolve(
+                $date,
+                $items,
+                $snapshots,
+                $requests,
+                $workdays,
+                $employee['schedule'][$date] ?? null,
+            );
+        }
         [$state, $label] = match (true) {
             $employee['duplicates'] => ['duplicate', 'Trùng bảng công'],
             $this->workday->notEmployed($employee['person'], $date) => ['outside', 'Ngoài thời gian làm việc'],
@@ -268,6 +300,7 @@ final class AttendanceTimesheetReportService
         $reference = array_fill_keys(self::MEASURES, 0);
         $missing = $header && !$employee['daily'];
         $unresolved = 0;
+        $displayOnly = false;
         $counted = 0;
         $itemTotals = array_fill_keys([
             'paid_leave_hours', 'un_paid_leave_hours', 'holiday_hours', 'holiday_night_hours',
@@ -278,6 +311,9 @@ final class AttendanceTimesheetReportService
             $date = $column['date'];
             $cell = $days[$date] = $this->cell($employee, $date);
             $state = $cell['resolution_status'];
+            foreach ($cell['warnings'] ?? [] as $warning) {
+                $warnings[] = $date . ' · ' . $warning;
+            }
             if ($state === 'outside') {
                 continue;
             }
@@ -292,6 +328,8 @@ final class AttendanceTimesheetReportService
                 }
             } elseif ($state === 'off') {
                 $counted++;
+            } elseif (isset($cell['leave_types'])) {
+                $displayOnly = true;
             } else {
                 $unresolved++;
             }
@@ -317,10 +355,10 @@ final class AttendanceTimesheetReportService
         if ($header && $unresolved) {
             $warnings[] = "$unresolved ngày chưa xác định được ký hiệu.";
         }
-        $complete = $counted && !$unresolved && !$outside && !$missing;
+        $complete = $counted && !$unresolved && !$outside && !$missing && !$displayOnly;
         $summary = [
             'real_work_days' => $header['real_work_day'] ?? null,
-            'leave_days' => $header['anl_day_using'] ?? ($complete ? $reference['leave_days'] : null),
+            'leave_days' => $header['anl_day_using'] ?? null,
             'holiday_days' => $complete ? $reference['holiday_days'] : null,
             'holiday_work_days' => $complete ? $reference['holiday_work_days'] : null,
             'deducted_work_days' => null,

@@ -143,6 +143,28 @@
         $('#tsLegend input').trigger('input');
     }
 
+    function dayNotes(cell) {
+        const sources = {
+            leave_days: 'Đơn nghỉ đã duyệt', attendance_items: 'Chi tiết công đã lưu',
+            workdays: 'Phân tích ngày công', calendar: 'Lịch làm việc', duty_daily_adjustments: 'Điều chỉnh trực'
+        };
+        const durations = {
+            Full: 'Cả ngày', FirstHalfShift: 'Nửa ca đầu', LastHalfShift: 'Nửa ca cuối', MiddleShift: 'Giữa ca'
+        };
+        const lines = [];
+        if (cell.source) lines.push('Nguồn ký hiệu · ' + sources[cell.source]);
+        if (cell.source === 'attendance_items') {
+            for (const type of cell.leave_types || []) {
+                lines.push([type.code, type.name, number(type.hours) + ' giờ'].join(' · '));
+            }
+        }
+        for (const request of cell.requests || []) {
+            lines.push(['Đơn đã duyệt', request.code, request.name, durations[request.duration_type],
+                request.date_start + ' → ' + request.date_end].join(' · '));
+        }
+        return lines;
+    }
+
     function draw(report) {
         const { dates, groups, columns, grand_total: totals } = report;
         const kpis = $('#tsKpi').empty();
@@ -190,10 +212,13 @@
                     const cell = row.days[d.date];
                     const state = cell.resolution_status;
                     const version = labels.get(cell.symbol_version_id);
-                    const label = version?.label || cell.reason;
+                    const label = [version?.label || cell.reason, ...dayNotes(cell), ...(cell.warnings || [])]
+                        .filter(Boolean).join('\n');
                     const text = cell.symbol || sign[state] || '?';
                     const td = $('<td>').addClass('ts-day ts-' + state);
                     if (version?.holiday_days || version?.holiday_work_days) td.addClass('ts-holiday');
+                    if (cell.leave_types && state !== 'missing_log') td.addClass('ts-leave');
+                    if (cell.warnings?.length) td.addClass('ts-review');
                     tr.append(td.append(element('button', text).attr({
                         type: 'button', title: d.date + ' · ' + label, 'data-date': d.date,
                         'aria-label': row.employee_name + ' ' + d.date + ' ' + label
@@ -239,6 +264,8 @@
                     ...submitted, period: range.val(), employee_id: row.employee_id, date: day
                 });
                 body.append(element('h6', (data.cell.symbol || '—') + ' · ' + (data.reference?.label || data.cell.reason)));
+                dayNotes(data.cell).forEach(note => body.append(element('p', note)));
+                (data.cell.warnings || []).forEach(w => body.append(element('p', w).addClass('text-warning-emphasis')));
                 if (data.reference) {
                     const r = data.reference;
                     body.append(element('p', 'Công ' + number(r.work_days) + ' · Phép ' + number(r.leave_days) +
@@ -249,7 +276,7 @@
                         element('p', (item.first_time_in || '—') + ' → ' + (item.last_time_out || '—') +
                             ' · Làm ' + number(item.work_hours) + ' giờ · Hưởng ' + number(item.work_paid_hours) +
                             ' giờ · Trễ ' + number(item.late_min) + ' phút · Sớm ' + number(item.early_min) + ' phút'));
-                    for (let n = 1; n <= 3; n++) {
+                    for (let n = 1; !data.cell.leave_types && n <= 3; n++) {
                         const id = item['leave_type_id' + n];
                         if (id) body.append(element('p', (item.leaves?.[id]?.name || 'Loại nghỉ #' + id) +
                             ' · ' + number(item['leave_hours' + n]) + ' giờ'));

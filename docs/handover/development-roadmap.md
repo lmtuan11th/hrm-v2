@@ -1,5 +1,9 @@
 # HRM V2 — Development Roadmap
 
+## 18/12/2026 · RP · IMPLEMENTED / UAT_PENDING
+
+Đã triển khai [danh mục ký hiệu theo hiệu lực](../testing/attendance-symbols.md) và [đối soát ngày nghỉ](../business/attendance-timesheet-report.md). HR cần xác nhận các quy tắc quy đổi, kiểm tra thay đổi phiên bản giữa kỳ, ngày có nhiều đơn, kỳ đã chốt và bản in. Phase 17 tiếp tục chờ đặc tả.
+
 ## 17/12/2026 · RP.1–RP.7 · IMPLEMENTED / UAT_PENDING
 
 Báo cáo đầu tiên dùng [kiến trúc Reports](../development/hrm-reporting-architecture.md). Mốc tiếp theo đề xuất là [UAT bảng chấm công](../testing/attendance-timesheet-report.md) trên dữ liệu test đã duyệt. Cần chốt nguồn ký hiệu, quyền và giới hạn tải trước khi cân nhắc mở rộng. Phase 17 tiếp tục chờ đặc tả.

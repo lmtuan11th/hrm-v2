@@ -5,7 +5,7 @@ namespace App\Service\Report;
 
 use App\Service\AttendanceSymbolService;
 
-/** Interprets saved items only. No calls to the calculation or duty engines. */
+/** Saved items determine reference values. Approved requests can supplement the display only. */
 final class AttendanceSymbolResolver
 {
     private const EPSILON = 0.00001;
@@ -36,8 +36,210 @@ final class AttendanceSymbolResolver
         ], true);
     }
 
+    /** Keep the official result on conflicts and expose the requests for reconciliation. */
+    public function resolve(
+        string $date,
+        array $items,
+        array $snapshots = [],
+        array $requests = [],
+        array $workdays = [],
+        ?string $schedule = null,
+    ): array {
+        $cell = $this->standard($date, $items, $snapshots);
+        $item = $items[0] ?? [];
+        $saved = $this->buckets($item);
+        if (!$requests && !array_column($saved, 'code')) {
+            return $cell;
+        }
+        $day = $workdays[0] ?? [];
+        $type = $item['workday_type'] ?? $day['workday_type'] ?? $schedule;
+        $holiday = $type === 'Holiday' || !empty($item['is_holiday']);
+        $override = $this->full(array_filter($requests, static fn($r) => (int)($r['remove_holiday'] ?? 0) === 1));
+        $codes = implode(' · ', array_unique(array_column($requests, 'code')));
+        $source = $snapshots ? 'duty_daily_adjustments' : ($items ? 'attendance_items' : 'workdays');
+        $conflict = $cell + [
+            'source' => $source,
+            'requests' => $requests,
+            'warnings' => ["Đơn nghỉ $codes không khớp dữ liệu ngày công. Cần đối soát."],
+        ];
+        if ($snapshots || count($items) > 1) {
+            return $requests ? $conflict : $cell;
+        }
+        $autoHoliday = count($saved) === 1 && ($saved[0]['kind'] ?? '') === 'Holiday';
+        if ($type === 'Weekend' || ($holiday && !$override && (!$saved || $autoHoliday))) {
+            if (!$items) {
+                $cell = $holiday
+                    ? $this->unknown('Ngày lễ theo lịch, chưa tính công.', 'uncalculated')
+                    : $this->unknown('Nghỉ theo lịch, không có ca.', 'off', 'OFF');
+            }
+
+            return $cell + ['source' => $items ? $source : 'calendar', 'requests' => $requests];
+        }
+        if ($saved) {
+            $valid = array_filter($saved, static fn($r) => trim((string)($r['code'] ?? '')) !== '');
+            if (count($valid) !== count($saved)) {
+                return $requests ? $conflict : $cell;
+            }
+
+            return $this->leave($date, $item, $saved, $requests, $cell);
+        }
+
+        // Paid hours can equal the whole shift even when no punches or actual hours exist.
+        $full = $this->full($requests);
+        if (!$item && $day && !$full) {
+            $item = [
+                'first_time_in' => $day['in_time'] ?? null,
+                'last_time_out' => $day['out_time'] ?? null,
+                'work_hours' => $day['work_hours'] ?? null,
+                'shift_hours' => $day['shift_hours'] ?? null,
+            ];
+        }
+        $requestIds = array_map('intval', array_column($requests, 'leave_type_id'));
+        $durations = array_column($requests, 'duration_type');
+        $workRule = $cell['rule_key'] ?? null;
+        if (
+            count($workdays) > 1 || ($type && !in_array($type, ['Workday', 'Holiday'], true))
+            || (!empty($day['leave_type_id']) && !in_array((int)$day['leave_type_id'], $requestIds, true))
+            || ($item && !empty($day['workday_type']) && $day['workday_type'] !== $type)
+            || $this->specialHours($item) || $this->specialHours($day)
+            || ($full && ($this->worked($item) || $this->worked($day)))
+            || ($workRule === 'MorningWork' && in_array('FirstHalfShift', $durations, true))
+            || ($workRule === 'AfternoonWork' && in_array('LastHalfShift', $durations, true))
+            || (!$full && !empty($item['shift_hours']) && ($item['work_hours'] ?? 0) >= $item['shift_hours'])
+        ) {
+            return $conflict;
+        }
+
+        return $this->leave($date, $item, [], $requests, $cell);
+    }
+
+    /** The engine accepts a full day or two complementary parts. */
+    private function full(array $requests): bool
+    {
+        $parts = array_column($requests, 'duration_type');
+
+        return in_array('Full', $parts, true)
+            || (in_array('FirstHalfShift', $parts, true) && in_array('LastHalfShift', $parts, true));
+    }
+
+    /** Both workdays and items can contradict a request for a whole shift. */
+    private function worked(array $row): bool
+    {
+        return !empty($row['first_time_in']) || !empty($row['last_time_out'])
+            || !empty($row['in_time']) || !empty($row['out_time']) || ($row['work_hours'] ?? 0) > 0;
+    }
+
+    /** Protect existing weekend and holiday work. */
+    private function specialHours(array $row): bool
+    {
+        foreach (['holiday_hours', 'holiday_night_hours', 'weekend_hours', 'weekend_night_hours'] as $field) {
+            if (($row[$field] ?? 0) > 0) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** Never sum requests. A pair of complementary half shifts has a known order. */
+    private function leave(string $date, array $item, array $saved, array $requests, array $standard): array
+    {
+        $types = array_column($saved, null, 'id');
+        $requested = [];
+        $parts = [];
+        foreach ($requests as $request) {
+            $id = $request['leave_type_id'];
+            $requested[$id] = ['id' => $id, 'name' => $request['name'], 'code' => $request['code']];
+            $parts[$request['duration_type']] = $id;
+        }
+        $warnings = [];
+        $shift = (float)($item['shift_hours'] ?? 0);
+        $hours = (float)array_sum(array_column($saved, 'hours'));
+        $stored = (float)($item['paid_leave_hours'] ?? 0) + (float)($item['un_paid_leave_hours'] ?? 0);
+        $matches = !array_diff_key($types, $requested) && !array_diff_key($requested, $types);
+        if (!$saved) {
+            $types = $requested;
+            $warnings[] = 'Đơn nghỉ ' . implode(' · ', array_column($types, 'code'))
+                . ' chưa được phản ánh vào kết quả tính công.';
+        } elseif ($requests && !$matches) {
+            $warnings[] = 'Loại nghỉ đã lưu khác đơn nghỉ ' . implode(' · ', array_column($requested, 'code')) . '.';
+            $parts = [];
+        }
+        if ($saved && (!$this->same($hours, $stored) || $hours <= 0 || ($shift && $hours > $shift))) {
+            $warnings[] = 'Giờ nghỉ đã lưu không khớp tổng giờ nghỉ hoặc giờ ca.';
+        }
+        $pair = count($requests) === 2 && isset($parts['FirstHalfShift'], $parts['LastHalfShift']);
+        $middle = isset($parts['MiddleShift']);
+        $partial = isset($parts['FirstHalfShift']) !== isset($parts['LastHalfShift']);
+        $half = $saved && $shift ? $this->same($hours, $shift / 2) : $partial;
+        $full = $saved && $shift ? $this->same($hours, $shift) : $this->full($requests);
+        if ($matches && $shift && !$middle && ($half !== $partial || $full !== $this->full($requests))) {
+            $warnings[] = 'Thời lượng đơn nghỉ khác giờ nghỉ đã lưu.';
+            $parts = [];
+            $pair = false;
+        }
+        $symbol = implode(' · ', array_unique(array_column($types, 'code')));
+        $state = $saved ? 'leave' : 'leave_pending';
+        if (
+            $pair && count($types) === 2 && (!$saved || ($full && $shift
+            && $this->same((float)$types[$parts['FirstHalfShift']]['hours'], $shift / 2)))
+        ) {
+            $symbol = $types[$parts['FirstHalfShift']]['code'] . '/' . $types[$parts['LastHalfShift']]['code'];
+        } elseif (count($types) > 1 || count($saved) > 1 || (count($requests) > 1 && !$pair)) {
+            $warnings[] = 'Nhiều khoản nghỉ, cần đối soát thứ tự và thời gian trùng.';
+        } elseif (!$full && ($half || $middle || ($shift && $hours > 0 && $hours < $shift))) {
+            [$symbol, $issue, $missing] = $this->partial($date, $symbol, $item, $half && !$middle, $parts);
+            if ($issue) {
+                $warnings[] = $issue;
+            }
+            if ($missing) {
+                $state = 'missing_log';
+            }
+        } elseif ($this->worked($item) || $this->specialHours($item)) {
+            $warnings[] = 'Có giờ làm hoặc log cùng ngày nghỉ. Cần đối soát.';
+        }
+        $info = [
+            'symbol' => $symbol,
+            'source' => $saved ? 'attendance_items' : 'leave_days',
+            'leave_types' => array_values($types),
+            'requests' => $requests,
+            'warnings' => $warnings,
+        ];
+        if ($saved && !$warnings && $standard['resolution_status'] === 'resolved') {
+            return $info + $standard;
+        }
+
+        return $info + ['resolution_status' => $state, 'reason' => implode(' · ', array_column($types, 'name'))];
+    }
+
+    /** Require valid punches and actual half-shift hours before adding a work component. */
+    private function partial(string $date, string $code, array $item, bool $half, array $parts): array
+    {
+        $in = $item['first_time_in'] ?? null;
+        $out = $item['last_time_out'] ?? null;
+        if (!$in || !$out || $in >= $out) {
+            return [$half ? $code . '/2' : $code, 'Thiếu log phần ca còn lại.', true];
+        }
+        $shift = (float)($item['shift_hours'] ?? 0);
+        $work = $this->symbols->getByRuleKey('Work', $date)['code'] ?? null;
+        if (!$half || !$work || !$shift || !$this->same((float)($item['work_hours'] ?? 0), $shift / 2)) {
+            return [$code, 'Cần đối soát giờ làm và thời gian nghỉ trong ca.', false];
+        }
+        $rule = $this->pair($item, null)['rule_key'];
+        $first = isset($parts['FirstHalfShift']);
+        $last = isset($parts['LastHalfShift']);
+        if (($rule === 'MorningWork' && !$first) || ($rule === 'HalfWork' && $last)) {
+            return ["$work/$code", null, false];
+        }
+        if (($rule === 'AfternoonWork' && !$last) || ($rule === 'HalfWork' && $first)) {
+            return ["$code/$work", null, false];
+        }
+
+        return [$code . '/2', 'Không xác định được thứ tự làm và nghỉ từ log và đơn nghỉ.', false];
+    }
+
     /** Keep the version ID in each cell and the full metadata once in the report. */
-    public function resolve(string $date, array $items, array $snapshots = []): array
+    private function standard(string $date, array $items, array $snapshots): array
     {
         $cell = $this->classify($items, $snapshots);
         if (!isset($cell['rule_key'])) {

@@ -1,5 +1,9 @@
 # Cấu trúc menu HRM V2
 
+## 18/12/2026 · Danh mục ký hiệu công
+
+**Chấm công → Cấu hình chấm công → Ký hiệu công** mở AttendanceSymbols::index với quyền `attendance_symbols.view`. Thêm, sửa, xóa dùng các quyền tương ứng của danh mục. Tạo phiên bản kế tiếp yêu cầu cả quyền thêm và sửa. Xem [hướng dẫn quản lý phiên bản](../testing/attendance-symbols.md). Quyền xem và xuất báo cáo độc lập với quyền quản lý danh mục.
+
 ## 17/12/2026 · RP.1–RP.7 · IMPLEMENTED / UAT_PENDING
 
 BÁO CÁO → Báo cáo chấm công → Bảng chấm công nằm trước Quản trị hệ thống. Reports::attendanceTimesheet dùng reports.attendance_timesheet.view, tải XLSX cần thêm reports.attendance_timesheet.export. [Quyền và hướng mở rộng](hrm-reporting-architecture.md). Chưa bật nhóm báo cáo nhân sự và tiền lương.

@@ -1,5 +1,12 @@
 # Ánh xạ database Attendance
 
+## Bổ sung cho báo cáo ngày 18/12/2026
+
+- `attendance_symbols` có [DDL riêng](../../data/attendance_symbols.sql), [48 ký hiệu ban đầu](../../data/attendance_symbols_seed.sql) và [SQL quyền](../../data/attendance_symbols_permissions.sql). Khóa vật lý là id phiên bản. Khóa duy nhất gồm rule_key và date_effective, kể cả dòng đã xóa mềm. Mã nghiệp vụ và mã hiển thị phân biệt hoa thường. Bốn trọng số dùng DECIMAL(10,6). [Quản lý hiệu lực và kiểm thử](../testing/attendance-symbols.md).
+- `attendance_items.leave_type_id1..3` và `leave_days.leave_type_id` tra cùng `leave_types.id`. Mã hiển thị lấy từ `leave_types.code`. Đơn lưu khoảng thời gian và loại thời lượng. Giờ nghỉ theo loại thuộc chi tiết công. Bản sửa ngày nghỉ chỉ đọc, không yêu cầu DDL hay seed.
+
+## Ánh xạ ban đầu
+
 Nguồn vật lý là `data/reference/hrm.sql`. DDL snapshot có các bảng dưới đây. Kết luận này áp dụng cho file nguồn, metadata runtime còn chờ. `employees.id` là INT có dấu, nhiều cột tham chiếu lưu INT UNSIGNED, nên chuẩn hóa dữ liệu ứng dụng theo ID dương và giữ nguyên kiểu hiện có. Các cờ xóa nullable phải xét theo finder của từng consumer. Cặp 0/NULL còn hiệu lực trong hai runner V1, trong khi đánh giá ID bằng 0 hoặc NULL ở từng quan hệ vẫn cần ngữ nghĩa cột.
 
 | Giai đoạn/bảng | Khóa logic và cột nghiệp vụ đã xác minh | Dùng ở V1 |
