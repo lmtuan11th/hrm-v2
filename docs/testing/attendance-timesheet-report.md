@@ -1,5 +1,15 @@
 # Nghiệm thu Reporting Foundation và Bảng chấm công
 
+## 19/12/2026 · Tổng giờ tăng ca · Nền 0bb5dec
+
+PHP 8.2, SQLite trong bộ nhớ. PHPUnit 328 test, 4.229 xác nhận. [Quy tắc nguồn dữ liệu](../architecture/overtime-calculation-guide.md).
+
+- OvertimeTypesTest và LeaveOvertimeManagementTest kiểm tra quyền, CRUD, bốn lựa chọn và loại đã lưu trữ. Chrome headless với dữ liệu giả đã kiểm tra sửa, chuyển sang form thêm trống, lưu, KPI, tooltip và modal ngày.
+- AttendancesTest kiểm tra hai dòng cùng thời điểm, nhiều đơn, giới hạn duyệt, ngày thường, nghỉ và lễ, khung đêm qua ngày, thiếu log, chưa duyệt, 0 giờ duyệt, sai mốc và tính lại hai lần. Giờ không nhân hệ số.
+- AttendanceTimesheetTest kiểm tra đơn chỉ có khung giờ, thiếu đồng bộ, kỳ công 26–25 với kỳ OT 16–15, tổng nhóm 8 và chi tiết nhóm 4, số 0 và NULL, phiên bản, bộ lọc, phân trang 51 người và số truy vấn theo lô. Đọc lại XLSX để kiểm tra cột số, tổng, merge, vùng in, freeze, công hưởng, phép và dữ liệu trực.
+- Smoke `php tests/smoke/attendance-timesheet.php 100` ghi nhận 20 truy vấn, Web 162 ms / 20 MiB, XLSX gồm truy vấn 545 ms / 48 MiB. Với 500 người có 72 truy vấn, Web 575 ms / 26 MiB, XLSX 1.948 ms / 68 MiB. Số liệu fixture không đại diện cho tải MySQL thực tế.
+- Chưa ghi MySQL, cấp quyền, tính lại kỳ thật, xác minh writer đồng thời hoặc đối chiếu lại runtime V1.
+
 17/12/2026 · RP.1–RP.7 · IMPLEMENTED / UAT_PENDING · Nền Git `a439a7a` và thay đổi chưa commit.
 
 ## 18/12/2026 · Rà soát kiến trúc và cấu hình trực · Nền 7e688e8

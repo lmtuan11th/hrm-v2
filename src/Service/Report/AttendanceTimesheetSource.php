@@ -105,14 +105,19 @@ final class AttendanceTimesheetSource
         $this->queries++;
         $types = $this->query(
             'att_grade_types',
-            'id w_from w_end w_deposit l_from l_end business_leave_id holiday_leave_id miss_in_out_leave_id '
-            . 'method_count_type tracking_method_type modified',
+            'id w_from w_end w_deposit l_from l_end ot_from ot_end business_leave_id holiday_leave_id '
+            . 'miss_in_out_leave_id method_count_type tracking_method_type modified',
         )->execute()->fetchAll('assoc');
         $this->queries++;
         $shifts = array_column($this->query('shifts', 'id shift_name work_hours paid_hours modified')
             ->execute()->fetchAll('assoc'), null, 'id');
         $this->queries++;
         $leaves = array_column($this->query('leave_types', 'id name code remove_holiday modified')
+            ->execute()->fetchAll('assoc'), null, 'id');
+        // Keep labels for archived types. The current rate is informational, never a payroll snapshot.
+        $this->queries++;
+        $overtimeTypes = array_column($this->db->selectQuery()->from('overtime_types')
+            ->select(['id', 'code', 'overtime_type_name', 'overtime_type', 'overtime_rate', 'is_deleted'])
             ->execute()->fetchAll('assoc'), null, 'id');
         $this->queries++;
         $units = array_column($this->query('org_structures', 'id org_structure_name order_number')
@@ -131,7 +136,9 @@ final class AttendanceTimesheetSource
                 'attendances',
                 'id employee_id work_history_id real_work_day paid_work_day anl_day_available anl_day_addin '
                 . 'anl_day_using anl_day_remain paid_leave_hours un_paid_leave_hours holiday_hours '
-                . 'holiday_night_hours created modified',
+                . 'holiday_night_hours created modified '
+                . 'overtime_hours1 overtime_hours2 overtime_hours3 overtime_hours4 '
+                . 'overtime_hours5 overtime_hours6 overtime_hours7 overtime_hours8',
             )->where([
                 'attendance_month >=' => $start,
                 'attendance_month <' => $next,
@@ -146,6 +153,16 @@ final class AttendanceTimesheetSource
             [$requestsByEmployee, $leaveRanges] = $this->requests($periods, $leaves);
             $firstDate = min(array_column($periods, 'attendance_from'));
             $lastDate = max(array_column($periods, 'attendance_to'));
+            $registrations = $this->grouped($this->query(
+                'overtimes',
+                'id employee_id work_date in_time out_time status approved_hours '
+                . 'register_hours1 register_hours2 register_hours3 register_hours4 '
+                . 'overtime_type_id1 overtime_type_id2 overtime_type_id3 overtime_type_id4',
+            )->where([
+                'employee_id IN' => $ids,
+                'work_date >=' => $firstDate,
+                'work_date <=' => $lastDate,
+            ])->orderByAsc('id'), 'employee_id', 'work_date');
             $assignmentsByEmployee = $evidence->load(
                 $this->db,
                 $ids,
@@ -191,6 +208,7 @@ final class AttendanceTimesheetSource
                     . 'holiday_hours holiday_night_hours weekend_hours weekend_night_hours is_holiday '
                     . 'late_min early_min late_min_round early_min_round leave_type_id1 leave_type_id2 leave_type_id3 '
                     . 'leave_hours1 leave_hours2 leave_hours3 '
+                    . 'overtime_type_id1 overtime_type_id2 overtime_type_id3 overtime_type_id4 '
                     . 'overtime_hours1 overtime_hours2 overtime_hours3 overtime_hours4',
                 )->where(['attendance_id IN' => $attendanceIds])->orderByAsc('id'), 'attendance_id', 'attendance_date');
                 $adjustments = $this->grouped($this->query(
@@ -318,6 +336,20 @@ final class AttendanceTimesheetSource
                     $stamp,
                 );
                 $ranges = array_merge($conflicts[$id] ?? [], $leaveRanges[$id] ?? []);
+                $overtimes = [];
+                foreach ($registrations[$id] ?? [] as $date => $entries) {
+                    if ($date < $from || $date > $to) {
+                        continue;
+                    }
+                    foreach ($entries as $entry) {
+                        $entry['in_ot_period'] = $entry['work_date'] >= $period['overtime_from']
+                            && $entry['work_date'] <= $period['overtime_to'];
+                        $overtimes[$date][] = $entry;
+                        if (strcasecmp((string)$entry['status'], 'Approved') === 0 && $entry['approved_hours'] > 0) {
+                            $ranges[] = [$date, $date, 'tăng ca'];
+                        }
+                    }
+                }
                 foreach ($dutyDays as $date => &$info) {
                     if (!empty($info['rests']) && !empty($grade['miss_in_out_leave_id'])) {
                         $info['miss_in_out_leave_id'] = (int)$grade['miss_in_out_leave_id'];
@@ -347,6 +379,8 @@ final class AttendanceTimesheetSource
                     'to',
                     'header',
                     'daily',
+                    'overtimes',
+                    'overtimeTypes',
                     'duty',
                     'dutyDays',
                     'workdays',
@@ -420,20 +454,6 @@ final class AttendanceTimesheetSource
                     substr(max($row['date_end'], $row['date_end_real']), 0, 10),
                     'thai sản',
                 ];
-            }
-        }
-        $overtime = $this->grouped($this->query('overtimes', 'employee_id work_date')
-            ->where([
-                'employee_id IN' => $ids,
-                'status' => 'Approved',
-                'approved_hours >' => 0,
-                'work_date >=' => $start,
-                'work_date <=' => $end,
-            ]), 'employee_id');
-        foreach ($overtime as $id => $rows) {
-            foreach ($rows as $row) {
-                $date = substr($row['work_date'], 0, 10);
-                $result[$id][] = [$date, $date, 'tăng ca'];
             }
         }
 

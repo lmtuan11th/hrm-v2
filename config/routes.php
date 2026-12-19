@@ -67,6 +67,8 @@ return function (RouteBuilder $routes): void {
          */
         $builder->connect('/pages/*', 'Pages::display');
         $builder->connect('/workdays', ['controller' => 'Workdays', 'action' => 'index'])->setMethods(['GET']);
+        $builder->connect('/overtime-types', ['controller' => 'OvertimeTypes', 'action' => 'index'])
+            ->setMethods(['GET']);
         $builder->connect('/attendance-logs', ['controller' => 'AttendanceLogs', 'action' => 'index'])
             ->setMethods(['GET']);
         $builder->connect('/attendance-logs/sync-attendance-log', [

@@ -345,6 +345,11 @@ return [
                         'permission' => 'leave_types.view',
                     ],
                     [
+                        'title' => 'Loại tăng ca',
+                        'url' => ['controller' => 'OvertimeTypes', 'action' => 'index'],
+                        'permission' => 'overtime_types.view',
+                    ],
+                    [
                         'title' => 'Ngày lễ, ngày nghỉ',
                         'url' => ['controller' => 'Holidays', 'action' => 'index'],
                         'permission' => 'holidays.view',

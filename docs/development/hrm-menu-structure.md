@@ -52,7 +52,7 @@ Tên module trong bảng là mục hoặc ứng viên đã có bằng chứng �
 | Quản lý trực | EmployeeDuties, lịch tháng EmployeeDuties, DutyRests, DutyDailyAdjustments | List và lịch có điểm vào riêng. Đối soát chỉ đọc. Duyệt scope và feature flags trước tích hợp công. |
 | Quản lý tiền lương | Chờ đặc tả phân hệ | Các bảng PayrollGroups/PayrollTables hiện chỉ được tham chiếu như nguồn dữ liệu. Mở menu báo cáo/xử lý khi có nghiệp vụ được duyệt sau nghiệm thu công. |
 | Danh mục nhân sự | Ethnics, Religions, Graduations, Educations, LaborTypes, LaborForms, ReasonResigns, EmployeeLevels, EmployeeGroups, EmployeeTypes, JobTitles, Positions, Regions, RewardTypes, DisciplineTypes, FaultTypes, ContractTypes, AppContractTypes | Có 18 trang CRUD độc lập, Modal thêm/sửa theo Ethnics. Địa giới và ngân hàng chờ nối lookup theo consumer và duyệt nguồn. |
-| Danh mục chấm công | Shifts, AttGradeTypes, AttGrades, Rosters, OrgRosters, DutyTypes, DutyPolicies, DutyCreditRules | Luồng trực giữ nhóm riêng. Holidays và LeaveTypes đã có trong Cấu hình chấm công. OvertimeTypes cần xác minh nhu cầu quản trị riêng. |
+| Danh mục chấm công | Shifts, AttGradeTypes, AttGrades, Rosters, OrgRosters, DutyTypes, DutyPolicies, DutyCreditRules | Luồng trực giữ nhóm riêng. Holidays, LeaveTypes và [OvertimeTypes](../requirements/overtime-types.md) nằm trong Cấu hình chấm công. |
 | Quản trị hệ thống | Users, Roles, Permissions | Đã có. Liên kết Users với Employees chờ DDL và chính sách. |
 
 ## Kiểm tra trước khi mở mục

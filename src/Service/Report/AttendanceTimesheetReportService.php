@@ -23,6 +23,7 @@ final class AttendanceTimesheetReportService
         'leave_previous' => 'Tồn tháng trước',
         'leave_added' => 'Cộng trong tháng',
         'leave_remaining' => 'Còn lại',
+        'total_overtime_hours' => 'Tổng giờ tăng ca (OT)',
         'total_work_days' => 'Tổng công',
     ];
     public const CONTRACTS = [
@@ -114,7 +115,9 @@ final class AttendanceTimesheetReportService
                 array_intersect_key($employee['workdays'], $employee['requests']),
                 $employee['schedule'],
             ]));
-            foreach ($row['days'] as $cell) {
+            foreach ($row['days'] as $day => $cell) {
+                // Only the detail endpoint needs the registrations, already included in the digest.
+                unset($row['days'][$day]['overtime']);
                 foreach ($cell['leave_types'] ?? [] as $type) {
                     $leaveLegend[$type['id']] = [
                         'id' => 'leave-' . $type['id'],
@@ -209,6 +212,8 @@ final class AttendanceTimesheetReportService
                 break;
             }
             $cell = $row['days'][$date];
+            $overtime = $cell['overtime'] ?? $this->overtimeDay($employee, $date);
+            unset($cell['overtime']);
 
             return [
                 'employee_name' => $row['employee_name'],
@@ -217,6 +222,7 @@ final class AttendanceTimesheetReportService
                 'cell' => $cell,
                 'reference' => $this->legend[$cell['symbol_version_id'] ?? 0] ?? null,
                 'items' => $employee['daily'][$date] ?? [],
+                'overtime' => $overtime,
                 'snapshots' => $employee['duty'][$date] ?? [],
                 'turns' => $employee['dutyDays'][$date]['turns'] ?? [],
                 'rests' => $employee['dutyDays'][$date]['rests'] ?? [],
@@ -299,6 +305,112 @@ final class AttendanceTimesheetReportService
         return ['symbol' => null, 'resolution_status' => $state, 'reason' => $label];
     }
 
+    /** Each numeric slot stores hours for one type, with no rate conversion. */
+    private function overtimeSlots(array $row, string $prefix, array $catalog): array
+    {
+        $slots = [];
+        for ($slot = 1; $slot <= 4; $slot++) {
+            $typeId = $row['overtime_type_id' . $slot] ?? null;
+            $hours = $row[$prefix . $slot] ?? null;
+            if ($typeId === null && $hours === null) {
+                continue;
+            }
+            $slots[] = [
+                'slot' => $slot,
+                'type_id' => $typeId,
+                'type' => $catalog[$typeId] ?? null,
+                'hours' => $hours === null ? null : (float)$hours,
+            ];
+        }
+
+        return $slots;
+    }
+
+    /** Keep registrations separate from persisted hours. A time interval alone cannot establish worked OT. */
+    private function overtimeDay(array $employee, string $date): array
+    {
+        $catalog = $employee['overtimeTypes'];
+        $items = $employee['daily'][$date] ?? [];
+        $entries = $counted = $warnings = [];
+        foreach ($items as $item) {
+            foreach ($this->overtimeSlots($item, 'overtime_hours', $catalog) as $slot) {
+                $counted[] = ['item_id' => $item['id']] + $slot;
+            }
+        }
+        $hours = $items ? array_sum(array_column($counted, 'hours')) : null;
+        $approved = 0.0;
+        foreach ($employee['overtimes'][$date] ?? [] as $entry) {
+            $slots = $this->overtimeSlots($entry, 'register_hours', $catalog);
+            $registered = array_filter(array_column($slots, 'hours'), static fn($h) => $h !== null);
+            $requested = $registered ? array_sum($registered) : null;
+            $entries[] = [
+                'id' => $entry['id'],
+                'work_date' => $entry['work_date'],
+                'in_time' => $entry['in_time'],
+                'out_time' => $entry['out_time'],
+                'status' => $entry['status'],
+                'registered_hours' => $requested,
+                'approved_hours' => $entry['approved_hours'] === null ? null : (float)$entry['approved_hours'],
+                'groups' => $slots,
+            ];
+            if (
+                !$slots || count($registered) !== count($slots)
+                || in_array(null, array_column($slots, 'type_id'), true)
+            ) {
+                $warnings[] = 'Thiếu loại hoặc số giờ đăng ký tăng ca.';
+            }
+            if ($items && !in_array($entry['work_date'], array_column($items, 'attendance_date'), true)) {
+                $warnings[] = 'Mốc ngày đăng ký OT chưa khớp chi tiết ngày công đã lưu.';
+            }
+            if (strcasecmp((string)$entry['status'], 'Approved') !== 0) {
+                continue;
+            }
+            if (!$entry['in_ot_period']) {
+                $warnings[] = 'Ngày đăng ký nằm ngoài kỳ OT của phương thức tính công.';
+                continue;
+            }
+            if ((float)$entry['approved_hours'] <= 0) {
+                $warnings[] = 'Đơn tăng ca đã duyệt chưa có số giờ duyệt dương.';
+                continue;
+            }
+            $approved += (float)$entry['approved_hours'];
+        }
+        if ($approved > 0 && ($hours === null || abs($hours - $approved) > 0.000001)) {
+            $warnings[] = 'Giờ tăng ca đã duyệt chưa khớp giờ đã tính. Kiểm tra đăng ký và lần tính công gần nhất.';
+        }
+
+        return [
+            'registrations' => $entries,
+            'counted' => $counted,
+            'total_overtime_hours' => $hours,
+            'actual_hours' => null,
+            'warnings' => array_values(array_unique($warnings)),
+        ];
+    }
+
+    /** A single monthly header owns the official total. Never add its slots to the daily slots. */
+    private function overtimeTotal(?array $header, float $daily, array &$warnings, array &$differences): ?float
+    {
+        if ($header === null) {
+            return null;
+        }
+        $slots = [];
+        for ($i = 1; $i <= 8; $i++) {
+            if ($header['overtime_hours' . $i] !== null) {
+                $slots[] = (float)$header['overtime_hours' . $i];
+            }
+        }
+        if (!$slots && $daily > 0) {
+            $warnings[] = 'Bảng tổng thiếu giờ OT. Hiển thị tổng giờ đã lưu trong chi tiết kỳ.';
+
+            return $daily;
+        }
+        $total = array_sum($slots);
+        $this->compare($differences, 'Giờ tăng ca trên bảng tổng và chi tiết', $total, $daily);
+
+        return $total;
+    }
+
     /** Preserve official days and compare only supported measures, not late counts or payroll coefficients. */
     private function row(array $employee, array $dates): array
     {
@@ -320,6 +432,7 @@ final class AttendanceTimesheetReportService
         ], 0);
         $addition = ($employee['grade']['method_count_type'] ?? '') === 'Addition' ? 0.0 : null;
         $real = 0;
+        $dailyOvertime = 0.0;
         foreach ($dates as $column) {
             $date = $column['date'];
             $cell = $this->cell($employee, $date);
@@ -332,6 +445,15 @@ final class AttendanceTimesheetReportService
                     $employee['duty'][$date] ?? [],
                     (bool)$header,
                 );
+            }
+            $ot = $this->overtimeDay($employee, $date);
+            $cell['total_overtime_hours'] = $ot['total_overtime_hours'];
+            $dailyOvertime += $ot['total_overtime_hours'] ?? 0;
+            if ($ot['registrations'] || $ot['counted']) {
+                $cell['overtime'] = $ot;
+            }
+            foreach ($ot['warnings'] as $warning) {
+                $cell['warnings'][] = $warning;
             }
             $days[$date] = $cell;
             $state = $cell['resolution_status'];
@@ -389,6 +511,7 @@ final class AttendanceTimesheetReportService
             'leave_previous' => $header['previous_remain'] ?? null,
             'leave_added' => $header['anl_day_addin'] ?? null,
             'leave_remaining' => $header['anl_day_remain'] ?? null,
+            'total_overtime_hours' => $this->overtimeTotal($header, $dailyOvertime, $warnings, $differences),
             'total_work_days' => $header['paid_work_day'] ?? null,
         ];
         $summary = array_map(static fn($v) => $v === null ? null : (float)$v, $summary);

@@ -11,6 +11,8 @@
     let dutyColumns = {};
     const format = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 6 });
     const number = value => value == null ? '—' : format.format(value);
+    const hoursFormat = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
+    const hours = value => value == null ? '—' : hoursFormat.format(value);
     const date = value => typeof value === 'string' && moment(value, 'YYYY-MM-DD', true).isValid()
         ? value.split('-').reverse().join('/') : '—';
     const element = (tag, text) => $('<' + tag + '>').text(text ?? '');
@@ -151,6 +153,7 @@
             duty: 'Trực đã xác nhận và chi tiết công đã lưu'
         };
         const lines = [];
+        if (cell.total_overtime_hours > 0) lines.push('OT ' + hours(cell.total_overtime_hours) + ' giờ');
         if (cell.source) lines.push('Nguồn ký hiệu · ' + sources[cell.source]);
         const restNote = rest => ['Ra trực đã duyệt', date(rest.rest_date), rest.rest_type_label]
             .filter(Boolean).join(' · ');
@@ -186,12 +189,13 @@
         const { dates, groups, columns, grand_total: totals } = report;
         dutyColumns = report.duty_columns;
         const kpis = $('#tsKpi').empty();
-        for (const [label, value] of [
+        for (const [label, value, display = number] of [
             ['Nhân viên', page.total], ['Đơn vị', page.units], ['Công thực tế', totals.real_work_days],
-            ['Nghỉ phép', totals.leave_days], ['Tổng công', totals.total_work_days],
+            ['Nghỉ phép', totals.leave_days], ['Tổng giờ tăng ca', totals.total_overtime_hours, hours],
+            ['Tổng công', totals.total_work_days],
             ['Chưa tính', page.uncalculated], ['Có cảnh báo', page.warned]
         ]) {
-            kpis.append($('<div>').append(element('small', label), element('strong', number(value))));
+            kpis.append($('<div>').append(element('small', label), element('strong', display(value))));
         }
         const first = $('<tr>');
         const second = $('<tr>');
@@ -203,12 +207,14 @@
             second.append(element('th', d.weekday));
         });
         first.append(element('th', 'Số ngày công').attr('colspan', 5), element('th', 'Phép').attr('colspan', 3),
+            element('th', columns.total_overtime_hours).attr('rowspan', 2).addClass('ts-measure'),
             element('th', columns.total_work_days).attr('rowspan', 2));
-        Object.values(columns).slice(0, -1).forEach(label => second.append(element('th', label).addClass('ts-measure')));
+        Object.values(columns).slice(0, -2).forEach(label => second.append(element('th', label).addClass('ts-measure')));
         $('.ts-table thead').empty().append(first, second);
         const body = $('.ts-table tbody').empty();
         const measures = (tr, summary) => Object.keys(columns).forEach(key =>
-            tr.append(element('td', number(summary[key])).addClass('ts-value')));
+            tr.append(element('td', key === 'total_overtime_hours' ? hours(summary[key]) : number(summary[key]))
+                .addClass('ts-value')));
         const summary = (label, data, style) => {
             const tr = $('<tr>').addClass(style);
             tr.append(element('th', label).attr('colspan', 4).addClass('ts-group'), $('<td>').attr('colspan', dates.length));
@@ -275,6 +281,31 @@
             ' · Đối chiếu ' + number(d.reference) + ' · Chênh ' + number(d.delta))));
     }
 
+    function overtimeDetail(body, overtime) {
+        const group = slot => {
+            const type = slot.type;
+            const name = type ? [type.code, type.overtime_type_name, type.overtime_type].filter(Boolean).join(' · ')
+                : slot.type_id ? 'Loại #' + slot.type_id : 'Thiếu loại';
+            const rate = type?.overtime_rate == null ? '' : ' · Hệ số hiện tại ' + number(type.overtime_rate);
+            body.append(element('p', 'Nhóm ' + slot.slot + ' · ' + name + ' · ' + hours(slot.hours) + ' giờ' + rate));
+        };
+        body.append('<hr>', element('h6', 'Tăng ca'));
+        overtime.warnings.forEach(w => body.append(element('p', w).addClass('text-warning-emphasis')));
+        for (const entry of overtime.registrations) {
+            body.append(element('strong', 'Đơn #' + entry.id + ' · ' + (entry.status || 'Chưa có trạng thái')),
+                element('p', 'Mốc ngày công trên đơn · ' + entry.work_date),
+                element('p', (entry.in_time || '—') + ' → ' + (entry.out_time || '—') +
+                    ' · Giờ đăng ký ' + hours(entry.registered_hours) + ' · Giờ duyệt ' + hours(entry.approved_hours)));
+            entry.groups.forEach(group);
+        }
+        if (!overtime.registrations.length) body.append(element('p', 'Không có đơn đăng ký trong ngày.'));
+        body.append(element('p', overtime.actual_hours == null ? 'Chưa có dữ liệu riêng về giờ tăng ca thực tế.'
+            : 'Giờ thực tế ' + hours(overtime.actual_hours)));
+        body.append(element('strong', overtime.total_overtime_hours == null ? 'Chưa có chi tiết tính công'
+            : 'Giờ đã tính · ' + hours(overtime.total_overtime_hours)));
+        overtime.counted.forEach(group);
+    }
+
     async function inspect(button) {
         if (!valid()) return showWarning('Vui lòng tìm kiếm lại.');
         if (opening) return;
@@ -290,7 +321,8 @@
                 });
                 body.append(element('h6', (data.cell.symbol || '—') + ' · ' + (data.reference?.label || data.cell.reason)));
                 dayNotes(data.cell).forEach(note => body.append(element('p', note)));
-                (data.cell.warnings || []).forEach(w => body.append(element('p', w).addClass('text-warning-emphasis')));
+                (data.cell.warnings || []).filter(w => !data.overtime.warnings.includes(w))
+                    .forEach(w => body.append(element('p', w).addClass('text-warning-emphasis')));
                 if (data.reference) {
                     const r = data.reference;
                     body.append(element('p', 'Quy đổi ký hiệu · Công ' + number(r.work_days) + ' · Phép ' + number(r.leave_days) +
@@ -307,6 +339,7 @@
                             ' · ' + number(item['leave_hours' + n]) + ' giờ'));
                     }
                 });
+                overtimeDetail(body, data.overtime);
                 data.snapshots.forEach(s => body.append(element('p', 'Ra trực đã lưu · Gốc ' + number(s.base_paid_days) +
                     ' · Điều chỉnh ' + number(s.adjustment_paid_days) + ' · Mục tiêu ' + number(s.target_paid_days) +
                     (s.calculated_at ? ' · Tính lúc ' + s.calculated_at : ''))));

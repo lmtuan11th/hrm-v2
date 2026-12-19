@@ -1,5 +1,9 @@
 # HRM V2 — Project Status
 
+## 19/12/2026 · Loại tăng ca và báo cáo giờ OT
+
+Nền `0bb5dec`. Đã triển khai [danh mục](../requirements/overtime-types.md), [đối soát ngày và tổng kỳ Web/XLSX](../architecture/overtime-calculation-guide.md). Mỗi đơn chỉ phân bổ một lần khi nhiều dòng Workday trùng mốc. Giữ nguyên Duty và các cờ ghi. [Kiểm thử](../testing/attendance-timesheet-report.md) trên SQLite và Chrome. Chưa chạy [SQL danh mục quyền](../../data/overtime_types_permissions.sql), chưa cấp quyền, chưa tính lại dữ liệu thật.
+
 ## 18/12/2026 · Nhật ký chấm công
 
 Nền `1fc8a67`. Đã triển khai [CRUD và tải log thủ công](../architecture/attendance-log-sync-guide.md) với năm quyền riêng. Đã kiểm thử PHPUnit và Chrome với nguồn, đích SQLite độc lập. [Phạm vi nghiệm thu](../requirements/attendance-logs.md). Chưa chạy seed, chưa cấp quyền hoặc mở scheduler. Cần nghiệm thu máy, badge, múi giờ, ID nguồn, khóa MySQL và writer bên ngoài trên môi trường được duyệt trước khi sử dụng dữ liệu thật.

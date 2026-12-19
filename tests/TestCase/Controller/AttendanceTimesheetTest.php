@@ -203,6 +203,71 @@ final class AttendanceTimesheetTest extends TestCase
         self::assertNotEmpty($pending['warnings']);
     }
 
+    public function testNonCalendarPeriodUsesOnlyOfficialHoursAndFlagsOutsideOvertimeWindow(): void
+    {
+        WorkdayFixture::employee($this->db, 1, grade: 4);
+        $this->db->insert('attendances', [
+            'id' => 1, 'employee_id' => 1, 'attendance_month' => '2026-01-01 00:00:00',
+            'overtime_hours1' => 2, 'overtime_hours2' => 1.25,
+        ]);
+        $this->db->insert('attendance_items', [
+            'attendance_id' => 1, 'attendance_date' => '2025-12-31 00:00:00',
+            'overtime_hours1' => 2, 'overtime_hours2' => 1.25,
+        ]);
+        AttendanceFixture::overtime($this->db, 1, '2025-12-31');
+        AttendanceFixture::overtime($this->db, 1, '2026-01-16');
+        $view = (new Report($this->db))->build([
+            'attendance_month' => '2026-01', 'period' => '2025-12-26_2026-01-25',
+        ]);
+        $days = $view['groups'][0]['rows'][0]['days'];
+        self::assertSame(3.25, $days['2025-12-31']['total_overtime_hours']);
+        self::assertSame(3.25, $view['grand_total']['total_overtime_hours']);
+        self::assertStringContainsString('ngoài kỳ OT', implode(' ', $days['2026-01-16']['warnings']));
+    }
+
+    public function testOvertimeReconciliationAndVersion(): void
+    {
+        TimesheetFixture::populate($this->db, 1, '2026-12');
+        $this->grant('view');
+        $url = '/reports/get-attendance-day-detail?attendance_month=2026-12'
+            . '&period=2026-12-01_2026-12-31&employee_id=1&date=2026-12-15';
+        $this->db->insert('overtimes', [
+            'employee_id' => 1, 'work_date' => '2026-12-15 18:00:00',
+            'in_time' => '2026-12-15 18:00:00', 'out_time' => '2026-12-15 20:00:00',
+        ]);
+        $day = $this->data($url);
+        self::assertSame('X', $day['cell']['symbol']);
+        self::assertNull($day['overtime']['registrations'][0]['registered_hours']);
+        self::assertNull($day['overtime']['actual_hours']);
+        self::assertSame(0, $day['overtime']['total_overtime_hours']);
+        $list = '/reports/get-attendance-timesheet?attendance_month=2026-12';
+        $before = $this->data($list);
+        self::assertSame(0, $before['grand_total']['total_overtime_hours']);
+        AttendanceFixture::overtime($this->db, 1, '2026-12-15');
+        self::assertNotSame($before['metadata']['version'], $this->data($list)['metadata']['version']);
+        $detail = $this->data($url);
+        self::assertStringContainsString('chưa khớp giờ đã tính', implode(' ', $detail['cell']['warnings']));
+        $this->db->insert('overtime_types', [
+            'id' => 101, 'code' => 'T', 'overtime_type_name' => 'Đêm', 'overtime_rate' => 1.5, 'is_deleted' => 1,
+        ]);
+        $this->db->update('attendance_items', [
+            'overtime_type_id1' => 101, 'overtime_hours1' => 2, 'overtime_type_id4' => 102, 'overtime_hours4' => 1.25,
+        ], ['attendance_id' => 1, 'attendance_date' => '2026-12-15 00:00:00']);
+        $detail = $this->data($url);
+        self::assertCount(2, $detail['overtime']['registrations']);
+        self::assertSame(4, $detail['overtime']['registrations'][1]['registered_hours']);
+        self::assertSame('Đêm', $detail['overtime']['counted'][0]['type']['overtime_type_name']);
+        self::assertSame(3.25, $detail['cell']['total_overtime_hours']);
+        $fallback = $this->data($list);
+        self::assertSame(3.25, $fallback['grand_total']['total_overtime_hours']);
+        $this->db->update('attendances', ['overtime_hours8' => 3], ['id' => 1]);
+        $stored = $this->data($list);
+        self::assertSame(3, $stored['grand_total']['total_overtime_hours']);
+        self::assertNotEmpty($stored['groups'][0]['rows'][0]['differences']);
+        $this->db->update('overtime_types', ['overtime_rate' => 2], ['id' => 101]);
+        self::assertNotSame($stored['metadata']['version'], $this->data($list)['metadata']['version']);
+    }
+
     public function testWorkbookAndStaleData(): void
     {
         TimesheetFixture::populate($this->db, 51);
@@ -219,6 +284,12 @@ final class AttendanceTimesheetTest extends TestCase
             ]);
         }
         $this->db->update('attendances', ['paid_work_day' => 32.5], ['id' => 1]);
+        foreach ([1 => 1.25, 2 => 2.5, 50 => 0.75, 51 => 3] as $id => $hours) {
+            $this->db->update('attendances', ['overtime_hours8' => $hours], ['id' => $id]);
+            $this->db->update('attendance_items', ['overtime_hours4' => $hours], [
+                'attendance_id' => $id, 'attendance_date' => '2025-12-15 00:00:00',
+            ]);
+        }
         $this->db->update('leave_types', ['code' => '=NEW', 'name' => 'Nghỉ <mới>'], ['id' => 7]);
         $this->db->update('attendance_items', [
             'work_hours' => null, 'first_time_in' => null, 'last_time_out' => null,
@@ -240,6 +311,15 @@ final class AttendanceTimesheetTest extends TestCase
         self::assertSame($view['metadata']['version'], $this->data(self::DATA)['metadata']['version']);
         $first = $view['groups'][0]['rows'][0];
         self::assertSame(32.5, $first['summary']['total_work_days']);
+        self::assertSame(1.25, $first['summary']['total_overtime_hours']);
+        self::assertSame(4.25, $view['groups'][0]['summary']['total_overtime_hours']);
+        self::assertSame(7.5, $view['grand_total']['total_overtime_hours']);
+        $pageTwo = $this->data(self::DATA . '&page=2');
+        self::assertSame(7.5, $pageTwo['grand_total']['total_overtime_hours']);
+        self::assertSame(3.25, $pageTwo['groups'][0]['summary']['total_overtime_hours']);
+        $filtered = $this->data(self::DATA . '&org_structure_ids[]=11');
+        self::assertSame(4.25, $filtered['grand_total']['total_overtime_hours']);
+        self::assertSame($filtered['metadata']['queries'], $view['metadata']['queries']);
         self::assertSame(32.5, $first['reference']['work_days']);
         self::assertNotEmpty($first['differences']);
         $query = self::EXPORT . '&page=2&version=' . $view['metadata']['version'];
@@ -282,11 +362,18 @@ final class AttendanceTimesheetTest extends TestCase
             self::assertSame('X/RT', $sheet->getCell('E8')->getValue());
             self::assertSame('RT/X', $sheet->getCell('F8')->getValue());
             self::assertNull($sheet->getCell('AN8')->getValue());
-            self::assertSame(32.5, $sheet->getCell('AR8')->getValue());
+            self::assertSame('Tổng giờ tăng ca (OT)', $sheet->getCell('AR5')->getValue());
+            self::assertContains('AR5:AR6', $sheet->getMergeCells());
             self::assertSame(DataType::TYPE_NUMERIC, $sheet->getCell('AR8')->getDataType());
-            self::assertSame($view['groups'][0]['summary']['total_work_days'], $sheet->getCell('AR7')->getValue());
-            self::assertSame($view['grand_total']['total_work_days'], $sheet->getCell('AR60')->getValue());
-            self::assertSame('A1:AS60', $sheet->getPageSetup()->getPrintArea());
+            self::assertSame('0.00', $sheet->getStyle('AR8')->getNumberFormat()->getFormatCode());
+            self::assertSame(1.25, $sheet->getCell('AR8')->getValue());
+            self::assertSame(4.25, $sheet->getCell('AR7')->getValue());
+            self::assertSame(7.5, $sheet->getCell('AR60')->getValue());
+            self::assertSame(32.5, $sheet->getCell('AS8')->getValue());
+            self::assertSame(DataType::TYPE_NUMERIC, $sheet->getCell('AS8')->getDataType());
+            self::assertSame($view['groups'][0]['summary']['total_work_days'], $sheet->getCell('AS7')->getValue());
+            self::assertSame($view['grand_total']['total_work_days'], $sheet->getCell('AS60')->getValue());
+            self::assertSame('A1:AT60', $sheet->getPageSetup()->getPrintArea());
             $book->disconnectWorksheets();
         } finally {
             unlink($file);
@@ -366,8 +453,8 @@ final class AttendanceTimesheetTest extends TestCase
         $book = (new AttendanceTimesheetExcelExporter())->create($report);
         $sheet = $book->getActiveSheet();
         self::assertSame('29/02', $sheet->getCell('AG5')->getValue());
-        self::assertSame('A1:AQ10', $sheet->getPageSetup()->getPrintArea());
-        self::assertSame(58.0, $sheet->getCell('AP10')->getValue());
+        self::assertSame('A1:AR10', $sheet->getPageSetup()->getPrintArea());
+        self::assertSame(58.0, $sheet->getCell('AQ10')->getValue());
         self::assertSame('00003', $sheet->getCell('B9')->getValue());
         self::assertSame(2, $book->getSheetCount());
         self::assertSame(0, $sheet->getPageSetup()->getFitToHeight());
@@ -383,6 +470,7 @@ final class AttendanceTimesheetTest extends TestCase
             self::assertCount($days, $report['dates']);
             self::assertSame('uncalculated', $report['groups'][0]['rows'][0]['status']);
             self::assertNull($report['grand_total']['total_work_days']);
+            self::assertNull($report['grand_total']['total_overtime_hours']);
         }
         WorkdayFixture::employee($this->db, 2, grade: 4);
         $input = ['attendance_month' => '2026-01'];

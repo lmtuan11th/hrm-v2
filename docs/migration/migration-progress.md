@@ -1,5 +1,9 @@
 # Tiến độ chuyển đổi HRM V2
 
+## 19/12/2026 · OvertimeTypes và giờ tăng ca
+
+Nền `0bb5dec`. Dùng lại schema, ID loại và giờ OT đã lưu. [Quy tắc và hướng dẫn](../architecture/overtime-calculation-guide.md). Sửa lỗi tái hiện trên fixture có hai Workday trùng thời điểm khiến một đơn được phân bổ hai lần. Giữ cách khớp DATETIME, dùng dòng khớp đầu tiên. Không sửa Workday, công hưởng, phép, Duty hay dữ liệu lịch sử. MySQL local chỉ đọc. Chưa chạy seed quyền. PHPUnit đạt 328 test, 4.229 xác nhận. Smoke Workday và Attendance chế độ V2 thành công, chưa đối chiếu lại runtime V1. Còn nghiệm thu ghi đồng thời trên MySQL và cấu hình quyền từng môi trường.
+
 ## 18/12/2026 · AttendanceLogs
 
 Nền `1fc8a67`. Dùng lại `attendance_logs`. Nhập bổ sung qua ORM theo lô 500 dòng. [Hướng dẫn và giới hạn](../architecture/attendance-log-sync-guide.md). Giữ nguyên Workday, Attendance và báo cáo. PHPUnit 322 test, 4.137 assertions. Smoke V2 Workday và Attendance chạy thành công. Chưa so sánh lại với runtime V1. Đã kiểm tra metadata và số liệu tổng hợp MySQL local chỉ đọc. Không triển khai migration, seed hoặc lịch chạy. SQL Server thật và kiểm thử đồng thời trên MySQL còn mở.

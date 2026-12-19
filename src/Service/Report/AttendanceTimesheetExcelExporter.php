@@ -22,7 +22,7 @@ final class AttendanceTimesheetExcelExporter
     {
         $rows = $report['metadata']['total'] + count($report['groups']);
         $memory = ini_parse_quantity((string)ini_get('memory_limit'));
-        $estimate = $rows * (count($report['dates']) + 24) * 3200 + 16777216;
+        $estimate = $rows * (count($report['dates']) + count($report['columns']) + 15) * 3200 + 16777216;
         if ($report['metadata']['total'] > 1000 || ($memory > 0 && memory_get_usage(true) + $estimate > $memory)) {
             throw new ApiProblemException('Báo cáo vượt giới hạn xuất. Hãy lọc theo đơn vị hoặc nhóm nhân viên.', 422);
         }
@@ -54,8 +54,11 @@ final class AttendanceTimesheetExcelExporter
         $period = $report['period'];
         $start = 5 + count($dates);
         $summary = Coordinate::stringFromColumnIndex($start);
-        $total = Coordinate::stringFromColumnIndex($start + count($report['columns']) - 1);
-        $last = Coordinate::stringFromColumnIndex($start + count($report['columns']));
+        $indexes = array_flip(array_keys($report['columns']));
+        $ot = Coordinate::stringFromColumnIndex($start + $indexes['total_overtime_hours']);
+        $total = Coordinate::stringFromColumnIndex($start + $indexes['total_work_days']);
+        $lastIndex = $start + count($report['columns']);
+        $last = Coordinate::stringFromColumnIndex($lastIndex);
         $filters = [];
         foreach ($report['filters'] as $name => $value) {
             if (!in_array($name, ['attendance_month', 'period'], true)) {
@@ -83,18 +86,24 @@ final class AttendanceTimesheetExcelExporter
             $sheet->getColumnDimension($col)->setWidth([6, 15, 28, 22][$i]);
         }
         $sheet->fromArray([array_column($dates, 'day'), array_column($dates, 'weekday')], null, 'E5', true);
-        $endWork = Coordinate::stringFromColumnIndex($start + 4);
-        $leave = Coordinate::stringFromColumnIndex($start + 5);
-        $endLeave = Coordinate::stringFromColumnIndex($start + 7);
+        $endWork = Coordinate::stringFromColumnIndex($start + $indexes['leave_previous'] - 1);
+        $leave = Coordinate::stringFromColumnIndex($start + $indexes['leave_previous']);
+        $endLeave = Coordinate::stringFromColumnIndex($start + $indexes['total_overtime_hours'] - 1);
         $sheet->mergeCells("{$summary}5:{$endWork}5")->setCellValue("{$summary}5", 'Số ngày công');
         $sheet->mergeCells("{$leave}5:{$endLeave}5")->setCellValue("{$leave}5", 'Phép');
-        $sheet->fromArray(array_slice(array_values($report['columns']), 0, -1), null, "{$summary}6", true);
-        foreach ([$total => 'Tổng công', $last => 'Ký nhận'] as $col => $label) {
+        $labels = array_slice(array_values($report['columns']), 0, $indexes['total_overtime_hours']);
+        $sheet->fromArray($labels, null, "{$summary}6", true);
+        $merged = [
+            $ot => $report['columns']['total_overtime_hours'],
+            $total => $report['columns']['total_work_days'],
+            $last => 'Ký nhận',
+        ];
+        foreach ($merged as $col => $label) {
             $sheet->mergeCells("{$col}5:{$col}6")->setCellValue("{$col}5", $label);
         }
-        for ($i = 5; $i <= $start + 9; $i++) {
+        for ($i = 5; $i <= $lastIndex; $i++) {
             $col = Coordinate::stringFromColumnIndex($i);
-            $sheet->getColumnDimension($col)->setWidth($i < $start ? 7 : ($i === $start + 4 ? 18 : 12));
+            $sheet->getColumnDimension($col)->setWidth($i < $start ? 7 : ($col === $endWork || $col === $ot ? 18 : 12));
         }
         $sheet->getRowDimension(5)->setRowHeight(22);
         $sheet->getRowDimension(6)->setRowHeight(54);
@@ -124,6 +133,7 @@ final class AttendanceTimesheetExcelExporter
         $sheet->getStyle("C7:D$line")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT)->setWrapText(true);
         $sheet->getStyle("B7:B$line")->getNumberFormat()->setFormatCode(NumberFormat::FORMAT_TEXT);
         $sheet->getStyle("{$summary}7:$total$line")->getNumberFormat()->setFormatCode('0.00####');
+        $sheet->getStyle("{$ot}7:$ot$line")->getNumberFormat()->setFormatCode('0.00');
         $sheet->getDefaultRowDimension()->setRowHeight(30);
         foreach ($bands as $row => $name) {
             $sheet->mergeCells("A$row:D$row")->setCellValue('A' . $row, $name);

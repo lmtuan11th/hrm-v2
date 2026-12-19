@@ -527,6 +527,39 @@ final class AttendancesTest extends TestCase
         self::assertSame(0, $this->countRows('attendances'));
     }
 
+    public function testEachApprovedRegistrationIsAllocatedOnceAcrossShiftsAndRecalculation(): void
+    {
+        Configure::write('HRM.attendanceWriteEnabled', true);
+        Configure::write('HRM.attendanceReplaceEnabled', true);
+        $this->db->insert('overtime_types', ['id' => 101, 'overtime_rate' => 1.5]);
+        Fixture::workday($this->db, 1, '2025-12-17');
+        Fixture::overtime($this->db, 1, '2025-12-17', [
+            'in_time' => '2025-12-17 22:00:00', 'out_time' => '2025-12-18 02:00:00',
+        ]);
+        Fixture::overtime($this->db, 1, '2025-12-17', ['approved_hours' => 0.5]);
+        Fixture::overtime($this->db, 1, '2025-12-17', ['status' => 'Pending']);
+        Fixture::overtime($this->db, 1, '2025-12-17', ['work_date' => '2025-12-17 18:00:00']);
+        Fixture::overtime($this->db, 1, '2025-12-17', ['approved_hours' => 0]);
+        foreach (['2025-12-20' => 'Weekend', '2025-12-21' => 'Holiday'] as $date => $type) {
+            Fixture::workday($this->db, 1, $date, ['workday_type' => $type, 'in_time' => null, 'out_time' => null]);
+            Fixture::overtime($this->db, 1, $date, ['approved_hours' => 1.25]);
+        }
+        $service = new AttendanceCalculationService($this->tables);
+        foreach ([1, 2] as $attempt) {
+            $result = $service->calculate(Fixture::MONTH, [1], 42, false);
+            self::assertSame(1, $result['calculated']);
+            $headers = $this->db->execute('SELECT * FROM attendances WHERE is_deleted = 0')->fetchAll('assoc');
+            self::assertCount(1, $headers);
+            self::assertSame(5.0, (float)$headers[0]['overtime_hours1']);
+            self::assertSame(1.25, (float)$headers[0]['overtime_hours2']);
+            $items = $this->db->execute(
+                'SELECT overtime_hours1, overtime_hours2 FROM attendance_items WHERE is_deleted = 0 ORDER BY id',
+            )->fetchAll('assoc');
+            self::assertSame([2.5, 0.0, 1.25, 1.25], array_map('floatval', array_column($items, 'overtime_hours1')));
+            self::assertSame(1.25, (float)$items[0]['overtime_hours2']);
+        }
+    }
+
     public function testLegacyNegativeOvertimeSlotCanIncreaseLaterAllocation(): void
     {
         // PHP V1 records 2h in type 102 for 1h approved because the first slot subtracts from $running.

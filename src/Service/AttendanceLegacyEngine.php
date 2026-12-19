@@ -82,6 +82,7 @@ final class AttendanceLegacyEngine
             return $first !== 0 ? $first : ((int)($a['id'] ?? 0) <=> (int)($b['id'] ?? 0));
         });
 
+        $allocatedOvertimes = [];
         foreach ($workdays as $workday) {
             $date = self::date($workday['work_date'])->format('Y-m-d');
             $type = (string)($workday['workday_type'] ?? '');
@@ -240,7 +241,11 @@ final class AttendanceLegacyEngine
             }
 
             // C# chỉ lấy OT có WorkDate == Workday.WorkDate và đơn đã Approved.
-            foreach ($overtimes as $ot) {
+            foreach ($overtimes as $index => $ot) {
+                // Một đơn chỉ phân bổ cho dòng ngày công khớp đầu tiên, kể cả khi có nhiều ca cùng mốc.
+                if (isset($allocatedOvertimes[$index])) {
+                    continue;
+                }
                 if (self::formatOrNull($ot['work_date'] ?? null) !== self::formatOrNull($workday['work_date'])) {
                     continue;
                 }
@@ -248,6 +253,7 @@ final class AttendanceLegacyEngine
                 if ($approved <= 0) {
                     continue;
                 }
+                $allocatedOvertimes[$index] = true;
                 $running = 0.0;
                 for ($i = 1; $i <= 4; $i++) {
                     $requested = self::number($ot['register_hours' . $i] ?? null);
