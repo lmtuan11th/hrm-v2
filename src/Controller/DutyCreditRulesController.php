@@ -19,7 +19,7 @@ class DutyCreditRulesController extends AppController
         $this->Authorization->authorize($table, 'index');
         $permissions = $this->getCrudPermissions($table);
         $this->set([
-            'pageTitle' => 'Quy tắc công ra trực',
+            'pageTitle' => 'Quy tắc công trực và ra trực',
             'breadcrumbs' => [['title' => 'Chấm công', 'url' => null]],
             'crudPermissions' => $permissions,
         ]);
@@ -42,7 +42,9 @@ class DutyCreditRulesController extends AppController
             $pattern = '%' . $filters['keyword'] . '%';
             $query->where(['OR' => [
                 'DutyCreditRules.description LIKE' => $pattern,
-                'DutyCreditRules.duty_policy_id LIKE' => $pattern,
+                'DutyPolicies.policy_name LIKE' => $pattern,
+                'DutyPolicies.code LIKE' => $pattern,
+                $query->expr()->like('DutyCreditRules.duty_policy_id', $pattern, 'string'),
             ]]);
         }
         if ($filters['duty_policy_id'] !== '') {
@@ -51,10 +53,18 @@ class DutyCreditRulesController extends AppController
             }
             $query->where(['DutyCreditRules.duty_policy_id' => (int)$filters['duty_policy_id']]);
         }
-        $rows = $query->select(array_map($table->aliasField(...), ['id', 'rest_type', 'worked_mask', 'target_paid_days', 'description']))
+        $rows = $query->select($this->responseFields($table))
             ->orderBy(['DutyCreditRules.id' => 'DESC'])->limit(3000)->enableHydration(false)->all()
             ->map(static fn(array $row): array => DutyFields::format($row, DutyCreditRulesTable::FORMATS))->toList();
         $this->setJsonResponse(['success' => true, 'data' => $rows, 'limit' => 3000]);
+    }
+
+    /** Support both the original and extended Duty schemas. */
+    private function responseFields(DutyCreditRulesTable $table): array
+    {
+        $fields = array_intersect(['id', ...array_keys(DutyCreditRule::WRITE_FIELDS)], $table->getSchema()->columns());
+
+        return array_map($table->aliasField(...), array_values($fields));
     }
 
     public function getOptions(): void
@@ -74,7 +84,7 @@ class DutyCreditRulesController extends AppController
         $table = $this->fetchTable('DutyCreditRules');
         $this->Authorization->authorize($table, 'view');
         $row = $table->find('visible')->find('withNames')->where(['DutyCreditRules.id' => $this->requireId($id)])
-            ->select(array_map($table->aliasField(...), ['id', ...array_keys(DutyCreditRule::WRITE_FIELDS)]))
+            ->select($this->responseFields($table))
             ->enableHydration(false)->first() ?? throw new ApiProblemException('Không tìm thấy bản ghi.', 404);
         $row['stored_labels'] = [
             'duty_policy_id' => $row['policy_name'],
@@ -123,6 +133,9 @@ class DutyCreditRulesController extends AppController
             throw new ApiProblemException('Dữ liệu không hợp lệ.', 400);
         }
         $input = Rules::normalize(array_intersect_key($input, DutyCreditRule::WRITE_FIELDS));
+        if (array_diff(array_keys($input), $table->getSchema()->columns())) {
+            throw new ApiProblemException('Chưa áp dụng cấu trúc quy tắc công trực.', 422);
+        }
         if ($id !== null && $input === []) {
             throw new ApiProblemException('Không có dữ liệu cần cập nhật.', 400);
         }
@@ -134,6 +147,9 @@ class DutyCreditRulesController extends AppController
                 $this->assertEditable($table, $row);
             }
             $table->patchEntity($row, $input, ['fields' => array_keys($input), 'associated' => []]);
+            if (!$row->isNew() && ($row->getOriginal('day_type') === null) !== ($row->get('day_type') === null)) {
+                throw new ApiProblemException('Không thể chuyển nhóm quy tắc. Hãy tạo quy tắc mới.', 422);
+            }
             if ($row->hasErrors()) {
                 $this->setEntityErrorResponse($row, 'Dữ liệu không hợp lệ.');
 
@@ -162,14 +178,25 @@ class DutyCreditRulesController extends AppController
 
     private function assertEditable(DutyCreditRulesTable $table, DutyCreditRule $row): void
     {
-        if ($table->hasApprovedDuties((int)$row->duty_policy_id)) {
+        $used = $row->get('day_type') !== null
+            ? $table->hasSnapshot((int)$row->id)
+            : $table->hasApprovedDuties((int)$row->duty_policy_id);
+        if ($used) {
             throw new ApiProblemException('Bản ghi đang được sử dụng. Hãy giữ phiên bản đã áp dụng.', 422);
         }
     }
 
     private function findDeleted(DutyCreditRulesTable $table, array $input): ?DutyCreditRule
     {
-        $keys = ['duty_policy_id', 'rest_type', 'worked_mask'];
+        $keys = isset($input['day_type'])
+            ? ['duty_policy_id', 'day_type', 'duty_mask', 'date_effective']
+            : ['duty_policy_id', 'rest_type', 'worked_mask'];
+        if (
+            isset($input['date_effective']) && (!is_string($input['date_effective'])
+            || !DutyFields::validDate($input['date_effective']))
+        ) {
+            return null;
+        }
         foreach ($keys as $key) {
             if (!is_string($input[$key] ?? null) && !is_int($input[$key] ?? null)) {
                 return null;

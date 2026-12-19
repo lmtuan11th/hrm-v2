@@ -44,12 +44,12 @@ Thứ tự chọn ca là lịch cá nhân Off, Switch, Daily. Có lịch cá nh�
 
 [AttendancesController](../../src/Controller/AttendancesController.php) gọi [AttendanceCalculationService](../../src/Service/AttendanceCalculationService.php). Phương thức có hiệu lực quyết định kỳ công, nghỉ và OT. Trường hợp NoInOut chưa có Workday trong kỳ có thể dùng ngày tạm dựng từ lịch. [AttendanceLegacyEngine](../../src/Service/AttendanceLegacyEngine.php) sinh chi tiết, phân bổ nghỉ và OT, tính giờ và số công. Addition cộng phần giờ hưởng theo mẫu số từng ca. Subtraction bắt đầu từ công chuẩn và trừ phần nghỉ không lương theo ca.
 
-Khi `HRM.dutyCreditEnabled` bật, bước tính đọc đơn ra trực Approved theo kỳ của ngày nghỉ, kiểm tra lịch nguồn và chạy [DutyCreditEngine](../../src/Service/DutyCreditEngine.php). [DutyAdjustmentService](../../src/Service/DutyAdjustmentService.php) cộng tổng chênh lệch có dấu đúng một lần vào số hưởng. Một lượt trực có thể được xác nhận mà chưa phát sinh điều chỉnh.
+Khi `HRM.dutyCreditEnabled` bật, [DutyCreditEngine](../../src/Service/DutyCreditEngine.php) đối chiếu lịch Approved đã xác nhận với quy tắc ngày trực và xét đơn ra trực Approved theo ngày nghỉ. [DutyAdjustmentService](../../src/Service/DutyAdjustmentService.php) cộng tổng chênh lệch đúng một lần. Trực chỉ bù phần còn thiếu sau ra trực. Quy tắc ra trực giữ chênh lệch có dấu. Xem [điều kiện áp dụng và triển khai](duty-calculation-guide.md).
 
 Xem trước không lưu. Ghi thật cần quyền và cờ ghi tương ứng. Giao dịch theo nhân viên khóa nhân viên, kiểm tra lại Workdays và nguồn liên quan, lưu bản tổng, chi tiết và đối soát cùng kết nối. Lỗi của một nhân viên không cho phép lưu dở dang người đó. Xem [an toàn tính lại](../business/attendance-recalculation-safety.md).
 
 - `HRM.attendanceReplaceEnabled` mặc định tắt. Nếu có bản tổng cũ, việc thay thế còn phụ thuộc số bản hiện hữu, trường cần bảo toàn, dấu chỉnh sửa và chi tiết cũ. Có đối soát đang dùng mà tắt tính trực thì chặn thay thế.
-- Khi được phép thay, hệ thống lưu trữ mềm kết quả cũ, tái sử dụng đối soát theo `duty_rest_id` và từ chối chuyển đối soát đang hiệu lực ở kỳ khác. Không cộng vào số hưởng của lần chạy trước.
+- Khi được phép thay, hệ thống lưu trữ mềm kết quả cũ, tái sử dụng đối soát theo `duty_rest_id` hoặc `employee_duty_id` và từ chối chuyển đối soát hiệu lực ở kỳ khác. Không cộng vào số hưởng của lần chạy trước.
 - Chưa thấy cơ chế chốt kỳ Payroll độc lập trong đường ghi này. `w_closed` trong cấu hình phương thức và `metadata.version` của báo cáo không chứng minh kỳ đã chốt. Bản đối soát tái sử dụng khi tính lại không lưu đủ mọi phiên bản cho kiểm toán lương.
 
 ## 2. Nguồn chính thức và nguồn tham chiếu
@@ -60,7 +60,7 @@ Xem trước không lưu. Ghi thật cần quyền và cờ ghi tương ứng. G
 | Công chuẩn, thực tế, hưởng | `attendances.std_work_day, real_work_day, paid_work_day` | Dùng số đã lưu. Engine đếm dòng có giờ làm vào công thực tế. Không đếm ô X |
 | Chi tiết theo ngày | `attendance_items.attendance_id, attendance_date, shift_id, workday_type, work_hours, work_paid_hours` | Đối chiếu từng dòng. Một ngày có thể có nhiều chi tiết |
 | Trực | `employee_duties`, `duty_rests`, kết quả ca đã lưu | Bằng chứng và số lượt. Chưa có chỉ tiêu công hưởng tách riêng cho từng lượt trực ngày hoặc đêm |
-| Điều chỉnh | `duty_daily_adjustments.attendance_id, employee_id, work_date, duty_rest_id, base_paid_days, target_paid_days, adjustment_paid_days` | Nối đúng bản tổng và nhân viên. Chỉ giải trình chênh lệch đã tính vào công hưởng |
+| Điều chỉnh | `duty_daily_adjustments` theo `attendance_id, employee_id, work_date`, khóa nguồn, quy tắc và ba số công | Tách hai nguồn khi đọc. Chỉ đếm ngày ra trực từ kết quả có `duty_rest_id`. Tổng chênh lệch giải trình công hưởng |
 | Giờ đêm, lễ, nghỉ lịch | `night_shift_hours, holiday_hours, holiday_night_hours, weekend_hours, weekend_night_hours` trên bản tổng và chi tiết | Phân biệt ca đêm với trực. Không tự cộng các nhóm giờ khi chưa xác nhận phần giao |
 | Tăng ca | Các cặp `overtime_type_idN, overtime_hoursN` trên bản tổng 1–8, chi tiết 1–4 | Phân loại theo ID. Chọn một cấp tổng hợp, tránh cộng cả hai |
 | Giờ nghỉ | `paid_leave_hours, un_paid_leave_hours` và cặp `leave_type_idN, leave_hoursN` trên bản tổng 1–6, chi tiết 1–3 | Là giờ. Quy đổi sang ngày cần biết ca, phương thức và quy tắc được duyệt |

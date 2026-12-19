@@ -4,6 +4,8 @@ declare(strict_types=1);
 namespace App\Model\Table;
 
 use App\Service\AttendanceConfigurationRules as Rules;
+use App\Service\DutyFields;
+use Cake\Datasource\EntityInterface;
 use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
@@ -12,6 +14,7 @@ use Cake\Validation\Validator;
 class DutyCreditRulesTable extends Table
 {
     public const FORMATS = [
+        'date_effective' => 'Y-m-d',
         'created' => 'Y-m-d H:i:s',
         'modified' => 'Y-m-d H:i:s',
     ];
@@ -42,8 +45,16 @@ class DutyCreditRulesTable extends Table
     public function validationDefault(Validator $validator): Validator
     {
         Rules::integer($validator, 'duty_policy_id', 1, Rules::MAX_UNSIGNED_ID, required: true);
-        Rules::integer($validator, 'rest_type', 0, 3, required: true);
-        Rules::integer($validator, 'worked_mask', 0, 3, required: true);
+        Rules::integer($validator, 'rest_type', 0, 3);
+        Rules::integer($validator, 'worked_mask', 0, 3);
+        Rules::integer($validator, 'duty_mask', 1, 7);
+        $validator->allowEmptyString('day_type')
+            ->inList('day_type', array_keys(DutyFields::LABELS['day_type']), 'Loại ngày không hợp lệ.')
+            ->allowEmptyDate('date_effective')
+            ->add('date_effective', 'sqlDate', [
+                'rule' => static fn(mixed $value): bool => is_string($value) && DutyFields::validDate($value),
+                'message' => 'Ngày hiệu lực không hợp lệ.',
+            ]);
         Rules::decimal($validator, 'target_paid_days', 6, signed: false);
         $validator->requirePresence('target_paid_days', 'create')
             ->notEmptyString('target_paid_days', 'Vui lòng nhập số công.')
@@ -63,7 +74,36 @@ class DutyCreditRulesTable extends Table
             'uniqueMatrix', 'Đã có quy tắc cho tổ hợp này.', activeOnly: false,
         );
 
+        $rules->add(static function (EntityInterface $row): bool {
+            $direct = $row->get('day_type') !== null;
+            if ($direct) {
+                return $row->get('duty_mask') !== null && $row->get('date_effective') !== null
+                    && $row->get('rest_type') === null && $row->get('worked_mask') === null;
+            }
+
+            return $row->get('rest_type') !== null && $row->get('worked_mask') !== null
+                && $row->get('duty_mask') === null && $row->get('date_effective') === null;
+        }, 'creditScope', [
+            'errorField' => 'duty_policy_id',
+            'message' => 'Chọn đủ thông tin cho một nhóm quy tắc trực hoặc ra trực.',
+        ]);
+        Rules::uniqueActive(
+            $rules,
+            $this,
+            ['duty_policy_id', 'day_type', 'duty_mask', 'date_effective'],
+            'uniqueDirect',
+            'Đã có quy tắc trực cho tổ hợp và ngày hiệu lực này.',
+            activeOnly: false,
+        );
+
         return $rules;
+    }
+
+    /** Retired snapshots also protect the applied rule. */
+    public function hasSnapshot(int $ruleId): bool
+    {
+        return $this->getConnection()->selectQuery()->from('duty_daily_adjustments')->select(['id'])->useWriteRole()
+            ->where(['duty_credit_rule_id' => $ruleId])->limit(1)->execute()->fetch('assoc') !== false;
     }
 
     public function hasApprovedDuties(int $policyId): bool

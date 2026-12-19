@@ -1,5 +1,13 @@
 # Tiến độ chuyển đổi HRM V2
 
+## 19/12/2026 · Công thực hiện trực theo phương án B
+
+Nền `e3a9c62`, PHP 8.2.0, SQLite trong bộ nhớ. Luồng cũ dừng khi thiếu đơn ra trực. Nay tính theo ngày bắt đầu của lượt đã duyệt và xác nhận, tra phiên bản theo chính sách, loại ngày và tổ hợp buổi. Giữ quy tắc ra trực. Lưu hai nguồn, kể cả điều chỉnh 0, trong transaction bảng công. [Hướng dẫn](../architecture/duty-calculation-guide.md) và [kiến trúc](../architecture/attendance-reporting-architecture.md).
+
+PHPUnit đạt 336 bài với 4.414 xác nhận. [Kiểm thử trực](../../tests/TestCase/Service/DirectDutyCreditTest.php) bao gồm ngày nghỉ có và thiếu log, sáng, chiều, ghép lượt, đổi mức, lễ, ca qua ngày, trực cả ngày và đêm, chồng ra trực, OT, đổi trạng thái khi đang tính, bảo vệ thay kỳ, tính lại, API chi tiết và đọc lại XLSX. Kiểm thử Controller bao gồm quyền, từ chối tổ hợp sai và bảo vệ phiên bản đã áp dụng. Smoke Workday và Attendance chế độ V2 thành công. Báo cáo 100 nhân viên dùng 20 truy vấn dữ liệu, Web 122 ms và 20 MiB, XLSX gồm truy vấn 436 ms và 48 MiB trong lần đo này.
+
+MySQL local chỉ đọc. Giữ [SELECT trước nâng cấp](../../data/duty_credit_check_20261213.sql). [SELECT sau nâng cấp](../../data/duty_direct_check_20261213.sql) đã thử trên fixture. [SQL mở rộng](../../data/duty_direct_credit.sql) chưa chạy. Còn kiểm chứng DDL và ghi đồng thời trên bản sao MySQL đã duyệt, thử form trên trình duyệt, duyệt mức công và mã hiển thị. Chưa đối chiếu lại runtime V1 hoặc tính lại kỳ thật.
+
 ## 19/12/2026 · OvertimeTypes và giờ tăng ca
 
 Nền `0bb5dec`. Dùng lại schema, ID loại và giờ OT đã lưu. [Quy tắc và hướng dẫn](../architecture/overtime-calculation-guide.md). Sửa lỗi tái hiện trên fixture có hai Workday trùng thời điểm khiến một đơn được phân bổ hai lần. Giữ cách khớp DATETIME, dùng dòng khớp đầu tiên. Không sửa Workday, công hưởng, phép, Duty hay dữ liệu lịch sử. MySQL local chỉ đọc. Chưa chạy seed quyền. PHPUnit đạt 328 test, 4.229 xác nhận. Smoke Workday và Attendance chế độ V2 thành công, chưa đối chiếu lại runtime V1. Còn nghiệm thu ghi đồng thời trên MySQL và cấu hình quyền từng môi trường.

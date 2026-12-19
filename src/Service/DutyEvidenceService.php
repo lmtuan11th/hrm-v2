@@ -27,6 +27,7 @@ final class DutyEvidenceService
                 'p.date_effective', 'p.morning_start', 'p.morning_end', 'p.afternoon_start', 'p.afternoon_end',
                 'p.night_start', 'p.night_end', 'p.night_end_next_day',
                 'type_modified' => 't.modified', 'policy_modified' => 'p.modified',
+                'type_active' => 't.is_active', 'policy_active' => 'p.is_active',
             ])->where([
                 'd.employee_id IN' => $ids,
                 'd.duty_date >=' => $start,
@@ -147,6 +148,7 @@ final class DutyEvidenceService
             'hours' => null,
             'verified_mask' => 0,
             'evidence' => null,
+            'credit_active' => !empty($duty['type_active']) && !empty($duty['policy_active']),
         ];
         $latest = max(
             $duty['approved_at'],
@@ -204,12 +206,18 @@ final class DutyEvidenceService
     /** The two processing stages have flat rows, the report already has date buckets. */
     public function processingSummary(array $context, string $from, string $to, array $rows): array
     {
+        return $this->summary($this->processingDays($context, $from, $to, $rows));
+    }
+
+    /** Verify once from saved punches, before any end-of-period or NoInOut synthesis. */
+    public function processingDays(array $context, string $from, string $to, array $rows): array
+    {
         $records = [];
         foreach ($rows as $row) {
             $records[substr($row['work_date'], 0, 10)][] = $row;
         }
 
-        return $this->summary($this->period($context, $from, $to, $records));
+        return $this->period($context, $from, $to, $records);
     }
 
     /** Compact feedback for preview and write responses of both processing stages. */

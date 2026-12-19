@@ -6,7 +6,7 @@ $this->Html->script([
     'modules/attendance-configuration-fields', 'modules/duty-credit-rules',
 ], ['block' => true]);
 ?>
-<div id="pageDutyCreditRules" class="crud-page" data-entity-label="quy tắc công ra trực">
+<div id="pageDutyCreditRules" class="crud-page" data-entity-label="quy tắc công trực và ra trực">
     <?= $this->element('common/page_header', [
         'title' => $pageTitle,
         'breadcrumbs' => $breadcrumbs,

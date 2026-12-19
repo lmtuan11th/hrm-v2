@@ -1,5 +1,9 @@
 # HRM V2 — Project Status
 
+## 19/12/2026 · Công thực hiện trực và ra trực
+
+Nền `e3a9c62`. Đã triển khai phương án B tại HRM V2, giữ Duty độc lập với OT. [Hướng dẫn cấu hình và đối soát](../architecture/duty-calculation-guide.md) và [kết quả thử nghiệm](../migration/migration-progress.md). Đã kiểm tra trên SQLite, chưa áp dụng [SQL hai bảng Duty](../../data/duty_direct_credit.sql), chưa thêm quy tắc hoặc ký hiệu vào MySQL. Cần nghiệm thu trên bản sao được duyệt trước khi mở tính công trực ở môi trường thật.
+
 ## 19/12/2026 · Loại tăng ca và báo cáo giờ OT
 
 Nền `0bb5dec`. Đã triển khai [danh mục](../requirements/overtime-types.md), [đối soát ngày và tổng kỳ Web/XLSX](../architecture/overtime-calculation-guide.md). Mỗi đơn chỉ phân bổ một lần khi nhiều dòng Workday trùng mốc. Giữ nguyên Duty và các cờ ghi. [Kiểm thử](../testing/attendance-timesheet-report.md) trên SQLite và Chrome. Chưa chạy [SQL danh mục quyền](../../data/overtime_types_permissions.sql), chưa cấp quyền, chưa tính lại dữ liệu thật.

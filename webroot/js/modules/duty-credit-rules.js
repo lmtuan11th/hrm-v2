@@ -7,6 +7,7 @@
     const gridSelector = '#gridDutyCreditRules';
     const $modal = $('#modalDutyCreditRule');
     const $save = $modal.find('.btn-crud-save');
+    const $creditKind = $modal.find('[data-field="credit_kind"]');
     const fields = AttendanceConfigurationFields;
     const pendingDeletes = new Set();
     let api;
@@ -43,6 +44,9 @@
             },
                 GridCommon.numberColumn(),
                 { text: 'Chính sách', datafield: 'policy_name', minwidth: 175, cellsrenderer: GridCommon.textCell },
+                { text: 'Loại ngày trực', datafield: 'day_type', minwidth: 155, cellsrenderer: (row, field, value) => labeledCell(row, field, value, 'day_type') },
+                { text: 'Buổi trực', datafield: 'duty_mask', minwidth: 145, cellsrenderer: (row, field, value) => labeledCell(row, field, value, 'period') },
+                { text: 'Hiệu lực từ', datafield: 'date_effective', minwidth: 115, cellsrenderer: GridCommon.textCell },
                 { text: 'Kiểu ra trực', datafield: 'rest_type', minwidth: 110, cellsrenderer: (row, field, value) => labeledCell(row, field, value, 'rest') },
                 { text: 'Buổi thực làm', datafield: 'worked_mask', minwidth: 110, cellsrenderer: (row, field, value) => labeledCell(row, field, value, 'worked') },
                 { text: 'Công mục tiêu', datafield: 'target_paid_days', minwidth: 110, cellsrenderer: GridCommon.textCell },
@@ -51,6 +55,9 @@
             datafields: [
                 { name: 'id', type: 'number' },
                 { name: 'policy_name', type: 'string' },
+                { name: 'day_type', type: 'string' },
+                { name: 'duty_mask', type: 'string' },
+                { name: 'date_effective', type: 'string' },
                 { name: 'rest_type', type: 'string' },
                 { name: 'worked_mask', type: 'string' },
                 { name: 'target_paid_days', type: 'string' },
@@ -117,11 +124,16 @@
             }
             mode = nextMode;
             editingId = id;
+            if ($creditKind.length) record.credit_kind = record.day_type ? 'Duty' : 'Rest';
             fields.bind(form, options, record, mode === 'view');
+            if ($creditKind.length) {
+                $creditKind.jqxDropDownList({ disabled: mode !== 'add' });
+                showScope(record.credit_kind);
+            }
             original = FormCommon.getData(form);
             fields.errors(form);
             $save.toggle(mode !== 'view').prop('disabled', true);
-            $modal.find('.modal-title').text((({ add: 'Thêm', edit: 'Sửa', view: 'Chi tiết' })[mode]) + ' · Quy tắc công ra trực');
+            $modal.find('.modal-title').text((({ add: 'Thêm', edit: 'Sửa', view: 'Chi tiết' })[mode]) + ' · Quy tắc công trực và ra trực');
             $modal.modal('show');
         } catch (error) {
             opening = false;
@@ -129,10 +141,36 @@
         }
     }
 
+    const directFields = ['day_type', 'duty_mask', 'date_effective'];
+    const restFields = ['rest_type', 'worked_mask'];
+
+    function showScope(kind) {
+        const active = kind === 'Duty' ? directFields : restFields;
+        $modal.find('[data-field]').each(function () {
+            const field = this.dataset.field;
+            if (directFields.includes(field) || restFields.includes(field)) {
+                $(this).closest('.crud-field').toggle(active.includes(field));
+            }
+        });
+    }
+
     async function save() {
         const adding = mode === 'add';
         if ($save.prop('disabled') || mode === 'view' || !permissions[adding ? 'create' : 'edit']) return;
         const current = FormCommon.getData(form);
+        const kind = $creditKind.length ? JqxCommon.getDropdown($creditKind) : 'Rest';
+        if (!Object.hasOwn(labels.credit_kind, kind)) {
+            showWarning('Vui lòng chọn nhóm quy tắc.');
+            return;
+        }
+        delete current.credit_kind;
+        for (const field of (kind === 'Duty' ? restFields : directFields)) delete current[field];
+        const required = kind === 'Duty' ? directFields : restFields;
+        const missing = required.filter(field => current[field] == null || current[field] === '');
+        if (missing.length) {
+            fields.errors(form, Object.fromEntries(missing.map(field => [field, 'Vui lòng chọn giá trị.'])));
+            return;
+        }
         const data = adding ? current : Object.fromEntries(Object.entries(current).filter(([field, value]) => value !== original[field]));
         if (!Object.keys(data).length) {
             showWarning('Không có thay đổi cần lưu.');
@@ -182,6 +220,14 @@
     }
 
     function bindEvents() {
+        $creditKind.on('select', event => {
+            const kind = event.args?.item?.value;
+            if (opening || mode !== 'add' || !Object.hasOwn(labels.credit_kind, kind)) return;
+            const inactive = kind === 'Duty' ? restFields : directFields;
+            FormCommon.setData(form, Object.fromEntries(inactive.map(field => [field, null])));
+            fields.errors(form);
+            showScope(kind);
+        });
         $(page).on('click', '[data-crud-action="add"]', () => open('add'));
         $(gridSelector).on('click', '[data-crud-action][data-id]', function (event) {
             event.stopPropagation();

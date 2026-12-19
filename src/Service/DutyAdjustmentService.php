@@ -14,7 +14,7 @@ use DateTimeInterface;
 use RuntimeException;
 
 /**
- * Tích hợp đọc dữ liệu RT đã duyệt và lưu snapshot đối soát cùng transaction Attendance.
+ * Tích hợp đọc dữ liệu trực và RT đã duyệt và lưu snapshot đối soát cùng transaction Attendance.
  * Không thao tác Workdays, AttendanceItems, Overtimes hoặc LeaveDays.
  */
 final class DutyAdjustmentService
@@ -32,7 +32,7 @@ final class DutyAdjustmentService
      * Tiền nạp theo lô nhân viên và khoảng bao phủ kỳ công, tránh truy vấn từng ngày.
      * $from, $to là YYYY-MM-DD; $to không bao gồm trong truy vấn.
      */
-    public function preload(array $employeeIds, string $from, string $to): array
+    public function preload(array $employeeIds, string $from, string $to, array $assignments = []): array
     {
         if ($employeeIds === []) {
             return $this->emptyContext();
@@ -44,14 +44,22 @@ final class DutyAdjustmentService
             'rest_date <' => $to,
             'status' => 'Approved',
         ]);
-        if ($rests === []) {
+        $directPolicies = [];
+        foreach ($assignments as $assignment) {
+            foreach ($assignment['duties'] ?? [] as $duty) {
+                if ($duty['status'] === 'Approved') {
+                    $directPolicies[(int)$duty['duty_policy_id']] = true;
+                }
+            }
+        }
+        if (!$rests && !$directPolicies) {
             return $this->emptyContext();
         }
 
         $dutyIds = array_values(array_unique(array_map('intval', array_column($rests, 'employee_duty_id'))));
-        $duties = $this->load('EmployeeDuties', ['id IN' => $dutyIds]);
+        $duties = $dutyIds ? $this->load('EmployeeDuties', ['id IN' => $dutyIds]) : [];
         $typeIds = array_values(array_unique(array_filter(array_map('intval', array_column($duties, 'duty_type_id')))));
-        $policyIds = array_values(array_unique(array_filter(array_map('intval', array_column($duties, 'duty_policy_id')))));
+        $policyIds = array_unique(array_merge(array_keys($directPolicies), array_column($duties, 'duty_policy_id')));
 
         return [
             'rests' => $rests,
@@ -66,7 +74,7 @@ final class DutyAdjustmentService
 
     /**
      * Dữ liệu $data đến trực tiếp từ AttendanceLegacyEngine::calculateEmployee().
-     * Không đụng header khi không có RT Approved trong kỳ.
+     * Chỉ cộng chênh lệch, không cộng tổng mục tiêu vào header.
      */
     public function apply(array $data, array $context, array $input): array
     {
@@ -79,7 +87,7 @@ final class DutyAdjustmentService
         $data['duty_adjustment_days'] = 0.0;
         $data['duty_checks'] = [];
         $data['duty_base_paid_work_day'] = $data['header']['paid_work_day'] ?? 0;
-        if ($rests === []) {
+        if (!$rests && empty($input['duty_days'])) {
             return $data;
         }
 
@@ -108,7 +116,7 @@ final class DutyAdjustmentService
      * Gọi SAU KHI khóa Employees FOR UPDATE, trước khi lưu Attendance.
      * Tránh dùng dữ liệu phê duyệt / mức công đã bị sửa trong lúc tính ngoài transaction.
      */
-    public function assertSourcesStillApproved(array $snapshots, Connection $connection): void
+    public function assertSourcesStillApproved(array $snapshots, Connection $connection, array $workdays = []): void
     {
         if ($snapshots === []) {
             return;
@@ -122,7 +130,14 @@ final class DutyAdjustmentService
                 throw new RuntimeException('Nguồn duyệt ra trực phải dùng chung kết nối với bảng công.');
             }
         }
+        $direct = array_filter($snapshots, static fn(array $row): bool => isset($row['employee_duty_id']));
+        if ($direct) {
+            $this->verifyDirectSources($direct, $connection, $workdays);
+        }
         foreach ($snapshots as $row) {
+            if (isset($row['employee_duty_id'])) {
+                continue;
+            }
             $rest = $rests->find()->useWriteRole()
                 ->where(['id' => (int)$row['duty_rest_id']])
                 ->first();
@@ -165,9 +180,31 @@ final class DutyAdjustmentService
         }
     }
 
+    /** Verify approval and rule again after locking the employee. */
+    private function verifyDirectSources(array $rows, Connection $connection, array $workdays): void
+    {
+        $id = (int)reset($rows)['employee_id'];
+        $dates = array_column($rows, 'work_date');
+        $from = min($dates);
+        $to = max($dates);
+        $evidence = new DutyEvidenceService();
+        $context = $evidence->load($connection, [$id], $from, $to);
+        $days = $evidence->processingDays($context[$id] ?? [], $from, $to, $workdays);
+        $rules = $this->load('DutyCreditRules', [
+            'duty_policy_id IN' => array_values(array_unique(array_column($rows, 'duty_policy_id'))),
+        ], lock: true);
+        foreach ($rows as $row) {
+            $date = $row['work_date'];
+            $source = $this->calculator->directSource($days[$date]['turns'] ?? [], $id, $date, $workdays, $rules);
+            if (!$source || array_diff_assoc($source, $row)) {
+                throw new RuntimeException("Lịch, xác nhận hoặc quy tắc trực ngày {$date} đã thay đổi trong lúc tính.");
+            }
+        }
+    }
+
     /**
      * GỌI BÊN TRONG transaction của AttendanceCalculationService::saveEmployee().
-     * Bản ghi cùng duty_rest_id được update (không append), và snapshot cũ đã gắn
+     * Cập nhật theo khóa nguồn của từng nghiệp vụ. Snapshot cũ đã gắn
      * attendance cũ được đánh dấu is_deleted=1. Preview KHÔNG gọi hàm này.
      */
     public function syncSnapshots(
@@ -197,8 +234,9 @@ final class DutyAdjustmentService
             if ((int)$row['employee_id'] !== $employeeId) {
                 throw new RuntimeException('Dữ liệu đối soát trực không khớp nhân viên.');
             }
+            $source = isset($row['employee_duty_id']) ? 'employee_duty_id' : 'duty_rest_id';
             $existing = $table->find()->useWriteRole()
-                ->where(['duty_rest_id' => (int)$row['duty_rest_id']])
+                ->where([$source => (int)$row[$source]])
                 ->first();
             if ($existing !== null && (int)$existing->get('employee_id') !== $employeeId) {
                 throw new RuntimeException('Bản ghi đối soát hiện có không khớp nhân viên.');
@@ -207,10 +245,16 @@ final class DutyAdjustmentService
                 && (int)$existing->get('attendance_id') !== $attendanceId) {
                 // Nếu trùng kỳ công khác, không âm thầm chuyển snapshot sang tháng mới.
                 throw new RuntimeException(
-                    'Đăng ký RT #' . $row['duty_rest_id'] . ' đã có đối soát tại kỳ công khác; cần kiểm tra kỳ chốt.'
+                    'Nguồn ' . $source . ' #' . $row[$source] . ' đã có đối soát tại kỳ công khác.',
                 );
             }
 
+            if (!$table->getSchema()->hasColumn('duty_credit_rule_id')) {
+                if (isset($row['employee_duty_id'])) {
+                    throw new RuntimeException('Cần áp dụng cấu trúc công trực trước khi ghi.');
+                }
+                unset($row['duty_credit_rule_id']);
+            }
             $fields = array_merge($row, [
                 'attendance_id' => $attendanceId,
                 'calculated_at' => date('Y-m-d H:i:s'),
@@ -229,7 +273,7 @@ final class DutyAdjustmentService
             }
             if (!$table->save($entity, ['atomic' => false, 'checkRules' => false])) {
                 throw new RuntimeException(
-                    'Không lưu được duty_daily_adjustments #' . $row['duty_rest_id']
+                    'Không lưu được duty_daily_adjustments cho ' . $source . ' #' . $row[$source],
                 );
             }
         }
@@ -251,12 +295,16 @@ final class DutyAdjustmentService
         return $this->tables->get($alias);
     }
 
-    private function load(string $alias, array $conditions): array
+    /** Lock effective rule versions only during the final transaction check. */
+    private function load(string $alias, array $conditions, bool $lock = false): array
     {
         $table = $this->table($alias);
-        $query = $table->find()->where($conditions);
+        $query = $table->find()->useWriteRole()->where($conditions);
         if ($table->getSchema()->hasColumn('is_deleted')) {
             $query->where(AttendanceConfigurationRules::active($alias));
+        }
+        if ($lock) {
+            AttendanceConfigurationRules::locked($query, $table->getConnection());
         }
         $rows = $query->enableHydration(false)->toArray();
         foreach ($rows as &$row) {

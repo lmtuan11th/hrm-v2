@@ -559,7 +559,9 @@ final class AttendanceTimesheetReportService
                 $this->compare(
                     $differences,
                     'Công trực ' . $snapshot['work_date'],
-                    $snapshot['target_paid_days'],
+                    isset($snapshot['employee_duty_id'])
+                        ? max((float)$snapshot['base_paid_days'], (float)$snapshot['target_paid_days'])
+                        : $snapshot['target_paid_days'],
                     $snapshot['base_paid_days'] + $snapshot['adjustment_paid_days'],
                 );
             }
@@ -596,9 +598,11 @@ final class AttendanceTimesheetReportService
         $hoursKnown = true;
         foreach ($days as $date => $cell) {
             $snapshots = $employee['duty'][$date] ?? [];
-            if (count($snapshots) === 1) {
-                $snapshot = $snapshots[0];
+            foreach ($snapshots as $snapshot) {
                 $totals['adjustment'] = round(($totals['adjustment'] ?? 0) + $snapshot['adjustment_paid_days'], 2);
+                if (isset($snapshot['employee_duty_id'])) {
+                    continue;
+                }
                 // Legacy requests can share a date. Only the source of this adjustment determines its rest type.
                 $rests = array_column($cell['duty']['rests'] ?? [], null, 'id');
                 $rest = $rests[$snapshot['duty_rest_id']] ?? null;

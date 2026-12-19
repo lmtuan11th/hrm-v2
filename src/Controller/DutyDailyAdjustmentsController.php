@@ -50,10 +50,33 @@ class DutyDailyAdjustmentsController extends AppController
             $query->where(['DutyDailyAdjustments.employee_id' => (int)$filters['employee_id']]);
         }
         DutyFields::applyDateFilter($query, 'DutyDailyAdjustments.work_date', $filters['date_from'], $filters['date_to']);
-        $rows = $query->select(array_map($table->aliasField(...), ['id', 'work_date', 'duty_rest_id', 'worked_mask', 'base_paid_days', 'target_paid_days', 'adjustment_paid_days', 'calculated_at']))
+        $rows = $query->select($this->responseFields($table))
             ->orderBy(['DutyDailyAdjustments.id' => 'DESC'])->limit(3000)->enableHydration(false)->all()
             ->map(static fn(array $row): array => DutyFields::format($row, DutyDailyAdjustmentsTable::FORMATS))->toList();
         $this->setJsonResponse(['success' => true, 'data' => $rows, 'limit' => 3000]);
+    }
+
+    /** Support both the original and extended Duty schemas. */
+    private function responseFields(DutyDailyAdjustmentsTable $table, bool $detail = false): array
+    {
+        $fields = [
+            'id',
+            'work_date',
+            'duty_rest_id',
+            'worked_mask',
+            'base_paid_days',
+            'target_paid_days',
+            'adjustment_paid_days',
+            'calculated_at',
+        ];
+        if ($table->getSchema()->hasColumn('employee_duty_id')) {
+            array_push($fields, 'employee_duty_id', 'source_duty_ids', 'verified_mask', 'duty_credit_rule_id');
+        }
+        if ($detail) {
+            array_push($fields, 'employee_id', 'attendance_id', 'duty_policy_id');
+        }
+
+        return array_map($table->aliasField(...), $fields);
     }
 
     public function getOptions(): void
@@ -70,7 +93,7 @@ class DutyDailyAdjustmentsController extends AppController
         $table = $this->fetchTable('DutyDailyAdjustments');
         $this->Authorization->authorize($table, 'view');
         $row = $table->find('visible')->find('withNames')->where(['DutyDailyAdjustments.id' => $this->requireId($id)])
-            ->select(array_map($table->aliasField(...), ['id', 'employee_id', 'work_date', 'duty_rest_id', 'attendance_id', 'duty_policy_id', 'worked_mask', 'base_paid_days', 'target_paid_days', 'adjustment_paid_days', 'calculated_at']))
+            ->select($this->responseFields($table, detail: true))
             ->enableHydration(false)->first() ?? throw new ApiProblemException('Không tìm thấy bản ghi.', 404);
         $this->setJsonResponse(['success' => true, 'data' => DutyFields::format($row, DutyDailyAdjustmentsTable::FORMATS)]);
     }

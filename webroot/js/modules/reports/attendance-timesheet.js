@@ -157,6 +157,10 @@
         if (cell.source) lines.push('Nguồn ký hiệu · ' + sources[cell.source]);
         const restNote = rest => ['Ra trực đã duyệt', date(rest.rest_date), rest.rest_type_label]
             .filter(Boolean).join(' · ');
+        if (cell.duty?.turns?.length) {
+            lines.push(cell.duty.direct_credit_saved
+                ? 'Đã lưu kết quả công thực hiện trực' : 'Chưa có kết quả công thực hiện trực đã lưu');
+        }
         for (const turn of cell.duty?.turns || []) {
             lines.push([date(turn.duty_date), turn.duty_type_name, turn.status_label, turn.policy_name].filter(Boolean).join(' · '));
             for (const interval of Object.values(turn.windows)) {
@@ -340,7 +344,10 @@
                     }
                 });
                 overtimeDetail(body, data.overtime);
-                data.snapshots.forEach(s => body.append(element('p', 'Ra trực đã lưu · Gốc ' + number(s.base_paid_days) +
+                data.snapshots.forEach(s => body.append(element('p',
+                    (s.employee_duty_id ? 'Trực đã lưu · Lịch #' + s.source_duty_ids : 'Ra trực đã lưu #' + s.duty_rest_id) +
+                    ' · Chính sách #' + s.duty_policy_id + (s.duty_credit_rule_id ? ' · Quy tắc #' + s.duty_credit_rule_id : '') +
+                    ' · Gốc ' + number(s.base_paid_days) +
                     ' · Điều chỉnh ' + number(s.adjustment_paid_days) + ' · Mục tiêu ' + number(s.target_paid_days) +
                     (s.calculated_at ? ' · Tính lúc ' + s.calculated_at : ''))));
                 data.workdays.forEach(w => body.append(element('p', 'Workdays tham khảo · ' + [w.status, w.data_type].filter(Boolean).join(' · '))));

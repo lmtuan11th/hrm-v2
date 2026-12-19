@@ -19,7 +19,7 @@ final class AttendanceFixture
     public const MONTH = WorkdayFixture::MONTH;
 
     /** @return array{Connection, TableLocator} */
-    public static function environment(bool $legacyLock = false, array $extraAliases = []): array
+    public static function environment(bool $legacyLock = false, array $extraAliases = [], bool $direct = false): array
     {
         $config = ['driver' => new Sqlite(['database' => ':memory:'])];
         $db = $legacyLock ? new LegacyAttendanceFixtureConnection($config) : new Connection($config);
@@ -35,13 +35,13 @@ final class AttendanceFixture
         foreach ($aliases as $alias) {
             $tables->setConfig($alias, ['connection' => $db]);
         }
-        self::createSchema($db, array_map(Inflector::underscore(...), $aliases));
+        self::createSchema($db, array_map(Inflector::underscore(...), $aliases), direct: $direct);
 
         return [$db, $tables];
     }
 
     /** Read only the requested table definitions, including standalone HRM V2 DDL. */
-    public static function createSchema(Connection $db, array $requiredTables, ?string $file = null): void
+    public static function createSchema(Connection $db, array $requiredTables, ?string $file = null, bool $direct = false): void
     {
         $source = new SplFileObject($file ?? dirname(__DIR__, 2) . '/data/reference/hrm.sql');
         $table = null;
@@ -57,6 +57,12 @@ final class AttendanceFixture
             }
             if (preg_match('/^\s+\x60([a-z0-9_]+)\x60\s+(.*?)[,\r\n]*$/i', $line, $match)) {
                 $definition = rtrim(preg_split('/ COMMENT /', $match[2], 2)[0], ',');
+                if (
+                    $direct && in_array($table, ['duty_credit_rules', 'duty_daily_adjustments'], true)
+                    && in_array($match[1], ['rest_type', 'worked_mask', 'duty_rest_id'], true)
+                ) {
+                    $definition = str_replace('NOT NULL', 'NULL', $definition);
+                }
                 if (str_contains($definition, 'AUTO_INCREMENT')) {
                     $definition = 'INTEGER PRIMARY KEY AUTOINCREMENT';
                 } else {
@@ -78,6 +84,16 @@ final class AttendanceFixture
             )) {
                 $indices[] = "CREATE {$match[1]}INDEX {$match[2]} ON {$table} ({$match[3]})";
             } elseif (preg_match('/^\) ENGINE\s*=/', $line)) {
+                if ($direct && $table === 'duty_credit_rules') {
+                    $columns[] = 'day_type TEXT, duty_mask INTEGER, date_effective DATE, '
+                        . 'UNIQUE(duty_policy_id, day_type, duty_mask, date_effective), '
+                        . 'UNIQUE(duty_policy_id, rest_type, worked_mask)';
+                }
+                if ($direct && $table === 'duty_daily_adjustments') {
+                    $columns[] = 'employee_duty_id INTEGER UNIQUE, source_duty_ids TEXT, '
+                        . 'verified_mask INTEGER, duty_credit_rule_id INTEGER, UNIQUE(duty_rest_id), '
+                        . 'CHECK ((employee_duty_id IS NULL) != (duty_rest_id IS NULL))';
+                }
                 $db->execute("CREATE TABLE {$table} (" . implode(', ', $columns) . ')');
                 foreach ($indices as $index) {
                     $db->execute($index);

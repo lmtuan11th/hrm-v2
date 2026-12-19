@@ -40,6 +40,15 @@ final class DutyFields
             6 => 'Chiều và đêm',
             7 => 'Cả ngày và đêm',
         ],
+        'day_type' => [
+            'Workday' => 'Ngày làm việc',
+            'Weekend' => 'Ngày nghỉ theo lịch',
+            'Holiday' => 'Ngày lễ',
+        ],
+        'credit_kind' => [
+            'Rest' => 'Công ra trực',
+            'Duty' => 'Công thực hiện trực',
+        ],
         'rest' => [
             0 => 'Đi làm',
             1 => 'Ra trực sáng',

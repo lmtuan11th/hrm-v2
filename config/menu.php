@@ -399,7 +399,7 @@ return [
                         'permission' => 'duty_policies.view',
                     ],
                     [
-                        'title' => 'Quy tắc công ra trực',
+                        'title' => 'Quy tắc công trực và ra trực',
                         'url' => ['controller' => 'DutyCreditRules', 'action' => 'index'],
                         'permission' => 'duty_credit_rules.view',
                     ],

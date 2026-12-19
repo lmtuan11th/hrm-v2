@@ -152,7 +152,8 @@ class AttendanceCalculationService
                 ? $this->dutyService->preload(
                     $ids,
                     substr($from, 0, 10),
-                    substr($to, 0, 10)
+                    substr($to, 0, 10),
+                    $assignments,
                 )
                 : [];
 
@@ -281,11 +282,17 @@ class AttendanceCalculationService
                         'work_history_id' => $workHistoryId,
                     ]);
 
-                    // Chỉ chênh lệch công sau trực; giữ nguyên Workdays/AttendanceItems.
-                    // Ngày hạch toán là rest_date nằm trong attendance_from/to,
-                    // kể cả lịch trực nguồn ở ngày cuối tháng trước.
+                    $dutyDays = $evidence->processingDays(
+                        $assignments[$employeeId] ?? [],
+                        substr($attStart, 0, 10),
+                        substr($attEnd, 0, 10),
+                        ($grade['tracking_method_type'] ?? null) === 'NoInOut' ? [] : $persistedWorkdays,
+                    );
+                    $dutySummary = $evidence->summary($dutyDays);
+                    // Only the paid header changes. Turns and rests are accounted for on their own dates.
                     if ($dutyEnabled) {
                         $data = $this->dutyService->apply($data, $dutyContext, [
+                            'duty_days' => $dutyDays,
                             'employee_id' => $employeeId,
                             'period' => $period,
                             'grade' => $grade,
@@ -299,12 +306,6 @@ class AttendanceCalculationService
                         ]);
                     }
 
-                    $dutySummary = $evidence->processingSummary(
-                        $assignments[$employeeId] ?? [],
-                        substr($attStart, 0, 10),
-                        substr($attEnd, 0, 10),
-                        ($grade['tracking_method_type'] ?? null) === 'NoInOut' ? [] : $persistedWorkdays,
-                    );
                     if ($capture !== null) {
                         $capture($employeeId, $data);
                     }
@@ -430,7 +431,11 @@ class AttendanceCalculationService
                 }
             }
             if ($dutyEnabled) {
-                $this->dutyService->assertSourcesStillApproved($data['duty_adjustments'] ?? [], $connection);
+                $this->dutyService->assertSourcesStillApproved(
+                    $data['duty_adjustments'] ?? [],
+                    $connection,
+                    $persistedWorkdays,
+                );
             }
 
             if ($oldIds !== []) {

@@ -10,11 +10,11 @@ use DateTimeImmutable;
 final class TimesheetFixture
 {
     /** Uses only an in-memory database with schema metadata from the local reference. */
-    public static function environment(): array
+    public static function environment(bool $direct = false): array
     {
         [$db, $tables] = AttendanceFixture::environment(extraAliases: [
             'Contracts', 'EmployeeTypes', 'Locations',
-        ]);
+        ], direct: $direct);
         $tables->setConfig('AttendanceSymbols', ['connection' => $db]);
         AttendanceFixture::createSchema($db, ['attendance_symbols'], ROOT . '/data/attendance_symbols.sql');
         AttendanceFixture::calendars($db);

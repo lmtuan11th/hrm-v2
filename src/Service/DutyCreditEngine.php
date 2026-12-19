@@ -9,8 +9,8 @@ use DateTimeInterface;
 use RuntimeException;
 
 /**
- * Tính CHÊNH LỆCH công ngày ra trực từ dữ liệu AttendanceEngine đã tính.
- * Thuần PHP, KHÔNG truy vấn/lưu database. Chỉ sử dụng đăng ký RT được duyệt.
+ * Tính chênh lệch công trực và ra trực từ dữ liệu AttendanceEngine đã tính.
+ * Thuần PHP, KHÔNG truy vấn/lưu database. Chỉ sử dụng nguồn đã duyệt.
  * Không sửa AttendanceItems/Workdays/RealWorkDay/OT/Leave.
  * Không phỏng đoán nửa ngày, công gốc hoặc quy tắc chưa được thiết lập.
  */
@@ -106,6 +106,7 @@ final class DutyCreditEngine
 
             $snapshots[] = [
                 'duty_rest_id' => (int)$rest['id'],
+                'duty_credit_rule_id' => $rule['id'] ?? null,
                 'employee_id' => $employeeId,
                 'work_date' => $date,
                 'duty_policy_id' => $policyId,
@@ -118,10 +119,113 @@ final class DutyCreditEngine
                 . ", công mục tiêu {$target}, điều chỉnh {$delta}";
         }
 
+        // RT giữ nguyên công thức. Trực cùng ngày chỉ bù phần còn thiếu sau RT.
+        $afterRest = array_column($snapshots, 'target_paid_days', 'work_date');
+        foreach ($input['duty_days'] ?? [] as $date => $day) {
+            if ($date < $start || $date > $end || empty($day['turns'])) {
+                continue;
+            }
+            $source = $this->directSource($day['turns'], $employeeId, $date, $workdays, $rules);
+            if (!$source) {
+                $checks[] = "{$date}: chưa đủ xác nhận, nguồn thống nhất hoặc quy tắc công trực phù hợp.";
+                continue;
+            }
+            $dailyItems = $this->onDay($items, $date, 'attendance_date');
+            $conflict = $this->overlappingBenefit($input, $date);
+            if (!$dailyItems || $conflict) {
+                $checks[] = "{$date}: không bù công trực. " . ($conflict ?? 'Thiếu chi tiết công.');
+                continue;
+            }
+            $base = $afterRest[$date] ?? round($this->baseDayCredit($input, $method, $dailyItems, $date), 2);
+            $target = $source['target_paid_days'];
+            $delta = max(0.0, round($target - $base, 2));
+            $snapshots[] = $source + [
+                'duty_rest_id' => null,
+                'worked_mask' => null,
+                'base_paid_days' => $base,
+                'adjustment_paid_days' => $delta,
+            ];
+            $checks[] = "{$date}: trực, công trước bù {$base}, mục tiêu {$target}, điều chỉnh {$delta}";
+        }
+
         return [
             'adjustment_days' => round(array_sum(array_column($snapshots, 'adjustment_paid_days')), 2),
             'snapshots' => $snapshots,
             'checks' => $checks,
+        ];
+    }
+
+    /** Ghép các lượt đã xác nhận, chọn đúng một mục tiêu theo ngày bắt đầu trực. */
+    public function directSource(array $turns, int $employeeId, string $date, array $workdays, array $rules): ?array
+    {
+        $mask = 0;
+        $ids = [];
+        $policy = null;
+        foreach ($turns as $turn) {
+            if (
+                $turn['status'] !== 'Approved' || !empty($turn['warning']) || empty($turn['credit_active'])
+                || !$turn['verified_mask'] || $turn['verified_mask'] !== $turn['period_mask']
+            ) {
+                continue;
+            }
+            $policy ??= $turn['duty_policy_id'];
+            if (
+                $turn['employee_id'] !== $employeeId || $turn['duty_date'] !== $date
+                || $turn['duty_policy_id'] !== $policy || ($mask & $turn['verified_mask'])
+            ) {
+                return null;
+            }
+            $mask |= $turn['verified_mask'];
+            $ids[] = $turn['id'];
+        }
+        if (!$ids) {
+            return null;
+        }
+        sort($ids, SORT_NUMERIC);
+        $daily = $this->onDay($workdays, $date, 'work_date');
+        $type = $daily[0]['workday_type'] ?? null;
+        if (!isset(DutyFields::LABELS['day_type'][$type])) {
+            return null;
+        }
+        foreach ($daily as $row) {
+            if (($row['status'] ?? '') === 'Manual' || ($row['workday_type'] ?? null) !== $type) {
+                return null;
+            }
+        }
+        $versions = [];
+        foreach ($rules as $rule) {
+            if (
+                ($rule['day_type'] ?? null) !== $type || (int)$rule['duty_policy_id'] !== $policy
+                || (int)$rule['duty_mask'] !== $mask || !empty($rule['is_deleted']) || empty($rule['date_effective'])
+            ) {
+                continue;
+            }
+            $start = $this->day($rule['date_effective']);
+            if ($start <= $date) {
+                if (isset($versions[$start])) {
+                    throw new RuntimeException("Trực {$date}: trùng phiên bản quy tắc.");
+                }
+                $versions[$start] = $rule;
+            }
+        }
+        if (!$versions) {
+            return null;
+        }
+        $rule = $versions[max(array_keys($versions))];
+        $target = $rule['target_paid_days'];
+        if (!is_numeric($target) || $target < 0 || $target > 3) {
+            throw new RuntimeException("Trực {$date}: công mục tiêu ngoài giới hạn 0–3.");
+        }
+
+        return [
+            'employee_id' => $employeeId,
+            'work_date' => $date,
+            'employee_duty_id' => $ids[0],
+            'source_duty_ids' => implode(',', $ids),
+            'verified_mask' => $mask,
+            'duty_policy_id' => $policy,
+            'duty_credit_rule_id' => (int)$rule['id'],
+            'target_paid_days' => round((float)$target, 2),
         ];
     }
 
@@ -352,32 +456,45 @@ final class DutyCreditEngine
                 throw new RuntimeException("RT {$date}: trùng ngày lễ.");
             }
         }
+        $conflict = $this->overlappingBenefit($input, $date);
+        if ($conflict) {
+            throw new RuntimeException("RT {$date}: {$conflict}");
+        }
+    }
+
+    /** Avoid settling overlapping benefits automatically. */
+    private function overlappingBenefit(array $input, string $date): ?string
+    {
         foreach ([['leaves', 'date_start', 'date_end'],
                   ['maternities', 'date_start', 'date_end'],
                   ['business_trips', 'date_start_actual', 'date_end_actual']] as [$key, $start, $end]) {
             foreach ($input[$key] ?? [] as $row) {
                 if (!empty($row[$start]) && !empty($row[$end])
                     && $this->day($row[$start]) <= $date && $this->day($row[$end]) >= $date) {
-                    throw new RuntimeException("RT {$date}: trùng {$key}, cần đối soát trước khi bù công.");
+                    return "trùng {$key}, cần đối soát trước khi bù công.";
                 }
             }
         }
         foreach ($input['overtimes'] ?? [] as $ot) {
             if (!empty($ot['work_date']) && $this->day($ot['work_date']) === $date
                 && (float)($ot['approved_hours'] ?? 0) > 0) {
-                throw new RuntimeException("RT {$date}: có tăng ca đã duyệt, cần đối soát tránh cộng trùng.");
+                return 'có tăng ca đã duyệt, cần đối soát tránh cộng trùng.';
             }
         }
+
+        return null;
     }
 
     private function findRule(array $rows, int $policyId, int $restType, int $workedMask, string $date): array
     {
         $matches = [];
         foreach ($rows as $row) {
-            if ((int)$row['duty_policy_id'] === $policyId
+            if (
+                !isset($row['day_type']) && (int)$row['duty_policy_id'] === $policyId
                 && (int)$row['rest_type'] === $restType
                 && (int)$row['worked_mask'] === $workedMask
-                && (int)($row['is_deleted'] ?? 0) !== 1) {
+                && (int)($row['is_deleted'] ?? 0) !== 1
+            ) {
                 $matches[] = $row;
             }
         }

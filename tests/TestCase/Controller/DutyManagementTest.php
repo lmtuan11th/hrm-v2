@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Test\TestCase\Controller;
 
 use App\Application;
+use App\Test\Support\AttendanceFixture;
 use Cake\Database\Connection;
 use Cake\Database\Driver\Sqlite;
 use Cake\Datasource\FactoryLocator;
@@ -67,8 +68,11 @@ final class DutyManagementTest extends TestCase
             'duty_credit_rules' => implode(', ', [
                 "id INTEGER PRIMARY KEY",
                 "duty_policy_id INTEGER NOT NULL",
-                "rest_type INTEGER NOT NULL",
-                "worked_mask INTEGER NOT NULL",
+                'rest_type INTEGER',
+                'worked_mask INTEGER',
+                'day_type TEXT',
+                'duty_mask INTEGER',
+                'date_effective DATE',
                 "target_paid_days DECIMAL(7, 2) NOT NULL",
                 "description TEXT",
                 "created_by TEXT",
@@ -77,6 +81,7 @@ final class DutyManagementTest extends TestCase
                 "modified DATETIME",
                 "is_deleted BOOLEAN NOT NULL DEFAULT 0",
                 "UNIQUE (duty_policy_id, rest_type, worked_mask)",
+                'UNIQUE (duty_policy_id, day_type, duty_mask, date_effective)',
             ]),
             'employee_duties' => implode(', ', [
                 "id INTEGER PRIMARY KEY",
@@ -115,12 +120,16 @@ final class DutyManagementTest extends TestCase
             ]),
             'duty_daily_adjustments' => implode(', ', [
                 "id INTEGER PRIMARY KEY",
-                "duty_rest_id INTEGER NOT NULL UNIQUE",
+                'duty_rest_id INTEGER UNIQUE',
+                'employee_duty_id INTEGER UNIQUE',
+                'source_duty_ids TEXT',
+                'verified_mask INTEGER',
+                'duty_credit_rule_id INTEGER',
                 "employee_id INTEGER NOT NULL",
                 "work_date DATE NOT NULL",
                 "attendance_id INTEGER",
                 "duty_policy_id INTEGER NOT NULL",
-                "worked_mask INTEGER NOT NULL",
+                'worked_mask INTEGER',
                 "base_paid_days DECIMAL(7, 2) NOT NULL",
                 "target_paid_days DECIMAL(7, 2) NOT NULL",
                 "adjustment_paid_days DECIMAL(7, 2) NOT NULL",
@@ -183,6 +192,10 @@ final class DutyManagementTest extends TestCase
             $this->get('/' . $url);
             $this->assertResponseOk();
             $this->assertResponseNotContains('data-crud-action="add"');
+            if ($url === 'duty-credit-rules') {
+                $this->assertResponseContains('data-field="credit_kind"');
+                $this->assertResponseContains('data-field="duty_mask"');
+            }
             $this->get('/' . $url . '/get-list');
             $this->assertResponseOk();
             $this->get('/' . $url . '/get-options');
@@ -215,6 +228,45 @@ final class DutyManagementTest extends TestCase
         self::assertSame($id, $this->body()['data']['id']);
     }
 
+    public function testCreditRulesBeforeDirectExtension(): void
+    {
+        // Reuse the original DDL in this test's private SQLite database.
+        $this->db->execute('ALTER TABLE duty_credit_rules RENAME TO extended_rules');
+        AttendanceFixture::createSchema($this->db, ['duty_credit_rules']);
+        $this->grant('duty_credit_rules', 'view', 'create', 'edit', 'delete');
+        $this->get('/duty-credit-rules');
+        $this->assertResponseOk();
+        $this->assertResponseNotContains('data-field="credit_kind"');
+        $this->assertResponseContains('id="DutyCreditRule-rest_type"');
+        $this->assertResponseContains('id="DutyCreditRule-worked_mask"');
+        $this->post('/duty-credit-rules/add', [
+            'duty_policy_id' => 11,
+            'rest_type' => 0,
+            'worked_mask' => 3,
+            'target_paid_days' => '2',
+            'description' => 'Legacy rule',
+        ]);
+        $this->assertResponseOk();
+        $id = $this->body()['data']['id'];
+        $this->put('/duty-credit-rules/edit/' . $id, ['target_paid_days' => '1.5']);
+        $this->assertResponseOk();
+        foreach (['Legacy', 'NIGHT', 'Chính sách mẫu', '11'] as $term) {
+            $this->get('/duty-credit-rules/get-list?keyword=' . rawurlencode($term) . '&duty_policy_id=11');
+            $this->assertResponseOk();
+            self::assertSame([$id], array_column($this->body()['data'], 'id'));
+        }
+        $this->get('/duty-credit-rules/get-list?keyword=missing');
+        $this->assertResponseOk();
+        self::assertSame([], $this->body()['data']);
+        $this->get('/duty-credit-rules/view/' . $id);
+        $this->assertResponseOk();
+        self::assertSame(0, $this->body()['data']['rest_type']);
+        self::assertEquals(1.5, $this->body()['data']['target_paid_days']);
+        $this->delete('/duty-credit-rules/delete/' . $id);
+        $this->assertResponseOk();
+        self::assertEquals(1, $this->row('duty_credit_rules', $id)['is_deleted']);
+    }
+
     public function testPolicyClockAndMatrix(): void
     {
         $this->grant('duty_policies', 'view', 'create');
@@ -245,6 +297,51 @@ final class DutyManagementTest extends TestCase
         self::assertSame([20, 21], array_column($this->body()['data']['org_structures'], 'id'));
         $this->post('/duty-policies/add', array_replace($base, ['code' => 'P2']));
         $this->assertResponseCode(422);
+        $direct = [
+            'duty_policy_id' => $id,
+            'day_type' => 'Weekend',
+            'duty_mask' => 3,
+            'date_effective' => '2026-12-01',
+            'target_paid_days' => '1',
+        ];
+        $cases = [
+            ['day_type' => 'Sunday'], ['date_effective' => '2026-02-30'], ['duty_mask' => 8],
+            ['rest_type' => 0], ['worked_mask' => 0], ['date_effective' => null],
+        ];
+        foreach ($cases as $invalid) {
+            $this->post('/duty-credit-rules/add', $invalid + $direct);
+            $this->assertResponseCode(422);
+        }
+        $this->post('/duty-credit-rules/add', $direct);
+        $this->assertResponseOk();
+        $directId = $this->body()['data']['id'];
+        $this->post('/duty-credit-rules/add', $direct);
+        $this->assertResponseCode(422);
+        $this->put('/duty-credit-rules/edit/' . $directId, ['target_paid_days' => '2']);
+        $this->assertResponseOk();
+        $this->get('/duty-credit-rules/view/' . $directId);
+        $this->assertResponseOk();
+        self::assertSame('2026-12-01', $this->body()['data']['date_effective']);
+        self::assertNull($this->body()['data']['worked_mask']);
+        $this->db->insert('duty_daily_adjustments', [
+            'employee_id' => 4,
+            'work_date' => '2026-12-13',
+            'duty_policy_id' => $id,
+            'employee_duty_id' => 1,
+            'source_duty_ids' => '1',
+            'verified_mask' => 3,
+            'duty_credit_rule_id' => $directId,
+            'base_paid_days' => 0,
+            'target_paid_days' => 2,
+            'adjustment_paid_days' => 2,
+            'calculated_at' => '2026-12-14 08:00:00',
+        ]);
+        $this->delete('/duty-credit-rules/delete/' . $directId);
+        $this->assertResponseCode(422);
+        $this->put('/duty-credit-rules/edit/' . $directId, ['target_paid_days' => '1']);
+        $this->assertResponseCode(422);
+        $this->post('/duty-credit-rules/add', ['date_effective' => '2027-01-01'] + $direct);
+        $this->assertResponseOk();
         $rule = ['duty_policy_id' => $id, 'rest_type' => 0, 'worked_mask' => 0, 'target_paid_days' => '1.25'];
         foreach (['3.01', '0.001', '-0.1'] as $invalid) {
             $this->post('/duty-credit-rules/add', array_replace($rule, ['target_paid_days' => $invalid]));

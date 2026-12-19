@@ -413,8 +413,9 @@
                             `Lịch đã duyệt ${duty.approved_duties} · Đã xác nhận trực ${duty.verified_duties} · Ra trực ${duty.approved_rests}`
                         ));
                         if (detail.duty_adjustments.length) {
-                            $result.append($('<div>').text('Công điều chỉnh ra trực · ' + detail.duty_adjustment_days));
+                            $result.append($('<div>').text('Công điều chỉnh trực và ra trực · ' + detail.duty_adjustment_days));
                         }
+                        (detail.duty_checks || []).forEach(check => $result.append($('<div>').text(check)));
                         duty.warnings.forEach(warning => $result.append($('<div class="text-warning-emphasis">').text(warning)));
                     }
                     $results.append($result);

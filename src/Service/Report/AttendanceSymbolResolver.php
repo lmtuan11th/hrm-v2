@@ -34,6 +34,7 @@ final class AttendanceSymbolResolver
             'Work', 'HalfWork', 'MorningWork', 'AfternoonWork', 'HalfLeave', 'HolidayWork',
             'Rest', 'WorkRest', 'RestWork', 'Annual', 'Compensatory', 'Trip', 'Study', 'Special', 'Holiday',
             'WorkDuty', 'RestDuty', 'RestHoliday', 'DayNightDuty', 'NightDuty',
+            'MorningDuty', 'AfternoonDuty', 'DayDuty',
             ...array_merge(...array_values(self::PAIRS)),
         ], true);
     }
@@ -47,6 +48,7 @@ final class AttendanceSymbolResolver
         array $workdays = [],
         ?string $schedule = null,
     ): array {
+        $snapshots = $this->restSnapshots($snapshots);
         $cell = $this->standard($date, $items, $snapshots);
         $item = $items[0] ?? [];
         $saved = $this->buckets($item);
@@ -115,6 +117,12 @@ final class AttendanceSymbolResolver
         return $this->leave($date, $item, [], $requests, $cell);
     }
 
+    /** Only rests provide a worked_mask for daytime classification. */
+    private function restSnapshots(array $rows): array
+    {
+        return array_values(array_filter($rows, static fn($row) => !isset($row['employee_duty_id'])));
+    }
+
     /** Overlay a confirmed turn only when it is compatible with the saved daytime result. */
     public function withDuty(
         string $date,
@@ -127,6 +135,9 @@ final class AttendanceSymbolResolver
         $turns = $info['turns'] ?? [];
         $rests = $info['rests'] ?? [];
         $item = $items[0] ?? [];
+        $directRows = array_values(array_filter($snapshots, static fn($row) => isset($row['employee_duty_id'])));
+        $direct = $directRows[0] ?? null;
+        $snapshots = $this->restSnapshots($snapshots);
         $snapshot = $snapshots[0] ?? null;
         $warnings = $cell['warnings'] ?? [];
         foreach ($rests as $rest) {
@@ -148,10 +159,12 @@ final class AttendanceSymbolResolver
             $warnings[] = 'Nhiều kết quả ra trực cùng ngày. Cần đối soát.';
         }
         $conflicts = $info['conflicts'] ?? [];
-        for ($slot = 1; $slot <= 4; $slot++) {
-            if (($item['overtime_hours' . $slot] ?? 0) > 0) {
-                $conflicts[] = 'tăng ca';
-                break;
+        foreach ($items as $detail) {
+            for ($slot = 1; $slot <= 4; $slot++) {
+                if (($detail['overtime_hours' . $slot] ?? 0) > 0) {
+                    $conflicts[] = 'tăng ca';
+                    break 2;
+                }
             }
         }
         // Legacy creates a full missing-punch absence BEFORE the validated rest adjustment.
@@ -161,7 +174,8 @@ final class AttendanceSymbolResolver
         $holiday = ($item['workday_type'] ?? null) === 'Holiday' || !empty($item['is_holiday']);
         $fullHolidayWork = $holiday && ($item['shift_hours'] ?? 0) > 0
             && $this->same((float)($item['holiday_hours'] ?? 0), (float)$item['shift_hours']);
-        $autoHoliday = $fullHolidayWork && count($buckets) === 1 && ($buckets[0]['kind'] ?? '') === 'Holiday'
+        $autoHoliday = ($fullHolidayWork || ($direct && $holiday))
+            && count($buckets) === 1 && ($buckets[0]['kind'] ?? '') === 'Holiday'
             && $this->same((float)$buckets[0]['hours'], $leaveHours);
         $autoAbsence = !$warnings && !$conflicts && !$this->worked($item) && !$this->specialHours($item)
             && count($items) === 1 && count($rests) === 1 && (int)$rests[0]['rest_type'] === 3
@@ -182,6 +196,7 @@ final class AttendanceSymbolResolver
         if ($snapshot && $cell['resolution_status'] === 'resolved') {
             $cell['source'] = 'duty_daily_adjustments';
         }
+        $info['direct_credit_saved'] = $direct !== null;
         $cell['duty'] = $info;
         $mask = 0;
         foreach ($turns as $turn) {
@@ -194,8 +209,20 @@ final class AttendanceSymbolResolver
             }
             $mask |= $turn['verified_mask'];
         }
+        if ($direct) {
+            $ids = array_column($turns, 'id');
+            sort($ids, SORT_NUMERIC);
+            $policies = array_unique(array_column($turns, 'duty_policy_id'));
+            if (
+                count($directRows) !== 1 || (int)$direct['verified_mask'] !== $mask
+                || $direct['source_duty_ids'] !== implode(',', $ids)
+                || count($policies) !== 1 || (int)$policies[0] !== (int)$direct['duty_policy_id']
+            ) {
+                $warnings[] = 'Lượt trực đã lưu khác nguồn xác nhận hiện tại. Cần đối soát.';
+            }
+        }
         $cell['warnings'] = array_values(array_unique($warnings));
-        // The current credit engine rejects holidays. Only an existing linked result can support this case.
+        // Only an existing linked rest result can support this case.
         $holidayRest = $snapshot && count($rests) === 1 && (int)$rests[0]['rest_type'] === 0
             && $fullHolidayWork && $mask === Duty::DAY
             && (int)$snapshot['worked_mask'] === Duty::DAY
@@ -209,7 +236,7 @@ final class AttendanceSymbolResolver
         if (!$turns) {
             return $cell;
         }
-        if (!$calculated || count($items) !== 1) {
+        if (!$calculated || !$items || (count($items) !== 1 && (!$direct || $snapshot))) {
             $cell['warnings'][] = 'Chưa có duy nhất một chi tiết công để ghép ký hiệu trực.';
         }
         if (!$mask || $cell['warnings']) {
@@ -228,9 +255,14 @@ final class AttendanceSymbolResolver
         $rule = match (true) {
             $night && $base === 'Rest' && !$this->worked($item) => 'RestDuty',
             $night && $workedDay => 'WorkDuty',
+            $direct && !$snapshot && $mask === Duty::MORNING => 'MorningDuty',
+            $direct && !$snapshot && $mask === Duty::AFTERNOON => 'AfternoonDuty',
+            $direct && !$snapshot && $mask === Duty::DAY => 'DayDuty',
+            $night && $direct && !$snapshot => 'NightDuty',
             $nightOnly && !$snapshot && !$holiday => 'NightDuty',
             $mask === (Duty::DAY | Duty::NIGHT) && !$snapshot
-                && ($base === 'Work' || $fullHolidayWork || ($item['weekend_hours'] ?? 0) > 0) => 'DayNightDuty',
+                && ($direct || $base === 'Work' || $fullHolidayWork
+                    || ($item['weekend_hours'] ?? 0) > 0) => 'DayNightDuty',
             $holidayRest => 'RestHoliday',
             default => null,
         };
