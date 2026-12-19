@@ -251,7 +251,7 @@ return [
                 'icon' => 'feather icon-clock',
                 'children' => [
                     [
-                        'title' => 'Nhật ký chấm công',
+                        'title' => 'Dữ liệu MCC',
                         'url' => ['controller' => 'AttendanceLogs', 'action' => 'index'],
                         'permission' => 'attendance_logs.view',
                     ],

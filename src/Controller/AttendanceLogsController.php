@@ -30,7 +30,7 @@ class AttendanceLogsController extends AppController
     {
         $table = $this->logs('index');
         $this->set([
-            'pageTitle' => 'Nhật ký chấm công',
+            'pageTitle' => 'Dữ liệu máy chấm công',
             'breadcrumbs' => [['title' => 'Chấm công'], ['title' => 'Dữ liệu chấm công']],
             'permissions' => $this->getCrudPermissions($table) + [
                 'sync' => $this->Authorization->can($table, 'syncAttendanceLog'),
