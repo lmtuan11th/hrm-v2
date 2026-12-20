@@ -373,7 +373,7 @@ final class AttendanceTimesheetTest extends TestCase
             self::assertSame(DataType::TYPE_NUMERIC, $sheet->getCell('AS8')->getDataType());
             self::assertSame($view['groups'][0]['summary']['total_work_days'], $sheet->getCell('AS7')->getValue());
             self::assertSame($view['grand_total']['total_work_days'], $sheet->getCell('AS60')->getValue());
-            self::assertSame('A1:AT60', $sheet->getPageSetup()->getPrintArea());
+            self::assertSame('A1:AW60', $sheet->getPageSetup()->getPrintArea());
             $book->disconnectWorksheets();
         } finally {
             unlink($file);
@@ -453,7 +453,7 @@ final class AttendanceTimesheetTest extends TestCase
         $book = (new AttendanceTimesheetExcelExporter())->create($report);
         $sheet = $book->getActiveSheet();
         self::assertSame('29/02', $sheet->getCell('AG5')->getValue());
-        self::assertSame('A1:AR10', $sheet->getPageSetup()->getPrintArea());
+        self::assertSame('A1:AU10', $sheet->getPageSetup()->getPrintArea());
         self::assertSame(58.0, $sheet->getCell('AQ10')->getValue());
         self::assertSame('00003', $sheet->getCell('B9')->getValue());
         self::assertSame(2, $book->getSheetCount());

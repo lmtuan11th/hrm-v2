@@ -14,6 +14,9 @@
                 'description' => ['Diễn giải', 'textarea', 255],
             ] as $field => $definition
         ): ?>
+            <?php if (!$directEnabled && in_array($field, ['credit_kind', 'day_type', 'duty_mask', 'date_effective'], true)) {
+                continue;
+            } ?>
             <?= $this->element('AttendanceConfiguration/field', [
                 'prefix' => 'DutyCreditRule',
                 'field' => $field,

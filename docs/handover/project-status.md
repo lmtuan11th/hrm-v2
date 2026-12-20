@@ -1,5 +1,9 @@
 # HRM V2 — Project Status
 
+## 20/12/2026 · Xác nhận ca trực theo chính sách và báo cáo
+
+Nền `57a72a1`. Đã triển khai [xác nhận theo lịch, snapshot và thống kê](../business/duty-verification-reporting.md). PHPUnit trên SQLite đạt 344 bài, 4.533 xác nhận. Đã thử công tắc bằng Chrome headless. Đích local đã có phương án B, còn chờ duyệt [nâng cấp xác nhận trực](../../data/duty_attendance_verification.sql), thử ghi đồng thời trên bản sao MySQL và nghiệm thu HR. Giữ các bảo vệ ghi, chưa tính lại kỳ thật.
+
 ## 19/12/2026 · Công thực hiện trực và ra trực
 
 Nền `e3a9c62`. Đã triển khai phương án B tại HRM V2, giữ Duty độc lập với OT. [Hướng dẫn cấu hình và đối soát](../architecture/duty-calculation-guide.md) và [kết quả thử nghiệm](../migration/migration-progress.md). Đã kiểm tra trên SQLite, chưa áp dụng [SQL hai bảng Duty](../../data/duty_direct_credit.sql), chưa thêm quy tắc hoặc ký hiệu vào MySQL. Cần nghiệm thu trên bản sao được duyệt trước khi mở tính công trực ở môi trường thật.

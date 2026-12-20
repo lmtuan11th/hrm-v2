@@ -138,7 +138,7 @@
         legend.forEach((item, i) => {
             labels.set(item.id, item);
             const tr = $('<tr>');
-            [i + 1, item.code, item.label, ...[item.work_days, item.leave_days,
+            [i + 1, item.category, item.code, item.label, ...[item.work_days, item.leave_days,
                 item.holiday_days, item.holiday_work_days].map(number),
                 date(item.date_effective), date(item.date_expiry)].forEach(value => tr.append(element('td', value)));
             tbody.append(tr);
@@ -162,11 +162,15 @@
                 ? 'Đã lưu kết quả công thực hiện trực' : 'Chưa có kết quả công thực hiện trực đã lưu');
         }
         for (const turn of cell.duty?.turns || []) {
-            lines.push([date(turn.duty_date), turn.duty_type_name, turn.status_label, turn.policy_name].filter(Boolean).join(' · '));
+            lines.push([date(turn.duty_date), turn.duty_type_code, turn.duty_type_name, turn.status_label, turn.policy_name].filter(Boolean).join(' · '));
             for (const interval of Object.values(turn.windows)) {
                 lines.push('Theo chính sách · ' + interval.start + ' → ' + interval.end);
             }
-            if (!turn.warning && turn.evidence) {
+            if (cell.duty.direct_credit_saved) {
+                const required = turn.requires_attendance_log;
+                lines.push('Yêu cầu chấm công · ' + (required == null ? 'Chưa xác định' : (required ? 'Có' : 'Không')));
+                lines.push('Xác nhận · ' + turn.evidence_label);
+            } else if (!turn.warning && turn.evidence) {
                 lines.push(turn.evidence === 'approved_rest'
                     ? 'Xác nhận trực đêm bằng đơn ra trực đã duyệt' : 'Xác nhận bằng giờ vào, ra của ca');
             }
@@ -177,7 +181,7 @@
             lines.push([restNote(rest), rest.duty_date && 'Sau ngày ' + date(rest.duty_date),
                 rest.duty_type_name, rest.policy_name].filter(Boolean).join(' · '));
         }
-        if (cell.source === 'attendance_items') {
+        if (cell.source === 'attendance_items' || cell.source === 'duty') {
             for (const type of cell.leave_types || []) {
                 lines.push([type.code, type.name, number(type.hours) + ' giờ'].join(' · '));
             }
@@ -212,8 +216,13 @@
         });
         first.append(element('th', 'Số ngày công').attr('colspan', 5), element('th', 'Phép').attr('colspan', 3),
             element('th', columns.total_overtime_hours).attr('rowspan', 2).addClass('ts-measure'),
-            element('th', columns.total_work_days).attr('rowspan', 2));
-        Object.values(columns).slice(0, -2).forEach(label => second.append(element('th', label).addClass('ts-measure')));
+            element('th', columns.total_work_days).attr('rowspan', 2),
+            element('th', 'Trực và ra trực').attr('colspan', 3));
+        Object.entries(columns).forEach(([key, label]) => {
+            if (!['total_overtime_hours', 'total_work_days'].includes(key)) {
+                second.append(element('th', label).addClass('ts-measure'));
+            }
+        });
         $('.ts-table thead').empty().append(first, second);
         const body = $('.ts-table tbody').empty();
         const measures = (tr, summary) => Object.keys(columns).forEach(key =>
@@ -240,13 +249,13 @@
                     const cell = row.days[d.date];
                     const state = cell.resolution_status;
                     const version = labels.get(cell.symbol_version_id);
-                    const label = [version?.label || cell.reason, ...dayNotes(cell), ...(cell.warnings || [])]
+                    const label = [cell.display_label || version?.label || cell.reason, ...dayNotes(cell), ...(cell.warnings || [])]
                         .filter(Boolean).join('\n');
                     const text = cell.symbol || sign[state] || '?';
                     const td = $('<td>').addClass('ts-day ts-' + state);
                     if (version?.holiday_days || version?.holiday_work_days) td.addClass('ts-holiday');
                     if (cell.leave_types && state !== 'missing_log') td.addClass('ts-leave');
-                    if (state === 'resolved' && ['duty', 'duty_daily_adjustments'].includes(cell.source)) {
+                    if (['duty', 'duty_daily_adjustments'].includes(cell.source)) {
                         td.addClass('ts-duty');
                     }
                     if (cell.warnings?.length) td.addClass('ts-review');
@@ -272,6 +281,15 @@
         body.append(element('h6', 'Đối soát trong kỳ'));
         const duty = Object.entries(dutyColumns).filter(([key]) => row.duty_summary[key] != null);
         if (duty.length) {
+            const counts = new Map();
+            for (const cell of Object.values(row.days)) {
+                if (!cell.duty?.direct_credit_saved) continue;
+                for (const turn of cell.duty.turns) {
+                    const key = [turn.duty_type_code, turn.duty_type_name].filter(Boolean).join(' · ') || 'Chưa xác định';
+                    counts.set(key, (counts.get(key) || 0) + 1);
+                }
+            }
+            for (const [label, count] of counts) body.append(element('p', label + ' · ' + count + ' ca'));
             body.append(element('p', duty.map(([key, label]) => label + ' ' + number(row.duty_summary[key])).join(' · ')));
         }
         if (row.reference) {
@@ -323,7 +341,7 @@
                 const data = await get('getAttendanceDayDetail', {
                     ...submitted, period: range.val(), employee_id: row.employee_id, date: day
                 });
-                body.append(element('h6', (data.cell.symbol || '—') + ' · ' + (data.reference?.label || data.cell.reason)));
+                body.append(element('h6', (data.cell.symbol || '—') + ' · ' + (data.cell.display_label || data.reference?.label || data.cell.reason || 'Chưa xác định')));
                 dayNotes(data.cell).forEach(note => body.append(element('p', note)));
                 (data.cell.warnings || []).filter(w => !data.overtime.warnings.includes(w))
                     .forEach(w => body.append(element('p', w).addClass('text-warning-emphasis')));
@@ -346,9 +364,13 @@
                 overtimeDetail(body, data.overtime);
                 data.snapshots.forEach(s => body.append(element('p',
                     (s.employee_duty_id ? 'Trực đã lưu · Lịch #' + s.source_duty_ids : 'Ra trực đã lưu #' + s.duty_rest_id) +
+                    ' · ' + (s.day_type_label || 'Chưa xác định loại ngày') +
                     ' · Chính sách #' + s.duty_policy_id + (s.duty_credit_rule_id ? ' · Quy tắc #' + s.duty_credit_rule_id : '') +
                     ' · Gốc ' + number(s.base_paid_days) +
-                    ' · Điều chỉnh ' + number(s.adjustment_paid_days) + ' · Mục tiêu ' + number(s.target_paid_days) +
+                    ' · Điều chỉnh ' + number(s.adjustment_paid_days) +
+                    (s.tracking_only ? ' · Chỉ ghi nhận ca' : ' · Mục tiêu ' + number(s.target_paid_days)) +
+                    ' · Sau điều chỉnh ' + number(s.result_paid_days) +
+                    (s.daily_total == null ? '' : ' · Tổng công ngày ' + number(s.daily_total)) +
                     (s.calculated_at ? ' · Tính lúc ' + s.calculated_at : ''))));
                 data.workdays.forEach(w => body.append(element('p', 'Workdays tham khảo · ' + [w.status, w.data_type].filter(Boolean).join(' · '))));
                 body.append('<hr>');

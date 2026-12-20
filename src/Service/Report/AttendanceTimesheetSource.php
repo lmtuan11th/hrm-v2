@@ -9,6 +9,7 @@ use App\Service\AttendanceLegacyGrade;
 use App\Service\AttendanceLegacyPeriod;
 use App\Service\AttendanceLegacyRoster;
 use App\Service\DutyEvidenceService;
+use App\Service\DutySnapshot;
 use Cake\Database\Connection;
 use Cake\Database\Query\SelectQuery;
 use DateTimeImmutable;
@@ -30,6 +31,14 @@ final class AttendanceTimesheetSource
     public function queryCount(): int
     {
         return $this->queries;
+    }
+
+    public function dutyTypes(): array
+    {
+        $this->queries++;
+
+        return $this->query('duty_types', 'id code duty_type_name')->where(['is_active' => 1])
+            ->orderByAsc('id')->execute()->fetchAll('assoc');
     }
 
     /** Read scalar projections without creating ORM associations for unrelated catalogs. */
@@ -124,9 +133,7 @@ final class AttendanceTimesheetSource
             ->execute()->fetchAll('assoc'), null, 'id');
         $defaultPeriod = (new AttendanceLegacyPeriod())->build($month, []);
         $selector = new AttendanceLegacyGrade();
-        $directColumns = $this->db->getSchemaCollection()->describe('duty_daily_adjustments')
-            ->hasColumn('employee_duty_id')
-            ? ' employee_duty_id source_duty_ids verified_mask duty_credit_rule_id' : '';
+        $snapshotReader = new DutySnapshot($this->db);
         $evidence = new DutyEvidenceService();
         foreach (array_chunk($people, 100) as $batch) {
             $ids = array_column($batch, 'id');
@@ -171,6 +178,7 @@ final class AttendanceTimesheetSource
                 $ids,
                 substr($firstDate, 0, 10),
                 substr($lastDate, 0, 10),
+                plansOnly: $snapshotReader->supportsDirect,
             );
             $this->queries += 2;
             $conflicts = $this->dutyConflicts(array_keys($assignmentsByEmployee), $firstDate, $lastDate);
@@ -214,11 +222,8 @@ final class AttendanceTimesheetSource
                     . 'overtime_type_id1 overtime_type_id2 overtime_type_id3 overtime_type_id4 '
                     . 'overtime_hours1 overtime_hours2 overtime_hours3 overtime_hours4',
                 )->where(['attendance_id IN' => $attendanceIds])->orderByAsc('id'), 'attendance_id', 'attendance_date');
-                $adjustments = $this->grouped($this->query(
-                    'duty_daily_adjustments',
-                    'id attendance_id employee_id work_date duty_rest_id duty_policy_id calculated_at '
-                    . 'worked_mask base_paid_days target_paid_days adjustment_paid_days' . $directColumns,
-                )->where(['attendance_id IN' => $attendanceIds]), 'attendance_id', 'work_date');
+                $adjustments = $snapshotReader->load($attendanceIds);
+                $this->queries++;
             }
 
             $unscheduled = [];
@@ -330,21 +335,25 @@ final class AttendanceTimesheetSource
                 }
                 unset($records);
                 $workdays = $days[$id] ?? [];
-                $recorded = empty($assignmentsByEmployee[$id]['duties'])
+                $recorded = $snapshotReader->supportsDirect || empty($assignmentsByEmployee[$id]['duties'])
                     ? [] : $this->recordedShifts($grade, $daily, $workdays);
-                foreach ($duty as $day => $snapshots) {
-                    if (array_filter(array_column($snapshots, 'employee_duty_id'))) {
-                        // Dùng cùng log gốc với bước tính công trực, loại trừ giờ giả lập.
-                        $recorded[$day] = $grade['tracking_method_type'] === 'NoInOut' ? [] : ($workdays[$day] ?? []);
-                    }
-                }
                 $dutyDays = $evidence->period(
                     $assignmentsByEmployee[$id] ?? [],
                     $from,
                     $to,
                     $recorded,
                     $stamp,
+                    plansOnly: $snapshotReader->supportsDirect,
                 );
+                if ($snapshotReader->supportsDirect) {
+                    foreach ($duty as $date => $snapshots) {
+                        foreach ($snapshots as $snapshot) {
+                            foreach ($snapshot['turns'] ?? [] as $turn) {
+                                $dutyDays[$date]['turns'][] = $turn;
+                            }
+                        }
+                    }
+                }
                 $ranges = array_merge($conflicts[$id] ?? [], $leaveRanges[$id] ?? []);
                 $overtimes = [];
                 foreach ($registrations[$id] ?? [] as $date => $entries) {

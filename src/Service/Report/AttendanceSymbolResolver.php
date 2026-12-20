@@ -198,6 +198,17 @@ final class AttendanceSymbolResolver
         }
         $info['direct_credit_saved'] = $direct !== null;
         $cell['duty'] = $info;
+        if (isset($info['planned_ids']) && array_diff($info['planned_ids'], array_column($turns, 'id'))) {
+            $warnings[] = 'Có lịch trực chưa có kết quả xác nhận đã lưu.';
+        }
+        if ($direct && !isset($direct['duty_credit_rule_id'])) {
+            $warnings[] = 'Chỉ ghi nhận ca trực. Chưa có quy tắc công trực áp dụng.';
+        }
+        if ($direct && $turns) {
+            $cell['warnings'] = array_values(array_unique($warnings));
+
+            return $this->savedDuty($date, $cell, $turns, $item, $snapshot);
+        }
         $mask = 0;
         foreach ($turns as $turn) {
             if (isset($turn['warning'])) {
@@ -208,18 +219,6 @@ final class AttendanceSymbolResolver
                 $warnings[] = 'Các lượt trực trùng phần ca. Không cộng trùng.';
             }
             $mask |= $turn['verified_mask'];
-        }
-        if ($direct) {
-            $ids = array_column($turns, 'id');
-            sort($ids, SORT_NUMERIC);
-            $policies = array_unique(array_column($turns, 'duty_policy_id'));
-            if (
-                count($directRows) !== 1 || (int)$direct['verified_mask'] !== $mask
-                || $direct['source_duty_ids'] !== implode(',', $ids)
-                || count($policies) !== 1 || (int)$policies[0] !== (int)$direct['duty_policy_id']
-            ) {
-                $warnings[] = 'Lượt trực đã lưu khác nguồn xác nhận hiện tại. Cần đối soát.';
-            }
         }
         $cell['warnings'] = array_values(array_unique($warnings));
         // Only an existing linked rest result can support this case.
@@ -236,7 +235,7 @@ final class AttendanceSymbolResolver
         if (!$turns) {
             return $cell;
         }
-        if (!$calculated || !$items || (count($items) !== 1 && (!$direct || $snapshot))) {
+        if (!$calculated || count($items) !== 1) {
             $cell['warnings'][] = 'Chưa có duy nhất một chi tiết công để ghép ký hiệu trực.';
         }
         if (!$mask || $cell['warnings']) {
@@ -255,13 +254,9 @@ final class AttendanceSymbolResolver
         $rule = match (true) {
             $night && $base === 'Rest' && !$this->worked($item) => 'RestDuty',
             $night && $workedDay => 'WorkDuty',
-            $direct && !$snapshot && $mask === Duty::MORNING => 'MorningDuty',
-            $direct && !$snapshot && $mask === Duty::AFTERNOON => 'AfternoonDuty',
-            $direct && !$snapshot && $mask === Duty::DAY => 'DayDuty',
-            $night && $direct && !$snapshot => 'NightDuty',
             $nightOnly && !$snapshot && !$holiday => 'NightDuty',
             $mask === (Duty::DAY | Duty::NIGHT) && !$snapshot
-                && ($direct || $base === 'Work' || $fullHolidayWork
+                && ($base === 'Work' || $fullHolidayWork
                     || ($item['weekend_hours'] ?? 0) > 0) => 'DayNightDuty',
             $holidayRest => 'RestHoliday',
             default => null,
@@ -284,6 +279,66 @@ final class AttendanceSymbolResolver
             'duty' => $cell['duty'],
             'warnings' => [],
         ];
+    }
+
+    /** Preserve the independent daytime reference and its weights. Duty codes are display-only. */
+    private function savedDuty(string $date, array $cell, array $turns, array $item, ?array $rest): array
+    {
+        $cell['duty']['verified'] = true;
+        $codes = $names = [];
+        $nightOnly = false;
+        foreach ($turns as $turn) {
+            $code = trim((string)$turn['duty_type_code']);
+            if ($turn['legacy']) {
+                $cell['warnings'][] = 'Kết quả cũ thiếu mã và phương thức xác nhận. Tham khảo danh mục hiện tại.';
+            }
+            if ($code === '') {
+                $code = '#' . $turn['id'];
+                $cell['warnings'][] = 'Thiếu mã loại trực. Hiển thị ID lịch trực.';
+            }
+            $codes[$code] = $code;
+            $names[$code] = $turn['duty_type_name'] ?: 'Trực theo lịch #' . $turn['id'];
+            $window = $turn['windows'][Duty::NIGHT] ?? null;
+            if ($window && !empty($item['first_time_in']) && !empty($item['last_time_out'])
+                && $item['last_time_out'] > $window['start']
+                && ($item['first_time_in'] >= $window['start'] || (!empty($turn['night_shift_id'])
+                    && (int)($item['shift_id'] ?? 0) === (int)$turn['night_shift_id']))) {
+                $nightOnly = true;
+            }
+            $duplicate = $this->symbols->getByCode($code, $date);
+            if (($duplicate && !str_contains($duplicate['rule_key'], 'Duty'))
+                || in_array($code, array_column($cell['leave_types'] ?? [], 'code'), true)) {
+                $cell['warnings'][] = "Mã $code trùng ký hiệu khác. Xem nhóm Trực trong bảng ký hiệu.";
+            }
+        }
+        $base = $cell['symbol'] ?? null;
+        $rule = $cell['rule_key'] ?? '';
+        if ($cell['resolution_status'] === 'off' || ($rule === 'Work' && ($nightOnly
+            || $turns[0]['has_recorded_pair'] === false || empty($item['first_time_in'])
+            || empty($item['last_time_out']) || empty($item['work_hours'])))) {
+            $base = null;
+        }
+        if ($rest && !$base && ($item['workday_type'] ?? null) === 'Holiday'
+            && (int)$rest['worked_mask'] === Duty::DAY && ($item['shift_hours'] ?? 0) > 0
+            && $this->same((float)($item['holiday_hours'] ?? 0), (float)$item['shift_hours'])) {
+            $base = $this->symbols->getByRuleKey('RestHoliday', $date)['code'] ?? null;
+        }
+        $parts = array_values($codes);
+        $labels = array_values($names);
+        if ($base !== null && $base !== '') {
+            array_unshift($parts, $base);
+            $label = $this->symbols->getByRuleKey($rule, $date)['label'] ?? $cell['reason'] ?? $base;
+            array_unshift($labels, $label);
+        }
+        $cell['symbol'] = implode('/', $parts);
+        $cell['display_label'] = implode(' và ', $labels);
+        $cell['reference_status'] = $cell['resolution_status'];
+        $cell['resolution_status'] = 'resolved';
+        $cell['combined'] = count($parts) > 1;
+        $cell['source'] = 'duty';
+        $cell['warnings'] = array_values(array_unique($cell['warnings']));
+
+        return $cell;
     }
 
     /** The engine accepts a full day or two complementary parts. */

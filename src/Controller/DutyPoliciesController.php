@@ -23,6 +23,7 @@ class DutyPoliciesController extends AppController
             'pageTitle' => 'Chính sách trực và ra trực',
             'breadcrumbs' => [['title' => 'Chấm công', 'url' => null]],
             'crudPermissions' => $permissions,
+            'supportsLogPolicy' => $table->supportsLogPolicy(),
         ]);
     }
 
@@ -53,9 +54,16 @@ class DutyPoliciesController extends AppController
             }
             $query->where(['DutyPolicies.org_structure_id' => (int)$filters['org_structure_id']]);
         }
-        $rows = $query->select(array_map($table->aliasField(...), ['id', 'code', 'policy_name', 'date_effective', 'is_active', 'org_structure_id', 'att_grade_type_id']))
+        $fields = ['id', 'code', 'policy_name', 'date_effective', 'is_active', 'org_structure_id', 'att_grade_type_id'];
+        if ($table->supportsLogPolicy()) {
+            $fields[] = 'requires_attendance_log';
+        }
+        $rows = $query->select(array_map($table->aliasField(...), $fields))
             ->orderBy(['DutyPolicies.id' => 'DESC'])->limit(3000)->enableHydration(false)->all()
-            ->map(static fn(array $row): array => DutyFields::format($row, DutyPoliciesTable::FORMATS))->toList();
+            ->map(static fn(array $row): array => DutyFields::format(
+                $row + ['requires_attendance_log' => true],
+                DutyPoliciesTable::FORMATS,
+            ))->toList();
         $this->setJsonResponse(['success' => true, 'data' => $rows, 'limit' => 3000]);
     }
 
@@ -76,9 +84,14 @@ class DutyPoliciesController extends AppController
         $this->request->allowMethod(['get']);
         $table = $this->fetchTable('DutyPolicies');
         $this->Authorization->authorize($table, 'view');
+        $fields = DutyPolicy::WRITE_FIELDS;
+        if (!$table->supportsLogPolicy()) {
+            unset($fields['requires_attendance_log']);
+        }
         $row = $table->find('visible')->find('withNames')->where(['DutyPolicies.id' => $this->requireId($id)])
-            ->select(array_map($table->aliasField(...), ['id', ...array_keys(DutyPolicy::WRITE_FIELDS)]))
+            ->select(array_map($table->aliasField(...), ['id', ...array_keys($fields)]))
             ->enableHydration(false)->first() ?? throw new ApiProblemException('Không tìm thấy bản ghi.', 404);
+        $row['requires_attendance_log'] ??= true;
         $row['stored_labels'] = [
             'att_grade_type_id' => $row['grade_name'],
         ];
@@ -129,6 +142,9 @@ class DutyPoliciesController extends AppController
             throw new ApiProblemException('Dữ liệu không hợp lệ.', 400);
         }
         $input = Rules::normalize(array_intersect_key($input, DutyPolicy::WRITE_FIELDS));
+        if (!$table->supportsLogPolicy() && array_key_exists('requires_attendance_log', $input)) {
+            throw new ApiProblemException('Cần nâng cấp cấu trúc chính sách trực trước khi lưu tùy chọn này.', 422);
+        }
         if ($id !== null && $input === []) {
             throw new ApiProblemException('Không có dữ liệu cần cập nhật.', 400);
         }
@@ -138,6 +154,9 @@ class DutyPoliciesController extends AppController
             }
         }
         if ($id === null) {
+            if ($table->supportsLogPolicy()) {
+                $input += ['requires_attendance_log' => true];
+            }
             $input += [
                 'is_active' => true,
                 'night_end_next_day' => true,
@@ -182,7 +201,10 @@ class DutyPoliciesController extends AppController
             $this->setJsonResponse([
                 'success' => true,
                 'message' => 'Đã lưu dữ liệu.',
-                'data' => ['id' => $saved->id],
+                'data' => [
+                    'id' => $saved->id,
+                    'requires_attendance_log' => (int)($saved->requires_attendance_log ?? true),
+                ],
             ]);
         }
     }

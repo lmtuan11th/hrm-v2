@@ -22,6 +22,7 @@ class DutyCreditRulesController extends AppController
             'pageTitle' => 'Quy tắc công trực và ra trực',
             'breadcrumbs' => [['title' => 'Chấm công', 'url' => null]],
             'crudPermissions' => $permissions,
+            'directEnabled' => $table->getSchema()->hasColumn('day_type'),
         ]);
     }
 

@@ -1,5 +1,7 @@
 # Bảng chấm công theo kỳ
 
+> Cập nhật 20/12/2026. Trên phương án B, mã trực và thống kê lấy từ kết quả đã lưu. Mở [hướng dẫn trực](duty-verification-reporting.md) để xem sơ đồ, cách đọc các cột mới, nguồn lịch sử và cấu hình. Quy tắc xác nhận lại lịch đêm bên dưới dành cho schema trước phương án B.
+
 RP · 17/12/2026 · IMPLEMENTED / UAT_PENDING
 
 Báo cáo giúp nhân sự xem công đã lưu theo đơn vị, tra cứu từng ngày, phát hiện dữ liệu thiếu và xuất bảng ký nhận. Chỉ người có [quyền báo cáo](../development/hrm-reporting-architecture.md) mới được đọc. Không có thao tác ghi, chốt kỳ hoặc tính lại công.
@@ -55,6 +57,8 @@ Trong bảng, A là một bản `attendances` duy nhất của tháng, I là `at
 | Cộng trong tháng | A.anl_day_addin | Ngày thực có, không mặc định cộng mỗi tháng |
 | Còn lại | A.anl_day_remain | Ngày theo số dư đã lưu, kể cả âm |
 | Tổng công | A.paid_work_day | Công hưởng đã lưu sau AttendanceLegacyEngine::calculateEmployee và DutyAdjustmentService khi có. Không cộng thêm trực, lễ hoặc trừ lại vi phạm |
+| Số ngày trực, số ca trực | Snapshot trực gắn đúng bảng công | Đếm riêng số ngày bắt đầu và số lịch duy nhất, gồm cả ca có điều chỉnh 0 |
+| Công điều chỉnh trực | Snapshot trực và ra trực | Tổng chênh lệch có dấu đã nằm trong công hưởng |
 | Ký nhận | Để trống | Dùng khi in |
 
 Các trường anl_day_* có thể thiếu vì luồng Attendance hiện tại không tự phát sinh đủ sổ phép. Chỉ dùng trọng số khi có quy tắc quy đổi đã xác nhận. Ngày chỉ có mã hiển thị làm phần tham chiếu của kỳ chưa đầy đủ. Tổng công và công thực tế tiếp tục lấy từ bảng công.

@@ -14,16 +14,69 @@ final class DutyEvidenceService
     public const NIGHT = DutyFields::NIGHT;
     public const DAY = self::MORNING | self::AFTERNOON;
 
-    /** Two bounded reads. Include D-1 for rests and D+1 for confirmation across a period boundary. */
-    public function load(Connection $db, array $ids, string $from, string $to): array
+    /** Apply the same effective assignment checks at entry, calculation and final verification. */
+    public function checkScopes(Connection $db, array &$duties, string $from, string $to): void
+    {
+        foreach (['org_structure_id' => 'work_histories', 'att_grade_type_id' => 'att_grades'] as $scope => $table) {
+            $ids = [];
+            foreach ($duties as $duty) {
+                if (!empty($duty[$scope])) {
+                    $ids[$duty['employee_id']] = true;
+                }
+            }
+            if (!$ids) {
+                continue;
+            }
+            $fields = ['employee_id', 'date_effective', $scope];
+            if ($table === 'work_histories') {
+                $fields[] = 'date_expiry';
+            }
+            $query = $db->selectQuery()->from($table)->select($fields)->useWriteRole()
+                ->where(AttendanceConfigurationRules::active($table))
+                ->where(['employee_id IN' => array_keys($ids), 'date_effective <' => $to . ' 23:59:59'])
+                ->orderByDesc('date_effective');
+            if ($table === 'work_histories') {
+                $query->where(['OR' => ['date_expiry IS' => null, 'date_expiry >=' => $from . ' 00:00:00']]);
+            }
+            $history = [];
+            foreach ($query->execute()->fetchAll('assoc') as $row) {
+                $history[$row['employee_id']][] = $row;
+            }
+            foreach ($duties as &$duty) {
+                if (empty($duty[$scope])) {
+                    continue;
+                }
+                $day = $duty['duty_date'];
+                $value = null;
+                foreach ($history[$duty['employee_id']] ?? [] as $row) {
+                    if ($row['date_effective'] < $day . ' 23:59:59'
+                        && (!isset($row['date_expiry']) || $row['date_expiry'] >= $day . ' 00:00:00')) {
+                        $value = $row[$scope];
+                        break;
+                    }
+                }
+                if ((int)$value !== (int)$duty[$scope]) {
+                    $duty['outside_scope'] = true;
+                }
+            }
+            unset($duty);
+        }
+    }
+
+    /** Batch read. Include D-1 for rests and D+1 for confirmation across a period boundary. */
+    public function load(Connection $db, array $ids, string $from, string $to, bool $plansOnly = false): array
     {
         $start = (new DateTimeImmutable($from))->modify('-1 day')->format('Y-m-d');
+        $logColumn = !$plansOnly && $db->getSchemaCollection()->describe('duty_policies')->hasColumn('requires_attendance_log')
+            ? ['p.requires_attendance_log'] : [];
         $duties = $db->selectQuery()->from(['d' => 'employee_duties'])
             ->leftJoin(['t' => 'duty_types'], 't.id = d.duty_type_id AND COALESCE(t.is_deleted, 0) = 0')
             ->leftJoin(['p' => 'duty_policies'], 'p.id = d.duty_policy_id AND p.is_deleted = 0')
             ->select([
                 'd.id', 'd.employee_id', 'd.duty_date', 'd.status', 'd.approved_at', 'd.duty_type_id',
                 'd.duty_policy_id', 'd.night_shift_id', 't.period_mask', 't.duty_type_name', 'p.policy_name',
+                'duty_type_code' => 't.code',
+                'p.org_structure_id', 'p.att_grade_type_id', ...$logColumn,
                 'p.date_effective', 'p.morning_start', 'p.morning_end', 'p.afternoon_start', 'p.afternoon_end',
                 'p.night_start', 'p.night_end', 'p.night_end_next_day',
                 'type_modified' => 't.modified', 'policy_modified' => 'p.modified',
@@ -45,6 +98,9 @@ final class DutyEvidenceService
             ])->where(AttendanceConfigurationRules::active('duty_rests'))
             ->orderByAsc('id')->execute()->fetchAll('assoc');
 
+        if (!$plansOnly) {
+            $this->checkScopes($db, $duties, $start, $to);
+        }
         $byEmployee = [];
         foreach ($duties as $duty) {
             $byEmployee[$duty['employee_id']]['duties'][$duty['id']] = $duty;
@@ -64,6 +120,7 @@ final class DutyEvidenceService
         string $to,
         array $records,
         ?string $calculated = null,
+        bool $plansOnly = false,
     ): array {
         $days = [];
         $duties = $context['duties'] ?? [];
@@ -87,6 +144,10 @@ final class DutyEvidenceService
         foreach ($duties as $id => $duty) {
             $date = $duty['duty_date'];
             if ($date < $from || $date > $to) {
+                continue;
+            }
+            if ($plansOnly) {
+                $days[$date]['planned_ids'][] = (int)$id;
                 continue;
             }
             $links = array_values(array_filter(
@@ -130,11 +191,22 @@ final class DutyEvidenceService
                 $windows[$bit] = ['start' => "$date $start", 'end' => "$last $end"];
             }
         }
+        $hasPunches = false;
+        foreach ($records as $record) {
+            if (!empty($record['in_time_root']) && !empty($record['out_time_root'])
+                && $record['in_time_root'] < $record['out_time_root']) {
+                $hasPunches = true;
+                break;
+            }
+        }
         $turn = [
+            'has_recorded_pair' => $hasPunches,
             'id' => (int)$duty['id'],
             'employee_id' => (int)$duty['employee_id'],
             'duty_date' => $date,
             'duty_type_id' => (int)$duty['duty_type_id'],
+            'duty_type_code' => $duty['duty_type_code'] ?? null,
+            'requires_attendance_log' => (bool)($duty['requires_attendance_log'] ?? true),
             'duty_type_name' => $duty['duty_type_name'],
             'duty_policy_id' => (int)$duty['duty_policy_id'],
             'policy_name' => $duty['policy_name'],
@@ -160,12 +232,20 @@ final class DutyEvidenceService
             $duty['status'] !== 'Approved' => 'Lịch trực chưa được duyệt.',
             !$mask || $mask > 7 || !$duty['date_effective'] || $duty['date_effective'] > $date
                 => 'Thiếu loại trực hoặc chính sách đúng hiệu lực.',
+            !$turn['credit_active'] || !empty($duty['outside_scope'])
+                => 'Loại trực hoặc chính sách đã ngừng sử dụng hoặc ngoài phạm vi nhân viên.',
             count($links) > 1 => 'Nhiều đơn ra trực đã duyệt cùng nguồn.',
             $calculated && $latest > $calculated => 'Thông tin trực thay đổi sau khi tính công.',
             default => null,
         };
         if ($problem) {
             return $turn + ['warning' => $problem];
+        }
+        if (!$turn['requires_attendance_log']) {
+            $turn['verified_mask'] = $mask;
+            $turn['evidence'] = 'approved_schedule';
+
+            return $turn;
         }
         if ($links) {
             $turn['verified_mask'] = self::NIGHT;

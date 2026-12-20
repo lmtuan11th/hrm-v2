@@ -93,6 +93,10 @@ final class AttendanceTimesheetExcelExporter
         $sheet->mergeCells("{$leave}5:{$endLeave}5")->setCellValue("{$leave}5", 'Phép');
         $labels = array_slice(array_values($report['columns']), 0, $indexes['total_overtime_hours']);
         $sheet->fromArray($labels, null, "{$summary}6", true);
+        $firstDuty = Coordinate::stringFromColumnIndex($start + $indexes['duty_days']);
+        $lastDuty = Coordinate::stringFromColumnIndex($start + $indexes['duty_adjustment']);
+        $sheet->mergeCells("{$firstDuty}5:{$lastDuty}5")->setCellValue("{$firstDuty}5", 'Trực và ra trực');
+        $sheet->fromArray(array_slice(array_values($report['columns']), $indexes['duty_days']), null, "{$firstDuty}6", true);
         $merged = [
             $ot => $report['columns']['total_overtime_hours'],
             $total => $report['columns']['total_work_days'],
@@ -133,6 +137,8 @@ final class AttendanceTimesheetExcelExporter
         $sheet->getStyle("C7:D$line")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT)->setWrapText(true);
         $sheet->getStyle("B7:B$line")->getNumberFormat()->setFormatCode(NumberFormat::FORMAT_TEXT);
         $sheet->getStyle("{$summary}7:$total$line")->getNumberFormat()->setFormatCode('0.00####');
+        $sheet->getStyle("{$lastDuty}7:$lastDuty$line")->getNumberFormat()->setFormatCode('0.00####');
+        $sheet->getStyle("E7:{$endWork}$line")->getAlignment()->setWrapText(true);
         $sheet->getStyle("{$ot}7:$ot$line")->getNumberFormat()->setFormatCode('0.00');
         $sheet->getDefaultRowDimension()->setRowHeight(30);
         foreach ($bands as $row => $name) {
@@ -161,8 +167,7 @@ final class AttendanceTimesheetExcelExporter
             $cell = $row['days'][$day['date']];
             $values[] = $cell['symbol'];
             $symbol = $symbols[$cell['symbol_version_id'] ?? 0] ?? null;
-            $duty = $cell['resolution_status'] === 'resolved'
-                && in_array($cell['source'] ?? '', ['duty', 'duty_daily_adjustments'], true);
+            $duty = in_array($cell['source'] ?? '', ['duty', 'duty_daily_adjustments'], true);
             if (
                 $duty || $cell['resolution_status'] === 'off'
                 || !empty($symbol['holiday_days']) || !empty($symbol['holiday_work_days'])
@@ -187,32 +192,34 @@ final class AttendanceTimesheetExcelExporter
     /** The report also supplies display-only leave codes with blank conversion values. */
     private function legend(Worksheet $sheet, array $versions): void
     {
-        $rows = [['STT', 'Diễn giải', 'Ký hiệu', 'Công', 'Phép', 'Nghỉ lễ', 'Làm lễ', 'Hiệu lực từ', 'Đến hết']];
+        $rows = [['STT', 'Diễn giải', 'Ký hiệu', 'Công', 'Phép', 'Nghỉ lễ', 'Làm lễ', 'Hiệu lực từ', 'Đến hết', 'Nhóm']];
         foreach ($versions as $item) {
             $rows[] = [
                 count($rows), $item['label'], $item['code'], $item['work_days'],
                 $item['leave_days'], $item['holiday_days'], $item['holiday_work_days'],
-                $item['date_effective'], $item['date_expiry'],
+                $item['date_effective'], $item['date_expiry'], $item['category'],
             ];
         }
         $sheet->fromArray($rows, null, 'A1', true);
         $end = count($rows);
-        $this->grid($sheet, "A1:I$end");
-        $this->band($sheet, 'A1:I1', 'DDEBF7');
+        $this->grid($sheet, "A1:J$end");
+        $this->band($sheet, 'A1:J1', 'DDEBF7');
         if ($end > 1) {
             $sheet->getStyle("D2:G$end")->getNumberFormat()->setFormatCode('0.00####');
         }
         $sheet->getStyle("B2:B$end")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+        $sheet->getColumnDimension('C')->setWidth(30);
+        $sheet->getStyle("B2:C$end")->getAlignment()->setWrapText(true);
         $sheet->getColumnDimension('B')->setWidth(46);
         $sheet->getDefaultColumnDimension()->setWidth(14);
         $sheet->getDefaultRowDimension()->setRowHeight(20);
         $sheet->freezePane('A2');
         $end++;
-        $sheet->mergeCells("A$end:I$end")->setCellValue(
+        $sheet->mergeCells("A$end:J$end")->setCellValue(
             'A' . $end,
             'OFF · Nghỉ theo lịch. Loại nghỉ chỉ hiển thị mã, không tự quy đổi công hoặc phép.',
         );
-        $this->printSetup($sheet, 'I', $end, 1);
+        $this->printSetup($sheet, 'J', $end, 1);
     }
 
     /** Keep informational duty measures separate from the official payroll totals. */

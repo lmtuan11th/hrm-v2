@@ -16,7 +16,7 @@ declare(strict_types=1);
                 <div class="table-responsive">
                     <table class="table table-sm table-hover">
                         <thead><tr>
-                            <th>STT</th><th>Ký hiệu</th><th>Diễn giải</th><th>Công</th>
+                            <th>STT</th><th>Nhóm</th><th>Ký hiệu</th><th>Diễn giải</th><th>Công</th>
                             <th>Phép</th><th>Nghỉ lễ</th><th>Làm lễ</th>
                             <th>Hiệu lực từ</th><th>Đến hết</th>
                         </tr></thead>

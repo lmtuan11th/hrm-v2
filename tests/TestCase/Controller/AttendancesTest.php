@@ -43,7 +43,9 @@ final class AttendancesTest extends TestCase
         date_default_timezone_set('Asia/Ho_Chi_Minh');
         $this->datetimeType = TypeFactory::build('datetime');
         TypeFactory::set('datetime', new DateTimeType('datetime'));
-        [$this->db, $this->tables] = Fixture::environment();
+        [$this->db, $this->tables] = Fixture::environment(
+            direct: $this->name() === 'testAttendanceListAndDetailReadMergedSnapshotOnce',
+        );
         Fixture::calendars($this->db);
         Workdays::employee($this->db, 1, ['org_structure_id' => 11]);
         Workdays::employee($this->db, 2, ['org_structure_id' => 12, 'date_quit' => '2025-12-29 00:00:00'], org: 12);
@@ -76,6 +78,33 @@ final class AttendancesTest extends TestCase
             Configure::delete('HRM.' . $flag);
         }
         parent::tearDown();
+    }
+
+    public function testAttendanceListAndDetailReadMergedSnapshotOnce(): void
+    {
+        $this->grant('view');
+        $this->db->insert('attendances', [
+            'id' => 15, 'employee_id' => 1, 'attendance_month' => '2025-12-01 00:00:00', 'paid_work_day' => 15,
+        ]);
+        $this->db->insert('duty_daily_adjustments', [
+            'employee_duty_id' => 10, 'source_duty_ids' => '10,11', 'employee_id' => 1,
+            'work_date' => '2025-12-17', 'attendance_id' => 15, 'verified_mask' => 3,
+            'duty_policy_id' => 1, 'base_paid_days' => 1, 'duty_credit_rule_id' => 5,
+            'target_paid_days' => 1, 'adjustment_paid_days' => 0, 'calculated_at' => '2025-12-18 00:00:00',
+            'verification_snapshot' => json_encode(['turns' => [
+                ['id' => 10, 'duty_type_code' => 'A'], ['id' => 11, 'duty_type_code' => 'B'],
+            ]]),
+        ]);
+        $this->get('/attendances/get-list?month=2025-12');
+        $this->assertResponseOk();
+        $row = $this->body()['data'][0];
+        self::assertSame(1, $row['duty_days']);
+        self::assertSame(2, $row['duty_turns']);
+        self::assertEquals(0, $row['duty_adjustment']);
+        $this->get('/attendances/view/15');
+        $this->assertResponseOk();
+        self::assertSame(['A', 'B'], array_column($this->body()['duty'][0]['turns'], 'duty_type_code'));
+        self::assertSame(2, $this->body()['data']['duty_turns']);
     }
 
     public function testReadPermissionDoesNotAuthorizeCalculationOrManualWrites(): void

@@ -6,7 +6,6 @@ namespace App\Controller;
 use App\Exception\ApiProblemException;
 use App\Model\Table\AttendancesTable;
 use App\Service\AttendanceConfigurationRules as Rules;
-use App\Service\AttendanceSymbolService;
 use App\Service\Excel\ExcelResponseService;
 use App\Service\OptionService;
 use App\Service\OrgStructureHierarchyService;
@@ -56,10 +55,10 @@ class ReportsController extends AppController
     public function getAttendanceTimesheetLegend(): void
     {
         $table = $this->authorizeTimesheet();
-        $symbols = new AttendanceSymbolService($table->getConnection());
+        $report = new Report($table->getConnection());
         $period = $this->getStringQueryFilters(['period'], 21)['period'];
         if ($period === '') {
-            $this->respond($symbols->options(date('Y-m-d')));
+            $this->respond($report->legend(date('Y-m-d'), date('Y-m-d')));
 
             return;
         }
@@ -72,7 +71,7 @@ class ReportsController extends AppController
         if ((new DateTimeImmutable($from))->diff(new DateTimeImmutable($to))->days > 62) {
             throw new ApiProblemException('Khoảng tra cứu vượt phạm vi một kỳ công.', 422);
         }
-        $this->respond($symbols->loadForPeriod($from, $to));
+        $this->respond($report->legend($from, $to));
     }
 
     /** The page size affects employee rows only. */

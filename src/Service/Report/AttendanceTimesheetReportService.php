@@ -7,6 +7,7 @@ use App\Exception\ApiProblemException;
 use App\Service\AttendanceLegacyWorkday;
 use App\Service\AttendanceSymbolService;
 use App\Service\DutyEvidenceService;
+use App\Service\DutySnapshot;
 use Cake\Core\Configure;
 use Cake\Database\Connection;
 use DateTimeImmutable;
@@ -25,6 +26,7 @@ final class AttendanceTimesheetReportService
         'leave_remaining' => 'Còn lại',
         'total_overtime_hours' => 'Tổng giờ tăng ca (OT)',
         'total_work_days' => 'Tổng công',
+        ...DutySnapshot::COLUMNS,
     ];
     public const CONTRACTS = [
         'covered' => 'Có HĐ bao phủ cuối kỳ',
@@ -38,6 +40,7 @@ final class AttendanceTimesheetReportService
         'hours' => 'Giờ trực có log',
         'rest_days' => 'Ngày ra trực đã tính',
         'adjustment' => 'Công điều chỉnh',
+        'days' => 'Số ngày trực',
     ];
     public const STATES = [
         'calculated' => 'Đã tính công',
@@ -69,7 +72,7 @@ final class AttendanceTimesheetReportService
         $retrieved = date(DATE_ATOM);
         $periods = $groups = $calendars = [];
         $versions = null;
-        $leaveLegend = [];
+        $leaveLegend = $dutyLegend = [];
         $total = $warned = $uncomputed = 0;
         $sum = $this->emptyTotals();
         $selected = $filters['period'] ?? '';
@@ -118,6 +121,18 @@ final class AttendanceTimesheetReportService
             foreach ($row['days'] as $day => $cell) {
                 // Only the detail endpoint needs the registrations, already included in the digest.
                 unset($row['days'][$day]['overtime']);
+                if (!empty($cell['duty']['direct_credit_saved'])) {
+                    foreach ($cell['duty']['turns'] ?? [] as $turn) {
+                        $this->addDutyLabel(
+                            $dutyLegend,
+                            trim((string)$turn['duty_type_code']) !== '' ? $turn['duty_type_code'] : '#' . $turn['id'],
+                            $turn['duty_type_name'] ?: 'Trực theo lịch #' . $turn['id'],
+                        );
+                    }
+                    if (!empty($cell['combined'])) {
+                        $this->addDutyLabel($dutyLegend, $cell['symbol'], $cell['display_label'], true);
+                    }
+                }
                 foreach ($cell['leave_types'] ?? [] as $type) {
                     $leaveLegend[$type['id']] = [
                         'id' => 'leave-' . $type['id'],
@@ -170,12 +185,15 @@ final class AttendanceTimesheetReportService
             }
         }
 
+        $legend = $this->catalog($versions, $dutyLegend, $leaveLegend);
+        hash_update($hash, serialize($legend));
+
         return [
             'organization' => (string)Configure::read('App.companyName', Configure::read('App.name', 'HRM')),
             'period' => $period,
             'periods' => $options,
             'dates' => $calendars[$key],
-            'legend' => array_merge($versions, array_values($leaveLegend)),
+            'legend' => $legend,
             'columns' => self::COLUMNS,
             'duty_columns' => self::DUTY_COLUMNS,
             'groups' => $visible,
@@ -194,6 +212,48 @@ final class AttendanceTimesheetReportService
                 'elapsed_ms' => (int)round((microtime(true) - $started) * 1000),
             ],
         ];
+    }
+
+    /** Catalog before search. Used historical and combined codes are added only for matching rows. */
+    public function legend(string $from, string $to): array
+    {
+        return $this->catalog($this->symbols->loadForPeriod($from, $to));
+    }
+
+    private function catalog(array $versions, array $duty = [], array $leave = []): array
+    {
+        foreach ($this->source->dutyTypes() as $type) {
+            $this->addDutyLabel($duty, $type['code'], $type['duty_type_name']);
+        }
+        foreach ($versions as &$version) {
+            $key = $version['rule_key'];
+            $version['category'] = match ($key) {
+                'Rest' => 'Ra trực',
+                'Holiday', 'HolidayWork' => 'Ngày lễ',
+                'WorkRest', 'RestWork', 'RestHoliday', 'RestDuty', 'DayNightDuty', 'WorkDuty' => 'Kết hợp',
+                'NightDuty', 'DayDuty', 'MorningDuty', 'AfternoonDuty' => 'Trực',
+                'Work', 'MorningWork', 'AfternoonWork', 'HalfWork' => 'Làm việc',
+                default => $version['category'],
+            };
+        }
+        unset($version);
+
+        return array_merge($versions, array_values($leave), array_values($duty));
+    }
+
+    private function addDutyLabel(array &$entries, string $code, string $label, bool $combined = false): void
+    {
+        $source = $combined ? 'combined' : 'duty_types';
+        $id = $source . '-' . hash('sha256', serialize([$code, $label]));
+        $entries[$id] = [
+            'id' => $id,
+            'source' => $source,
+            'code' => $code,
+            'label' => $label,
+            'category' => $combined ? 'Kết hợp' : 'Trực',
+            'date_effective' => null,
+            'date_expiry' => null,
+        ] + array_fill_keys(self::MEASURES, null);
     }
 
     /** Detail uses the same period, filters and grouping, limited to one authorized employee. */
@@ -456,7 +516,7 @@ final class AttendanceTimesheetReportService
                 $cell['warnings'][] = $warning;
             }
             $days[$date] = $cell;
-            $state = $cell['resolution_status'];
+            $state = $cell['reference_status'] ?? $cell['resolution_status'];
             foreach ($cell['warnings'] ?? [] as $warning) {
                 $warnings[] = $date . ' · ' . $warning;
             }
@@ -513,6 +573,8 @@ final class AttendanceTimesheetReportService
             'leave_remaining' => $header['anl_day_remain'] ?? null,
             'total_overtime_hours' => $this->overtimeTotal($header, $dailyOvertime, $warnings, $differences),
             'total_work_days' => $header['paid_work_day'] ?? null,
+            ...($header ? DutySnapshot::summary(array_intersect_key($employee['duty'], $days))
+                : array_fill_keys(array_keys(DutySnapshot::COLUMNS), null)),
         ];
         $summary = array_map(static fn($v) => $v === null ? null : (float)$v, $summary);
         if ($header && !$outside && $employee['daily']) {
@@ -555,6 +617,10 @@ final class AttendanceTimesheetReportService
             foreach ($snapshots as $snapshot) {
                 if ($addition !== null) {
                     $addition += (float)$snapshot['adjustment_paid_days'];
+                }
+                if ($snapshot['tracking_only']) {
+                    $this->compare($differences, 'Chỉ ghi nhận trực ' . $snapshot['work_date'], $snapshot['adjustment_paid_days'], 0);
+                    continue;
                 }
                 $this->compare(
                     $differences,
@@ -608,7 +674,7 @@ final class AttendanceTimesheetReportService
                 $rest = $rests[$snapshot['duty_rest_id']] ?? null;
                 if (
                     (int)$snapshot['worked_mask'] !== DutyEvidenceService::DAY
-                    && (!$rest || (int)$rest['rest_type'] !== 0)
+                    && (int)($snapshot['rest_type'] ?? $rest['rest_type'] ?? -1) !== 0
                 ) {
                     $totals['rest_days'] = ($totals['rest_days'] ?? 0) + 1;
                 }
@@ -616,13 +682,14 @@ final class AttendanceTimesheetReportService
             if (empty($cell['duty']['verified'])) {
                 continue;
             }
-            $item = $employee['daily'][$date][0];
+            $totals['days'] = ($totals['days'] ?? 0) + 1;
+            $item = $employee['daily'][$date][0] ?? [];
             foreach ($cell['duty']['turns'] as $turn) {
                 $totals['turns'] = ($totals['turns'] ?? 0) + 1;
                 $totals['nights'] = ($totals['nights'] ?? 0)
                     + (int)(bool)($turn['verified_mask'] & DutyEvidenceService::NIGHT);
                 $totals['holidays'] = ($totals['holidays'] ?? 0)
-                    + (int)($item['workday_type'] === 'Holiday' || !empty($item['is_holiday']));
+                    + (int)(($item['workday_type'] ?? '') === 'Holiday' || !empty($item['is_holiday']));
                 $hoursKnown = $hoursKnown && $turn['hours'] !== null;
                 $totals['hours'] = $hoursKnown ? round(($totals['hours'] ?? 0) + $turn['hours'], 2) : null;
             }

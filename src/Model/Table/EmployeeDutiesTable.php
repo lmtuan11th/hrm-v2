@@ -5,6 +5,7 @@ namespace App\Model\Table;
 
 use App\Model\Entity\EmployeeDuty;
 use App\Service\AttendanceConfigurationRules as Rules;
+use App\Service\DutyEvidenceService;
 use App\Service\DutyFields;
 use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
@@ -122,25 +123,19 @@ class EmployeeDutiesTable extends Table
             return false;
         }
 
-        $employeeId = (int)$row->get('employee_id');
-        foreach (['org_structure_id' => 'work_histories', 'att_grade_type_id' => 'att_grades'] as $scope => $source) {
-            if (!$policy->get($scope)) {
-                continue;
-            }
-            $query = $this->getConnection()->selectQuery()->from($source)->select([$scope])->useWriteRole()
-                ->where(Rules::active($source))
-                ->where(['employee_id' => $employeeId, 'date_effective <' => $day . ' 23:59:59'])
-                ->orderBy(['date_effective' => 'DESC'])->limit(1);
-            if ($source === 'work_histories') {
-                $query->where(['OR' => ['date_expiry IS' => null, 'date_expiry >=' => $day . ' 00:00:00']]);
-            }
-            $record = $query->execute()->fetch('assoc');
-            if ($record === false || (int)$record[$scope] !== (int)$policy->get($scope)) {
-                $row->setError('duty_policy_id', [
-                    'scope' => 'Chính sách không khớp đơn vị hoặc phương thức công của nhân viên tại ngày trực.',
-                ]);
-                return false;
-            }
+        $duties = [[
+            'employee_id' => (int)$row->get('employee_id'),
+            'duty_date' => $day,
+            'org_structure_id' => $policy->get('org_structure_id'),
+            'att_grade_type_id' => $policy->get('att_grade_type_id'),
+        ]];
+        (new DutyEvidenceService())->checkScopes($this->getConnection(), $duties, $day, $day);
+        if (!empty($duties[0]['outside_scope'])) {
+            $row->setError('duty_policy_id', [
+                'scope' => 'Chính sách không khớp đơn vị hoặc phương thức công của nhân viên tại ngày trực.',
+            ]);
+
+            return false;
         }
 
         return true;

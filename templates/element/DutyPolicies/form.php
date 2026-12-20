@@ -43,6 +43,19 @@
 </fieldset>
 <fieldset class="border-top pt-2 mt-2">
     <legend class="h6 mb-3 float-none w-auto pe-2">Quy tắc xử lý</legend>
+    <?php if ($supportsLogPolicy): ?>
+        <div class="crud-field mb-3">
+            <div class="form-check form-switch">
+                <input type="checkbox" class="form-check-input" id="DutyPolicy-requires_attendance_log"
+                       name="requires_attendance_log" aria-describedby="dutyPolicyLogHelp" checked>
+                <label class="form-check-label" for="DutyPolicy-requires_attendance_log">Yêu cầu chấm công khi trực</label>
+            </div>
+            <small class="form-text" id="dutyPolicyLogHelp">Nếu không yêu cầu chấm công, hệ thống xác nhận ca trực dựa trên lịch trực hợp lệ và áp dụng quy tắc tính công tương ứng.</small>
+            <div class="text-danger" data-field-error="requires_attendance_log" hidden></div>
+        </div>
+    <?php else: ?>
+        <p class="text-muted">Yêu cầu chấm công khi trực đang bật. Cần nâng cấp dữ liệu để thay đổi.</p>
+    <?php endif; ?>
     <div class="row">
         <?php foreach ([
             'auto_suggest_rest' => ['Gợi ý ra trực sau khi duyệt trực đêm', 'boolean', null],

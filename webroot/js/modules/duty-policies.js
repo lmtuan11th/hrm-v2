@@ -52,6 +52,7 @@
                 { text: 'Hiệu lực', datafield: 'date_effective', minwidth: 136, cellsrenderer: dateCell },
                 { text: 'Đơn vị', datafield: 'organization_name', minwidth: 175, cellsrenderer: GridCommon.textCell },
                 { text: 'Phương thức công', datafield: 'grade_name', minwidth: 175, cellsrenderer: GridCommon.textCell },
+                { text: 'Yêu cầu chấm công khi trực', datafield: 'requires_attendance_log', width: 205, cellsrenderer: flagCell },
                 { text: 'Đang sử dụng', datafield: 'is_active', minwidth: 110, cellsrenderer: flagCell },
             ],
             datafields: [
@@ -61,6 +62,7 @@
                 { name: 'date_effective', type: 'string' },
                 { name: 'organization_name', type: 'string' },
                 { name: 'grade_name', type: 'string' },
+                { name: 'requires_attendance_log', type: 'string' },
                 { name: 'is_active', type: 'string' },
             ],
             options: { rowsheight: 44, localization: { emptydatastring: 'Không có bản ghi phù hợp.' } },

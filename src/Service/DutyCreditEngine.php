@@ -106,6 +106,11 @@ final class DutyCreditEngine
 
             $snapshots[] = [
                 'duty_rest_id' => (int)$rest['id'],
+                'verification_snapshot' => json_encode([
+                    'day_type' => $dailyWorkdays[0]['workday_type'] ?? null,
+                    'policy_name' => $policy['policy_name'] ?? null,
+                    'rest_type' => $restType,
+                ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
                 'duty_credit_rule_id' => $rule['id'] ?? null,
                 'employee_id' => $employeeId,
                 'work_date' => $date,
@@ -125,27 +130,41 @@ final class DutyCreditEngine
             if ($date < $start || $date > $end || empty($day['turns'])) {
                 continue;
             }
-            $source = $this->directSource($day['turns'], $employeeId, $date, $workdays, $rules);
+            $source = $this->directSource(
+                $day['turns'], $employeeId, $date, $workdays, $rules, $input['track_unpriced'] ?? false,
+            );
             if (!$source) {
                 $checks[] = "{$date}: chưa đủ xác nhận, nguồn thống nhất hoặc quy tắc công trực phù hợp.";
                 continue;
             }
             $dailyItems = $this->onDay($items, $date, 'attendance_date');
             $conflict = $this->overlappingBenefit($input, $date);
-            if (!$dailyItems || $conflict) {
+            // A confirmed turn can coexist with leave. Keep the leave benefit untouched.
+            $leaveOnly = $conflict !== null && !$this->overlappingBenefit(['leaves' => []] + $input, $date);
+            if (!$dailyItems || ($conflict && !$leaveOnly)) {
                 $checks[] = "{$date}: không bù công trực. " . ($conflict ?? 'Thiếu chi tiết công.');
                 continue;
             }
             $base = $afterRest[$date] ?? round($this->baseDayCredit($input, $method, $dailyItems, $date), 2);
-            $target = $source['target_paid_days'];
-            $delta = max(0.0, round($target - $base, 2));
+            if (!isset($source['duty_credit_rule_id'])) {
+                $checks[] = "{$date}: chưa có quy tắc phù hợp, chỉ ghi nhận lượt trực và giữ nguyên công.";
+            }
+            $target = $source['target_paid_days'] ?? $base;
+            $delta = $leaveOnly ? 0.0 : max(0.0, round($target - $base, 2));
+            if ($leaveOnly) {
+                $checks[] = "{$date}: chỉ ghi nhận lượt trực. {$conflict}";
+            }
             $snapshots[] = $source + [
                 'duty_rest_id' => null,
                 'worked_mask' => null,
+                'tracking_only' => $leaveOnly || !isset($source['duty_credit_rule_id']),
                 'base_paid_days' => $base,
+                'target_paid_days' => $target,
                 'adjustment_paid_days' => $delta,
             ];
-            $checks[] = "{$date}: trực, công trước bù {$base}, mục tiêu {$target}, điều chỉnh {$delta}";
+            if (isset($source['duty_credit_rule_id'])) {
+                $checks[] = "{$date}: trực, công trước bù {$base}, mục tiêu {$target}, điều chỉnh {$delta}";
+            }
         }
 
         return [
@@ -156,10 +175,17 @@ final class DutyCreditEngine
     }
 
     /** Ghép các lượt đã xác nhận, chọn đúng một mục tiêu theo ngày bắt đầu trực. */
-    public function directSource(array $turns, int $employeeId, string $date, array $workdays, array $rules): ?array
-    {
+    public function directSource(
+        array $turns,
+        int $employeeId,
+        string $date,
+        array $workdays,
+        array $rules,
+        bool $trackUnpriced = false,
+    ): ?array {
         $mask = 0;
         $ids = [];
+        $confirmed = [];
         $policy = null;
         foreach ($turns as $turn) {
             if (
@@ -177,6 +203,11 @@ final class DutyCreditEngine
             }
             $mask |= $turn['verified_mask'];
             $ids[] = $turn['id'];
+            $confirmed[] = array_intersect_key($turn, array_flip([
+                'id', 'duty_type_id', 'duty_type_code', 'duty_type_name', 'policy_name',
+                'requires_attendance_log', 'evidence', 'verified_mask', 'windows', 'night_shift_id', 'hours',
+                'has_recorded_pair',
+            ]));
         }
         if (!$ids) {
             return null;
@@ -208,12 +239,12 @@ final class DutyCreditEngine
                 $versions[$start] = $rule;
             }
         }
-        if (!$versions) {
+        if (!$versions && !$trackUnpriced) {
             return null;
         }
-        $rule = $versions[max(array_keys($versions))];
-        $target = $rule['target_paid_days'];
-        if (!is_numeric($target) || $target < 0 || $target > 3) {
+        $rule = $versions ? $versions[max(array_keys($versions))] : null;
+        $target = $rule['target_paid_days'] ?? null;
+        if ($rule && (!is_numeric($target) || $target < 0 || $target > 3)) {
             throw new RuntimeException("Trực {$date}: công mục tiêu ngoài giới hạn 0–3.");
         }
 
@@ -222,10 +253,14 @@ final class DutyCreditEngine
             'work_date' => $date,
             'employee_duty_id' => $ids[0],
             'source_duty_ids' => implode(',', $ids),
+            'verification_snapshot' => json_encode([
+                'day_type' => $type,
+                'turns' => $confirmed,
+            ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
             'verified_mask' => $mask,
             'duty_policy_id' => $policy,
-            'duty_credit_rule_id' => (int)$rule['id'],
-            'target_paid_days' => round((float)$target, 2),
+            'duty_credit_rule_id' => $rule ? (int)$rule['id'] : null,
+            ...($rule ? ['target_paid_days' => round((float)$target, 2)] : []),
         ];
     }
 

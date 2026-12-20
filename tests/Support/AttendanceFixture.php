@@ -56,12 +56,24 @@ final class AttendanceFixture
                 continue;
             }
             if (preg_match('/^\s+\x60([a-z0-9_]+)\x60\s+(.*?)[,\r\n]*$/i', $line, $match)) {
+                // Support both revisions of the ignored local dump. Add the direct extension below only on request.
+                $extension = match ($table) {
+                    'duty_credit_rules' => ['day_type', 'duty_mask', 'date_effective'],
+                    'duty_daily_adjustments' => [
+                        'employee_duty_id', 'source_duty_ids', 'verified_mask', 'duty_credit_rule_id', 'verification_snapshot',
+                    ],
+                    'duty_policies' => ['requires_attendance_log'],
+                    default => [],
+                };
+                if (in_array($match[1], $extension, true)) {
+                    continue;
+                }
                 $definition = rtrim(preg_split('/ COMMENT /', $match[2], 2)[0], ',');
                 if (
-                    $direct && in_array($table, ['duty_credit_rules', 'duty_daily_adjustments'], true)
+                    in_array($table, ['duty_credit_rules', 'duty_daily_adjustments'], true)
                     && in_array($match[1], ['rest_type', 'worked_mask', 'duty_rest_id'], true)
                 ) {
-                    $definition = str_replace('NOT NULL', 'NULL', $definition);
+                    $definition = preg_replace('/(?:NOT )?NULL$/i', $direct ? 'NULL' : 'NOT NULL', $definition);
                 }
                 if (str_contains($definition, 'AUTO_INCREMENT')) {
                     $definition = 'INTEGER PRIMARY KEY AUTOINCREMENT';
@@ -82,8 +94,14 @@ final class AttendanceFixture
                 $line,
                 $match,
             )) {
+                if (in_array($match[2], ['uq_duty_direct_rule', 'uq_duty_adjustment_turn'], true)) {
+                    continue;
+                }
                 $indices[] = "CREATE {$match[1]}INDEX {$match[2]} ON {$table} ({$match[3]})";
             } elseif (preg_match('/^\) ENGINE\s*=/', $line)) {
+                if ($table === 'duty_policies') {
+                    $columns[] = 'requires_attendance_log BOOLEAN NOT NULL DEFAULT 1';
+                }
                 if ($direct && $table === 'duty_credit_rules') {
                     $columns[] = 'day_type TEXT, duty_mask INTEGER, date_effective DATE, '
                         . 'UNIQUE(duty_policy_id, day_type, duty_mask, date_effective), '
@@ -91,8 +109,10 @@ final class AttendanceFixture
                 }
                 if ($direct && $table === 'duty_daily_adjustments') {
                     $columns[] = 'employee_duty_id INTEGER UNIQUE, source_duty_ids TEXT, '
-                        . 'verified_mask INTEGER, duty_credit_rule_id INTEGER, UNIQUE(duty_rest_id), '
-                        . 'CHECK ((employee_duty_id IS NULL) != (duty_rest_id IS NULL))';
+                        . 'verified_mask INTEGER, duty_credit_rule_id INTEGER, verification_snapshot TEXT, UNIQUE(duty_rest_id), '
+                        . 'CHECK ((employee_duty_id IS NULL) != (duty_rest_id IS NULL)), '
+                        . 'CHECK (employee_duty_id IS NULL OR duty_credit_rule_id IS NOT NULL OR '
+                        . '(verification_snapshot IS NOT NULL AND adjustment_paid_days = 0 AND target_paid_days = base_paid_days))';
                 }
                 $db->execute("CREATE TABLE {$table} (" . implode(', ', $columns) . ')');
                 foreach ($indices as $index) {

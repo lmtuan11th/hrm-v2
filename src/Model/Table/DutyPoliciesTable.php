@@ -36,6 +36,11 @@ class DutyPoliciesTable extends Table
         $this->belongsTo('AttGradeTypes', ['foreignKey' => 'att_grade_type_id', 'joinType' => 'LEFT']);
     }
 
+    public function supportsLogPolicy(): bool
+    {
+        return $this->getSchema()->hasColumn('requires_attendance_log');
+    }
+
     public function findVisible(SelectQuery $query): SelectQuery
     {
         return $query->where(Rules::active($this->getAlias()));
@@ -68,6 +73,7 @@ class DutyPoliciesTable extends Table
         DutyFields::time($validator, 'night_start');
         DutyFields::time($validator, 'night_end');
         Rules::boolean($validator, 'night_end_next_day', nullable: false);
+        Rules::boolean($validator, 'requires_attendance_log', nullable: false);
         Rules::boolean($validator, 'auto_suggest_rest', nullable: false);
         Rules::integer($validator, 'default_rest_type', 0, 3);
         Rules::text($validator, 'overtime_handling', 32, required: true);

@@ -1,5 +1,7 @@
 # Hướng dẫn cấu hình công trực và ra trực
 
+> Cập nhật 20/12/2026. Xem [xác nhận ca trực và đọc bảng công](../business/duty-verification-reporting.md) cho tùy chọn chấm công, điều kiện chỉ ghi nhận lượt, mã trực theo snapshot, kiểm thử và SQL mới. Mô tả dưới đây ghi lại phương án B ban đầu. Các ký hiệu minh họa phụ thuộc danh mục và dữ liệu từng kỳ.
+
 HRM V2 · 19/12/2026 · Nền `e3a9c62` · Dành cho HR, quản trị cấu hình và người đối soát
 
 **Tổng công mục tiêu là mức hưởng của ngày áp dụng.** Ví dụ đã có 1 công và cần hưởng tổng cộng 2 công thì nhập 2. Hệ thống bù 1 công.

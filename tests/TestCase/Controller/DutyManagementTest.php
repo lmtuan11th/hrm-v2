@@ -54,6 +54,7 @@ final class DutyManagementTest extends TestCase
                 "night_start TIME",
                 "night_end TIME",
                 "night_end_next_day BOOLEAN NOT NULL DEFAULT 1",
+                "requires_attendance_log BOOLEAN NOT NULL DEFAULT 1",
                 "auto_suggest_rest BOOLEAN NOT NULL DEFAULT 1",
                 "default_rest_type INTEGER DEFAULT 3",
                 "overtime_handling TEXT NOT NULL DEFAULT 'SEPARATE'",
@@ -192,6 +193,9 @@ final class DutyManagementTest extends TestCase
             $this->get('/' . $url);
             $this->assertResponseOk();
             $this->assertResponseNotContains('data-crud-action="add"');
+            if ($url === 'duty-policies') {
+                $this->assertResponseContains('name="requires_attendance_log"');
+            }
             if ($url === 'duty-credit-rules') {
                 $this->assertResponseContains('data-field="credit_kind"');
                 $this->assertResponseContains('data-field="duty_mask"');
@@ -211,6 +215,10 @@ final class DutyManagementTest extends TestCase
 
         $this->grant('duty_types', 'create', 'edit', 'delete');
         $input = ['code' => 'COMBINED', 'duty_type_name' => 'Tổ hợp thử', 'legacy_value' => 5];
+        foreach (['=SUM(1)', '<b>', 'A/B', str_repeat('A', 33)] as $code) {
+            $this->post('/duty-types/add', ['code' => $code] + $input);
+            $this->assertResponseCode(422);
+        }
         $this->post('/duty-types/add', $input + ['period_mask' => 2, 'id' => 900, 'created_by' => 'spoof', 'is_deleted' => 1]);
         $this->assertResponseOk();
         $id = $this->body()['data']['id'];
@@ -269,7 +277,7 @@ final class DutyManagementTest extends TestCase
 
     public function testPolicyClockAndMatrix(): void
     {
-        $this->grant('duty_policies', 'view', 'create');
+        $this->grant('duty_policies', 'view', 'create', 'edit');
         $this->grant('duty_credit_rules', 'view', 'create', 'edit', 'delete');
         $base = [
             'code' => 'P1', 'policy_name' => 'Phạm vi mẫu', 'date_effective' => '2024-01-01',
@@ -277,7 +285,7 @@ final class DutyManagementTest extends TestCase
         ];
         foreach ([
             ['date_effective' => '2024-02-30'], ['morning_start' => '08:00:00'], ['night_end_next_day' => 0],
-            ['night_end' => '25:01:00'], ['org_structure_id' => 99], ['overtime_handling' => 'MERGE'],
+            ['night_end' => '25:01:00'], ['org_structure_id' => 99], ['overtime_handling' => 'MERGE'], ['requires_attendance_log' => 2],
         ] as $invalid) {
             $this->post('/duty-policies/add', array_replace($base, $invalid));
             $this->assertResponseCode(422);
@@ -287,8 +295,22 @@ final class DutyManagementTest extends TestCase
         $id = $this->body()['data']['id'];
         $this->get('/duty-policies/view/' . $id);
         $this->assertResponseOk();
+        self::assertTrue((bool)$this->body()['data']['requires_attendance_log']);
+        foreach ([0, 1] as $value) {
+            $this->put('/duty-policies/edit/' . $id, ['requires_attendance_log' => $value]);
+            $this->assertResponseOk();
+            self::assertSame($value, $this->row('duty_policies', $id)['requires_attendance_log']);
+            $this->get('/duty-policies/view/' . $id);
+            self::assertSame($value, (int)$this->body()['data']['requires_attendance_log']);
+        }
         self::assertSame('00:00:00', $this->body()['data']['night_end']);
         self::assertSame('2024-01-01', $this->body()['data']['date_effective']);
+        $this->post('/duty-policies/add', ['code' => 'SCHEDULE', 'date_effective' => '2024-02-01',
+            'requires_attendance_log' => 0] + $base);
+        $this->assertResponseOk();
+        self::assertSame(0, $this->body()['data']['requires_attendance_log']);
+        $this->get('/duty-policies/get-list?keyword=SCHEDULE');
+        self::assertSame(0, (int)$this->body()['data'][0]['requires_attendance_log']);
         $this->get('/duty-policies/get-list?org_structure_id=20');
         $this->assertResponseOk();
         self::assertSame([], $this->body()['data']);

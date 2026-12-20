@@ -320,12 +320,18 @@ class AttendanceCalculationService
                             $month,
                             $dutyEnabled,
                             $period,
-                            $persistedWorkdays
+                            $persistedWorkdays,
+                            $employeeWorkdays,
+                            ($grade['tracking_method_type'] ?? '') === 'NoInOut',
                         );
                     }
                     $dutyMessage = $dutyEnabled && !empty($data['duty_adjustments'])
                         ? '; chênh công trực ' . sprintf('%+.2f', (float)$data['duty_adjustment_days'])
                         : '';
+                    // The persistence payload is internal. Keep it out of calculation API and CLI output.
+                    foreach ($data['duty_adjustments'] ?? [] as $index => $adjustment) {
+                        unset($data['duty_adjustments'][$index]['verification_snapshot']);
+                    }
                     $result['calculated']++;
                     $result['details'][] = [
                         'employee_id' => $employeeId,
@@ -365,7 +371,9 @@ class AttendanceCalculationService
         string $month,
         bool $dutyEnabled,
         array $period,
-        array $persistedWorkdays
+        array $persistedWorkdays,
+        array $calculationDays,
+        bool $noInOut,
     ): void {
         $connection = $table->getConnection();
         $workdays = $this->table('Workdays');
@@ -380,7 +388,7 @@ class AttendanceCalculationService
         $employeeId = (int)$data['header']['employee_id'];
         $connection->transactional(function () use (
             $connection, $workdays, $table, $items, $data, $userId, $month, $employeeId,
-            $dutyEnabled, $period, $persistedWorkdays
+            $dutyEnabled, $period, $persistedWorkdays, $calculationDays, $noInOut
         ): void {
             DutyFields::lockEmployee($connection, $employeeId, activeOnly: true);
 
@@ -434,7 +442,8 @@ class AttendanceCalculationService
                 $this->dutyService->assertSourcesStillApproved(
                     $data['duty_adjustments'] ?? [],
                     $connection,
-                    $persistedWorkdays,
+                    $calculationDays,
+                    $noInOut ? [] : $persistedWorkdays,
                 );
             }
 

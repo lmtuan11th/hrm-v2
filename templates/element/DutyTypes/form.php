@@ -1,5 +1,6 @@
 <fieldset>
     <legend class="h6 mb-3">Thông tin loại trực</legend>
+    <p class="form-text">Mã loại trực được sử dụng làm ký hiệu trực trên báo cáo bảng chấm công.</p>
     <div class="row">
         <?php foreach ([
             'code' => ['Mã loại trực', 'text', 32, true],

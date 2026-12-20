@@ -36,7 +36,7 @@ $this->Html->script([
 <?= json_encode([
     'permissions' => $crudPermissions,
     'labels' => \App\Service\DutyFields::LABELS,
-    'defaults' => ['is_active' => 1, 'night_end_next_day' => 1, 'auto_suggest_rest' => 1, 'default_rest_type' => 3, 'overtime_handling' => 'SEPARATE'],
+    'defaults' => ['requires_attendance_log' => 1, 'is_active' => 1, 'night_end_next_day' => 1, 'auto_suggest_rest' => 1, 'default_rest_type' => 3, 'overtime_handling' => 'SEPARATE'],
     'api' => [
         'list' => $this->Url->build(['action' => 'getList']),
         'view' => $this->Url->build(['action' => 'view']),

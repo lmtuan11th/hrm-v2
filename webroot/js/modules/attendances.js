@@ -99,7 +99,9 @@
             ['Mã bảng công', 'code', 120], ['Tháng', 'attendance_month', 94], ['Mã NV', 'employee_code', 96],
             ['Nhân viên', 'employee_name', 168], ['Đơn vị theo kỳ', 'org_structure_name', 180],
             ['Công chuẩn', 'std_work_day', 106], ['Công thực tế', 'real_work_day', 110],
-            ['Công hưởng lương', 'paid_work_day', 150], ['Nghỉ có lương (giờ)', 'paid_leave_hours', 150],
+            ['Công hưởng lương', 'paid_work_day', 150],
+            ['Số ngày trực', 'duty_days', 110], ['Số ca trực', 'duty_turns', 100],
+            ['Công điều chỉnh trực', 'duty_adjustment', 170], ['Nghỉ có lương (giờ)', 'paid_leave_hours', 150],
             ['Nghỉ không lương (giờ)', 'un_paid_leave_hours', 150], ['Trễ (giờ)', 'late_hours', 90],
             ['Sớm (giờ)', 'early_hours', 90], ['Lần trễ/sớm', 'late_early_count', 112],
             ['Ghi chú', 'description', 180]
@@ -227,7 +229,7 @@
                 const { data } = await axios.get(api.view + '/' + id);
                 if (!data?.success) throw new Error(data?.message || 'Không thể tải bảng công.');
                 if (action === 'edit') openManual(data.data);
-                else showDetail(data.data, data.items, data.names);
+                else showDetail(data.data, data.items, data.names, data.duty);
             });
         } catch (error) {
             showError(error.response?.data?.message || error.message || 'Không thể tải bảng công.');
@@ -246,12 +248,43 @@
         return match ? `${match[3]}/${match[2]}/${match[1]}${match[4] ? ' ' + match[4] : ''}` : '—';
     }
 
-    function showDetail(header, items, names) {
+    function showDuty(records) {
+        const panel = $('[data-duty-results]').prop('hidden', !records.length);
+        const body = panel.find('tbody').empty();
+        const unknown = 'Chưa xác định';
+        for (const record of records) {
+            const row = $('<tr>');
+            const turns = record.turns || [];
+            const perTurn = (format, rest = '—') => {
+                const cell = $('<td>');
+                if (!turns.length) cell.text(rest);
+                turns.forEach(turn => cell.append($('<div>').text(format(turn) || unknown)));
+                return cell;
+            };
+            const value = text => $('<td>').text(text ?? unknown);
+            row.append(value(record.work_date), value(record.day_type_label),
+                perTurn(t => (t.duty_type_code ?? unknown) + ' · ' + (t.duty_type_name ?? unknown),
+                    'Ra trực #' + record.duty_rest_id),
+                perTurn(t => Object.values(t.windows).map(w => w.start + ' → ' + w.end).join(' · ')),
+                value((turns[0]?.policy_name || record.policy_name || '') + ' #' + record.duty_policy_id),
+                value(record.duty_credit_rule_id ?? (record.tracking_only ? 'Chưa có quy tắc' : unknown)),
+                perTurn(t => t.requires_attendance_log == null ? unknown : (t.requires_attendance_log ? 'Có' : 'Không')),
+                perTurn(t => t.status_label + ' · ' + t.evidence_label, 'Đã tính ra trực'),
+                value(record.base_paid_days), value(record.adjustment_paid_days), value(record.result_paid_days),
+                value(record.daily_total ?? '—'));
+            body.append(row);
+        }
+    }
+
+    function showDetail(header, items, names, duty = []) {
+        showDuty(duty);
         const $summary = $('[data-attendance-summary]').empty();
         for (const [title, value] of [
             ['Nhân viên', [header.employee_code, header.employee_name].filter(Boolean).join(' · ')],
             ['Tháng công', displayMonth(header.attendance_month)], ['Đơn vị theo kỳ', header.org_structure_name],
             ['Công chuẩn', header.std_work_day], ['Công thực tế', header.real_work_day], ['Công hưởng lương', header.paid_work_day],
+            ['Số ngày trực', header.duty_days], ['Số ca trực', header.duty_turns],
+            ['Công điều chỉnh trực và ra trực', header.duty_adjustment],
             ['Nghỉ có lương (giờ)', header.paid_leave_hours], ['Nghỉ không lương (giờ)', header.un_paid_leave_hours],
             ['Trễ (giờ)', header.late_hours], ['Sớm (giờ)', header.early_hours], ['Lần trễ/sớm', header.late_early_count],
             ['Giờ đêm', header.night_shift_hours], ['Giờ ngày nghỉ', header.weekend_hours],

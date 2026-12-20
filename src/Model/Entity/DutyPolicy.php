@@ -21,6 +21,7 @@ class DutyPolicy extends Entity
         'night_start' => true,
         'night_end' => true,
         'night_end_next_day' => true,
+        'requires_attendance_log' => true,
         'auto_suggest_rest' => true,
         'default_rest_type' => true,
         'overtime_handling' => true,

@@ -9,6 +9,7 @@ use App\Model\Table\AttendancesTable;
 use App\Service\AttendanceCalculationService;
 use App\Service\AttendanceConfigurationRules as Rules;
 use App\Service\DutyFields;
+use App\Service\DutySnapshot;
 use App\Service\OptionService;
 use App\Service\OrgStructureHierarchyService;
 use Cake\Datasource\EntityInterface;
@@ -78,9 +79,27 @@ class AttendancesController extends AppController
         $rows = $query->orderBy([$sortField => $sortOrder] + ['Attendances.id' => 'DESC'])
             ->limit($size)->offset($page * $size)->all()
             ->map(static fn(array $row): array => Rules::dates($row, ['attendance_month']))->toList();
+        $snapshots = (new DutySnapshot($table->getConnection()))->load(array_column($rows, 'id'));
+        foreach ($rows as &$row) {
+            $row += DutySnapshot::summary($this->dutyDates($row, $snapshots));
+        }
+        unset($row);
         $this->setJsonResponse([
             'success' => true, 'total' => $total, 'data' => $rows, 'pagenum' => $page, 'pagesize' => $size,
         ]);
+    }
+
+    private function dutyDates(array $header, array $snapshots): array
+    {
+        return array_filter($snapshots[$header['id']] ?? [], static function (array $rows) use ($header): bool {
+            foreach ($rows as $row) {
+                if ((int)$row['employee_id'] !== (int)$header['employee_id']) {
+                    return false;
+                }
+            }
+
+            return true;
+        });
     }
 
     public function getOptions(): void
@@ -112,9 +131,12 @@ class AttendancesController extends AppController
                 'id'
             );
         }
+        $snapshots = (new DutySnapshot($table->getConnection()))->load([$attendanceId]);
+        $dates = $this->dutyDates($header, $snapshots);
         $this->setJsonResponse([
             'success' => true,
-            'data' => Rules::dates($header, ['attendance_month']),
+            'data' => Rules::dates($header, ['attendance_month']) + DutySnapshot::summary($dates),
+            'duty' => array_merge([], ...array_values($dates)),
             'items' => $items,
             'names' => $names,
         ]);

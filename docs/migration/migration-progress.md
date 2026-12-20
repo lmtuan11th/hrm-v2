@@ -1,5 +1,39 @@
 # Tiến độ chuyển đổi HRM V2
 
+## 20/12/2026 · Xác nhận trực theo lịch, thống kê và báo cáo
+
+Nền `57a72a1`. Đã triển khai [luồng, hướng dẫn migration và ca nghiệm thu](../business/duty-verification-reporting.md). Giữ phương án B, đưa điều kiện kiểm tra log vào chính sách. Bổ sung JSON cho từng lượt vì danh sách ID ghép không lưu mã và căn cứ lịch sử. Dùng chung đầu đọc cho bảng công, báo cáo và Excel. Giữ RT và công mục tiêu, không thay đổi cờ hệ thống. Sửa thêm điều kiện hiển thị form quy tắc khi chưa có cột trực trực tiếp.
+
+- PHP 8.2.0, PHPUnit 10.5.66, SQLite trong bộ nhớ. `php vendor/bin/phpunit --do-not-cache-result` và khi chỉ định `-d date.timezone=Asia/Ho_Chi_Minh` đều đạt 344 bài, 4.533 xác nhận. `php -l` đạt 29 tệp. Node 24.22.3 tích hợp trong VS Code chạy `--check` đạt ba tệp. Chrome headless thử form render từ template với jqxWidgets, TreeDropdownSingle và FormCommon, đã kiểm tra mở, bỏ chọn, bind giá trị 0, reset và mở lại. Chưa thử toàn bộ phiên đăng nhập và thao tác lưu trên trình duyệt.
+- Smoke `workday-v1-parity.php v2` và `attendance-v1-parity.php v2` chạy thành công. Không có checkout V1 hoặc Starter riêng ở thư mục cha để so lại. `php tests/smoke/attendance-timesheet.php 100` dùng 21 truy vấn dữ liệu, Web 167 ms / 20 MiB, XLSX gồm truy vấn 953 ms / 48 MiB trong lần đo. Không dùng số đo này để dự đoán tải thực.
+- MySQL local chỉ SELECT và SHOW sau khi xác minh đích. Có cấu trúc phương án B, bảy loại hoạt động, một quy tắc trực trực tiếp đang dùng được về mặt cấu trúc. Chưa có hai cột mới. Không chạy DDL, sửa dữ liệu hoặc tính lại kỳ. Cần kiểm thử nâng cấp, ràng buộc CHECK, phục hồi và ghi đồng thời trên bản sao đã duyệt. Chưa có cờ khóa kỳ riêng trong schema. Chưa nghiệm thu production.
+- Danh sách 39 tệp dưới đây gồm cả bản tham chiếu cục bộ do Git bỏ qua. Không đưa dump vào Git.
+
+| Thư mục | Tệp |
+| --- | --- |
+| `data` | `duty_attendance_verification.sql` |
+| `data/reference` | `hrm.sql` |
+| `docs/architecture` | `duty-calculation-guide.md` |
+| `docs/business` | `attendance-timesheet-report.md`, `duty-verification-reporting.md` |
+| `docs/handover` | `project-status.md` |
+| `docs/migration` | `migration-progress.md` |
+| `src/Controller` | `AttendancesController.php`, `DutyCreditRulesController.php`, `DutyPoliciesController.php`, `ReportsController.php` |
+| `src/Model/Entity` | `DutyPolicy.php` |
+| `src/Model/Table` | `DutyPoliciesTable.php`, `DutyTypesTable.php`, `EmployeeDutiesTable.php` |
+| `src/Service` | `AttendanceCalculationService.php`, `DutyAdjustmentService.php`, `DutyCreditEngine.php`, `DutyEvidenceService.php`, `DutySnapshot.php` |
+| `src/Service/Report` | `AttendanceSymbolResolver.php`, `AttendanceTimesheetExcelExporter.php`, `AttendanceTimesheetReportService.php`, `AttendanceTimesheetSource.php` |
+| `templates/DutyPolicies` | `index.php` |
+| `templates/element/Attendances` | `detail.php` |
+| `templates/element/DutyCreditRules` | `form.php` |
+| `templates/element/DutyPolicies` | `form.php` |
+| `templates/element/DutyTypes` | `form.php` |
+| `templates/element/Reports/AttendanceTimesheet` | `legend.php` |
+| `tests/Support` | `AttendanceFixture.php`, `WorkdayFixture.php` |
+| `tests/TestCase/Controller` | `AttendanceTimesheetTest.php`, `AttendancesTest.php`, `DutyManagementTest.php` |
+| `tests/TestCase/Service` | `DirectDutyCreditTest.php` |
+| `webroot/js/modules` | `attendances.js`, `duty-policies.js` |
+| `webroot/js/modules/reports` | `attendance-timesheet.js` |
+
 ## 19/12/2026 · Công thực hiện trực theo phương án B
 
 Nền `e3a9c62`, PHP 8.2.0, SQLite trong bộ nhớ. Luồng cũ dừng khi thiếu đơn ra trực. Nay tính theo ngày bắt đầu của lượt đã duyệt và xác nhận, tra phiên bản theo chính sách, loại ngày và tổ hợp buổi. Giữ quy tắc ra trực. Lưu hai nguồn, kể cả điều chỉnh 0, trong transaction bảng công. [Hướng dẫn](../architecture/duty-calculation-guide.md) và [kiến trúc](../architecture/attendance-reporting-architecture.md).

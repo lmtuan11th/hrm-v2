@@ -37,6 +37,11 @@ class DutyTypesTable extends Table
     public function validationDefault(Validator $validator): Validator
     {
         Rules::text($validator, 'code', 32, required: true);
+        $validator->add('code', 'reportCode', [
+            'rule' => static fn(mixed $code): bool => is_string($code)
+                && preg_match('/\A[\p{L}\p{N}][\p{L}\p{M}\p{N}_.-]*\z/u', $code) === 1,
+            'message' => 'Bắt đầu bằng chữ hoặc số. Chỉ dùng chữ, số, dấu chấm, gạch ngang và gạch dưới.',
+        ]);
         Rules::text($validator, 'duty_type_name', 100, required: true);
         Rules::integer($validator, 'legacy_value', 1, 7, required: true);
         Rules::boolean($validator, 'is_active', nullable: false);

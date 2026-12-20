@@ -8,6 +8,20 @@
             <div class="modal-body">
                 <dl class="row" data-attendance-summary></dl>
                 <div class="row" data-attendance-breakdown></div>
+                <div class="table-responsive" data-duty-results hidden>
+                    <table class="table table-sm text-nowrap align-middle">
+                        <caption class="caption-top">Trực và ra trực · Mỗi dòng thể hiện một khoản điều chỉnh, kể cả 0.</caption>
+                        <thead><tr>
+                            <?php foreach ([
+                                'Ngày', 'Loại ngày', 'Mã và loại trực', 'Khung giờ theo lịch', 'Chính sách',
+                                'Quy tắc', 'Yêu cầu chấm công', 'Xác nhận', 'Gốc', 'Điều chỉnh', 'Sau điều chỉnh', 'Tổng công ngày',
+                            ] as $label): ?>
+                                <th scope="col"><?= h($label) ?></th>
+                            <?php endforeach; ?>
+                        </tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
                 <div class="table-responsive">
                     <table class="table table-sm table-striped text-nowrap">
                         <caption class="caption-top">Chi tiết theo ngày và ca</caption>
