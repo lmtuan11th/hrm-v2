@@ -2,9 +2,9 @@
 
 RP.1–RP.7 · 17/12/2026 · IMPLEMENTED / UAT_PENDING
 
-**BÁO CÁO → Báo cáo chấm công → Bảng chấm công** đứng trước Quản trị hệ thống. Dùng sidebar hiện có. Nhóm Báo cáo nhân sự và Báo cáo tiền lương dành cho các đợt sau. Chưa có menu, quyền hay route cho các báo cáo dự kiến như biến động nhân sự, hợp đồng, đi trễ, nghỉ phép, tăng ca, trực và chi phí nhân sự.
+**BÁO CÁO → Báo cáo chấm công** đứng trước Quản trị hệ thống. Dùng sidebar hiện có. Nhóm Báo cáo nhân sự và Báo cáo tiền lương dành cho các đợt sau.
 
-Từ 21/12/2026, [Báo cáo giờ vào/ra](../business/attendance-in-out-report.md) dùng quyền riêng và ba lớp AttendanceInOutSource, AttendanceInOutReportService, AttendanceInOutExcelExporter. Nguồn là Workday đã lưu. Cả hai báo cáo dùng chung ReportsController và ExcelResponseService. Hợp đồng dưới đây dành cho bảng chấm công.
+Từ 21/12/2026, [Báo cáo giờ vào/ra](../business/attendance-in-out-report.md) và [Báo cáo đi trễ, về sớm](../business/attendance-late-early-report.md) đọc Workday đã lưu. Mỗi báo cáo có quyền, lớp truy vấn, tổng hợp và xuất riêng. Cả ba báo cáo dùng chung ReportsController và ExcelResponseService. Hợp đồng dưới đây dành cho bảng chấm công.
 
 ## Hợp đồng HTTP
 

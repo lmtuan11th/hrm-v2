@@ -76,6 +76,10 @@ return function (RouteBuilder $routes): void {
             'action' => 'syncAttendanceLog',
         ])->setMethods(['POST']);
         $builder->connect('/workdays/analyse', ['controller' => 'Workdays', 'action' => 'analyse'])->setMethods(['POST']);
+        $builder->connect('/reports/attendance-late-early', [
+            'controller' => 'Reports',
+            'action' => 'attendanceLateEarly',
+        ])->setMethods(['GET']);
         $builder->connect('/reports/attendance-in-out', [
             'controller' => 'Reports',
             'action' => 'attendanceInOut',

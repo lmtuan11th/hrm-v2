@@ -424,6 +424,11 @@ return [
                         'url' => ['controller' => 'Reports', 'action' => 'attendanceInOut'],
                         'permission' => 'reports.attendance_in_out.view',
                     ],
+                    [
+                        'title' => 'Báo cáo đi trễ, về sớm',
+                        'url' => ['controller' => 'Reports', 'action' => 'attendanceLateEarly'],
+                        'permission' => 'reports.attendance_late_early.view',
+                    ],
                 ],
             ],
         ],

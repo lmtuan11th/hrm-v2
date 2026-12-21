@@ -1,5 +1,9 @@
 # HRM V2 — Project Status
 
+## 21/12/2026 · Báo cáo đi trễ, về sớm · IMPLEMENTED / UAT_PENDING
+
+Nền `1ce5730`. [Báo cáo theo phút đã lưu](../business/attendance-late-early-report.md) hỗ trợ đối chiếu trước và sau làm tròn, KPI xuyên trang và hai sheet Excel. PHPUnit đạt 360 bài, 4.905 xác nhận. Đã thử Chrome headless trên giao diện dùng API mô phỏng. Chờ duyệt [danh mục quyền](../../data/attendance_late_early_permissions.sql), kiểm tra MySQL và nghiệm thu HR với dữ liệu thiếu mốc. Chưa sửa dữ liệu dùng chung hoặc triển khai.
+
 ## 21/12/2026 · Báo cáo giờ vào/ra · IMPLEMENTED / UAT_PENDING
 
 Nền `a6395c4`. [Báo cáo theo Workday](../business/attendance-in-out-report.md) đọc lịch sử theo ngày, phân trang, tổng hợp và xuất Excel dọc hoặc ngang. Đã chạy 352 bài PHPUnit với 4.699 xác nhận, thử Chrome headless bằng API mô phỏng. Chờ duyệt [danh mục hai quyền](../../data/attendance_in_out_permissions.sql), gán quyền theo phạm vi toàn đơn vị, thử tải MySQL và nghiệm thu HR. Chưa sửa cơ sở dữ liệu hoặc triển khai.

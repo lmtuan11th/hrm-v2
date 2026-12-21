@@ -8,6 +8,19 @@ use Cake\ORM\Table;
 
 class WorkdaysTablePolicy extends BasePolicy
 {
+    /** Organization-wide report access is independent of operational permissions. */
+    public function canViewLateEarly(IdentityInterface $identity, Table $table): bool
+    {
+        return $this->check($identity, 'reports.attendance_late_early.view');
+    }
+
+    /** A download requires both grants. */
+    public function canExportLateEarly(IdentityInterface $identity, Table $table): bool
+    {
+        return $this->canViewLateEarly($identity, $table)
+            && $this->check($identity, 'reports.attendance_late_early.export');
+    }
+
     /** Read access covers the full organization. */
     public function canViewInOut(IdentityInterface $identity, Table $table): bool
     {

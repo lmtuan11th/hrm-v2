@@ -13,6 +13,9 @@ use App\Service\OrgStructureHierarchyService;
 use App\Service\Report\AttendanceInOutExcelExporter;
 use App\Service\Report\AttendanceInOutReportService as InOutReport;
 use App\Service\Report\AttendanceInOutSource;
+use App\Service\Report\AttendanceLateEarlyExcelExporter;
+use App\Service\Report\AttendanceLateEarlyReportService as LateEarly;
+use App\Service\Report\AttendanceLateEarlySource;
 use App\Service\Report\AttendanceTimesheetExcelExporter;
 use App\Service\Report\AttendanceTimesheetReportService as Report;
 use Cake\Http\Response;
@@ -20,6 +23,137 @@ use DateTimeImmutable;
 
 class ReportsController extends AppController
 {
+    /** Defaults highlight violations that might disappear after rounding. */
+    public function attendanceLateEarly(): void
+    {
+        $table = $this->authorizeLateEarly();
+        $this->setResponse($this->getResponse()->withHeader('Cache-Control', 'private, no-store'));
+        $this->set([
+            'pageTitle' => 'Báo cáo đi trễ, về sớm',
+            'breadcrumbs' => [['title' => 'Báo cáo'], ['title' => 'Báo cáo chấm công']],
+            'canExport' => $this->Authorization->can($table, 'exportLateEarly'),
+            'violations' => LateEarly::VIOLATIONS,
+            'columns' => LateEarly::COLUMNS,
+            'bases' => LateEarly::BASIS,
+            'bands' => LateEarly::BANDS,
+            'sorts' => [...array_keys(AttendanceLateEarlySource::ORDER), ...LateEarly::MINUTES],
+            'defaults' => ['date_from' => date('Y-m-01'), 'date_to' => date('Y-m-d')],
+        ]);
+    }
+
+    /** Reference lists authorized for this report only. */
+    public function getAttendanceLateEarlyOptions(): void
+    {
+        $table = $this->authorizeLateEarly();
+        $this->respond([
+            'orgs' => (new OrgStructureHierarchyService($this->fetchTable('OrgStructures')))->getTreeOptions(),
+            'positions' => OptionService::getList($this->fetchTable('Positions'), 'position_name'),
+            'job_titles' => OptionService::getList($this->fetchTable('JobTitles'), 'job_title_name'),
+            'locations' => OptionService::getReferenceList($table->getConnection(), 'locations'),
+            'types' => OptionService::getList($this->fetchTable('EmployeeTypes'), 'employee_type_name'),
+            'groups' => OptionService::getList($this->fetchTable('EmployeeGroups'), 'employee_group_name'),
+            'shifts' => OptionService::getList($this->fetchTable('Shifts'), 'shift_name'),
+        ]);
+    }
+
+    /** Bounded lookup independent of the other reports and employee management. */
+    public function lateEarlyEmployees(): void
+    {
+        $this->authorizeLateEarly();
+        $search = $this->getStringQueryFilters(['keyword'], 100);
+        $this->respond(OptionService::searchEmployees($this->fetchTable('Employees'), $search['keyword']));
+    }
+
+    /** Page rows and complete filtered totals. */
+    public function getAttendanceLateEarly(): void
+    {
+        $this->authorizeLateEarly();
+        $page = $this->request->getQuery('page', '1');
+        if (!$this->isValidIntegerId($page, max: 100000)) {
+            throw new ApiProblemException('Trang không hợp lệ.', 400);
+        }
+        $this->respond($this->lateEarlyData((int)$page));
+    }
+
+    /** Check the submitted version before generating both sheets from the full selection. */
+    public function exportAttendanceLateEarly(): Response
+    {
+        $table = $this->authorizeLateEarly();
+        $this->Authorization->authorize($table, 'exportLateEarly');
+        $version = $this->getStringQueryFilters(['version'], 64)['version'];
+        $report = $this->lateEarlyData(null);
+        if ($version !== '' && !hash_equals($report['version'], $version)) {
+            throw new ApiProblemException('Dữ liệu đã thay đổi. Vui lòng tìm kiếm lại trước khi xuất.', 409);
+        }
+        if (!$report['rows']) {
+            throw new ApiProblemException('Không có dữ liệu để xuất.', 422);
+        }
+        $filters = $report['filters'];
+
+        return (new ExcelResponseService())->download(
+            $this->getResponse(),
+            (new AttendanceLateEarlyExcelExporter())->create($report),
+            "Tre_som_{$filters['date_from']}_{$filters['date_to']}_{$filters['minute_basis']}.xlsx",
+        );
+    }
+
+    /** Check report access before any employee or catalog query. */
+    private function authorizeLateEarly(): WorkdaysTable
+    {
+        $this->request->allowMethod(['get']);
+        $table = $this->fetchTable('Workdays');
+        $this->Authorization->authorize($table, 'viewLateEarly');
+
+        return $table;
+    }
+
+    /** Both endpoints accept exactly the same dates, selectors, scope and ordering. */
+    private function lateEarlyData(?int $page): array
+    {
+        $ids = [
+            'employee_id', 'position_id', 'job_title_id', 'location_id',
+            'employee_type_id', 'employee_group_id', 'shift_id',
+        ];
+        $defaults = [
+            'minute_basis' => 'original',
+            'violation_type' => 'any',
+            'sort' => 'employee_code',
+            'direction' => 'ASC',
+        ];
+        $filters = $this->getStringQueryFilters([
+            'date_from', 'date_to', 'status', 'band', ...array_keys($defaults), ...$ids,
+        ], 32);
+        foreach ($defaults as $key => $default) {
+            if ($filters[$key] === '') {
+                $filters[$key] = $default;
+            }
+        }
+        $filters['direction'] = strtoupper($filters['direction']);
+        $filters['date_from'] = $this->parseDate($filters['date_from']);
+        $filters['date_to'] = $this->parseDate($filters['date_to']);
+        $validateId = function (mixed $value): int {
+            if (!$this->isValidIntegerId($value, max: Rules::MAX_UNSIGNED_ID)) {
+                throw new ApiProblemException('ID lọc không hợp lệ.', 400);
+            }
+
+            return (int)$value;
+        };
+        foreach ($ids as $field) {
+            $filters[$field] = $filters[$field] === '' ? null : $validateId($filters[$field]);
+        }
+        $orgs = $this->request->getQuery('org_structure_ids', []);
+        if (!is_array($orgs) || !array_is_list($orgs) || count($orgs) > 300) {
+            throw new ApiProblemException('Chọn tối đa 300 bộ phận.', 400);
+        }
+        $filters['org_structure_ids'] = array_values(array_unique(array_map($validateId, $orgs)));
+        $service = new LateEarly(
+            new AttendanceLateEarlySource($this->fetchTable('WorkHistories')),
+            new OrgStructureHierarchyService($this->fetchTable('OrgStructures')),
+        );
+
+        return $service->build($filters, $page);
+    }
+
     /** Apply the report policy before exposing filter controls or the export URL. */
     public function attendanceInOut(): void
     {

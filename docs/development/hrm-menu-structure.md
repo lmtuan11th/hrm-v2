@@ -10,6 +10,8 @@ BÁO CÁO → Báo cáo chấm công → Bảng chấm công nằm trước Qu�
 
 Cùng nhóm có [Báo cáo giờ vào/ra](../business/attendance-in-out-report.md). Reports::attendanceInOut dùng `reports.attendance_in_out.view`, xuất cần thêm `reports.attendance_in_out.export`. Hai mã này chờ duyệt bổ sung vào danh mục từng môi trường.
 
+[Báo cáo đi trễ, về sớm](../business/attendance-late-early-report.md) đứng sau báo cáo giờ vào/ra. Reports::attendanceLateEarly dùng `reports.attendance_late_early.view`, xuất cần thêm `reports.attendance_late_early.export`. Hai mã áp dụng toàn tổ chức và chờ duyệt theo môi trường.
+
 ## Chấm công · AE · 16/12/2026
 
 Thứ tự hiện hành gồm Phân tích ngày công, Bảng công nhân viên, Lịch và phân ca, Nghiệp vụ chấm công, Cấu hình chấm công. Nhóm Nghiệp vụ chấm công giữ Nghỉ phép và Tăng ca ở đầu. Nhóm Cấu hình chấm công giữ Ca làm việc, Loại phương thức tính công, Phân công phương thức tính công và Loại nghỉ phép trước mục ngày lễ.

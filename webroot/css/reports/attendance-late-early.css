@@ -1,0 +1,66 @@
+#leSummary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 8px;
+    margin: 14px 0;
+}
+#leSummary > div {
+    padding: 10px 12px;
+    background: #f8fafc;
+    border: 1px solid #e0e7ef;
+    border-radius: 8px;
+}
+#leSummary strong { display: block; color: #155567; font-size: 1.2rem; }
+#lateEarly .le-scroll {
+    overflow: auto;
+    max-height: max(340px, 60vh);
+    border: 1px solid #dce3eb;
+    border-radius: 6px;
+}
+#lateEarly table {
+    min-width: 100%;
+    width: max-content;
+    border-spacing: 0;
+    border-collapse: separate;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: #23384e;
+}
+#lateEarly :is(th, td) {
+    padding: 9px 10px;
+    border-bottom: 1px solid #dfe6ed;
+    border-right: 1px solid #dfe6ed;
+    background: #fff;
+    max-width: 220px;
+    overflow-wrap: anywhere;
+}
+#lateEarly th { position: sticky; top: 0; z-index: 3; background: #edf3fa; white-space: nowrap; }
+#lateEarly th button { padding: 0; color: inherit; background: none; border: 0; font-weight: inherit; }
+#lateEarly th button::after { content: " ↕"; }
+#lateEarly th[aria-sort="ascending"] button::after { content: " ↑"; }
+#lateEarly th[aria-sort="descending"] button::after { content: " ↓"; }
+#lateEarly .le-number { text-align: right; }
+@media (min-width: 768px) {
+    #lateEarly :is(th, td):nth-child(2) {
+        position: sticky;
+        left: 0;
+        min-width: 110px;
+        max-width: 110px;
+        width: 110px;
+    }
+    #lateEarly :is(th, td):nth-child(3) {
+        position: sticky;
+        left: 110px;
+        min-width: 185px;
+        box-shadow: 2px 0 4px #173e5b12;
+    }
+    #lateEarly td:is(:nth-child(2), :nth-child(3)) { z-index: 2; }
+    #lateEarly th:is(:nth-child(2), :nth-child(3)) { z-index: 4; }
+}
+#leResult:not(.le-expanded) :is(th, td):nth-child(n+5):nth-child(-n+9) { display: none; }
+#lateEarly th:nth-child(n+17):nth-child(-n+20) { white-space: normal; width: 132px; }
+#lateEarly td.le-positive { background: #fff4da; color: #885000; font-weight: 600; }
+#lateEarly td.le-high { background: #ffe2e2; color: #992727; font-weight: 700; }
+#lateEarly td.le-issue { background: #ede9fe; color: #563397; }
+#lateEarly tbody tr:hover td { box-shadow: inset 0 -2px #94b4ce; }
+#lateEarly tbody tr:hover td:not(.le-high, .le-positive, .le-issue) { background: #edf7ff; }

@@ -1,5 +1,13 @@
 # Tiến độ chuyển đổi HRM V2
 
+## 21/12/2026 · Báo cáo đi trễ, về sớm
+
+Nền `1ce5730`. [Hướng dẫn, mapping, quy tắc NULL và ca thử](../business/attendance-late-early-report.md). Trang `/reports/attendance-late-early` chỉ đọc. Giữ nguyên hai báo cáo hiện có, phân tích ngày công, tính công, trực và schema. SQL thêm hai mã quyền chưa chạy. Chờ phê duyệt và sao lưu theo môi trường.
+
+- PHP 8.2.0, PHPUnit 10.5.66, SQLite trong bộ nhớ. `php -d date.timezone=Asia/Ho_Chi_Minh vendor/bin/phpunit --do-not-cache-result` đạt 360 bài, 4.905 xác nhận. Riêng báo cáo 8 bài, 206 xác nhận. Kiểm tra cả hai sheet qua IOFactory và chạy các endpoint trên kết nối query_only. Smoke Workday và Attendance chế độ v2 và `php tests/smoke/attendance-timesheet.php 100` thành công. Chưa có checkout V1 và Starter riêng trong thư mục cha để đối chiếu lại.
+- `php -l` đạt 11 tệp. PHP_CodeSniffer không có lỗi, còn sáu cảnh báo độ dài dòng có trước trong config/api.php và config/routes.php. Node tích hợp VS Code kiểm tra cú pháp JS đạt. Chrome headless với template và jqxWidgets thật, API mô phỏng đạt kiểm tra mặc định, qua đêm, thoát HTML, màu cảnh báo, ẩn hiện cột, lọc, đổi căn cứ, phân trang, sắp xếp, khóa xuất khi đổi lọc, làm mới và trống.
+- Đo riêng 100 nhân viên × 31 ngày trong SQLite, PHP CLI, mỗi dòng 5,25 phút trễ và 4,75 phút sớm. Trang 3 sau khi có metadata mất 109 ms / 10 MiB, 15 SELECT khi sắp theo mã và 18 SELECT khi sắp theo tổng phút. Tạo tệp hai sheet gồm truy vấn và ghi XLSX mất 4.781 ms / 112 MiB, 15 SELECT. Cần kiểm tra lại trên bản sao MySQL được duyệt và phiên đăng nhập HR.
+
 ## 21/12/2026 · Báo cáo giờ vào/ra
 
 Nền `a6395c4`. [Nguồn dữ liệu, quyền, hướng dẫn và ca thử](../business/attendance-in-out-report.md). Đã triển khai báo cáo chỉ đọc ở `/reports/attendance-in-out`. Không thay đổi WorkdayAnalysisService, AttendanceCalculationService, Duty Engine, báo cáo bảng chấm công hoặc schema. SQL danh mục quyền chưa chạy. Cần sao lưu và phê duyệt trước khi áp dụng theo môi trường.
