@@ -1,5 +1,14 @@
 # Tiến độ chuyển đổi HRM V2
 
+## 21/12/2026 · Báo cáo giờ vào/ra
+
+Nền `a6395c4`. [Nguồn dữ liệu, quyền, hướng dẫn và ca thử](../business/attendance-in-out-report.md). Đã triển khai báo cáo chỉ đọc ở `/reports/attendance-in-out`. Không thay đổi WorkdayAnalysisService, AttendanceCalculationService, Duty Engine, báo cáo bảng chấm công hoặc schema. SQL danh mục quyền chưa chạy. Cần sao lưu và phê duyệt trước khi áp dụng theo môi trường.
+
+- PHP 8.2.0 và PHPUnit 10.5.66 trên SQLite bộ nhớ. `php -d date.timezone=Asia/Ho_Chi_Minh vendor/bin/phpunit --do-not-cache-result` đạt 352 bài, 4.699 xác nhận. Riêng báo cáo đạt 8 bài, 166 xác nhận. Đã thử API và cả hai tệp trên kết nối query_only. Không dùng dữ liệu nhân viên thật.
+- `php -l` đạt 12 tệp. PHP_CodeSniffer không còn lỗi, sáu cảnh báo độ dài dòng có sẵn tại config/api.php và config/routes.php. Node tích hợp VS Code chạy --check thành công. Chrome headless dùng template PHP và jqxWidgets thật với API mô phỏng, đạt kiểm tra ngày mặc định, lọc cây, đổi trang, sắp xếp, làm mới, thoát HTML, 0, qua đêm và khóa xuất khi thay bộ lọc.
+- Đo riêng bằng 100 nhân viên × 31 Workday tạo trong SQLite, PHP CLI 512 MiB. Web 128 ms và 10 MiB, 18 SELECT gồm truy vấn metadata lần đầu. Truy vấn và ghi XLSX dọc 5.097 ms và 80 MiB, ngang 2.610 ms và 74 MiB, mỗi lượt 15 SELECT sau khi có metadata. Không ngoại suy sang MySQL.
+- Smoke `workday-v1-parity.php v2`, `attendance-v1-parity.php v2` và `attendance-timesheet.php 100` thành công. Không có checkout V1 và Starter riêng để đối chiếu lại. Chưa chạy thử tải MySQL, kiểm thử trình duyệt với phiên đăng nhập thật hoặc nghiệm thu HR.
+
 ## 20/12/2026 · Xác nhận trực theo lịch, thống kê và báo cáo
 
 Nền `57a72a1`. Đã triển khai [luồng, hướng dẫn migration và ca nghiệm thu](../business/duty-verification-reporting.md). Giữ phương án B, đưa điều kiện kiểm tra log vào chính sách. Bổ sung JSON cho từng lượt vì danh sách ID ghép không lưu mã và căn cứ lịch sử. Dùng chung đầu đọc cho bảng công, báo cáo và Excel. Giữ RT và công mục tiêu, không thay đổi cờ hệ thống. Sửa thêm điều kiện hiển thị form quy tắc khi chưa có cột trực trực tiếp.

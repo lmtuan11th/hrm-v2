@@ -59,6 +59,10 @@ return [
     'Workdays' => ['getList', 'getOptions', 'view', 'analyse'],
     'AttendanceLogs' => ['getList', 'getOptions', 'lookup', 'view', 'add', 'edit', 'delete', 'syncAttendanceLog'],
     'Reports' => [
+        'getAttendanceInOut',
+        'getAttendanceInOutOptions',
+        'inOutEmployees',
+        'exportAttendanceInOut',
         'getAttendanceTimesheet',
         'getAttendanceTimesheetOptions',
         'getAttendanceTimesheetLegend',

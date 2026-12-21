@@ -419,6 +419,11 @@ return [
                         'url' => ['controller' => 'Reports', 'action' => 'attendanceTimesheet'],
                         'permission' => 'reports.attendance_timesheet.view',
                     ],
+                    [
+                        'title' => 'Báo cáo giờ vào/ra',
+                        'url' => ['controller' => 'Reports', 'action' => 'attendanceInOut'],
+                        'permission' => 'reports.attendance_in_out.view',
+                    ],
                 ],
             ],
         ],

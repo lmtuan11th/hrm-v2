@@ -5,10 +5,14 @@ namespace App\Controller;
 
 use App\Exception\ApiProblemException;
 use App\Model\Table\AttendancesTable;
+use App\Model\Table\WorkdaysTable;
 use App\Service\AttendanceConfigurationRules as Rules;
 use App\Service\Excel\ExcelResponseService;
 use App\Service\OptionService;
 use App\Service\OrgStructureHierarchyService;
+use App\Service\Report\AttendanceInOutExcelExporter;
+use App\Service\Report\AttendanceInOutReportService as InOutReport;
+use App\Service\Report\AttendanceInOutSource;
 use App\Service\Report\AttendanceTimesheetExcelExporter;
 use App\Service\Report\AttendanceTimesheetReportService as Report;
 use Cake\Http\Response;
@@ -16,6 +20,126 @@ use DateTimeImmutable;
 
 class ReportsController extends AppController
 {
+    /** Apply the report policy before exposing filter controls or the export URL. */
+    public function attendanceInOut(): void
+    {
+        $table = $this->authorizeInOut();
+        $this->setResponse($this->getResponse()->withHeader('Cache-Control', 'private, no-store'));
+        $this->set([
+            'pageTitle' => 'Báo cáo giờ vào/ra',
+            'breadcrumbs' => [['title' => 'Báo cáo'], ['title' => 'Báo cáo chấm công']],
+            'canExport' => $this->Authorization->can($table, 'exportInOut'),
+            'statuses' => InOutReport::STATUSES,
+            'sorts' => AttendanceInOutSource::SORTS,
+            'defaults' => ['date_from' => date('Y-m-01'), 'date_to' => date('Y-m-d')],
+        ]);
+    }
+
+    /** Limit reference lists to the four assignment filters. */
+    public function getAttendanceInOutOptions(): void
+    {
+        $table = $this->authorizeInOut();
+        $this->respond([
+            'orgs' => (new OrgStructureHierarchyService($this->fetchTable('OrgStructures')))->getTreeOptions(),
+            'positions' => OptionService::getList($this->fetchTable('Positions'), 'position_name'),
+            'job_titles' => OptionService::getList($this->fetchTable('JobTitles'), 'job_title_name'),
+            'locations' => OptionService::getReferenceList($table->getConnection(), 'locations'),
+        ]);
+    }
+
+    /** Use the bounded lookup under the report permission. */
+    public function inOutEmployees(): void
+    {
+        $this->authorizeInOut();
+        $search = $this->getStringQueryFilters(['keyword'], 100);
+        $this->respond(OptionService::searchEmployees($this->fetchTable('Employees'), $search['keyword']));
+    }
+
+    /** Page numbers are one-based and count Workday rows. */
+    public function getAttendanceInOut(): void
+    {
+        $this->authorizeInOut();
+        $page = $this->request->getQuery('page', '1');
+        if (!$this->isValidIntegerId($page, max: 100000)) {
+            throw new ApiProblemException('Trang không hợp lệ.', 400);
+        }
+        $this->respond($this->inOutData((int)$page));
+    }
+
+    /** Verify the complete selection before opening the download stream. */
+    public function exportAttendanceInOut(): Response
+    {
+        $table = $this->authorizeInOut();
+        $this->Authorization->authorize($table, 'exportInOut');
+        $options = $this->getStringQueryFilters(['layout', 'version'], 64);
+        $layout = $options['layout'] === '' ? 'vertical' : $options['layout'];
+        if (!in_array($layout, ['vertical', 'horizontal'], true)) {
+            throw new ApiProblemException('Định dạng báo cáo không hợp lệ.', 422);
+        }
+        $report = $this->inOutData(null);
+        if ($options['version'] !== '' && !hash_equals($report['version'], $options['version'])) {
+            throw new ApiProblemException('Dữ liệu đã thay đổi. Vui lòng tìm kiếm lại trước khi xuất.', 409);
+        }
+        if (!$report['rows']) {
+            throw new ApiProblemException('Không có dữ liệu để xuất.', 422);
+        }
+        $filters = $report['filters'];
+
+        return (new ExcelResponseService())->download(
+            $this->getResponse(),
+            (new AttendanceInOutExcelExporter())->create($report, $layout),
+            "Gio_vao_ra_{$filters['date_from']}_{$filters['date_to']}_$layout.xlsx",
+        );
+    }
+
+    /** Protect page, lookup, options, rows and export with the same read grant. */
+    private function authorizeInOut(): WorkdaysTable
+    {
+        $this->request->allowMethod(['get']);
+        $table = $this->fetchTable('Workdays');
+        $this->Authorization->authorize($table, 'viewInOut');
+
+        return $table;
+    }
+
+    /** Normalize request types once for both the web page and the workbook. */
+    private function inOutData(?int $page): array
+    {
+        $filters = $this->getStringQueryFilters([
+            'date_from', 'date_to', 'employee_id', 'job_title_id', 'position_id', 'location_id',
+            'attendance_status', 'attended_only', 'sort', 'direction',
+        ], 32);
+        $filters['date_from'] = $this->parseDate($filters['date_from']);
+        $filters['date_to'] = $this->parseDate($filters['date_to']);
+        $filters['sort'] = $filters['sort'] === '' ? 'employee_code' : $filters['sort'];
+        $filters['direction'] = $filters['direction'] === '' ? 'ASC' : strtoupper($filters['direction']);
+        if (!in_array($filters['attended_only'], ['', '0', '1'], true)) {
+            throw new ApiProblemException('Điều kiện điểm danh không hợp lệ.', 422);
+        }
+        $filters['attended_only'] = (int)$filters['attended_only'];
+        $orgs = $this->request->getQuery('org_structure_ids', []);
+        if (!is_array($orgs) || !array_is_list($orgs) || count($orgs) > 300) {
+            throw new ApiProblemException('Chọn tối đa 300 bộ phận.', 400);
+        }
+        $validateId = function (mixed $value): int {
+            if (!$this->isValidIntegerId($value, max: Rules::MAX_UNSIGNED_ID)) {
+                throw new ApiProblemException('ID lọc không hợp lệ.', 400);
+            }
+
+            return (int)$value;
+        };
+        $filters['org_structure_ids'] = array_values(array_unique(array_map($validateId, $orgs)));
+        foreach (['employee_id', 'job_title_id', 'position_id', 'location_id'] as $field) {
+            $filters[$field] = $filters[$field] === '' ? null : $validateId($filters[$field]);
+        }
+        $service = new InOutReport(
+            $this->fetchTable('WorkHistories'),
+            new OrgStructureHierarchyService($this->fetchTable('OrgStructures')),
+        );
+
+        return $service->build($filters, $page);
+    }
+
     /** Only full-report readers should receive this explicit permission. */
     public function attendanceTimesheet(): void
     {

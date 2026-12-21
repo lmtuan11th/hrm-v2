@@ -128,10 +128,14 @@ class WorkHistoriesTable extends Table
     }
 
     /** Compare calendar dates inclusively, even when a legacy timestamp includes a time. */
-    public function findIntersecting(SelectQuery $query, int $employeeId, string $from, ?string $to = null): SelectQuery
-    {
+    public function findIntersecting(
+        SelectQuery $query,
+        int|array $employeeId,
+        string $from,
+        ?string $to = null,
+    ): SelectQuery {
         $query->where([
-            'WorkHistories.employee_id' => $employeeId,
+            (is_array($employeeId) ? 'WorkHistories.employee_id IN' : 'WorkHistories.employee_id') => $employeeId,
             'WorkHistories.date_effective IS NOT' => null,
             'OR' => ['WorkHistories.date_expiry IS' => null, 'WorkHistories.date_expiry >=' => $from . ' 00:00:00'],
         ]);

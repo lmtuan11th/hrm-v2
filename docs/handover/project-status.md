@@ -1,5 +1,9 @@
 # HRM V2 — Project Status
 
+## 21/12/2026 · Báo cáo giờ vào/ra · IMPLEMENTED / UAT_PENDING
+
+Nền `a6395c4`. [Báo cáo theo Workday](../business/attendance-in-out-report.md) đọc lịch sử theo ngày, phân trang, tổng hợp và xuất Excel dọc hoặc ngang. Đã chạy 352 bài PHPUnit với 4.699 xác nhận, thử Chrome headless bằng API mô phỏng. Chờ duyệt [danh mục hai quyền](../../data/attendance_in_out_permissions.sql), gán quyền theo phạm vi toàn đơn vị, thử tải MySQL và nghiệm thu HR. Chưa sửa cơ sở dữ liệu hoặc triển khai.
+
 ## 20/12/2026 · Xác nhận ca trực theo chính sách và báo cáo
 
 Nền `57a72a1`. Đã triển khai [xác nhận theo lịch, snapshot và thống kê](../business/duty-verification-reporting.md). PHPUnit trên SQLite đạt 344 bài, 4.533 xác nhận. Đã thử công tắc bằng Chrome headless. Đích local đã có phương án B, còn chờ duyệt [nâng cấp xác nhận trực](../../data/duty_attendance_verification.sql), thử ghi đồng thời trên bản sao MySQL và nghiệm thu HR. Giữ các bảo vệ ghi, chưa tính lại kỳ thật.
