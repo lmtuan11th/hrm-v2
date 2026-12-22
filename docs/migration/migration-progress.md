@@ -1,5 +1,18 @@
 # Tiến độ chuyển đổi HRM V2
 
+## 22/12/2026 · Báo cáo tăng ca, nghỉ phép, trực và ra trực
+
+Nền `57366a6` cùng báo cáo thiếu chấm công chưa commit. [Hồ sơ năm phase và số đo](../reports/attendance-reports.md). Không thay đổi engine, schema hay cấu hình. SQL bổ sung danh mục sáu mã quyền chưa chạy, cần sao lưu và duyệt theo môi trường.
+
+PHP 8.2.0, PHPUnit 10.5.66, SQLite trong bộ nhớ đạt 382 bài và 5.303 xác nhận. Riêng ba báo cáo đạt 12 bài, 255 xác nhận. Smoke Workday và Attendance chế độ v2 cùng bảng chấm công 100 nhân viên đạt. Đã đọc lại cả ba workbook, thử ba giao diện với Chrome headless và API mô phỏng. Chưa chạy trên MySQL hoặc đối chiếu phiên đăng nhập HR thực tế.
+
+## 21/12/2026 · Báo cáo thiếu chấm công
+
+Nền `57366a6`. [Nghiệp vụ, tệp bàn giao và 26 tình huống](../business/attendance-missing-logs-report.md). Tách phần tra lịch sử của báo cáo trễ/sớm sang WorkdayReportAssignments để dùng chung. Không thay đổi thuật toán chấm công, trực, nghỉ phép, tăng ca, cấu hình hoặc schema. SQL chỉ đăng ký hai mã quyền và chưa chạy. Chờ duyệt, sao lưu theo môi trường, kiểm tra MySQL và nghiệm thu HR.
+
+- PHP 8.2.0, PHPUnit 10.5.66, SQLite trong bộ nhớ. Toàn bộ 370 bài, 5.048 xác nhận đạt. Riêng báo cáo 10 bài, 143 xác nhận. Smoke `workday-v1-parity.php v2`, `attendance-v1-parity.php v2` và `attendance-timesheet.php 100` đạt. Chưa đối chiếu trực tiếp bản V1 hoặc Starter độc lập trong phiên này.
+- Kiểm tra cú pháp 15 tệp PHP và JS bằng Node tích hợp VS Code đạt. PHP_CodeSniffer không có lỗi, còn sáu cảnh báo độ dài dòng có trước trong config/api.php và config/routes.php. Chrome headless dùng template thật và API mô phỏng đạt. Đo 4.991 dòng qua ba lô SQLite, trang cuối 41 dòng, tổng và phiên bản khớp dữ liệu xuất.
+
 ## 21/12/2026 · Báo cáo đi trễ, về sớm
 
 Nền `1ce5730`. [Hướng dẫn, mapping, quy tắc NULL và ca thử](../business/attendance-late-early-report.md). Trang `/reports/attendance-late-early` chỉ đọc. Giữ nguyên hai báo cáo hiện có, phân tích ngày công, tính công, trực và schema. SQL thêm hai mã quyền chưa chạy. Chờ phê duyệt và sao lưu theo môi trường.

@@ -8,6 +8,58 @@ use Cake\ORM\Table;
 
 class WorkdaysTablePolicy extends BasePolicy
 {
+    /** Organization-wide access to this report only. */
+    public function canViewOvertime(IdentityInterface $identity, Table $table): bool
+    {
+        return $this->check($identity, 'reports.attendance_overtime.view');
+    }
+
+    /** Download requires both grants. */
+    public function canExportOvertime(IdentityInterface $identity, Table $table): bool
+    {
+        return $this->canViewOvertime($identity, $table)
+            && $this->check($identity, 'reports.attendance_overtime.export');
+    }
+
+    /** Organization-wide access to this report only. */
+    public function canViewLeaves(IdentityInterface $identity, Table $table): bool
+    {
+        return $this->check($identity, 'reports.attendance_leaves.view');
+    }
+
+    /** Download requires both grants. */
+    public function canExportLeaves(IdentityInterface $identity, Table $table): bool
+    {
+        return $this->canViewLeaves($identity, $table)
+            && $this->check($identity, 'reports.attendance_leaves.export');
+    }
+
+    /** Organization-wide access to this report only. */
+    public function canViewDuties(IdentityInterface $identity, Table $table): bool
+    {
+        return $this->check($identity, 'reports.attendance_duties.view');
+    }
+
+    /** Download requires both grants. */
+    public function canExportDuties(IdentityInterface $identity, Table $table): bool
+    {
+        return $this->canViewDuties($identity, $table)
+            && $this->check($identity, 'reports.attendance_duties.export');
+    }
+
+    /** HR readers have the same organization-wide scope as other attendance reports. */
+    public function canViewMissingLogs(IdentityInterface $identity, Table $table): bool
+    {
+        return $this->check($identity, 'reports.attendance_missing_logs.view');
+    }
+
+    /** The export permission alone never grants access to employee data. */
+    public function canExportMissingLogs(IdentityInterface $identity, Table $table): bool
+    {
+        return $this->canViewMissingLogs($identity, $table)
+            && $this->check($identity, 'reports.attendance_missing_logs.export');
+    }
+
     /** Organization-wide report access is independent of operational permissions. */
     public function canViewLateEarly(IdentityInterface $identity, Table $table): bool
     {

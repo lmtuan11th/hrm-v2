@@ -76,6 +76,22 @@ return function (RouteBuilder $routes): void {
             'action' => 'syncAttendanceLog',
         ])->setMethods(['POST']);
         $builder->connect('/workdays/analyse', ['controller' => 'Workdays', 'action' => 'analyse'])->setMethods(['POST']);
+        foreach (['overtime', 'leaves', 'duties'] as $report) {
+            $builder->connect('/reports/attendance-' . $report, [
+                'controller' => 'Reports',
+                'action' => 'attendance' . ucfirst($report),
+            ])->setMethods(['GET']);
+        }
+        foreach (['options', 'employees', 'data', 'detail', 'export'] as $endpoint) {
+            $builder->connect('/reports/attendance-{report}/' . $endpoint, [
+                'controller' => 'Reports',
+                'action' => 'activity' . ucfirst($endpoint),
+            ])->setPatterns(['report' => 'overtime|leaves|duties'])->setPass(['report'])->setMethods(['GET']);
+        }
+        $builder->connect('/reports/attendance-missing-logs', [
+            'controller' => 'Reports',
+            'action' => 'attendanceMissingLogs',
+        ])->setMethods(['GET']);
         $builder->connect('/reports/attendance-late-early', [
             'controller' => 'Reports',
             'action' => 'attendanceLateEarly',

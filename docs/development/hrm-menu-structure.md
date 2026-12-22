@@ -1,5 +1,9 @@
 # Cấu trúc menu HRM V2
 
+## 22/12/2026 · Báo cáo chấm công
+
+Sau Báo cáo thiếu chấm công lần lượt là Báo cáo tăng ca, Báo cáo nghỉ phép và Báo cáo trực và ra trực. Các action Reports::attendanceOvertime, Reports::attendanceLeaves, Reports::attendanceDuties tương ứng với tiền tố `reports.attendance_overtime`, `reports.attendance_leaves`, `reports.attendance_duties`. Menu cần .view, tải tệp cần thêm .export. [Phạm vi và cách cấp quyền](../reports/attendance-reports.md).
+
 ## 18/12/2026 · Danh mục ký hiệu công
 
 **Chấm công → Cấu hình chấm công → Ký hiệu công** mở AttendanceSymbols::index với quyền `attendance_symbols.view`. Thêm, sửa, xóa dùng các quyền tương ứng của danh mục. Tạo phiên bản kế tiếp yêu cầu cả quyền thêm và sửa. Xem [hướng dẫn quản lý phiên bản](../testing/attendance-symbols.md). Quyền xem và xuất báo cáo độc lập với quyền quản lý danh mục.
@@ -11,6 +15,8 @@ BÁO CÁO → Báo cáo chấm công → Bảng chấm công nằm trước Qu�
 Cùng nhóm có [Báo cáo giờ vào/ra](../business/attendance-in-out-report.md). Reports::attendanceInOut dùng `reports.attendance_in_out.view`, xuất cần thêm `reports.attendance_in_out.export`. Hai mã này chờ duyệt bổ sung vào danh mục từng môi trường.
 
 [Báo cáo đi trễ, về sớm](../business/attendance-late-early-report.md) đứng sau báo cáo giờ vào/ra. Reports::attendanceLateEarly dùng `reports.attendance_late_early.view`, xuất cần thêm `reports.attendance_late_early.export`. Hai mã áp dụng toàn tổ chức và chờ duyệt theo môi trường.
+
+[Báo cáo thiếu chấm công](../business/attendance-missing-logs-report.md) đứng sau báo cáo đi trễ, về sớm. Reports::attendanceMissingLogs dùng `reports.attendance_missing_logs.view`, xuất cần thêm `reports.attendance_missing_logs.export`. Quyền áp dụng toàn tổ chức, gồm chi tiết log máy. Chưa cấp mặc định.
 
 ## Chấm công · AE · 16/12/2026
 

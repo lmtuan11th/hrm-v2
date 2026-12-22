@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Enum\AttendanceMissingLogStatus;
 use App\Exception\ApiProblemException;
 use App\Model\Table\AttendancesTable;
 use App\Model\Table\WorkdaysTable;
@@ -10,12 +11,20 @@ use App\Service\AttendanceConfigurationRules as Rules;
 use App\Service\Excel\ExcelResponseService;
 use App\Service\OptionService;
 use App\Service\OrgStructureHierarchyService;
+use App\Service\Report\AttendanceActivityExcelExporter;
+use App\Service\Report\AttendanceActivityReport;
+use App\Service\Report\AttendanceDutyReportService;
 use App\Service\Report\AttendanceInOutExcelExporter;
 use App\Service\Report\AttendanceInOutReportService as InOutReport;
 use App\Service\Report\AttendanceInOutSource;
 use App\Service\Report\AttendanceLateEarlyExcelExporter;
 use App\Service\Report\AttendanceLateEarlyReportService as LateEarly;
 use App\Service\Report\AttendanceLateEarlySource;
+use App\Service\Report\AttendanceLeaveReportService;
+use App\Service\Report\AttendanceMissingLogsExcelExporter;
+use App\Service\Report\AttendanceMissingLogsReportService as MissingLogs;
+use App\Service\Report\AttendanceMissingLogsSource;
+use App\Service\Report\AttendanceOvertimeReportService;
 use App\Service\Report\AttendanceTimesheetExcelExporter;
 use App\Service\Report\AttendanceTimesheetReportService as Report;
 use Cake\Http\Response;
@@ -23,6 +32,316 @@ use DateTimeImmutable;
 
 class ReportsController extends AppController
 {
+    private const ACTIVITIES = [
+        'overtime' => [AttendanceOvertimeReportService::class, 'Báo cáo tăng ca', 'tang_ca'],
+        'leaves' => [AttendanceLeaveReportService::class, 'Báo cáo nghỉ phép', 'nghi_phep'],
+        'duties' => [AttendanceDutyReportService::class, 'Báo cáo trực và ra trực', 'truc_va_ra_truc'],
+    ];
+
+    /** Overtime requests and calculated hours. */
+    public function attendanceOvertime(): void
+    {
+        $this->activityPage('overtime');
+    }
+
+    /** Leave requests intersecting the selected period. */
+    public function attendanceLeaves(): void
+    {
+        $this->activityPage('leaves');
+    }
+
+    /** Duty schedules, rests and saved credits. */
+    public function attendanceDuties(): void
+    {
+        $this->activityPage('duties');
+    }
+
+    /** Use only the route selector, never a class or permission provided by the client. */
+    private function authorizeActivity(string $report): WorkdaysTable
+    {
+        $this->request->allowMethod(['get']);
+        if (!isset(self::ACTIVITIES[$report])) {
+            throw new ApiProblemException('Báo cáo không hợp lệ.', 404);
+        }
+        $table = $this->fetchTable('Workdays');
+        $this->Authorization->authorize($table, 'view' . ucfirst($report));
+
+        return $table;
+    }
+
+    /** The same layout is used for each independently authorized page. */
+    private function activityPage(string $report): void
+    {
+        $table = $this->authorizeActivity($report);
+        [$class, $title] = self::ACTIVITIES[$report];
+        $this->viewBuilder()->setTemplate('attendance_activity');
+        $this->setResponse($this->getResponse()->withHeader('Cache-Control', 'private, no-store'));
+        $this->set([
+            'report' => $report,
+            'pageTitle' => $title,
+            'breadcrumbs' => [['title' => 'Báo cáo'], ['title' => 'Báo cáo chấm công']],
+            'canExport' => $this->Authorization->can($table, 'export' . ucfirst($report)),
+            'fields' => $class::fields(),
+            'description' => $class::DESCRIPTION,
+            'maxDays' => $class::MAX_DAYS,
+            'defaults' => ['date_from' => date('Y-m-01'), 'date_to' => date('Y-m-d')],
+        ]);
+    }
+
+    /** Construct the authorized report on the project connection. */
+    private function activityService(string $report): AttendanceActivityReport
+    {
+        $class = self::ACTIVITIES[$report][0];
+
+        return new $class(
+            $this->fetchTable('WorkHistories'),
+            new OrgStructureHierarchyService($this->fetchTable('OrgStructures')),
+        );
+    }
+
+    /** Load only the catalogs for this page. */
+    public function activityOptions(string $report = ''): void
+    {
+        $this->authorizeActivity($report);
+        $this->respond($this->activityService($report)->options());
+    }
+
+    /** Employee selection is subject to the same organization-wide view permission. */
+    public function activityEmployees(string $report = ''): void
+    {
+        $this->authorizeActivity($report);
+        $query = $this->getStringQueryFilters(['keyword'], 100);
+        $this->respond(OptionService::searchEmployees($this->fetchTable('Employees'), $query['keyword']));
+    }
+
+    /** Normalize the same whitelist for all consumers. */
+    private function activityFilters(string $report): array
+    {
+        $class = self::ACTIVITIES[$report][0];
+        $fields = ['date_from', 'date_to', 'employee_id', ...array_keys($class::fields())];
+        $filters = $this->getStringQueryFilters($fields, 64);
+        foreach (['date_from', 'date_to'] as $field) {
+            $filters[$field] = $this->parseDate($filters[$field]);
+        }
+        $id = function (mixed $value): int {
+            if (!$this->isValidIntegerId($value, max: Rules::MAX_UNSIGNED_ID)) {
+                throw new ApiProblemException('Mã tham chiếu không hợp lệ.', 400);
+            }
+
+            return (int)$value;
+        };
+        foreach ($filters as $field => $value) {
+            if (str_ends_with($field, '_id')) {
+                $filters[$field] = $value === '' ? null : $id($value);
+            }
+        }
+        $orgs = $this->request->getQuery('org_structure_ids', []);
+        if (!is_array($orgs) || !array_is_list($orgs) || count($orgs) > 300) {
+            throw new ApiProblemException('Chọn tối đa 300 bộ phận.', 400);
+        }
+        $filters['org_structure_ids'] = array_values(array_unique(array_map($id, $orgs)));
+
+        return $filters;
+    }
+
+    /** Page and totals share the full filtered selection. */
+    public function activityData(string $report = ''): void
+    {
+        $this->authorizeActivity($report);
+        $page = $this->request->getQuery('page', '1');
+        if (!$this->isValidIntegerId($page, max: 100000)) {
+            throw new ApiProblemException('Trang không hợp lệ.', 400);
+        }
+        $tab = $this->getStringQueryFilters(['tab'], 16)['tab'] ?: 'detail';
+        $this->respond($this->activityService($report)->build($this->activityFilters($report), (int)$page, $tab));
+    }
+
+    /** Re-run the filtered projection for one person before returning source details. */
+    public function activityDetail(string $report = ''): void
+    {
+        $this->authorizeActivity($report);
+        $filters = $this->activityFilters($report);
+        $target = $this->getStringQueryFilters(['person', 'tab', 'key'], 80);
+        if (!$this->isValidIntegerId($target['person'], max: Rules::MAX_UNSIGNED_ID)) {
+            throw new ApiProblemException('Nhân viên không hợp lệ.', 400);
+        }
+        $person = (int)$target['person'];
+        if ($filters['employee_id'] && $filters['employee_id'] !== $person) {
+            throw new ApiProblemException('Ngoài phạm vi báo cáo.', 404);
+        }
+        $filters['employee_id'] = $person;
+        $this->respond($this->activityService($report)->build($filters, 1, $target['tab'], $target['key']));
+    }
+
+    /** Workbook formatting never changes report values. */
+    public function activityExport(string $report = ''): Response
+    {
+        $table = $this->authorizeActivity($report);
+        $this->Authorization->authorize($table, 'export' . ucfirst($report));
+        $filters = $this->activityFilters($report);
+        $version = $this->getStringQueryFilters(['version'], 64)['version'];
+        $data = $this->activityService($report)->build($filters, null);
+        if ($version !== '' && !hash_equals($data['version'], $version)) {
+            throw new ApiProblemException('Dữ liệu đã thay đổi. Vui lòng tìm kiếm lại.', 409);
+        }
+        [, $title, $file] = self::ACTIVITIES[$report];
+        $dates = str_replace('-', '', $filters['date_from'] . '_' . $filters['date_to']);
+
+        return (new ExcelResponseService())->download(
+            $this->getResponse(),
+            (new AttendanceActivityExcelExporter())->create($title, $data),
+            "Bao_cao_{$file}_{$dates}.xlsx",
+        );
+    }
+
+    /** Show only missing punches and anomalies on the initial search. */
+    public function attendanceMissingLogs(): void
+    {
+        $table = $this->authorizeMissingLogs();
+        $this->setResponse($this->getResponse()->withHeader('Cache-Control', 'private, no-store'));
+        $this->set([
+            'pageTitle' => 'Báo cáo thiếu chấm công',
+            'breadcrumbs' => [['title' => 'Báo cáo'], ['title' => 'Báo cáo chấm công']],
+            'canExport' => $this->Authorization->can($table, 'exportMissingLogs'),
+            'statuses' => AttendanceMissingLogStatus::cases(),
+            'columns' => MissingLogs::COLUMNS,
+            'maxDays' => MissingLogs::MAX_DAYS,
+            'defaults' => ['date_from' => date('Y-m-01'), 'date_to' => date('Y-m-d')],
+        ]);
+    }
+
+    /** Reference lists authorized for this report only. */
+    public function getAttendanceMissingLogsOptions(): void
+    {
+        $table = $this->authorizeMissingLogs();
+        $this->respond([
+            'orgs' => (new OrgStructureHierarchyService($this->fetchTable('OrgStructures')))->getTreeOptions(),
+            'positions' => OptionService::getList($this->fetchTable('Positions'), 'position_name'),
+            'job_titles' => OptionService::getList($this->fetchTable('JobTitles'), 'job_title_name'),
+            'locations' => OptionService::getReferenceList($table->getConnection(), 'locations'),
+            'types' => OptionService::getList($this->fetchTable('EmployeeTypes'), 'employee_type_name'),
+            'groups' => OptionService::getList($this->fetchTable('EmployeeGroups'), 'employee_group_name'),
+            'shifts' => OptionService::getList($this->fetchTable('Shifts'), 'shift_name'),
+        ]);
+    }
+
+    /** Bounded lookup independent of the other reports and employee management. */
+    public function missingLogsEmployees(): void
+    {
+        $this->authorizeMissingLogs();
+        $search = $this->getStringQueryFilters(['keyword'], 100);
+        $this->respond(OptionService::searchEmployees($this->fetchTable('Employees'), $search['keyword']));
+    }
+
+    /** Page rows and complete filtered totals. */
+    public function getAttendanceMissingLogs(): void
+    {
+        $this->authorizeMissingLogs();
+        $page = $this->request->getQuery('page', '1');
+        if (!$this->isValidIntegerId($page, max: 100000)) {
+            throw new ApiProblemException('Trang không hợp lệ.', 400);
+        }
+        $this->respond($this->missingLogsService()->build($this->missingLogsFilters(), (int)$page));
+    }
+
+    /** Never take an employee, shift or log window on trust from the modal. */
+    public function getAttendanceMissingLogDetail(): void
+    {
+        $this->authorizeMissingLogs();
+        $target = $this->getStringQueryFilters(['person', 'day', 'shift'], 12);
+        if (
+            !$this->isValidIntegerId($target['person'], max: Rules::MAX_UNSIGNED_ID)
+            || !$this->isValidIntegerId($target['shift'], min: 0, max: Rules::MAX_UNSIGNED_ID)
+        ) {
+            throw new ApiProblemException('Nhân viên hoặc ca không hợp lệ.', 400);
+        }
+        $this->respond($this->missingLogsService()->detail(
+            $this->missingLogsFilters(),
+            (int)$target['person'],
+            $this->parseDate($target['day']),
+            (int)$target['shift'],
+        ));
+    }
+
+    /** Check the submitted version before generating both sheets from the full selection. */
+    public function exportAttendanceMissingLogs(): Response
+    {
+        $table = $this->authorizeMissingLogs();
+        $this->Authorization->authorize($table, 'exportMissingLogs');
+        $version = $this->getStringQueryFilters(['version'], 64)['version'];
+        $report = $this->missingLogsService()->build($this->missingLogsFilters(), null);
+        if ($version !== '' && !hash_equals($report['version'], $version)) {
+            throw new ApiProblemException('Dữ liệu đã thay đổi. Vui lòng tìm kiếm lại trước khi xuất.', 409);
+        }
+        if (!$report['rows']) {
+            throw new ApiProblemException('Không có dữ liệu để xuất.', 422);
+        }
+        $filters = $report['filters'];
+
+        return (new ExcelResponseService())->download(
+            $this->getResponse(),
+            (new AttendanceMissingLogsExcelExporter())->create($report),
+            'Bao_cao_thieu_cham_cong_' . str_replace('-', '', $filters['date_from'] . '_' . $filters['date_to'])
+                . '.xlsx',
+        );
+    }
+
+    /** Check report access before any employee or catalog query. */
+    private function authorizeMissingLogs(): WorkdaysTable
+    {
+        $this->request->allowMethod(['get']);
+        $table = $this->fetchTable('Workdays');
+        $this->Authorization->authorize($table, 'viewMissingLogs');
+
+        return $table;
+    }
+
+    /** Read-only evidence is loaded via the same connection as historical assignments. */
+    private function missingLogsService(): MissingLogs
+    {
+        return new MissingLogs(new AttendanceMissingLogsSource(
+            $this->fetchTable('WorkHistories'),
+            new OrgStructureHierarchyService($this->fetchTable('OrgStructures')),
+        ));
+    }
+
+    /** Shared request contract for web, detail and both sheets. */
+    private function missingLogsFilters(): array
+    {
+        $ids = [
+            'employee_id', 'position_id', 'job_title_id', 'location_id',
+            'employee_type_id', 'employee_group_id', 'shift_id',
+        ];
+        $filters = $this->getStringQueryFilters([
+            'date_from', 'date_to', 'status', 'review', 'adjustment', ...MissingLogs::FLAGS, ...$ids,
+        ], 32);
+        foreach (MissingLogs::FLAGS as $field) {
+            if (!in_array($filters[$field], ['', '0', '1'], true)) {
+                throw new ApiProblemException('Tùy chọn hiển thị không hợp lệ.', 422);
+            }
+            $filters[$field] = (int)$filters[$field];
+        }
+        $filters['date_from'] = $this->parseDate($filters['date_from']);
+        $filters['date_to'] = $this->parseDate($filters['date_to']);
+        $validateId = function (mixed $value): int {
+            if (!$this->isValidIntegerId($value, max: Rules::MAX_UNSIGNED_ID)) {
+                throw new ApiProblemException('ID lọc không hợp lệ.', 400);
+            }
+
+            return (int)$value;
+        };
+        foreach ($ids as $field) {
+            $filters[$field] = $filters[$field] === '' ? null : $validateId($filters[$field]);
+        }
+        $orgs = $this->request->getQuery('org_structure_ids', []);
+        if (!is_array($orgs) || !array_is_list($orgs) || count($orgs) > 300) {
+            throw new ApiProblemException('Chọn tối đa 300 bộ phận.', 400);
+        }
+        $filters['org_structure_ids'] = array_values(array_unique(array_map($validateId, $orgs)));
+
+        return $filters;
+    }
+
     /** Defaults highlight violations that might disappear after rounding. */
     public function attendanceLateEarly(): void
     {

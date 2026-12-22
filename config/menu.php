@@ -429,6 +429,26 @@ return [
                         'url' => ['controller' => 'Reports', 'action' => 'attendanceLateEarly'],
                         'permission' => 'reports.attendance_late_early.view',
                     ],
+                    [
+                        'title' => 'Báo cáo thiếu chấm công',
+                        'url' => ['controller' => 'Reports', 'action' => 'attendanceMissingLogs'],
+                        'permission' => 'reports.attendance_missing_logs.view',
+                    ],
+                    [
+                        'title' => 'Báo cáo tăng ca',
+                        'url' => ['controller' => 'Reports', 'action' => 'attendanceOvertime'],
+                        'permission' => 'reports.attendance_overtime.view',
+                    ],
+                    [
+                        'title' => 'Báo cáo nghỉ phép',
+                        'url' => ['controller' => 'Reports', 'action' => 'attendanceLeaves'],
+                        'permission' => 'reports.attendance_leaves.view',
+                    ],
+                    [
+                        'title' => 'Báo cáo trực và ra trực',
+                        'url' => ['controller' => 'Reports', 'action' => 'attendanceDuties'],
+                        'permission' => 'reports.attendance_duties.view',
+                    ],
                 ],
             ],
         ],

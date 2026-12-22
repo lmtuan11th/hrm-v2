@@ -4,7 +4,9 @@ RP.1–RP.7 · 17/12/2026 · IMPLEMENTED / UAT_PENDING
 
 **BÁO CÁO → Báo cáo chấm công** đứng trước Quản trị hệ thống. Dùng sidebar hiện có. Nhóm Báo cáo nhân sự và Báo cáo tiền lương dành cho các đợt sau.
 
-Từ 21/12/2026, [Báo cáo giờ vào/ra](../business/attendance-in-out-report.md) và [Báo cáo đi trễ, về sớm](../business/attendance-late-early-report.md) đọc Workday đã lưu. Mỗi báo cáo có quyền, lớp truy vấn, tổng hợp và xuất riêng. Cả ba báo cáo dùng chung ReportsController và ExcelResponseService. Hợp đồng dưới đây dành cho bảng chấm công.
+Từ 21/12/2026, [Báo cáo giờ vào/ra](../business/attendance-in-out-report.md), [Báo cáo đi trễ, về sớm](../business/attendance-late-early-report.md) và [Báo cáo thiếu chấm công](../business/attendance-missing-logs-report.md) đọc Workday đã lưu. Mỗi báo cáo có quyền, lớp truy vấn, tổng hợp và xuất riêng. Hai báo cáo sau dùng chung WorkdayReportAssignments cho lịch sử công tác và phương thức chấm công. Báo cáo thiếu chấm công dùng thêm lịch để phân biệt ngày chưa phân tích và chỉ đọc log máy ở chi tiết được phép. Cả bốn báo cáo dùng chung ReportsController và ExcelResponseService. Hợp đồng dưới đây dành cho bảng chấm công.
+
+Từ 22/12/2026, [ba báo cáo tăng ca, nghỉ phép, trực và ra trực](../reports/attendance-reports.md) dùng ReportsController, AttendanceActivityReport và AttendanceActivityExcelExporter. Mỗi báo cáo có service, quyền và nguồn nghiệp vụ riêng. Dùng lại WorkdayReportAssignments, DutySnapshot và AttendanceSymbolResolver theo nhu cầu. Chỉ đọc kết quả đã lưu và đối chiếu theo ngày phát sinh.
 
 ## Hợp đồng HTTP
 

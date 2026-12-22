@@ -1,5 +1,13 @@
 # HRM V2 — Project Status
 
+## 22/12/2026 · Tăng ca, nghỉ phép, trực và ra trực · IMPLEMENTED / UAT_PENDING
+
+Nền `57366a6` cùng phần báo cáo thiếu chấm công đang có trong workspace. [Hướng dẫn, kiến trúc, kiểm thử và danh sách file](../reports/attendance-reports.md). Có ba màn hình, mười sheet Excel và sáu quyền độc lập theo báo cáo. PHPUnit đạt 382 bài với 5.303 xác nhận. Chờ duyệt [danh mục quyền](../../data/attendance_activity_permissions.sql), kiểm tra trên MySQL và nghiệm thu HR. Quyền xem áp dụng toàn tổ chức. Chưa chạy SQL hay triển khai.
+
+## 21/12/2026 · Báo cáo thiếu chấm công · IMPLEMENTED / UAT_PENDING
+
+Nền `57366a6`. [Báo cáo thiếu chấm công](../business/attendance-missing-logs-report.md) đọc Workday, lịch, nghỉ, công tác và xác nhận trực. Có chi tiết log máy, KPI toàn kỳ lọc và hai sheet. PHPUnit đạt 370 bài, 5.048 xác nhận. Đã kiểm tra Chrome headless với API mô phỏng. Chờ duyệt [danh mục quyền toàn tổ chức](../../data/attendance_missing_logs_permissions.sql), thử trên MySQL và nghiệm thu HR. Chưa ghi database dùng chung hay triển khai.
+
 ## 21/12/2026 · Báo cáo đi trễ, về sớm · IMPLEMENTED / UAT_PENDING
 
 Nền `1ce5730`. [Báo cáo theo phút đã lưu](../business/attendance-late-early-report.md) hỗ trợ đối chiếu trước và sau làm tròn, KPI xuyên trang và hai sheet Excel. PHPUnit đạt 360 bài, 4.905 xác nhận. Đã thử Chrome headless trên giao diện dùng API mô phỏng. Chờ duyệt [danh mục quyền](../../data/attendance_late_early_permissions.sql), kiểm tra MySQL và nghiệm thu HR với dữ liệu thiếu mốc. Chưa sửa dữ liệu dùng chung hoặc triển khai.
