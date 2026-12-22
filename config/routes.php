@@ -104,6 +104,9 @@ return function (RouteBuilder $routes): void {
             'controller' => 'Reports',
             'action' => 'attendanceTimesheet',
         ])->setMethods(['GET']);
+        $builder->connect('/leave-budgets', ['controller' => 'LeaveBudgets', 'action' => 'index'])->setMethods(['GET']);
+        $builder->connect('/leave-budgets/analyse', ['controller' => 'LeaveBudgets', 'action' => 'analyse'])
+            ->setMethods(['POST']);
         $builder->connect('/attendances', ['controller' => 'Attendances', 'action' => 'index'])->setMethods(['GET']);
         $builder->connect('/attendances/calculate', ['controller' => 'Attendances', 'action' => 'calculate'])
             ->setMethods(['POST']);

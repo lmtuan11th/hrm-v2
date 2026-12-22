@@ -1,0 +1,29 @@
+#leaveBudgets .lb-scroll, #lbDetail .lb-scroll, #lbAnalysis .lb-scroll {
+    overflow: auto;
+    max-height: 60vh;
+    border: 1px solid #dce3eb;
+    border-radius: 6px;
+}
+.lb-table {
+    min-width: 100%;
+    width: max-content;
+    border-spacing: 0;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+.lb-table :is(th, td) {
+    padding: 9px 10px;
+    border-bottom: 1px solid #dfe6ed;
+    border-right: 1px solid #dfe6ed;
+    background: white;
+    max-width: 260px;
+    overflow-wrap: anywhere;
+}
+.lb-table th { position: sticky; top: 0; z-index: 2; background: #edf3fa; white-space: nowrap; }
+.lb-table td.lb-number { text-align: right; white-space: nowrap; }
+.lb-table td.lb-negative { background: #ffe7db; color: #913c08; }
+.lb-table button { border: 0; background: transparent; color: #125b9b; font-weight: 600; text-align: left; }
+.lb-table tbody tr:hover td { box-shadow: inset 0 -2px #b5cfdd; }
+#lbAnalysisResults details { border-bottom: 1px solid #dce3eb; padding: 8px 0; }
+#lbAnalysisResults summary { cursor: pointer; font-weight: 600; }
+#lbProgress { height: 12px; accent-color: #156c8d; }

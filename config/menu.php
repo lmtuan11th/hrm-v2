@@ -298,6 +298,12 @@ return [
                         'permission' => 'leave_days.view',
                     ],
                     [
+                        'title' => 'Phân tích phép năm',
+                        'icon' => 'feather icon-calendar',
+                        'url' => ['controller' => 'LeaveBudgets', 'action' => 'index'],
+                        'permission' => 'leave_budgets.view',
+                    ],
+                    [
                         'title' => 'Tăng ca',
                         'icon' => 'feather icon-clock',
                         'url' => ['controller' => 'Overtimes', 'action' => 'index'],

@@ -44,6 +44,7 @@ return [
     'Rosters' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete'],
     'OrgRosters' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete'],
     'LeaveDays' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete'],
+    'LeaveBudgets' => ['getList', 'getOptions', 'employees', 'view', 'resolveScope', 'analyse', 'edit', 'export'],
     'Overtimes' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete'],
     'AttendanceSymbols' => ['getList', 'view', 'add', 'edit', 'delete', 'createNextVersion'],
     'Holidays' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete'],

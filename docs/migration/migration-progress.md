@@ -1,5 +1,9 @@
 # Tiến độ chuyển đổi HRM V2
 
+## 22/12/2026 · Phân tích quỹ phép năm
+
+Nền `ca0d01c`. [Hồ sơ module](../requirements/leave-budgets.md). Đã kiểm tra SELECT/SHOW trên MySQL local `hrm`, hai bảng phép đúng DDL tham chiếu. Không cần DDL trên đích hiện tại. [SQL đăng ký quyền](../../data/leave_budgets_permissions.sql) chưa chạy. Cờ ghi mặc định false. 17 bài calculator, 8 bài integration, 170 xác nhận. Toàn dự án 407 bài, 5.473 xác nhận, smoke Workday/Attendance/bảng chấm công đạt. Chrome kiểm tra UI với API mô phỏng, cả dừng sau lô 100. Cần source C# và hai DDL gốc để đối chiếu quy tắc làm tròn, công thức và nghiệm thu MySQL ghi. Dữ liệu chấm công đang hoạt động được giữ nguyên.
+
 ## 22/12/2026 · Báo cáo tăng ca, nghỉ phép, trực và ra trực
 
 Nền `57366a6` cùng báo cáo thiếu chấm công chưa commit. [Hồ sơ năm phase và số đo](../reports/attendance-reports.md). Không thay đổi engine, schema hay cấu hình. SQL bổ sung danh mục sáu mã quyền chưa chạy, cần sao lưu và duyệt theo môi trường.

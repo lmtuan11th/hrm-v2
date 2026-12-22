@@ -1,5 +1,9 @@
 # Cấu trúc menu HRM V2
 
+## 22/12/2026 · Quản lý phép năm
+
+**Chấm công → Nghiệp vụ chấm công → Phân tích phép năm** nằm sau Ngày nghỉ. Route `/leave-budgets`, quyền `leave_budgets.view`. Phân tích, sửa phép tồn và xuất có quyền riêng. [Đặc tả và quyền](../requirements/leave-budgets.md).
+
 ## 22/12/2026 · Báo cáo chấm công
 
 Sau Báo cáo thiếu chấm công lần lượt là Báo cáo tăng ca, Báo cáo nghỉ phép và Báo cáo trực và ra trực. Các action Reports::attendanceOvertime, Reports::attendanceLeaves, Reports::attendanceDuties tương ứng với tiền tố `reports.attendance_overtime`, `reports.attendance_leaves`, `reports.attendance_duties`. Menu cần .view, tải tệp cần thêm .export. [Phạm vi và cách cấp quyền](../reports/attendance-reports.md).

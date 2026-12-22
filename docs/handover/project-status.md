@@ -1,5 +1,9 @@
 # HRM V2 — Project Status
 
+## 22/12/2026 · Phân tích phép năm · IMPLEMENTED / UAT_PENDING
+
+Nền `ca0d01c`. Module `/leave-budgets` có carry/expiry, preview, ghi theo lô, chi tiết 12 tháng, snapshot tháng và Excel. [Đặc tả, công thức, tệp bàn giao](../requirements/leave-budgets.md). MySQL local `hrm` đã có hai bảng đúng schema. Metadata xác nhận 0 công thức hoạt động và 0/4 mã quyền mới. PHPUnit đạt 407 bài, 5.473 xác nhận trên fixture cô lập. Chờ duyệt danh mục quyền, công thức thực tế, đối chiếu source D06 gốc và nghiệm thu ghi MySQL. Cờ ghi mặc định false.
+
 ## 22/12/2026 · Tăng ca, nghỉ phép, trực và ra trực · IMPLEMENTED / UAT_PENDING
 
 Nền `57366a6` cùng phần báo cáo thiếu chấm công đang có trong workspace. [Hướng dẫn, kiến trúc, kiểm thử và danh sách file](../reports/attendance-reports.md). Có ba màn hình, mười sheet Excel và sáu quyền độc lập theo báo cáo. PHPUnit đạt 382 bài với 5.303 xác nhận. Chờ duyệt [danh mục quyền](../../data/attendance_activity_permissions.sql), kiểm tra trên MySQL và nghiệm thu HR. Quyền xem áp dụng toàn tổ chức. Chưa chạy SQL hay triển khai.

@@ -20,6 +20,8 @@ Các giá trị dưới đây đến từ khai báo hoặc nhánh đang được
 
 ## Feature flags và timezone
 
+- HRM.leaveBudgetWriteEnabled dùng biến HRM_LEAVE_BUDGET_WRITE_ENABLED, mặc định false. Xem trước độc lập với cờ ghi. Khi mở ghi theo môi trường đã duyệt, quyền analyse cho phép lưu snapshot, quyền edit cho phép quản lý carry và expiry. Công thức dùng att_grade_types.annual_leave_formula đã có. [Quỹ phép năm](../requirements/leave-budgets.md).
+
 - HRM.dutyAnalysisEnabled dùng Configure::read với fallback false trong WorkdayAnalysisService. Khi bật, nạp thống kê duyệt trực/ra trực.
 - HRM.dutyCreditEnabled có fallback false trong AttendanceCalculationService. Khi bật, áp dụng quy đổi và ghi snapshot cùng transaction. Hai cờ độc lập. Giữ key và mặc định khi port từng service. Foundation chưa có các service công tiêu thụ các key này. [Workday V1](../../../hrm/src/Service/WorkdayAnalysisService.php#L56) · [Attendance V1](../../../hrm/src/Service/AttendanceCalculationService.php#L97)
 - App V2 mặc định Asia/Ho_Chi_Minh. Múi giờ kết nối DB mặc định vẫn UTC theo Starter. Chốt cách diễn giải DATETIME, log nguồn và kỳ công theo input/fixture trước khi chuyển thuật toán. [Cấu hình](../../config/app.php) · [Hồi quy Workday](../business/workday-analysis.md)
