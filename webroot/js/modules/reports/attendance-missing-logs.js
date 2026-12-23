@@ -1,12 +1,17 @@
 (() => {
     'use strict';
 
-    const { api, defaults, maxDays } = JSON.parse($('#mlConfig').text());
+    const { api, defaults, maxDays, columns } = JSON.parse($('#mlConfig').text());
     const form = $('#mlSearch');
     const excel = $('#mlExcel');
     const status = $('#mlStatus');
     const result = $('#mlResult');
-    const headings = result.find('th');
+    const grid = ReportGrid.create($('#mlGrid'), {
+        onPage: page => {
+            if (current() && !busy) load(page);
+        }
+    });
+    const profileFields = ['position_name', 'job_title_name', 'location_name'];
     const date = value => value.split('-').reverse().join('/');
     const inputs = () => FormSearch.getData(form);
     let ui;
@@ -31,6 +36,7 @@
 
     function refresh() {
         const valid = current();
+        grid.setEnabled(!!valid && !busy);
         excel.prop('disabled', busy || !valid || !report?.pagination.total);
         form.find('[type="submit"], [data-action="reset-search"]').prop('disabled', busy);
         result.find('button').prop('disabled', busy || !valid);
@@ -39,20 +45,11 @@
             status.text('Bộ lọc đã thay đổi. Vui lòng tìm kiếm lại.');
             return;
         }
-        const { page, pages, total } = report.pagination;
+        const { total } = report.pagination;
         ui.summary(total);
-        result.find('[data-step="-1"]').prop('disabled', page <= 1);
-        result.find('[data-step="1"]').prop('disabled', page >= pages);
         status.text(total
             ? date(submitted.date_from) + ' – ' + date(submitted.date_to) + ' · ' + total + ' dòng ngày công'
             : 'Không có ca phù hợp với bộ lọc.');
-    }
-
-    function timeCell(cell, value, day) {
-        if (!value) return;
-        const offset = moment(value.slice(0, 10)).diff(moment(day), 'days');
-        const suffix = offset ? ' (' + (offset > 0 ? '+' : '') + offset + ')' : '';
-        cell.text(value.slice(11, 16) + suffix).attr('title', date(value.slice(0, 10)) + ' ' + value.slice(11));
     }
 
     function draw() {
@@ -68,31 +65,41 @@
         }
         $('#mlBasis').text('Tất cả các trang · Kiểm tra lúc ' + stamp(report.as_of));
         $('#mlWarning').text(warnings.join(' ')).prop('hidden', !warnings.length);
-        const body = result.find('tbody').empty();
-        for (const [index, row] of rows.entries()) {
-            const tr = $('<tr>');
-            headings.each(function () {
-                const field = this.dataset.column;
-                const value = row[field];
-                const cell = $('<td>').text(value ?? '—');
-                if (field === 'work_date') cell.text(date(value));
-                if (/^((in|out)_time(_root)?|shift_(start|end))$/.test(field)) timeCell(cell, value, row.work_date);
-                if (field === 'employee_name' || field === 'status_label') {
-                    cell.empty().append($('<button type="button">').attr('data-index', index).text(value || 'Chi tiết'));
-                    if (field === 'status_label') cell.addClass('ml-state ml-' + row.status);
+        const gridColumns = Object.entries(columns).map(([field, label]) => {
+            const numeric = field === 'missing_count';
+            const clock = /^((in|out)_time(_root)?|shift_(start|end))$/.test(field);
+            const align = numeric || field === 'number' ? 'right' : clock || field === 'work_date' ? 'center' : 'left';
+            return ReportGrid.column(field, label, {
+                cellsalign: align,
+                hidden: profileFields.includes(field) && !$('#mlProfiles').prop('checked'),
+                render(row) {
+                    const value = row[field];
+                    let display = value ?? '—';
+                    let title = display;
+                    let className = '';
+                    let action;
+                    if (field === 'work_date') display = ReportGrid.date(value);
+                    if (clock) {
+                        display = ReportGrid.time(value, row.work_date);
+                        title = value ? ReportGrid.date(value) + ' ' + value.slice(11) : display;
+                    }
+                    if (field === 'shift_label') title = row.shift_name || '';
+                    if (field === 'leave_code') title = row.leave_name || '';
+                    if (field === 'status_label') className = 'ml-state ml-' + row.status;
+                    if (field === 'employee_name' || field === 'status_label') {
+                        display = value || 'Chi tiết';
+                        action = { 'data-person': row.employee_id, 'data-day': row.work_date, 'data-shift': row.shift_id };
+                    }
+                    if (field === 'org_structure_name' && row.history_issue) {
+                        className = 'ml-issue';
+                        title = row.history_issue === 'gap' ? 'Thiếu lịch sử công tác' : 'Lịch sử công tác chồng lấn';
+                    }
+                    return ReportGrid.cell(display, { title, className, align, action });
                 }
-                if (field === 'shift_label') cell.attr('title', row.shift_name || '');
-                if (field === 'org_structure_name' && row.history_issue) {
-                    cell.addClass('ml-issue').attr('title', row.history_issue === 'gap'
-                        ? 'Thiếu lịch sử công tác' : 'Lịch sử công tác chồng lấn');
-                }
-                tr.append(cell);
             });
-            body.append(tr);
-        }
-        $('#mlPage').text('Trang ' + pagination.page + ' / ' + pagination.pages);
-        result.find('.ml-scroll').scrollTop(0);
-        result.prop('hidden', !pagination.total);
+        });
+        result.prop('hidden', false);
+        grid.render(gridColumns, rows, pagination);
     }
 
     function stamp(value) {
@@ -101,15 +108,16 @@
 
     async function detail() {
         if (busy || !current()) return;
-        const selected = report.rows[Number(this.dataset.index)];
+        const { person, day, shift } = this.dataset;
         busy = true;
         refresh();
         status.text('Đang tải chi tiết…');
         try {
             const { row, records, logs, window_from, window_to, required_from, required_to } =
                 await get('getAttendanceMissingLogDetail', {
-                    ...submitted, person: selected.employee_id, day: selected.work_date, shift: selected.shift_id
+                    ...submitted, person, day, shift
                 });
+            if (!current()) return;
             const modal = $('#mlDetail');
             const body = modal.find('.modal-body').empty();
             const title = text => body.append($('<h6 class="mt-3">').text(text));
@@ -164,10 +172,16 @@
         ui.loading();
         result.prop('hidden', true);
         try {
-            report = await get('getAttendanceMissingLogs', { ...filters, page });
+            const response = await get('getAttendanceMissingLogs', { ...filters, page });
+            if (JSON.stringify(filters) !== JSON.stringify(inputs())) {
+                status.text('Bộ lọc đã thay đổi. Vui lòng tìm kiếm lại.');
+                return;
+            }
+            report = response;
             draw();
         } catch (error) {
             report = null;
+            result.prop('hidden', true);
             ui.failed();
             failure(error);
         } finally {
@@ -251,13 +265,9 @@
             return;
         }
         $('#mlProfiles').on('change', function () {
-            result.toggleClass('ml-expanded', this.checked);
+            grid.showColumns(profileFields, this.checked);
         });
-        result.on('click', '[data-index]', detail);
-        result.on('click', '[data-step]', function () {
-            if (!current()) return;
-            load(report.pagination.page + Number(this.dataset.step));
-        });
+        result.on('click', '[data-person]', detail);
         excel.on('click', async () => {
             await CrudCommon.withButton(excel, download);
             refresh();

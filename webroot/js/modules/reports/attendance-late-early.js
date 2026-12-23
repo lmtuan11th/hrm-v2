@@ -1,12 +1,18 @@
 (() => {
     'use strict';
 
-    const { api, defaults } = JSON.parse($('#leConfig').text());
+    const { api, defaults, columns, sorts } = JSON.parse($('#leConfig').text());
     const form = $('#leSearch');
     const excel = $('#leExcel');
     const status = $('#leStatus');
     const result = $('#leResult');
-    const headings = result.find('th');
+    const grid = ReportGrid.create($('#leGrid'), {
+        onPage: page => {
+            if (current() && !busy) load(page, report.filters.sort, report.filters.direction);
+        },
+        onSort: (sort, direction) => { if (current() && !busy) load(1, sort, direction); }
+    });
+    const profileFields = ['position_name', 'job_title_name', 'employee_type_name', 'employee_group_name', 'location_name'];
     const minutes = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
     const decimal = value => value == null ? '—' : minutes.format(value);
     const date = value => value.split('-').reverse().join('/');
@@ -33,6 +39,7 @@
 
     function refresh() {
         const valid = current();
+        grid.setEnabled(!!valid && !busy);
         excel.prop('disabled', busy || !valid || !report?.pagination.total);
         form.find('[type="submit"], [data-action="reset-search"]').prop('disabled', busy);
         result.find('button').prop('disabled', busy || !valid);
@@ -41,20 +48,11 @@
             status.text('Bộ lọc đã thay đổi. Vui lòng tìm kiếm lại.');
             return;
         }
-        const { page, pages, total } = report.pagination;
+        const { total } = report.pagination;
         ui.summary(total);
-        result.find('[data-step="-1"]').prop('disabled', page <= 1);
-        result.find('[data-step="1"]').prop('disabled', page >= pages);
         status.text(total
             ? date(submitted.date_from) + ' – ' + date(submitted.date_to) + ' · ' + total + ' dòng ngày công'
             : 'Không có ngày công đã lưu phù hợp với bộ lọc.');
-    }
-
-    function timeCell(cell, value, day) {
-        if (!value) return;
-        const offset = moment(value.slice(0, 10)).diff(moment(day), 'days');
-        const suffix = offset ? ' (' + (offset > 0 ? '+' : '') + offset + ')' : '';
-        cell.text(value.slice(11, 16) + suffix).attr('title', date(value.slice(0, 10)) + ' ' + value.slice(11));
     }
 
     function draw() {
@@ -70,39 +68,42 @@
         }
         $('#leBasis').text('Căn cứ thống kê · ' + report.basis_label);
         $('#leWarning').text(warnings.join(' ')).prop('hidden', !warnings.length);
-        headings.removeAttr('aria-sort').filter(function () {
-            return this.dataset.column === filters.sort;
-        }).attr('aria-sort', filters.direction === 'ASC' ? 'ascending' : 'descending');
-        const body = result.find('tbody').empty();
-        for (const row of rows) {
-            const tr = $('<tr>');
-            headings.each(function () {
-                const field = this.dataset.column;
-                const value = row[field];
-                const cell = $('<td>').text(value ?? '—');
-                if (field === 'work_date') cell.text(date(value));
-                if (/^(in|out)_time(_root)?$/.test(field)) timeCell(cell, value, row.work_date);
-                if (field === 'total_minutes' || /^(late|early)_min/.test(field)) {
-                    cell.text(decimal(value)).addClass('le-number');
-                    if (value > 0) cell.addClass('le-positive');
+        const gridColumns = Object.entries(columns).map(([field, label]) => {
+            const numeric = field === 'total_minutes' || /^(late|early)_min/.test(field);
+            const clock = /^(in|out)_time(_root)?$/.test(field);
+            const align = numeric || field === 'number' ? 'right' : clock || field === 'work_date' ? 'center' : 'left';
+            return ReportGrid.column(field, label, {
+                cellsalign: align,
+                hidden: profileFields.includes(field) && !$('#leProfiles').prop('checked'),
+                sortable: sorts.includes(field),
+                render(row) {
+                    const value = row[field];
+                    let display = value ?? '—';
+                    let title = display;
+                    let className = '';
+                    if (field === 'work_date') display = ReportGrid.date(value);
+                    if (clock) {
+                        display = ReportGrid.time(value, row.work_date);
+                        title = value ? ReportGrid.date(value) + ' ' + value.slice(11) : display;
+                    }
+                    if (numeric) display = decimal(value);
+                    if (field === 'shift_label') title = row.shift_name || '';
+                    if (field === 'leave_code') title = row.leave_name || '';
+                    if (numeric && value > 0) className = 'le-positive';
+                    if (field === 'total_minutes' || field === 'classification_label') {
+                        if (row.classification === 'over') className = 'le-high';
+                        if (row.classification === 'review') className = 'le-issue';
+                    }
+                    if (field === 'org_structure_name' && row.history_issue) {
+                        className = 'le-issue';
+                        title = row.history_issue === 'gap' ? 'Thiếu lịch sử công tác' : 'Lịch sử công tác chồng lấn';
+                    }
+                    return ReportGrid.cell(display, { title, className, align });
                 }
-                if (field === 'total_minutes' || field === 'classification_label') {
-                    if (row.classification === 'over') cell.addClass('le-high');
-                    if (row.classification === 'review') cell.addClass('le-issue');
-                }
-                if (field === 'shift_label') cell.attr('title', row.shift_name || '');
-                if (field === 'leave_code') cell.attr('title', row.leave_name || '');
-                if (field === 'org_structure_name' && row.history_issue) {
-                    cell.addClass('le-issue').attr('title', row.history_issue === 'gap'
-                        ? 'Thiếu lịch sử công tác' : 'Lịch sử công tác chồng lấn');
-                }
-                tr.append(cell);
             });
-            body.append(tr);
-        }
-        $('#lePage').text('Trang ' + pagination.page + ' / ' + pagination.pages);
-        result.find('.le-scroll').scrollTop(0);
-        result.prop('hidden', !pagination.total);
+        });
+        result.prop('hidden', false);
+        grid.render(gridColumns, rows, pagination, { sort: filters.sort, direction: filters.direction });
     }
 
     async function load(page, sort = 'employee_code', direction = 'ASC') {
@@ -120,10 +121,16 @@
         ui.loading();
         result.prop('hidden', true);
         try {
-            report = await get('getAttendanceLateEarly', { ...filters, page, sort, direction });
+            const response = await get('getAttendanceLateEarly', { ...filters, page, sort, direction });
+            if (JSON.stringify(filters) !== JSON.stringify(inputs())) {
+                status.text('Bộ lọc đã thay đổi. Vui lòng tìm kiếm lại.');
+                return;
+            }
+            report = response;
             draw();
         } catch (error) {
             report = null;
+            result.prop('hidden', true);
             ui.failed();
             failure(error);
         } finally {
@@ -207,17 +214,7 @@
             return;
         }
         $('#leProfiles').on('change', function () {
-            result.toggleClass('le-expanded', this.checked);
-        });
-        result.on('click', '[data-sort]', function () {
-            if (!current()) return;
-            const key = this.dataset.sort;
-            const reverse = report.filters.sort === key && report.filters.direction === 'ASC';
-            load(1, key, reverse ? 'DESC' : 'ASC');
-        });
-        result.on('click', '[data-step]', function () {
-            if (!current()) return;
-            load(report.pagination.page + Number(this.dataset.step), report.filters.sort, report.filters.direction);
+            grid.showColumns(profileFields, this.checked);
         });
         excel.on('click', async () => {
             await CrudCommon.withButton(excel, download);

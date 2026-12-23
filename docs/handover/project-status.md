@@ -1,5 +1,9 @@
 # HRM V2 — Project Status
 
+## 23/12/2026 · Chuẩn hóa bảy báo cáo chấm công · IMPLEMENTED / UAT_PENDING
+
+Nền `7e5d21b`. [Kiến trúc jqxGrid và kiểm chứng](../development/hrm-reporting-architecture.md#chuẩn-hóa-jqxgrid-ngày-23122026). Sáu báo cáo dùng pager jqxGrid virtual mode. Bảng chấm công dùng cột ngày động, nhóm và tổng từ API, điều hướng theo trang nhân viên. Giữ định dạng Excel dọc/ngang và các giới hạn xuất hiện có. PHPUnit 408 bài, 5.507 xác nhận, Chrome với bảy template thực tế và API mô phỏng đạt. Chờ nghiệm thu HR trên MySQL và phiên đăng nhập thực tế.
+
 ## 22/12/2026 · Chuẩn hóa giao diện phép năm · IMPLEMENTED / UAT_PENDING
 
 Nền `8a70a66`. Hai grid jqxWidgets dùng Common và phân trang server theo Workdays, modal trong scope .crud-page, hạn dùng JqxCommon Date. [Hợp đồng và kiểm chứng](../requirements/leave-budgets.md#chuẩn-hóa-jqxgrid-ngày-22122026). PHPUnit đạt 408 bài, 5.507 xác nhận. Chrome với API mô phỏng đạt ở desktop, tablet và viewport 390px. Nghiệm thu giao diện trên phiên đăng nhập HR còn mở.

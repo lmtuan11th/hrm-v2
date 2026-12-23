@@ -6,6 +6,9 @@
     const excel = $('#arExcel');
     const status = $('#arStatus');
     const result = $('#arResult');
+    const grid = ReportGrid.create($('#arGrid'), {
+        onPage: next => { if (current() && !busy) load(next, tab); }
+    });
     const decimal = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 6 });
     let tab;
     let page;
@@ -41,6 +44,7 @@
 
     function refresh() {
         const valid = current();
+        grid.setEnabled(!!valid && !busy);
         const any = report && Object.values(report.sheets).some(s => s.total);
         excel.prop('disabled', busy || !valid || !any);
         form.find('[type="submit"], [data-action="reset-search"]').prop('disabled', busy);
@@ -52,8 +56,6 @@
         }
         const { total } = report.sheets[tab];
         ui.summary(total);
-        result.find('[data-step="-1"]').prop('disabled', page <= 1);
-        result.find('[data-step="1"]').prop('disabled', page * report.page_size >= total);
         status.text(any ? date(report.from) + ' – ' + date(report.to) + ' · ' + total + ' dòng trong bảng này'
             : 'Không có dữ liệu phù hợp với bộ lọc.');
     }
@@ -81,51 +83,42 @@
                 .attr('aria-pressed', active).toggleClass('active', active).text(title));
         }
         const { columns, rows, totals, total } = sheets[tab];
-        const head = $('<tr>');
-        const foot = $('<tr>');
-        const keys = Object.keys(columns);
-        keys.forEach((key, index) => {
-            head.append($('<th scope="col">').text(columns[key]));
-            foot.append($('<td>').toggleClass('ar-number', index > 0).text(index ? (totals[key] == null ? '' : display(totals[key])) : 'Tổng cộng'));
-        });
-        result.find('thead').empty().append(head);
-        result.find('tfoot').empty().append(foot).prop('hidden', !total);
-        const body = result.find('tbody').empty();
-        if (!rows.length) {
-            body.append($('<tr>').append($('<td>').attr('colspan', keys.length).text('Không có dòng trong trang này.')));
-        }
-        rows.forEach((row, index) => {
-            const tr = $('<tr>');
-            if (row.key) tr.attr('data-index', index);
-            keys.forEach(key => {
-                const value = row[key];
-                const cell = $('<td>').text(display(value)).toggleClass('ar-number', typeof value === 'number');
-                if (key === 'employee_name' && row.key) {
-                    cell.empty().append($('<button type="button">').text(value || 'Chi tiết'));
+        const gridColumns = Object.entries(columns).map(([key, label]) => {
+            const numeric = Object.hasOwn(totals, key) || rows.some(row => typeof row[key] === 'number');
+            const center = ['date', 'source_date', 'start', 'end', 'calculated_at', 'symbol'].includes(key);
+            return ReportGrid.column(key, label, {
+                ...(key === 'number' ? { width: 100 } : {}),
+                cellsalign: numeric ? 'right' : center ? 'center' : 'left',
+                render(row) {
+                    const value = row[key];
+                    let className = '';
+                    if (['state', 'status', 'verification'].includes(key)) {
+                        className = ['Đã tính công', 'Đã duyệt', 'Đã xác nhận'].includes(value) ? 'ar-ok' : 'ar-alert';
+                    }
+                    if (key === 'delta' && value) className = 'ar-alert';
+                    const attributes = row.key ? { 'data-key': row.key, 'data-person': row.person } : {};
+                    const action = key === 'employee_name' && row.key ? { 'aria-label': 'Xem chi tiết ' + value } : undefined;
+                    return ReportGrid.cell(action && !value ? 'Chi tiết' : display(value), {
+                        className, align: numeric || typeof value === 'number' ? 'right' : center ? 'center' : 'left',
+                        action, attributes
+                    });
                 }
-                if (['state', 'status', 'verification'].includes(key)) {
-                    const ok = ['Đã tính công', 'Đã duyệt', 'Đã xác nhận'].includes(value);
-                    cell.empty().append($('<span class="ar-badge">').text(display(value))
-                        .addClass(ok ? 'ar-ok' : 'ar-alert'));
-                }
-                if (key === 'delta' && value) cell.addClass('ar-alert');
-                tr.append(cell);
             });
-            body.append(tr);
         });
-        $('#arPage').text('Trang ' + page + ' / ' + Math.max(1, Math.ceil(total / report.page_size)));
-        result.find('.ar-scroll').scrollTop(0).scrollLeft(0);
-        result.prop('hidden', !Object.values(sheets).some(s => s.total));
+        const footer = Object.fromEntries(Object.keys(columns).map(key => [key, totals[key] == null ? '' : display(totals[key])]));
+        result.prop('hidden', false);
+        grid.render(gridColumns, rows, { page, page_size: report.page_size, total }, { footer: total ? footer : null });
     }
 
     async function detail() {
         if (busy || !current()) return;
-        const { key, person } = report.sheets[tab].rows[Number(this.dataset.index)];
+        const { key, person } = this.dataset;
         busy = true;
         refresh();
         status.text('Đang tải chi tiết…');
         try {
             const data = await get('detail', { ...submitted, person, key, tab });
+            if (!current()) return;
             const body = $('#arDetail .modal-body').empty();
             const section = (title, fields) => {
                 body.append($('<h6 class="mt-3">').text(title));
@@ -167,10 +160,16 @@
         try {
             page = next;
             tab = selected;
-            report = await get('data', { ...filters, page, tab });
+            const response = await get('data', { ...filters, page, tab });
+            if (JSON.stringify(filters) !== JSON.stringify(inputs())) {
+                status.text('Bộ lọc đã thay đổi. Vui lòng tìm kiếm lại.');
+                return;
+            }
+            report = response;
             draw();
         } catch (error) {
             report = null;
+            result.prop('hidden', true);
             ui.failed();
             failure(error);
         } finally {
@@ -256,11 +255,7 @@
         result.on('click', '[data-tab]', function () {
             if (current()) load(1, this.dataset.tab);
         });
-        result.on('click', '[data-index]', detail);
-        result.on('click', '[data-step]', function () {
-            if (!current()) return;
-            load(page + Number(this.dataset.step), tab);
-        });
+        result.on('click', '[data-key]', detail);
         excel.on('click', async () => {
             await CrudCommon.withButton(excel, download);
             refresh();

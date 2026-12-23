@@ -3,11 +3,12 @@ declare(strict_types=1);
 
 $this->assign('useCrudPageHeader', '1');
 $this->assign('title', $pageTitle);
-$this->Html->css(['common/crud-ui', 'reports/attendance-missing-logs'], ['block' => true]);
+$this->Html->css(['common/crud-ui', 'reports/report-grid', 'reports/attendance-missing-logs'], ['block' => true]);
 $this->Html->script([
     'common/crud-ui',
     'common/employee-lookup',
     'common/tree-dropdown',
+    'modules/reports/report-grid',
     'modules/reports/attendance-missing-logs',
 ], ['block' => true]);
 $api = [];
@@ -49,26 +50,10 @@ if ($canExport) {
                 <label class="mb-0"><input type="checkbox" id="mlProfiles"> Hiện thêm 3 cột nhân sự</label>
             </div>
             <p id="mlWarning" hidden class="alert alert-warning"></p>
-            <div class="ml-scroll" tabindex="0" role="region" aria-label="Thiếu chấm công theo ca">
-                <table>
-                    <thead>
-                        <tr>
-                            <?php foreach ($columns as $field => $label) : ?>
-                                <th scope="col" data-column="<?= h($field) ?>">
-                                    <?= h($label) ?>
-                                </th>
-                            <?php endforeach; ?>
-                        </tr>
-                    </thead>
-                    <tbody></tbody>
-                </table>
-            </div>
+            <div id="mlGrid" role="region" aria-label="Thiếu chấm công theo ca"></div>
             <div class="d-flex flex-wrap gap-2 align-items-center mt-2">
                 <small class="text-muted me-auto">Giờ ca theo danh mục hiện tại.
                     Dấu — là chưa xác định hoặc không áp dụng. (+1) là ngày kế tiếp.</small>
-                <button type="button" class="crud-btn crud-btn-outline" data-step="-1">Trước</button>
-                <span id="mlPage"></span>
-                <button type="button" class="crud-btn crud-btn-outline" data-step="1">Sau</button>
             </div>
         </div>
     </div>
@@ -86,7 +71,7 @@ if ($canExport) {
 </div>
 <script type="application/json" id="mlConfig">
 <?= json_encode(
-    compact('api', 'defaults', 'maxDays'),
+    compact('api', 'defaults', 'maxDays', 'columns'),
     JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR,
 ) ?>
 </script>

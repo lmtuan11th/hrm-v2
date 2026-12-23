@@ -3,12 +3,13 @@ declare(strict_types=1);
 
 $this->assign('useCrudPageHeader', '1');
 $this->assign('title', $pageTitle);
-$this->Html->css(['common/crud-ui', 'reports/attendance-timesheet'], ['block' => true]);
+$this->Html->css(['common/crud-ui', 'reports/report-grid', 'reports/attendance-timesheet'], ['block' => true]);
 $this->Html->script([
     'common/crud-ui',
     'common/employee-lookup',
     'common/tree-dropdown',
-'modules/reports/attendance-timesheet',
+    'modules/reports/report-grid',
+    'modules/reports/attendance-timesheet',
 ], ['block' => true]);
 $api = [];
 foreach (
@@ -45,9 +46,7 @@ if ($canExport) {
             </div>
             <div id="tsResult" hidden>
                 <div id="tsKpi" class="ts-kpi"></div>
-                <div class="ts-scroll" tabindex="0" role="region" aria-label="Bảng chấm công">
-                    <table class="ts-table"><thead></thead><tbody></tbody></table>
-                </div>
+                <div id="tsGrid" role="region" aria-label="Bảng chấm công"></div>
                 <div class="d-flex align-items-center flex-wrap gap-2 mt-2">
                     <small class="text-muted me-auto" id="tsStamp"></small>
                     <button type="button" class="crud-btn crud-btn-outline" data-step="-1">Trước</button>

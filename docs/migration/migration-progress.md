@@ -1,5 +1,9 @@
 # Tiến độ chuyển đổi HRM V2
 
+## 23/12/2026 · Chuẩn hóa jqxGrid cho báo cáo chấm công
+
+Nền `7e5d21b`. [Chi tiết triển khai và ca kiểm chứng](../development/hrm-reporting-architecture.md#chuẩn-hóa-jqxgrid-ngày-23122026). Đã chuyển năm báo cáo cột cố định, giờ vào/ra và bảng chấm công theo thứ tự. Thêm adapter trình bày và CSS phạm vi báo cáo, giữ Common, hợp đồng API và tổng hợp backend. PHPUnit đạt 408 bài/5.507 xác nhận, smoke Workday/Attendance/bảng công đạt, PHP lint, PHPCS, Node syntax và kiểm thử Chrome với dữ liệu mô phỏng đạt. Không phát sinh DDL hay thay đổi quyền. Chờ UAT và đối soát trên MySQL được phép.
+
 ## 22/12/2026 · Chuẩn hóa UI quỹ phép năm
 
 Nền `8a70a66`. Danh sách dùng GridCommon/GridLayout, modal 12 tháng jqxGrid và date picker chuẩn. [Hợp đồng API và kiểm thử](../requirements/leave-budgets.md#chuẩn-hóa-jqxgrid-ngày-22122026). Chỉ thêm projection grid cho get-list, giữ nghiệp vụ và quyền. PHP lint 6 tệp, PHPCS, Node syntax, integration 9 bài/161 xác nhận, toàn suite 408 bài/5.507 xác nhận. Chrome headless với API mô phỏng đạt gồm viewport 390px. Chờ UAT phiên thực tế.

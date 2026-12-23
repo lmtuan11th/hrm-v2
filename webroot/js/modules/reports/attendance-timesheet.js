@@ -6,6 +6,7 @@
     const excel = $('#tsExcel');
     const range = $('#tsRange');
     const detail = $('#tsDetail');
+    const grid = ReportGrid.create($('#tsGrid'), { pageable: false });
     const labels = new Map();
     const rows = new Map();
     let dutyColumns = {};
@@ -51,6 +52,12 @@
 
     function changed() {
         const stale = page && !valid();
+        grid.setEnabled(!!page && !loading && !downloading && !stale);
+        if (page) {
+            const pages = Math.max(1, Math.ceil(page.total / page.page_size));
+            $('[data-step="-1"]').prop('disabled', loading || downloading || stale || page.page <= 1);
+            $('[data-step="1"]').prop('disabled', loading || downloading || stale || page.page >= pages);
+        }
         excel.prop('disabled', loading || downloading || !page?.total || !!stale);
         if (stale) $('#tsStatus').text('Bộ lọc đã thay đổi. Vui lòng tìm kiếm lại.');
         else if (page && !loading) ui.summary(page.total);
@@ -98,6 +105,7 @@
         page = null;
         if (currentLegend) renderLegend(currentLegend);
         submitted = filters;
+        $('#timesheet [data-crud-count]').text('—');
         ui.loading();
         excel.prop('disabled', true);
         range.prop('disabled', true);
@@ -106,6 +114,10 @@
         form.find('button').prop('disabled', true);
         try {
             const report = await get('getAttendanceTimesheet', { ...filters, period, page: numberPage });
+            if (JSON.stringify(filters) !== JSON.stringify(inputs())) {
+                $('#tsStatus').text('Bộ lọc đã thay đổi. Vui lòng tìm kiếm lại.');
+                return;
+            }
             range.empty().append(new Option('Chọn một kỳ công', ''));
             report.periods.forEach(p => range.append(new Option(date(p.date_from) + ' – ' + date(p.date_to),
                 p.date_from + '_' + p.date_to)));
@@ -119,9 +131,11 @@
             page = { ...report.metadata, period: range.val() };
             $('#tsHeading').text('Kỳ công ' + date(from) + ' – ' + date(to));
             renderLegend(report.legend);
-            draw(report);
             $('#tsResult').prop('hidden', false);
+            draw(report);
         } catch (error) {
+            page = null;
+            $('#tsResult').prop('hidden', true);
             ui.failed();
             failure(error);
         } finally {
@@ -205,76 +219,98 @@
         ]) {
             kpis.append($('<div>').append(element('small', label), element('strong', display(value))));
         }
-        const first = $('<tr>');
-        const second = $('<tr>');
-        const pin = (cell, i) => cell.addClass('ts-pin ts-col-' + i);
-        ['STT', 'MSNV', 'Họ và tên', 'Hợp đồng cuối kỳ'].forEach((text, i) =>
-            first.append(pin(element('th', text).attr('rowspan', 2), i)));
-        dates.forEach(d => {
-            first.append(element('th', d.day).attr('title', d.date));
-            second.append(element('th', d.weekday));
-        });
-        first.append(element('th', 'Số ngày công').attr('colspan', 5), element('th', 'Phép').attr('colspan', 3),
-            element('th', columns.total_overtime_hours).attr('rowspan', 2).addClass('ts-measure'),
-            element('th', columns.total_work_days).attr('rowspan', 2),
-            element('th', 'Trực và ra trực').attr('colspan', 3));
-        Object.entries(columns).forEach(([key, label]) => {
-            if (!['total_overtime_hours', 'total_work_days'].includes(key)) {
-                second.append(element('th', label).addClass('ts-measure'));
+        const fields = ['number', 'employee_code', 'employee_name', 'contract_status_label'];
+        const headers = ['STT', 'MSNV', 'Họ và tên', 'Hợp đồng cuối kỳ'];
+        const groupColumns = [];
+        const style = row => row.summaryClass || '';
+        const gridColumns = fields.map((field, index) => ReportGrid.column(field, headers[index], {
+            ...(field === 'contract_status_label' ? { pinned: window.innerWidth >= 1100 } : {}),
+            render(row) {
+                if (row.summaryClass || field !== 'employee_name') {
+                    return ReportGrid.cell(row[field] ?? '', {
+                        className: style(row), align: field === 'number' ? 'right' : 'left'
+                    });
+                }
+                const text = (row.warnings.length ? '⚠ ' : '') + row.employee_name;
+                return ReportGrid.cell(text, {
+                    title: row.warnings.join(' ') || 'Xem đối soát',
+                    action: { 'data-person': row.employee_id, 'data-summary': '' }
+                });
             }
-        });
-        $('.ts-table thead').empty().append(first, second);
-        const body = $('.ts-table tbody').empty();
-        const measures = (tr, summary) => Object.keys(columns).forEach(key =>
-            tr.append(element('td', key === 'total_overtime_hours' ? hours(summary[key]) : number(summary[key]))
-                .addClass('ts-value')));
-        const summary = (label, data, style) => {
-            const tr = $('<tr>').addClass(style);
-            tr.append(element('th', label).attr('colspan', 4).addClass('ts-group'), $('<td>').attr('colspan', dates.length));
-            measures(tr, data);
-            body.append(tr);
-        };
-        rows.clear();
-        for (const group of groups) {
-            summary(group.org_structure_name + ' · ' + group.count + ' NV', group.summary, 'ts-subtotal');
-            for (const row of group.rows) {
-                const id = row.employee_id;
-                rows.set(id, row);
-                const tr = $('<tr>').attr('data-person', id);
-                const name = element('button', (row.warnings.length ? '⚠ ' : '') + row.employee_name)
-                    .attr({ type: 'button', title: row.warnings.join(' ') || 'Xem đối soát', 'data-summary': '' });
-                tr.append(pin(element('td', row.number), 0), pin(element('td', row.employee_code), 1),
-                    pin($('<td>').append(name), 2), pin(element('td', row.contract_status_label), 3));
-                for (const d of dates) {
+        }));
+        const dayField = d => 'day_' + d.date.replaceAll('-', '');
+        for (const d of dates) {
+            const field = dayField(d);
+            groupColumns.push({ name: field, text: ReportGrid.date(d.date).slice(0, 5), align: 'center' });
+            gridColumns.push(ReportGrid.column(field, d.weekday, {
+                width: 66, cellsalign: 'center', columngroup: field,
+                render(row) {
+                    if (row.summaryClass) return ReportGrid.cell('', { className: style(row) });
                     const cell = row.days[d.date];
                     const state = cell.resolution_status;
                     const version = labels.get(cell.symbol_version_id);
                     const label = [cell.display_label || version?.label || cell.reason, ...dayNotes(cell), ...(cell.warnings || [])]
                         .filter(Boolean).join('\n');
-                    const text = cell.symbol || sign[state] || '?';
-                    const td = $('<td>').addClass('ts-day ts-' + state);
-                    if (version?.holiday_days || version?.holiday_work_days) td.addClass('ts-holiday');
-                    if (cell.leave_types && state !== 'missing_log') td.addClass('ts-leave');
-                    if (['duty', 'duty_daily_adjustments'].includes(cell.source)) {
-                        td.addClass('ts-duty');
-                    }
-                    if (cell.warnings?.length) td.addClass('ts-review');
-                    tr.append(td.append(element('button', text).attr({
-                        type: 'button', title: d.date + ' · ' + label, 'data-date': d.date,
-                        'aria-label': row.employee_name + ' ' + d.date + ' ' + label
-                    })));
+                    const classes = ['ts-day', 'ts-' + state];
+                    if (version?.holiday_days || version?.holiday_work_days) classes.push('ts-holiday');
+                    if (cell.leave_types && state !== 'missing_log') classes.push('ts-leave');
+                    if (['duty', 'duty_daily_adjustments'].includes(cell.source)) classes.push('ts-duty');
+                    if (cell.warnings?.length) classes.push('ts-review');
+                    return ReportGrid.cell(row[field], {
+                        className: classes.join(' '), align: 'center', title: d.date + ' · ' + label,
+                        action: {
+                            'data-person': row.employee_id, 'data-date': d.date,
+                            'aria-label': row.employee_name + ' ' + d.date + ' ' + label
+                        }
+                    });
                 }
-                measures(tr, row.summary);
-                body.append(tr);
+            }));
+        }
+        groupColumns.push(
+            { name: 'work', text: 'Số ngày công', align: 'center' },
+            { name: 'leave', text: 'Phép', align: 'center' },
+            { name: 'duty', text: 'Trực và ra trực', align: 'center' }
+        );
+        const work = ['real_work_days', 'leave_days', 'holiday_days', 'holiday_work_days', 'deducted_work_days'];
+        const leave = ['leave_previous', 'leave_added', 'leave_remaining'];
+        for (const [key, label] of Object.entries(columns)) {
+            const group = work.includes(key) ? 'work' : leave.includes(key) ? 'leave' : key.startsWith('duty_') ? 'duty' : undefined;
+            gridColumns.push(ReportGrid.column(key, label, {
+                width: Math.max(130, Math.min(280, label.length * 7 + 30)),
+                cellsalign: 'right', columngroup: group,
+                render(row) {
+                    return ReportGrid.cell(key === 'total_overtime_hours' ? hours(row[key]) : number(row[key]), {
+                        className: style(row), align: 'right'
+                    });
+                }
+            }));
+        }
+
+        // The API paginates employees and supplies full-period summaries for each visible unit.
+        // Keep summary rows in the grid while the report pager counts only employees.
+        const visible = [];
+        const blankDays = Object.fromEntries(dates.map(d => [dayField(d), '']));
+        const subtotal = (name, count, summary, summaryClass) => ({
+            ...summary, ...blankDays, number: '', employee_code: summaryClass === 'ts-total' ? '' : 'Đơn vị',
+            employee_name: name, contract_status_label: count == null ? '' : count + ' NV', summaryClass
+        });
+        rows.clear();
+        for (const group of groups) {
+            visible.push(subtotal(group.org_structure_name, group.count, group.summary, 'ts-subtotal'));
+            for (const row of group.rows) {
+                rows.set(row.employee_id, row);
+                const values = Object.fromEntries(dates.map(d => {
+                    const cell = row.days[d.date];
+                    return [dayField(d), cell.symbol || sign[cell.resolution_status] || '?'];
+                }));
+                visible.push({ ...row, ...row.summary, ...values });
             }
         }
-        summary('TỔNG CỘNG', totals, 'ts-total');
+        visible.push(subtotal('TỔNG CỘNG', null, totals, 'ts-total'));
+        grid.render(gridColumns, visible, page, { groups: groupColumns });
         const pages = Math.max(1, Math.ceil(page.total / page.page_size));
         $('#tsPage').text('Trang ' + page.page + '/' + pages);
-        $('[data-step="-1"]').prop('disabled', page.page <= 1);
-        $('[data-step="1"]').prop('disabled', page.page >= pages);
         $('#tsStamp').text('Truy xuất lúc ' + new Date(page.retrieved_at).toLocaleString('vi-VN'));
-        $('.ts-scroll').scrollTop(0);
     }
 
     function reconciliation(body, row) {
@@ -332,7 +368,9 @@
         if (!valid()) return showWarning('Vui lòng tìm kiếm lại.');
         if (opening) return;
         opening = true;
-        const row = rows.get(Number($(button).closest('tr').attr('data-person')));
+        const selectedPage = page;
+        const row = rows.get(Number(button.dataset.person));
+        if (!row) { opening = false; return; }
         const day = button.dataset.date;
         const body = detail.find('.modal-body').empty();
         $('#tsDetailTitle').text([row.employee_code, row.employee_name, day && date(day)].filter(Boolean).join(' · '));
@@ -341,6 +379,7 @@
                 const data = await get('getAttendanceDayDetail', {
                     ...submitted, period: range.val(), employee_id: row.employee_id, date: day
                 });
+                if (page !== selectedPage || !valid()) return;
                 body.append(element('h6', (data.cell.symbol || '—') + ' · ' + (data.cell.display_label || data.reference?.label || data.cell.reason || 'Chưa xác định')));
                 dayNotes(data.cell).forEach(note => body.append(element('p', note)));
                 (data.cell.warnings || []).filter(w => !data.overtime.warnings.includes(w))
@@ -387,6 +426,7 @@
     async function download() {
         if (!valid()) return showWarning('Vui lòng tìm kiếm lại trước khi xuất.');
         downloading = true;
+        changed();
         $('#tsStatus').text('Đang tạo tệp Excel…');
         try {
             const { data, headers } = await axios.get(api.exportAttendanceTimesheet, {
@@ -416,14 +456,22 @@
             $('#tsLegend tbody tr').each(function () { this.hidden = !this.textContent.toLocaleLowerCase('vi').includes(q); });
         });
         $('#tsSymbols').on('click', () => $('#tsLegend').modal('show'));
-        $('.ts-table').on('click', 'button', function () { inspect(this); });
+        $('#tsGrid').on('click', 'button[data-person]', function () { inspect(this); });
         range.on('change', () => {
             changed();
             if (range.val()) load(1, range.val());
-            else { page = null; if (currentLegend) renderLegend(currentLegend); $('#tsResult').prop('hidden', true); changed(); }
+            else {
+                page = null;
+                if (currentLegend) renderLegend(currentLegend);
+                $('#tsResult').prop('hidden', true);
+                $('#tsHeading').empty();
+                $('#timesheet [data-crud-count]').text('—');
+                $('#tsStatus').text('Chọn một kỳ công để tiếp tục.');
+                changed();
+            }
         });
         $('[data-step]').on('click', function () {
-            if (page) load(page.page + Number(this.dataset.step), range.val());
+            if (valid()) load(page.page + Number(this.dataset.step), range.val());
         });
         excel.on('click', async () => {
             await CrudCommon.withButton(excel, download);

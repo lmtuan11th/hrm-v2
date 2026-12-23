@@ -1,0 +1,31 @@
+.attendance-report-grid {
+    font-variant-numeric: tabular-nums;
+}
+.crud-page .attendance-report-grid .report-cell {
+    box-sizing: border-box;
+    padding: 4px 8px;
+    height: 100%;
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.attendance-report-grid .report-cell-link {
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font-weight: 600;
+    text-align: inherit;
+    padding: 0;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.attendance-report-grid .report-cell-link:hover {
+    text-decoration: underline;
+    color: #125b9b;
+}
+.attendance-report-grid .report-total {
+    background: #e7eff8;
+    font-weight: 600;
+}

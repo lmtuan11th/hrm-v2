@@ -3,11 +3,12 @@ declare(strict_types=1);
 
 $this->assign('useCrudPageHeader', '1');
 $this->assign('title', $pageTitle);
-$this->Html->css(['common/crud-ui', 'reports/attendance-activity'], ['block' => true]);
+$this->Html->css(['common/crud-ui', 'reports/report-grid', 'reports/attendance-activity'], ['block' => true]);
 $this->Html->script([
     'common/crud-ui',
     'common/employee-lookup',
     'common/tree-dropdown',
+    'modules/reports/report-grid',
     'modules/reports/attendance-activity',
 ], ['block' => true]);
 $api = [];
@@ -45,19 +46,10 @@ foreach ($actions as $action) {
                 <button type="button" class="crud-btn crud-btn-outline" data-tab="employees">Theo nhân viên</button>
                 <button type="button" class="crud-btn crud-btn-outline" data-tab="types">Theo loại</button>
             </div>
-            <div class="ar-scroll" tabindex="0" role="region" aria-label="Dữ liệu báo cáo">
-                <table>
-                    <thead></thead>
-                    <tfoot></tfoot>
-                    <tbody></tbody>
-                </table>
-            </div>
+            <div id="arGrid" role="region" aria-label="Dữ liệu báo cáo"></div>
             <div class="d-flex flex-wrap gap-2 align-items-center mt-2">
                 <small class="text-muted me-auto">Chọn dòng chi tiết để xem nguồn.
                     Dấu — là chưa xác định hoặc không áp dụng. Tổng chỉ cộng số đã biết trên mọi trang.</small>
-                <button type="button" class="crud-btn crud-btn-outline" data-step="-1">Trước</button>
-                <span id="arPage"></span>
-                <button type="button" class="crud-btn crud-btn-outline" data-step="1">Sau</button>
             </div>
         </div>
     </div>

@@ -3,11 +3,12 @@ declare(strict_types=1);
 
 $this->assign('useCrudPageHeader', '1');
 $this->assign('title', $pageTitle);
-$this->Html->css(['common/crud-ui', 'reports/attendance-late-early'], ['block' => true]);
+$this->Html->css(['common/crud-ui', 'reports/report-grid', 'reports/attendance-late-early'], ['block' => true]);
 $this->Html->script([
     'common/crud-ui',
     'common/employee-lookup',
     'common/tree-dropdown',
+    'modules/reports/report-grid',
     'modules/reports/attendance-late-early',
 ], ['block' => true]);
 $api = [];
@@ -43,37 +44,17 @@ if ($canExport) {
                 <label class="mb-0"><input type="checkbox" id="leProfiles"> Hiện thêm 5 cột nhân sự</label>
             </div>
             <p id="leWarning" hidden class="alert alert-warning"></p>
-            <div class="le-scroll" tabindex="0" role="region" aria-label="Đi trễ, về sớm theo ca">
-                <table>
-                    <thead>
-                        <tr>
-                            <?php foreach ($columns as $field => $label) : ?>
-                                <th scope="col" data-column="<?= h($field) ?>">
-                                    <?php if (in_array($field, $sorts, true)) : ?>
-                                        <button type="button" data-sort="<?= h($field) ?>"><?= h($label) ?></button>
-                                    <?php else : ?>
-                                        <?= h($label) ?>
-                                    <?php endif; ?>
-                                </th>
-                            <?php endforeach; ?>
-                        </tr>
-                    </thead>
-                    <tbody></tbody>
-                </table>
-            </div>
+            <div id="leGrid" role="region" aria-label="Đi trễ, về sớm theo ca"></div>
             <div class="d-flex flex-wrap gap-2 align-items-center mt-2">
                 <small class="text-muted me-auto">Tổng mọi trang chỉ cộng phút đã xác định.
                     Dấu — là chưa xác định hoặc không áp dụng. (+1) là ngày kế tiếp.</small>
-                <button type="button" class="crud-btn crud-btn-outline" data-step="-1">Trước</button>
-                <span id="lePage"></span>
-                <button type="button" class="crud-btn crud-btn-outline" data-step="1">Sau</button>
             </div>
         </div>
     </div>
 </div>
 <script type="application/json" id="leConfig">
 <?= json_encode(
-    compact('api', 'defaults'),
+    compact('api', 'defaults', 'columns', 'sorts'),
     JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR,
 ) ?>
 </script>

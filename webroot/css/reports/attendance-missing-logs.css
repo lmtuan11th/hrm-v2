@@ -11,64 +11,8 @@
     border-radius: 8px;
 }
 #mlSummary strong { display: block; color: #155567; font-size: 1.2rem; }
-#missingLogs .ml-scroll {
-    overflow: auto;
-    max-height: max(340px, 60vh);
-    border: 1px solid #dce3eb;
-    border-radius: 6px;
-}
-#missingLogs table {
-    min-width: 100%;
-    width: max-content;
-    border-spacing: 0;
-    border-collapse: separate;
-    font-size: 13px;
-    font-variant-numeric: tabular-nums;
-    color: #23384e;
-}
-#missingLogs :is(th, td) {
-    padding: 9px 10px;
-    border-bottom: 1px solid #dfe6ed;
-    border-right: 1px solid #dfe6ed;
-    background: #fff;
-    max-width: 220px;
-    overflow-wrap: anywhere;
-}
-#missingLogs th { position: sticky; top: 0; z-index: 3; background: #edf3fa; white-space: nowrap; }
-#missingLogs td button {
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: #125b9b;
-    font-weight: 600;
-    text-align: left;
-}
-#missingLogs td button:hover { text-decoration: underline; }
-#missingLogs .ml-state button { color: inherit; }
-@media (min-width: 768px) {
-    #missingLogs :is(th, td):nth-child(2) {
-        position: sticky;
-        left: 0;
-        min-width: 110px;
-        max-width: 110px;
-        width: 110px;
-    }
-    #missingLogs :is(th, td):nth-child(3) {
-        position: sticky;
-        left: 110px;
-        min-width: 185px;
-        box-shadow: 2px 0 4px #173e5b12;
-    }
-    #missingLogs td:is(:nth-child(2), :nth-child(3)) { z-index: 2; }
-    #missingLogs th:is(:nth-child(2), :nth-child(3)) { z-index: 4; }
-}
-#mlResult:not(.ml-expanded) :is(th, td):nth-child(n+5):nth-child(-n+7) { display: none; }
-#missingLogs td:nth-child(19) { min-width: 280px; }
-#missingLogs .ml-state { min-width: 145px; background: #edf1f5; color: #455768; }
+#missingLogs .ml-state { background: #edf1f5; color: #455768; }
 #missingLogs :is(.ml-MissingIn, .ml-MissingOut) { background: #fff4da; color: #885000; }
-#missingLogs .ml-MissingBoth { background: #ffe2e2; color: #992727; }
 #missingLogs :is(.ml-InvalidTime, .ml-NeedsReview, .ml-issue) { background: #ffe8d3; color: #913c08; }
 #missingLogs .ml-Valid { background: #e0f7ed; color: #135c40; }
-#missingLogs tbody tr:hover td { box-shadow: inset 0 -2px #94b4ce; }
-#missingLogs tbody tr:hover td:not(.ml-state, .ml-issue) { background: #edf7ff; }
 #mlDetail .modal-body { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }

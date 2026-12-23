@@ -1,12 +1,17 @@
 (() => {
     'use strict';
 
-    const { api, defaults } = JSON.parse($('#ioConfig').text());
+    const { api, defaults, columns, sorts } = JSON.parse($('#ioConfig').text());
     const form = $('#ioSearch');
     const excel = $('#ioExcel');
     const status = $('#ioStatus');
     const result = $('#ioResult');
-    const headings = result.find('th');
+    const grid = ReportGrid.create($('#ioGrid'), {
+        onPage: page => {
+            if (current() && !busy) load(page, report.filters.sort, report.filters.direction);
+        },
+        onSort: (sort, direction) => { if (current() && !busy) load(1, sort, direction); }
+    });
     const hours = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const decimal = value => value == null ? '—' : hours.format(value);
     const date = value => value.split('-').reverse().join('/');
@@ -33,6 +38,7 @@
 
     function refresh() {
         const valid = current();
+        grid.setEnabled(!!valid && !busy);
         excel.prop('disabled', busy || !valid || !report?.summary.rows);
         form.find('[type="submit"], [data-action="reset-search"]').prop('disabled', busy);
         result.find('button').prop('disabled', busy || !valid);
@@ -41,20 +47,11 @@
             status.text('Bộ lọc đã thay đổi. Vui lòng tìm kiếm lại.');
             return;
         }
-        const { page, pages, total } = report.pagination;
+        const { total } = report.pagination;
         ui.summary(total);
-        result.find('[data-step="-1"]').prop('disabled', page <= 1);
-        result.find('[data-step="1"]').prop('disabled', page >= pages);
         status.text(total
             ? date(submitted.date_from) + ' – ' + date(submitted.date_to) + ' · ' + total + ' dòng ngày công'
             : 'Không có ngày công đã lưu phù hợp với bộ lọc.');
-    }
-
-    function timeCell(cell, value, day) {
-        if (!value) return;
-        const offset = moment(value.slice(0, 10)).diff(moment(day), 'days');
-        const suffix = offset ? ' (' + (offset > 0 ? '+' : '') + offset + ')' : '';
-        cell.text(value.slice(11, 16) + suffix).attr('title', date(value.slice(0, 10)) + ' ' + value.slice(11));
     }
 
     function draw() {
@@ -68,33 +65,37 @@
             cards.append($('<div>').text(label).append($('<strong>').text(value)));
         }
         $('#ioWarning').text(warnings.join(' ')).prop('hidden', !warnings.length);
-        headings.removeAttr('aria-sort').filter(function () {
-            return this.dataset.column === filters.sort;
-        }).attr('aria-sort', filters.direction === 'ASC' ? 'ascending' : 'descending');
-        const body = result.find('tbody').empty();
-        for (const row of rows) {
-            const tr = $('<tr>');
-            headings.each(function () {
-                const field = this.dataset.column;
-                const value = row[field];
-                const cell = $('<td>').text(value ?? '—');
-                if (field === 'work_date') cell.text(date(value));
-                if (field === 'in_time' || field === 'out_time') timeCell(cell, value, row.work_date);
-                if (field === 'work_hours' || field === 'shift_hours') cell.text(decimal(value)).addClass('io-number');
-                if (field === 'shift_code') cell.attr('title', row.shift_name || '');
-                if (field === 'leave_code') cell.attr('title', row.leave_name || '');
-                if (field === 'status_label' && /^(missing_|review)/.test(row.attendance_status)) cell.addClass('io-issue');
-                if (field === 'org_structure_name' && row.history_issue) {
-                    cell.addClass('io-issue').attr('title', row.history_issue === 'gap'
-                        ? 'Thiếu lịch sử công tác' : 'Lịch sử công tác chồng lấn');
+        const gridColumns = Object.entries(columns).map(([field, label]) => {
+            const numeric = ['work_hours', 'shift_hours'].includes(field);
+            const clock = /^(in|out)_time(_root)?$/.test(field);
+            const align = numeric || field === 'number' ? 'right' : clock || field === 'work_date' ? 'center' : 'left';
+            return ReportGrid.column(field, label, {
+                cellsalign: align,
+                sortable: sorts.includes(field),
+                render(row) {
+                    const value = row[field];
+                    let display = value ?? '—';
+                    let title = display;
+                    let className = '';
+                    if (field === 'work_date') display = ReportGrid.date(value);
+                    if (clock) {
+                        display = ReportGrid.time(value, row.work_date);
+                        title = value ? ReportGrid.date(value) + ' ' + value.slice(11) : display;
+                    }
+                    if (numeric) display = decimal(value);
+                    if (field === 'shift_code') title = row.shift_name || '';
+                    if (field === 'leave_code') title = row.leave_name || '';
+                    if (field === 'status_label' && /^(missing_|review)/.test(row.attendance_status)) className = 'io-issue';
+                    if (field === 'org_structure_name' && row.history_issue) {
+                        className = 'io-issue';
+                        title = row.history_issue === 'gap' ? 'Thiếu lịch sử công tác' : 'Lịch sử công tác chồng lấn';
+                    }
+                    return ReportGrid.cell(display, { title, className, align });
                 }
-                tr.append(cell);
             });
-            body.append(tr);
-        }
-        $('#ioPage').text('Trang ' + pagination.page + ' / ' + pagination.pages);
-        result.find('.io-scroll').scrollTop(0);
-        result.prop('hidden', !summary.rows);
+        });
+        result.prop('hidden', false);
+        grid.render(gridColumns, rows, pagination, { sort: filters.sort, direction: filters.direction });
     }
 
     async function load(page, sort = 'employee_code', direction = 'ASC') {
@@ -112,10 +113,16 @@
         ui.loading();
         result.prop('hidden', true);
         try {
-            report = await get('getAttendanceInOut', { ...filters, page, sort, direction });
+            const response = await get('getAttendanceInOut', { ...filters, page, sort, direction });
+            if (JSON.stringify(filters) !== JSON.stringify(inputs())) {
+                status.text('Bộ lọc đã thay đổi. Vui lòng tìm kiếm lại.');
+                return;
+            }
+            report = response;
             draw();
         } catch (error) {
             report = null;
+            result.prop('hidden', true);
             ui.failed();
             failure(error);
         } finally {
@@ -199,16 +206,6 @@
             failure(error);
             return;
         }
-        result.on('click', '[data-sort]', function () {
-            if (!current()) return;
-            const key = this.dataset.sort;
-            const reverse = report.filters.sort === key && report.filters.direction === 'ASC';
-            load(1, key, reverse ? 'DESC' : 'ASC');
-        });
-        result.on('click', '[data-step]', function () {
-            if (!current()) return;
-            load(report.pagination.page + Number(this.dataset.step), report.filters.sort, report.filters.direction);
-        });
         excel.on('click', async () => {
             await CrudCommon.withButton(excel, download);
             refresh();

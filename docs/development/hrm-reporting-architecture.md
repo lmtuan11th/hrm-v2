@@ -31,7 +31,32 @@ Từ 22/12/2026, [ba báo cáo tăng ca, nghỉ phép, trực và ra trực](../
 
 1. AttendanceTimesheetSource dùng Cake Database SelectQuery trên kết nối Attendances, lọc bản ghi hoạt động và chỉ lấy các trường cần thiết. Đọc danh mục một lần, gom các nguồn theo lô 100 nhân viên. Gom riêng chi tiết, lịch sử và điều chỉnh để tránh nhân bản dòng khi nối nhiều quan hệ. Không truy vấn theo từng ô.
 2. AttendanceTimesheetReportService dựng kỳ và gọi AttendanceSymbolResolver. Chỉ một nơi tính nhóm, tổng và chênh lệch cho cả JSON và XLSX. Phân trang sau khi tổng hợp. Truy vấn ngày thu hẹp còn một nhân viên. [Nguồn và công thức](../business/attendance-timesheet-report.md) · [Bảng mã](../business/attendance-symbol-mapping.md).
-3. Trang sử dụng FormSearch, EmployeeLookup, cây đơn vị, jqx, Axios và Bootstrap. Bảng HTML cuộn hai chiều dùng tiêu đề ghép, cột cố định và phân trang máy chủ để giữ tổng xuyên trang. Hiển thị chuỗi qua text node. Không sửa Common. Nút tải chỉ dùng bộ lọc đã tra cứu.
+3. Trang sử dụng FormSearch, EmployeeLookup, cây đơn vị, jqx, Axios và Bootstrap. jqxGrid hiển thị cột nhận diện, cột ngày động, các nhóm cột và dòng tổng đã trả từ API. Nút tải chỉ dùng bộ lọc đã tra cứu.
+
+## Chuẩn hóa jqxGrid ngày 23/12/2026
+
+Nền `7e5d21b`, jqxWidgets 14.0.0. Cả bảy danh sách báo cáo chấm công dùng jqxGrid chỉ đọc, theme từ JqxCommon, renderer GridCommon.textCell, GridLayout, CrudUI và jqxDataAdapter. `report-grid.js` điều phối dữ liệu theo hợp đồng phân trang báo cáo vì GridCommon.create nhận mảng CRUD và phân trang client. Các Common hiện hành được giữ nguyên. CSS dùng scope báo cáo và `.crud-grid`.
+
+| Báo cáo | Cấu trúc và phân trang |
+| --- | --- |
+| Đi trễ, về sớm | Cột từ PHP, ẩn/hiện năm cột nhân sự, sắp xếp theo whitelist API, pager jqxGrid virtual mode |
+| Thiếu chấm công | Cột từ PHP, ẩn/hiện ba cột nhân sự, pager jqxGrid, chi tiết theo nhân viên/ngày/ca |
+| Tăng ca, nghỉ phép, trực và ra trực | Cột từ metadata từng sheet, đổi tab và nhóm theo loại, pager jqxGrid, dòng tổng lấy từ `totals` của sheet, chi tiết theo `person` và `key` |
+| Giờ vào/ra | Lưới dọc theo ngày và ca, sắp xếp phía máy chủ, pager jqxGrid. Excel dọc/ngang dùng exporter hiện có |
+| Bảng chấm công | Cột nhận diện ghim khi đủ chiều rộng, `day_YYYYMMDD` theo `dates`, tiêu đề ngày/thứ qua columngroups, cột tổng theo `columns`. Dòng tổng đơn vị và toàn kỳ là dữ liệu trả từ service |
+
+Sáu màn hình dùng pager jqxGrid với `totalrecords` là tổng API và data adapter của trang hiện tại. Trang mới và sắp xếp hợp lệ tải đúng một lượt API. Mỗi lượt chỉ giữ tối đa số dòng API cho trang. Khi đang tải, xuất hoặc xem chi tiết, thao tác liên quan được khóa. Phản hồi đến sau khi người dùng đổi bộ lọc bị bỏ qua. Khi bộ lọc đã đổi, grid và xuất Excel chờ tìm kiếm lại.
+
+Bảng chấm công giữ bộ điều hướng trang nhân viên bên dưới grid. Service phân trang 50 nhân viên và tính tổng đơn vị/toàn kỳ trước khi phân trang. Một trang có thêm số dòng tổng thay đổi theo đơn vị hiện diện. Pager jqxGrid tính theo số dòng hiển thị nên việc dùng pager đó sẽ làm sai số trang nhân viên. Grid vẫn chứa cả nhân viên, dòng tổng đơn vị và tổng cộng, không tính lại số liệu từ ký hiệu. Khi kỳ/cấu trúc cột thay đổi, hủy widget và layout handle cũ trước khi tạo mới. Đổi trang cùng kỳ dùng `updatebounddata`. Chi tiết ngày lấy employee_id, ngày đầy đủ, attendance_month và period. Bảng tra ký hiệu trong modal vẫn là bảng tra cứu phụ.
+
+Danh sách source thay đổi gồm năm template `templates/Reports/attendance_*.php`, năm module `webroot/js/modules/reports/attendance-*.js` và năm stylesheet `webroot/css/reports/attendance-*.css`. Thêm `webroot/js/modules/reports/report-grid.js` và `webroot/css/reports/report-grid.css`. Các API, service, exporter, schema và quyền tiếp tục sử dụng hợp đồng cũ.
+
+### Kiểm chứng
+
+- PHPUnit 10.5.66 trên fixture SQLite cô lập, 408 bài và 5.507 xác nhận đạt. Các nhóm kiểm thử chuyên biệt đạt 30 bài/604 xác nhận cho trễ sớm, thiếu log và ba báo cáo hoạt động, 8 bài/166 xác nhận cho giờ vào/ra, 32 bài/407 xác nhận cho bảng chấm công và resolver. Các ca đọc lại workbook kiểm tra dữ liệu toàn lựa chọn, ngày qua tháng, quyền và phiên bản xuất.
+- PHP lint của năm template, PHP_CodeSniffer và Node `--check` của sáu module đạt. Smoke `workday-v1-parity.php v2`, `attendance-v1-parity.php v2` và `attendance-timesheet.php 100` đạt.
+- Chrome headless với bảy template PHP thật, jqxWidgets 14 và API mô phỏng. Kiểm tra theo thứ tự năm báo cáo cố định, giờ vào/ra, bảng chấm công. Đạt phân trang hai chiều, sắp xếp server, tab và nhóm, ẩn/hiện nhân sự, ngày qua đêm, số 0, thoát HTML, trạng thái rỗng/lỗi, lọc và reset, phản hồi chậm, tổng từ server, định danh popup và tham số xuất Excel. Bảng chấm công đạt kỳ 28–31 ngày, kỳ qua tháng, giữ widget cùng kỳ và tạo lại schema khi đổi kỳ. Hai grid giờ vào/ra và bảng công được thử thêm tại viewport 390px trong fixture iframe có truy cập file cùng nguồn. Các lượt kiểm tra cuối không có lỗi JavaScript.
+- Kiểm chứng dữ liệu dựa trên fixture và hợp đồng server hiện tại. Chờ nghiệm thu với phiên HR thật, dữ liệu MySQL được phép và số đo trình duyệt trên kỳ công thực tế. Không có migration database mới từ đợt giao diện này.
 
 ## Chuẩn XLSX
 

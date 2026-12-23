@@ -3,11 +3,12 @@ declare(strict_types=1);
 
 $this->assign('useCrudPageHeader', '1');
 $this->assign('title', $pageTitle);
-$this->Html->css(['common/crud-ui', 'reports/attendance-in-out'], ['block' => true]);
+$this->Html->css(['common/crud-ui', 'reports/report-grid', 'reports/attendance-in-out'], ['block' => true]);
 $this->Html->script([
     'common/crud-ui',
     'common/employee-lookup',
     'common/tree-dropdown',
+    'modules/reports/report-grid',
     'modules/reports/attendance-in-out',
 ], ['block' => true]);
 $api = [];
@@ -59,37 +60,17 @@ $columns = [
         <div id="ioResult" hidden>
             <div id="ioSummary"></div>
             <p id="ioWarning" hidden class="alert alert-warning"></p>
-            <div class="io-scroll" tabindex="0" role="region" aria-label="Giờ vào/ra theo ca">
-                <table>
-                    <thead>
-                        <tr>
-                            <?php foreach ($columns as $field => $label) : ?>
-                                <th scope="col" data-column="<?= h($field) ?>">
-                                    <?php if (isset($sorts[$field])) : ?>
-                                        <button type="button" data-sort="<?= h($field) ?>"><?= h($label) ?></button>
-                                    <?php else : ?>
-                                        <?= h($label) ?>
-                                    <?php endif; ?>
-                                </th>
-                            <?php endforeach; ?>
-                        </tr>
-                    </thead>
-                    <tbody></tbody>
-                </table>
-            </div>
+            <div id="ioGrid" role="region" aria-label="Giờ vào/ra theo ca"></div>
             <div class="d-flex flex-wrap gap-2 align-items-center mt-2">
                 <small class="text-muted me-auto">Tổng trên mọi trang, chỉ cộng giờ đã biết. Dấu — là chưa xác định.
                     (+1) là ngày kế tiếp. Số giờ hiển thị theo hệ thập phân.</small>
-                <button type="button" class="crud-btn crud-btn-outline" data-step="-1">Trước</button>
-                <span id="ioPage"></span>
-                <button type="button" class="crud-btn crud-btn-outline" data-step="1">Sau</button>
             </div>
         </div>
     </div>
 </div>
 <script type="application/json" id="ioConfig">
 <?= json_encode(
-    compact('api', 'defaults'),
+    compact('api', 'defaults', 'columns') + ['sorts' => array_keys($sorts)],
     JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR,
 ) ?>
 </script>
