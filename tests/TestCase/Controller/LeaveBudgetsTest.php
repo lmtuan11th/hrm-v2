@@ -303,6 +303,7 @@ final class LeaveBudgetsTest extends TestCase
     {
         $this->grant('view');
         $this->grant('analyse');
+        $this->grant('export');
         for ($id = 2; $id <= 105; $id++) {
             WorkdayFixture::employee($this->db, $id, ['code' => sprintf('%05d', $id)]);
         }
@@ -311,12 +312,29 @@ final class LeaveBudgetsTest extends TestCase
         self::assertSame(105, $list['total']);
         self::assertCount(5, $list['rows']);
         self::assertSame('00101', $list['rows'][0]['employee_code']);
+        $this->get(self::BASE . '/get-list' . self::PERIOD . '&format=grid&page=3');
+        $this->assertResponseOk();
+        $grid = json_decode((string)$this->_response->getBody(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame($list['total'], $grid['total']);
+        self::assertSame($list['page_size'], $grid['page_size']);
+        self::assertSame(3, $grid['page']);
+        self::assertCount(5, $grid['data']);
+        self::assertSame($list['rows'][0] + ['id' => $list['rows'][0]['employee_id']], $grid['data'][0]);
+        $this->get(self::BASE . '/get-list' . self::PERIOD . '&format=grid&page=99');
+        $this->assertResponseOk();
+        $clamped = json_decode((string)$this->_response->getBody(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame($grid, $clamped);
         $all = ['year' => 2026, 'month' => 3, 'scope' => 'all', 'employee_ids' => [], 'org_structure_ids' => []];
         $r = $this->analyse(true, $all);
         self::assertSame(105, $r['requested']);
         self::assertSame(105, $r['calculated']);
         self::assertCount(105, $r['details']);
         self::assertEquals(12, $r['details'][104]['months'][11]['budget']);
+        $book = $this->workbook(self::BASE . '/export' . self::PERIOD);
+        self::assertSame('00001', $book->getSheet(0)->getCell('A6')->getValue());
+        self::assertSame('00105', $book->getSheet(0)->getCell('A110')->getValue());
+        self::assertSame('00105', $book->getSheet(1)->getCell('A1265')->getValue());
+        $book->disconnectWorksheets();
     }
 
     public function testGradeCutoffUsesOneEffectiveGradeForTheYear(): void
@@ -370,5 +388,43 @@ final class LeaveBudgetsTest extends TestCase
         $this->session(['Auth' => null]);
         $this->get(self::BASE . '/get-list' . self::PERIOD);
         $this->assertResponseCode(401);
+    }
+
+    public function testGridPreservesNullZeroAndModalPermissions(): void
+    {
+        $url = self::BASE . '/get-list' . self::PERIOD . '&format=grid';
+        $this->get($url);
+        $this->assertResponseCode(403);
+        $this->grant('view');
+        $this->get(self::BASE);
+        $this->assertResponseOk();
+        $this->assertResponseContains('id="gridLeaveBudgets"');
+        $this->assertResponseContains('id="gridLeaveBudgetMonths"');
+        $this->assertResponseContains('data-control="jqx-date" data-field="expire_last_year"');
+        $this->assertResponseNotContains('id="lbOpenAnalysis"');
+        $this->assertResponseNotContains('Lưu phép tồn</');
+        $this->db->insert('leave_budgets', [
+            'id' => 1, 'employee_id' => 1, 'year_budget' => 2026, 'leave_type' => 'AnnualLeave',
+            'month_start' => '2026-01-01', 'month_end' => '2026-12-01', 'addin_last_year' => 0,
+        ]);
+        $this->db->insert('leave_budget_details', [
+            'leave_budget_id' => 1, 'month' => '2026-03-01', 'budget' => 0, 'remain' => -0.125,
+        ]);
+        $row = $this->data($url)[0];
+        self::assertEquals(0, $row['carry']);
+        self::assertEquals(0, $row['budget']);
+        self::assertEquals(-0.125, $row['remain']);
+        self::assertNull($row['used_last_year']);
+        $this->grant('analyse');
+        $this->grant('edit');
+        $this->get(self::BASE);
+        $this->assertResponseOk();
+        $this->assertResponseContains('id="lbOpenAnalysis"');
+        $this->assertResponseNotContains('id="lbSaveAnalysis"');
+        Configure::write('HRM.leaveBudgetWriteEnabled', true);
+        $this->get(self::BASE);
+        $this->assertResponseOk();
+        $this->assertResponseContains('id="lbSaveAnalysis"');
+        $this->assertResponseContains('Lưu phép tồn');
     }
 }

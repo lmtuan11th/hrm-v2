@@ -1,5 +1,9 @@
 # HRM V2 — Project Status
 
+## 22/12/2026 · Chuẩn hóa giao diện phép năm · IMPLEMENTED / UAT_PENDING
+
+Nền `8a70a66`. Hai grid jqxWidgets dùng Common và phân trang server theo Workdays, modal trong scope .crud-page, hạn dùng JqxCommon Date. [Hợp đồng và kiểm chứng](../requirements/leave-budgets.md#chuẩn-hóa-jqxgrid-ngày-22122026). PHPUnit đạt 408 bài, 5.507 xác nhận. Chrome với API mô phỏng đạt ở desktop, tablet và viewport 390px. Nghiệm thu giao diện trên phiên đăng nhập HR còn mở.
+
 ## 22/12/2026 · Phân tích phép năm · IMPLEMENTED / UAT_PENDING
 
 Nền `ca0d01c`. Module `/leave-budgets` có carry/expiry, preview, ghi theo lô, chi tiết 12 tháng, snapshot tháng và Excel. [Đặc tả, công thức, tệp bàn giao](../requirements/leave-budgets.md). MySQL local `hrm` đã có hai bảng đúng schema. Metadata xác nhận 0 công thức hoạt động và 0/4 mã quyền mới. PHPUnit đạt 407 bài, 5.473 xác nhận trên fixture cô lập. Chờ duyệt danh mục quyền, công thức thực tế, đối chiếu source D06 gốc và nghiệm thu ghi MySQL. Cờ ghi mặc định false.

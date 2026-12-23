@@ -61,7 +61,29 @@ class LeaveBudgetsController extends AppController
         if (!$this->isValidIntegerId($page, max: 100000)) {
             throw new ApiProblemException('Trang không hợp lệ.', 400);
         }
-        $this->respond($this->reader()->list($year, $month, $orgIds, $ids, (int)$page));
+        $reader = $this->reader();
+        $data = $reader->list($year, $month, $orgIds, $ids, (int)$page);
+        if ($this->request->getQuery('format') === 'grid') {
+            // Adapt only the grid consumer to the same server-page envelope as Workdays.
+            $lastPage = max(1, (int)ceil($data['total'] / $data['page_size']));
+            $page = min((int)$page, $lastPage);
+            if (!$data['rows'] && $data['total']) {
+                $data = $reader->list($year, $month, $orgIds, $ids, $page);
+            }
+            $this->setJsonResponse([
+                'success' => true,
+                'data' => array_map(
+                    static fn(array $row): array => $row + ['id' => $row['employee_id']],
+                    $data['rows'],
+                ),
+                'total' => $data['total'],
+                'page' => $page,
+                'page_size' => $data['page_size'],
+            ]);
+
+            return;
+        }
+        $this->respond($data);
     }
 
     /** Drilldown preserves the selected department and employee. */

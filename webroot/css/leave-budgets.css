@@ -1,29 +1,28 @@
-#leaveBudgets .lb-scroll, #lbDetail .lb-scroll, #lbAnalysis .lb-scroll {
-    overflow: auto;
-    max-height: 60vh;
-    border: 1px solid #dce3eb;
-    border-radius: 6px;
+/* Module-specific width and balance presentation. Shared controls use crud-ui. */
+@media (min-width: 992px) {
+    #leaveBudgets #lbDetail .modal-dialog {
+        max-width: min(1140px, calc(100vw - 48px));
+    }
 }
-.lb-table {
-    min-width: 100%;
-    width: max-content;
-    border-spacing: 0;
-    font-size: 13px;
-    font-variant-numeric: tabular-nums;
+
+#leaveBudgets #lbDetail .modal-body { max-height: none; }
+
+#leaveBudgets .lb-person {
+    color: var(--crud-primary-hover);
+    font-weight: 600;
+    cursor: pointer;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    max-width: 100%;
+    padding: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
-.lb-table :is(th, td) {
-    padding: 9px 10px;
-    border-bottom: 1px solid #dfe6ed;
-    border-right: 1px solid #dfe6ed;
-    background: white;
-    max-width: 260px;
-    overflow-wrap: anywhere;
-}
-.lb-table th { position: sticky; top: 0; z-index: 2; background: #edf3fa; white-space: nowrap; }
-.lb-table td.lb-number { text-align: right; white-space: nowrap; }
-.lb-table td.lb-negative { background: #ffe7db; color: #913c08; }
-.lb-table button { border: 0; background: transparent; color: #125b9b; font-weight: 600; text-align: left; }
-.lb-table tbody tr:hover td { box-shadow: inset 0 -2px #b5cfdd; }
-#lbAnalysisResults details { border-bottom: 1px solid #dce3eb; padding: 8px 0; }
-#lbAnalysisResults summary { cursor: pointer; font-weight: 600; }
-#lbProgress { height: 12px; accent-color: #156c8d; }
+#leaveBudgets .lb-person:disabled { color: var(--crud-muted); cursor: not-allowed; }
+#leaveBudgets .lb-actions-disabled [data-crud-action] { pointer-events: none; opacity: .55; }
+#leaveBudgets .lb-balance-negative { color: var(--crud-danger); font-weight: 600; }
+#leaveBudgets .lb-balance-positive { color: var(--crud-success); font-weight: 600; }
+#leaveBudgets #lbProgress { height: 12px; }
+#leaveBudgets #lbAnalysisResults summary { cursor: pointer; font-weight: 600; }

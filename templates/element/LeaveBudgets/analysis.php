@@ -2,8 +2,8 @@
 declare(strict_types=1);
 
 ?>
-<div class="modal fade" id="lbAnalysis" tabindex="-1" aria-labelledby="lbAnalysisTitle" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+<div class="modal fade crud-modal" id="lbAnalysis" tabindex="-1" aria-labelledby="lbAnalysisTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <form class="modal-content" id="lbAnalysisForm" autocomplete="off">
             <div class="modal-header">
                 <h5 class="modal-title" id="lbAnalysisTitle">Phân tích quỹ phép năm</h5>
@@ -18,7 +18,7 @@ declare(strict_types=1);
                     </div>
                     <div class="col-12 col-md-4 crud-field">
                         <label for="lbAnalysisMonth">Tháng đối chiếu đơn vị</label>
-                        <select class="form-select" id="lbAnalysisMonth" name="month">
+                        <select class="crud-input" id="lbAnalysisMonth" name="month">
                             <?php for ($month = 1; $month <= 12; $month++) : ?>
                                 <option value="<?= $month ?>">Tháng <?= $month ?></option>
                             <?php endfor; ?>
@@ -26,7 +26,7 @@ declare(strict_types=1);
                     </div>
                     <div class="col-12 col-md-5 crud-field">
                         <label for="lbScope">Phạm vi</label>
-                        <select id="lbScope" class="form-select" name="scope">
+                        <select id="lbScope" class="crud-input" name="scope">
                             <option value="selected">Nhân viên đã chọn</option>
                             <option value="organization">Đơn vị và cấp dưới</option>
                             <option value="all">Tất cả nhân viên trong năm</option>
@@ -41,7 +41,8 @@ declare(strict_types=1);
                     <button type="button" class="crud-btn crud-btn-outline mt-2" id="lbAddPerson">
                         Thêm vào phạm vi
                     </button>
-                    <div id="lbSelected" class="d-flex flex-wrap gap-2 mt-2"></div>
+                    <ul id="lbSelected" class="list-unstyled d-flex flex-wrap gap-2 mb-0 mt-2"
+                        aria-label="Nhân viên đã chọn"></ul>
                 </div>
                 <div class="crud-field mt-3" data-lb-scope="organization" hidden>
                     <label id="lbAnalyseOrg-label">Đơn vị</label>
@@ -52,9 +53,12 @@ declare(strict_types=1);
                 <p class="text-muted mt-3 mb-1">
                     Phân tích 12 tháng theo đơn nghỉ đã duyệt, kể cả ngày tương lai trong năm.
                 </p>
-                <progress id="lbProgress" class="w-100" value="0" max="1"></progress>
-                <p role="status" id="lbAnalysisStatus"></p>
-                <div id="lbAnalysisResults"></div>
+                <div id="lbProgress" class="progress" role="progressbar" aria-label="Tiến độ phân tích"
+                     aria-valuemin="0" aria-valuenow="0" aria-valuemax="1">
+                    <div class="progress-bar bg-primary" style="width: 0%"></div>
+                </div>
+                <p role="status" aria-live="polite" id="lbAnalysisStatus" class="my-2"></p>
+                <ul id="lbAnalysisResults" class="list-group list-group-flush"></ul>
             </div>
             <div class="modal-footer">
                 <button type="button" id="lbCancelBatch" class="crud-btn crud-btn-outline" disabled>

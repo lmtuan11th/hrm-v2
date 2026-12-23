@@ -1,5 +1,9 @@
 # Tiến độ chuyển đổi HRM V2
 
+## 22/12/2026 · Chuẩn hóa UI quỹ phép năm
+
+Nền `8a70a66`. Danh sách dùng GridCommon/GridLayout, modal 12 tháng jqxGrid và date picker chuẩn. [Hợp đồng API và kiểm thử](../requirements/leave-budgets.md#chuẩn-hóa-jqxgrid-ngày-22122026). Chỉ thêm projection grid cho get-list, giữ nghiệp vụ và quyền. PHP lint 6 tệp, PHPCS, Node syntax, integration 9 bài/161 xác nhận, toàn suite 408 bài/5.507 xác nhận. Chrome headless với API mô phỏng đạt gồm viewport 390px. Chờ UAT phiên thực tế.
+
 ## 22/12/2026 · Phân tích quỹ phép năm
 
 Nền `ca0d01c`. [Hồ sơ module](../requirements/leave-budgets.md). Đã kiểm tra SELECT/SHOW trên MySQL local `hrm`, hai bảng phép đúng DDL tham chiếu. Không cần DDL trên đích hiện tại. [SQL đăng ký quyền](../../data/leave_budgets_permissions.sql) chưa chạy. Cờ ghi mặc định false. 17 bài calculator, 8 bài integration, 170 xác nhận. Toàn dự án 407 bài, 5.473 xác nhận, smoke Workday/Attendance/bảng chấm công đạt. Chrome kiểm tra UI với API mô phỏng, cả dừng sau lô 100. Cần source C# và hai DDL gốc để đối chiếu quy tắc làm tròn, công thức và nghiệm thu MySQL ghi. Dữ liệu chấm công đang hoạt động được giữ nguyên.
