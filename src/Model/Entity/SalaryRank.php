@@ -7,5 +7,12 @@ use Cake\ORM\Entity;
 
 class SalaryRank extends Entity
 {
-    protected array $_accessible = [];
+    public const WRITE_FIELDS = [
+        'code' => true,
+        'salary_rank_name' => true,
+        'increase_year' => true,
+        'description' => true,
+    ];
+
+    protected array $_accessible = self::WRITE_FIELDS;
 }

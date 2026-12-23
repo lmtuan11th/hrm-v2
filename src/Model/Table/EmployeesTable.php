@@ -7,6 +7,7 @@ use App\Enum\MaritalStatus;
 use App\Service\EmployeeAddressValidator;
 use App\Service\OptionService;
 use App\Service\OrgStructureHierarchyService;
+use Cake\Database\Driver\Mysql;
 use Cake\Datasource\EntityInterface;
 use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
@@ -324,10 +325,14 @@ class EmployeesTable extends Table
 
     private function hasReference(string $source, array $where): bool
     {
-        return $this->getConnection()->selectQuery()->select(['id'])->from($source)
+        $query = $this->getConnection()->selectQuery()->select(['id'])->from($source)
             ->where($where)
             ->where(['OR' => ['is_deleted' => 0, 'is_deleted IS' => null]])
-            ->limit(1)
-            ->execute()->fetch('assoc') !== false;
+            ->limit(1);
+        if ($source === 'payroll_tables' && $this->getConnection()->getDriver() instanceof Mysql) {
+            $query->useWriteRole()->epilog('FOR UPDATE');
+        }
+
+        return $query->execute()->fetch('assoc') !== false;
     }
 }

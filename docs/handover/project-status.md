@@ -1,5 +1,9 @@
 # HRM V2 — Project Status
 
+## 23/12/2026 · Payroll 01 — Danh mục lương · IMPLEMENTED / UAT_PENDING
+
+Nền `8158fd6`. [Đặc tả, mapping, checklist tuần tự và kiểm chứng](../requirements/payroll-catalogs.md). Đủ chín CRUD độc lập, server paging/sort và menu Lương. Tái sử dụng ba bảng legacy, hai Model ngạch và currency. MySQL local `hrm` xác minh schema và ORM chỉ đọc 9/9. PayrollCatalogs 11 bài/454 xác nhận, toàn suite 433 bài/6.029 xác nhận, Chrome 9/9 và hai modal 390px đạt. [Danh mục 36 mã quyền](../../data/payroll_catalog_permissions.sql) chưa chạy. Chờ UAT MySQL ghi, quyền và nguồn C07_Operation/D02_Export. Payroll calculation engine chờ đặc tả riêng.
+
 ## 23/12/2026 · Cấp phép năm lũy kế theo thời gian làm việc · IMPLEMENTED / UAT_PENDING
 
 Nền `3675298`. [AccruedBudget, ví dụ 12 tháng và ca kiểm chứng](../requirements/leave-budgets.md#cấp-lũy-kế-theo-thời-gian-làm-việc-ngày-23122026). Dùng đoạn hạn mức hiện có và cắt tại cuối tháng, giữ ý nghĩa Budget và MonthNumber. Bộ LeaveBudgets đạt 40 bài/272 xác nhận, toàn suite 422 bài/5.575 xác nhận. Kiểm tra preview, ghi lại 12 tháng trên SQLite, đọc Web và XLSX đạt. Chờ cấu hình công thức được HR duyệt và nghiệm thu MySQL. Chính sách thử việc, thâm niên, ứng trước và chia grade theo hiệu lực có đề xuất review riêng.

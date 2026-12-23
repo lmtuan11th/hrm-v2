@@ -97,3 +97,7 @@ Các chi tiết bảng, cột, kiểu dữ liệu và ngày hiệu lực ở cá
 ## Phase 16.9 — Trạng thái bàn giao nền cho Payroll
 
 **FOUNDATION_AVAILABLE** cho nhân sự, tổ chức, WorkHistories reader, hợp đồng/phụ lục, currency, các khoản và lịch sử, cấu hình công, phép/OT, trực, Workdays, Attendances, quyền và Common UI/Services. **DATA_PARTIALLY_VERIFIED** trên schema/source và fixture theo field. **PRODUCTION_DEPENDENCIES_BLOCKED** vì nguồn kỳ, scope, precision và currency runtime, SQL Server, Manual/ID, one writer, integrity và performance chưa được duyệt. **BUSINESS_REQUIREMENTS_PENDING** cho kỳ lương, nguồn chính thức, hiệu lực, lựa chọn khoản, vai trò và đầu ra. Phase 17 **WAITING_FOR_BUSINESS_REQUIREMENTS**. [Release review](../migration/phase-16-09-release-candidate-review.md) · [Quyết định nghiệp vụ](uat-pending-business-decisions.md)
+
+## 23/12/2026 — Payroll 01
+
+Chín danh mục lương đã được triển khai theo đặc tả mới, bao gồm bảng lương, phương thức, ngạch/bậc, phụ cấp và danh mục lương sản phẩm. [Mapping, hợp đồng và kiểm chứng](../requirements/payroll-catalogs.md). Các nguồn công và hợp đồng vẫn cần chốt kỳ, snapshot, nguồn chính thức, quy tắc công thức và hiệu lực trước khi đặc tả engine tính lương. Danh mục đã có route và policy riêng, còn chờ nghiệm thu dữ liệu và cấp quyền.

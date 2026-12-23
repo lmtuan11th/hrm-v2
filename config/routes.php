@@ -67,6 +67,24 @@ return function (RouteBuilder $routes): void {
          */
         $builder->connect('/pages/*', 'Pages::display');
         $builder->connect('/workdays', ['controller' => 'Workdays', 'action' => 'index'])->setMethods(['GET']);
+        $builder->connect('/payroll-tables', ['controller' => 'PayrollTables', 'action' => 'index'])
+            ->setMethods(['GET']);
+        $builder->connect('/sal-grade-types', ['controller' => 'SalGradeTypes', 'action' => 'index'])
+            ->setMethods(['GET']);
+        $builder->connect('/salary-ranks', ['controller' => 'SalaryRanks', 'action' => 'index'])
+            ->setMethods(['GET']);
+        $builder->connect('/salary-rank-details', ['controller' => 'SalaryRankDetails', 'action' => 'index'])
+            ->setMethods(['GET']);
+        $builder->connect('/usual-allowances', ['controller' => 'UsualAllowances', 'action' => 'index'])
+            ->setMethods(['GET']);
+        $builder->connect('/unusual-allowances', ['controller' => 'UnusualAllowances', 'action' => 'index'])
+            ->setMethods(['GET']);
+        $builder->connect('/product-group-types', ['controller' => 'ProductGroupTypes', 'action' => 'index'])
+            ->setMethods(['GET']);
+        $builder->connect('/products', ['controller' => 'Products', 'action' => 'index'])
+            ->setMethods(['GET']);
+        $builder->connect('/procedures', ['controller' => 'Procedures', 'action' => 'index'])
+            ->setMethods(['GET']);
         $builder->connect('/overtime-types', ['controller' => 'OvertimeTypes', 'action' => 'index'])
             ->setMethods(['GET']);
         $builder->connect('/attendance-logs', ['controller' => 'AttendanceLogs', 'action' => 'index'])

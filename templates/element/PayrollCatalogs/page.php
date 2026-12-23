@@ -1,0 +1,60 @@
+<?php
+declare(strict_types=1);
+
+$this->assign('useCrudPageHeader', '1');
+$this->assign('title', $pageTitle);
+$this->Html->css('common/crud-ui', ['block' => true]);
+$this->Html->script([
+    'common/crud-ui',
+    'modules/attendance-configuration-fields',
+    'modules/payroll-catalog',
+    'modules/' . $scriptName,
+], ['block' => true]);
+$api = [];
+$actions = ['list' => 'getList', 'view' => 'view', 'add' => 'add', 'edit' => 'edit', 'delete' => 'delete'];
+foreach ($actions as $key => $action) {
+    $api[$key] = $this->Url->build(['action' => $action]);
+}
+if ($hasReferences) {
+    $api['options'] = $this->Url->build(['action' => 'getOptions']);
+}
+?>
+<div id="page<?= h($module) ?>" class="crud-page" data-entity-label="<?= h($entityLabel) ?>">
+    <?= $this->element('common/page_header', [
+        'title' => $pageTitle,
+        'breadcrumbs' => $breadcrumbs,
+        'canCreate' => $crudPermissions['create'],
+    ]) ?>
+    <div class="crud-card">
+        <form id="formSearch<?= h($module) ?>" autocomplete="off">
+            <?= $this->element('common/crud_toolbar', [
+                'placeholder' => $searchPlaceholder,
+                'filterId' => $hasFilters ? $module . 'Filters' : null,
+            ]) ?>
+            <?php if ($hasFilters) : ?>
+                <?= $this->element('common/search_panel', [
+                    'panelId' => $module . 'Filters',
+                    'filterElement' => $module . '/filters',
+                ]) ?>
+            <?php endif; ?>
+        </form>
+        <?= $this->element('common/grid_container', ['gridId' => 'grid' . $module]) ?>
+        <nav class="d-flex justify-content-end align-items-center gap-2 px-3 pb-3" aria-label="Phân trang">
+            <button type="button" class="crud-btn crud-btn-outline" data-payroll-page="-1" disabled>Trước</button>
+            <span data-payroll-status role="status"></span>
+            <button type="button" class="crud-btn crud-btn-outline" data-payroll-page="1" disabled>Sau</button>
+        </nav>
+    </div>
+    <?= $this->element('common/modal_form', [
+        'modalId' => 'modal' . $module,
+        'formId' => 'form' . $module,
+        'title' => $pageTitle,
+        'formElement' => $module . '/form',
+    ]) ?>
+</div>
+<script id="<?= h($module) ?>Config" type="application/json">
+<?= json_encode(
+    ['permissions' => $crudPermissions, 'api' => $api, 'columns' => $columns, 'label' => $entityLabel],
+    JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR,
+) ?>
+</script>

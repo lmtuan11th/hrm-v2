@@ -414,6 +414,77 @@ return [
         ],
     ],
     [
+        'label' => 'LƯƠNG',
+        'items' => [
+            [
+                'title' => 'Danh mục',
+                'icon' => 'feather icon-list',
+                'children' => [
+                    [
+                        'title' => 'Cấu hình lương',
+                        'children' => [
+                            [
+                                'title' => 'Bảng lương',
+                                'url' => ['controller' => 'PayrollTables', 'action' => 'index'],
+                                'permission' => 'payroll_tables.view',
+                            ],
+                            [
+                                'title' => 'Phương thức tính lương',
+                                'url' => ['controller' => 'SalGradeTypes', 'action' => 'index'],
+                                'permission' => 'sal_grade_types.view',
+                            ],
+                            [
+                                'title' => 'Ngạch lương',
+                                'url' => ['controller' => 'SalaryRanks', 'action' => 'index'],
+                                'permission' => 'salary_ranks.view',
+                            ],
+                            [
+                                'title' => 'Chi tiết ngạch lương',
+                                'url' => ['controller' => 'SalaryRankDetails', 'action' => 'index'],
+                                'permission' => 'salary_rank_details.view',
+                            ],
+                        ],
+                    ],
+                    [
+                        'title' => 'Phụ cấp',
+                        'children' => [
+                            [
+                                'title' => 'Phụ cấp thường xuyên',
+                                'url' => ['controller' => 'UsualAllowances', 'action' => 'index'],
+                                'permission' => 'usual_allowances.view',
+                            ],
+                            [
+                                'title' => 'Phụ cấp không thường xuyên',
+                                'url' => ['controller' => 'UnusualAllowances', 'action' => 'index'],
+                                'permission' => 'unusual_allowances.view',
+                            ],
+                        ],
+                    ],
+                    [
+                        'title' => 'Lương sản phẩm',
+                        'children' => [
+                            [
+                                'title' => 'Loại nhóm sản phẩm',
+                                'url' => ['controller' => 'ProductGroupTypes', 'action' => 'index'],
+                                'permission' => 'product_group_types.view',
+                            ],
+                            [
+                                'title' => 'Sản phẩm',
+                                'url' => ['controller' => 'Products', 'action' => 'index'],
+                                'permission' => 'products.view',
+                            ],
+                            [
+                                'title' => 'Đơn giá sản phẩm/công đoạn',
+                                'url' => ['controller' => 'Procedures', 'action' => 'index'],
+                                'permission' => 'procedures.view',
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+        ],
+    ],
+    [
         'label' => 'BÁO CÁO',
         'items' => [
             [

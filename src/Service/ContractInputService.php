@@ -205,7 +205,15 @@ final class ContractInputService
                     return true;
                 }
 
-                return $table->getAssociation($alias)->getTarget()->exists(['id' => $id, 'is_deleted' => 0]);
+                $target = $table->getAssociation($alias)->getTarget();
+                $conditions = ['id' => $id, 'is_deleted' => 0];
+                if (in_array($field, ['salary_rank_id', 'salary_rank_detail_id'], true)) {
+                    $query = $target->find()->select([$target->aliasField('id')])->where($conditions);
+
+                    return AttendanceConfigurationRules::locked($query, $target->getConnection())->first() !== null;
+                }
+
+                return $target->exists($conditions);
             }, 'active_' . $field, ['errorField' => $field, 'message' => 'Liên kết không tồn tại hoặc đã bị xóa.']);
         }
         $rules->add(static function (EntityInterface $record) use ($table): bool {
@@ -215,11 +223,17 @@ final class ContractInputService
                 return true;
             }
 
-            return $record->salary_rank_id !== null && $table->getAssociation('SalaryRankDetails')->getTarget()->exists([
+            if ($record->salary_rank_id === null) {
+                return false;
+            }
+            $target = $table->getAssociation('SalaryRankDetails')->getTarget();
+            $query = $target->find()->select([$target->aliasField('id')])->where([
                 'id' => $record->salary_rank_detail_id,
                 'salary_rank_id' => $record->salary_rank_id,
                 'is_deleted' => 0,
             ]);
+
+            return AttendanceConfigurationRules::locked($query, $target->getConnection())->first() !== null;
         }, 'salaryRankParent', ['errorField' => 'salary_rank_detail_id', 'message' => 'Bậc lương không thuộc ngạch đã chọn.']);
 
         $rules->add(static function (EntityInterface $record) use ($table): bool {

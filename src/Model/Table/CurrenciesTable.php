@@ -43,6 +43,8 @@ class CurrenciesTable extends Table
         'business_trip_employees' => ['currency_id' => true],
         'business_trips' => ['currency_id' => true],
         'candidates' => ['sal_current_currency_id' => true, 'sal_expect_currency_id' => true],
+        'products' => ['currency_id' => true],
+        'procedures' => ['unit_price_currency_id' => true],
     ];
 
     public function initialize(array $config): void

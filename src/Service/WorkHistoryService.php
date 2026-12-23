@@ -293,8 +293,13 @@ final class WorkHistoryService
     /** Use only schema names from the fixed reference and dependency lists. */
     private function exists(string $table, array $where): bool
     {
-        return $this->table->getConnection()->selectQuery()->from($table)->select(['id'])
-            ->useWriteRole()->where($where)->limit(1)->execute()->fetch('assoc') !== false;
+        $query = $this->table->getConnection()->selectQuery()->from($table)->select(['id'])
+            ->useWriteRole()->where($where)->limit(1);
+        if ($table === 'payroll_tables' && $this->table->getConnection()->getDriver() instanceof Mysql) {
+            $query->epilog('FOR UPDATE');
+        }
+
+        return $query->execute()->fetch('assoc') !== false;
     }
 
     /** Use the authenticated username for both audit columns on creation. */
