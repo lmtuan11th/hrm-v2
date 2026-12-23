@@ -1,5 +1,9 @@
 # Tiến độ chuyển đổi HRM V2
 
+## 23/12/2026 · Cấp phép năm lũy kế theo thời gian làm việc
+
+Nền `3675298`. [Công thức AccruedBudget và đối soát](../requirements/leave-budgets.md#cấp-lũy-kế-theo-thời-gian-làm-việc-ngày-23122026). Dùng lại phân đoạn và làm tròn của LeaveBudgetCalculator để xác định hạn mức lũy kế mỗi tháng. PHPUnit 40 bài/272 xác nhận riêng LeaveBudgets và 422 bài/5.575 xác nhận toàn dự án, smoke Workday/Attendance/bảng công đạt. Không phát sinh thay đổi schema, quyền, cờ ghi hoặc công thức lưu trong MySQL. Phân tích lại trên fixture giữ ID 12 tháng và Web/XLSX khớp kết quả mới. Chờ duyệt chính sách thử việc, ngày hiệu lực phương thức công và nghiệm thu dữ liệu thực tế.
+
 ## 23/12/2026 · Chuẩn hóa jqxGrid cho báo cáo chấm công
 
 Nền `7e5d21b`. [Chi tiết triển khai và ca kiểm chứng](../development/hrm-reporting-architecture.md#chuẩn-hóa-jqxgrid-ngày-23122026). Đã chuyển năm báo cáo cột cố định, giờ vào/ra và bảng chấm công theo thứ tự. Thêm adapter trình bày và CSS phạm vi báo cáo, giữ Common, hợp đồng API và tổng hợp backend. PHPUnit đạt 408 bài/5.507 xác nhận, smoke Workday/Attendance/bảng công đạt, PHP lint, PHPCS, Node syntax và kiểm thử Chrome với dữ liệu mô phỏng đạt. Không phát sinh DDL hay thay đổi quyền. Chờ UAT và đối soát trên MySQL được phép.

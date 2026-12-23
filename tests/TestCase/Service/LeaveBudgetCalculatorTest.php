@@ -5,6 +5,7 @@ namespace App\Test\TestCase\Service;
 
 use App\Service\LeaveBudgetCalculator;
 use App\Service\LeaveBudgetFormula;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -78,6 +79,133 @@ final class LeaveBudgetCalculatorTest extends TestCase
         $c = $this->context();
         $c['employee']['date_employment'] = '2026-07-01';
         self::assertEqualsWithDelta(6, (new LeaveBudgetCalculator())->calculate(2026, $c)['base_annual_entitlement'], 1e-8);
+    }
+
+    #[DataProvider('employmentPeriods')]
+    public function testAccruedBudgetAcrossEmploymentPeriods(string $hire, ?string $quit, array $expected): void
+    {
+        $c = $this->context();
+        $c['employee']['date_employment'] = $hire;
+        $c['employee']['date_quit'] = $quit;
+        $c['grade']['annual_leave_formula'] = '[AccruedBudget]';
+
+        $result = (new LeaveBudgetCalculator())->calculate(2026, $c);
+
+        self::assertEquals($expected, array_column($result['details'], 'budget'));
+        self::assertEquals($expected[11], $result['base_annual_entitlement']);
+    }
+
+    public static function employmentPeriods(): array
+    {
+        return [
+            'full year' => ['2025-01-01', null, range(1, 12)],
+            'October hire' => ['2026-10-01', null, [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3]],
+            'December hire' => ['2026-12-01', null, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]],
+            'July quit exclusive' => ['2025-01-01', '2026-07-01', [1, 2, 3, 4, 5, 6, 6, 6, 6, 6, 6, 6]],
+            'mid-month hire' => ['2026-07-15', null, [0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6]],
+            'mid-month quit' => ['2025-01-01', '2026-07-15', [1, 2, 3, 4, 5, 6, 6.5, 6.5, 6.5, 6.5, 6.5, 6.5]],
+            'exact half-month rounding' => ['2026-06-16', null, [0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7]],
+            'partial start and end' => ['2026-01-16', '2026-02-15', [1, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5]],
+        ];
+    }
+
+    public function testAccruedBudgetDoesNotSumIndividuallyRoundedMonths(): void
+    {
+        $c = $this->context();
+        $c['employee']['annual_leave_days'] = 13;
+        $c['employee']['date_employment'] = '2026-07-01';
+        $c['grade']['annual_leave_formula'] = 'AccruedBudget';
+
+        $result = (new LeaveBudgetCalculator())->calculate(2026, $c);
+
+        self::assertEquals([0, 0, 0, 0, 0, 0, 1.5, 2.5, 3.5, 4.5, 5.5, 7], array_column($result['details'], 'budget'));
+        self::assertEquals(7, $result['base_annual_entitlement']);
+    }
+
+    public function testAccruedBudgetUsesEffectiveAllowanceSegmentsAndExistingPrecedence(): void
+    {
+        $c = $this->context();
+        $c['grade']['annual_leave_formula'] = '[AccruedBudget]';
+        $c['positions'][1]['annual_leave_days'] = 12;
+        $c['positions'][2] = ['id' => 2, 'annual_leave_days' => 24];
+        $c['job_titles'][2] = ['id' => 2, 'annual_leave_days' => 16];
+        $c['histories'][0]['date_expiry'] = '2026-01-15';
+        $c['histories'][] = [
+            'id' => 2, 'date_effective' => '2026-01-16', 'date_expiry' => '2026-06-30',
+            'org_structure_id' => 1, 'position_id' => 1, 'job_title_id' => 1,
+        ];
+        $c['histories'][] = [
+            'id' => 3, 'date_effective' => '2026-07-01', 'org_structure_id' => 1,
+            'position_id' => 2, 'job_title_id' => 2,
+        ];
+
+        $calculator = new LeaveBudgetCalculator();
+        $result = $calculator->calculate(2026, $c);
+        self::assertEquals([1, 2, 3, 4, 5, 6, 7.5, 9, 10, 11.5, 13, 14], array_column($result['details'], 'budget'));
+        self::assertEquals(14, $result['base_annual_entitlement']);
+
+        $c['employee']['annual_leave_days'] = 0;
+        $result = $calculator->calculate(2026, $c);
+        self::assertEquals(array_fill(0, 12, 0), array_column($result['details'], 'budget'));
+        self::assertEquals(0, $result['base_annual_entitlement']);
+    }
+
+    public function testAccruedBudgetPreservesUsageAndCarryAllocation(): void
+    {
+        $c = $this->context();
+        $c['employee']['date_employment'] = '2026-10-01';
+        $c['employee']['date_end_probation'] = '2026-12-01';
+        $c['grade']['annual_leave_formula'] = '[AccruedBudget]';
+        $c['leaves'] = [[
+            'date_start' => '2026-12-07 00:00:00', 'date_end' => '2026-12-07 23:59:59',
+            'duration_type' => 'Full',
+        ]];
+
+        $calculator = new LeaveBudgetCalculator();
+        $result = $calculator->calculate(2026, $c);
+        self::assertEquals([0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3], array_column($result['details'], 'budget'));
+        self::assertEquals(1, $result['details'][11]['used']);
+        self::assertEquals(2, $result['details'][11]['remain']);
+
+        $c['header'] = ['addin_last_year' => 1.5, 'expire_last_year' => '2026-12-31'];
+        $result = $calculator->calculate(2026, $c);
+        self::assertEquals(1.5, $result['details'][10]['remain_last_year']);
+        self::assertEquals(1, $result['details'][11]['used_last_year']);
+        self::assertEquals(0.5, $result['details'][11]['expired_last_year']);
+        self::assertEquals(0, $result['details'][11]['remain_last_year']);
+        self::assertEquals(3, $result['details'][11]['remain']);
+    }
+
+    public function testExistingBudgetAndCalendarMonthVariablesKeepTheirMeaning(): void
+    {
+        $c = $this->context();
+        $c['employee']['date_employment'] = '2026-10-01';
+        $c['grade']['annual_leave_formula'] = '[Budget]/12*[MonthNumber]';
+
+        $result = (new LeaveBudgetCalculator())->calculate(2026, $c);
+
+        self::assertEquals(3, $result['base_annual_entitlement']);
+        self::assertEquals(
+            [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3],
+            array_column($result['details'], 'budget'),
+        );
+    }
+
+    public function testAccruedBudgetCanBeCombinedWithExistingProbationFormulaVariable(): void
+    {
+        $c = $this->context();
+        $c['employee']['date_employment'] = '2026-10-01';
+        $c['employee']['date_end_probation'] = '2026-11-30';
+        $c['grade']['annual_leave_formula'] = '[AccruedBudget]';
+        $calculator = new LeaveBudgetCalculator();
+        $result = $calculator->calculate(2026, $c);
+        self::assertEquals([1, 2, 3], array_slice(array_column($result['details'], 'budget'), 9));
+
+        // This explicit formula defers the award until probation ends; automatic exclusion needs a policy.
+        $c['grade']['annual_leave_formula'] = '[AccruedBudget] * (1 - [IsProbation])';
+        $result = $calculator->calculate(2026, $c);
+        self::assertEquals([0, 0, 3], array_slice(array_column($result['details'], 'budget'), 9));
+        self::assertEquals(3, $result['base_annual_entitlement']);
     }
 
     public function testCarryConsumedFirstAndExpiresInclusively(): void

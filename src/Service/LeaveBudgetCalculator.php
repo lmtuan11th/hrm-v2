@@ -52,7 +52,8 @@ final class LeaveBudgetCalculator
             throw new RuntimeException('Nhân viên không có thời gian làm việc trong năm.');
         }
 
-        $base = $this->annualBase($start, $end, $context);
+        $segments = $this->allowanceSegments($start, $end, $context);
+        $base = $this->annualBase($segments, $end);
         $dailyUsage = $this->leaveUsage($start, $end, $context);
         $carry = (float)($header['addin_last_year'] ?? 0);
         $expiry = $this->date($header['expire_last_year'] ?? null);
@@ -113,6 +114,7 @@ final class LeaveBudgetCalculator
                 'FirstMonth' => $start->modify('first day of this month'),
                 'LastMonth' => $end->modify('-1 day')->modify('first day of this month'),
                 'Budget' => $base,
+                'AccruedBudget' => $this->annualBase($segments, $next),
             ];
             $budget = (float)$evaluate($expression, $variables);
             if (!is_finite($budget) || $budget < 0 || $budget >= 100000000) {
@@ -154,12 +156,12 @@ final class LeaveBudgetCalculator
         ];
     }
 
-    /** Group consecutive allowance levels and prorate each effective segment. */
-    private function annualBase(DateTimeImmutable $from, DateTimeImmutable $until, array $context): float
+    /** Resolve consecutive allowance levels once for the full employment interval. */
+    private function allowanceSegments(DateTimeImmutable $from, DateTimeImmutable $until, array $context): array
     {
         // Group consecutive dates with the same effective allowance. This avoids
         // counting a JobTitle/Position transition twice or losing an explicit zero.
-        $total = 0.0;
+        $segments = [];
         $segmentStart = $from;
         $previous = null;
         for ($day = $from; $day < $until; $day = $day->modify('+1 day')) {
@@ -186,13 +188,27 @@ final class LeaveBudgetCalculator
             }
             $rate = (float)$rate;
             if ($previous !== null && abs($previous - $rate) > 1e-9) {
-                $total += $this->segmentBudget($segmentStart, $day, $previous);
+                $segments[] = [$segmentStart, $day, $previous];
                 $segmentStart = $day;
             }
             $previous = $rate;
         }
         if ($previous !== null) {
-            $total += $this->segmentBudget($segmentStart, $until, $previous);
+            $segments[] = [$segmentStart, $until, $previous];
+        }
+
+        return $segments;
+    }
+
+    /** Prorate each segment through the exclusive cutoff, using the annual rounding rules. */
+    private function annualBase(array $segments, DateTimeImmutable $until): float
+    {
+        $total = 0.0;
+        foreach ($segments as [$start, $end, $rate]) {
+            if ($start >= $until) {
+                break;
+            }
+            $total += $this->segmentBudget($start, min($end, $until), $rate);
         }
 
         return round($total, 4);

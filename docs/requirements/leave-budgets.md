@@ -68,9 +68,58 @@ Full = 1; FirstHalfShift/LastHalfShift = 0,5; MiddleShift = độ dài giao ca /
 
 ### 3. Công thức
 
-Dùng AttendanceLegacyFormula, biểu thức số học với +, -, *, /, ngoặc, số hữu hạn và tên biến phân biệt chữ hoa, có thể dùng cú pháp [Budget]. Các biến số đã hỗ trợ gồm Year, Budget, MonthNumber, DaySeniority (phần ngày dư của chênh lệch), MonthSeniority (tháng tròn), IsQuit, IsHire, IsProbation (0/1). Các biến ngày CurrentMonth, DateStart, DateEnd, DateQuit, DateHire, DateEndProbation, FirstMonth, LastMonth và mã Position, JobTitle có trong context để đối chiếu sau. Parser chưa hỗ trợ chuỗi, ngày, IF, so sánh, hàm RedCalc hoặc phép cộng AddinLastYear. Kết quả âm của số dư được giữ, kết quả cấp phép phải hữu hạn, không âm, vừa DECIMAL(12,4). Thiếu hoặc không hiểu công thức báo skipped, bảo toàn header và snapshot.
+Dùng AttendanceLegacyFormula, biểu thức số học với +, -, *, /, ngoặc, số hữu hạn và tên biến phân biệt chữ hoa, có thể đặt tên biến trong ngoặc vuông. Công thức tối đa 1.000 ký tự. Các biến số hỗ trợ gồm `Year`, `Budget`, `MonthNumber`, `AccruedBudget`, `DaySeniority` (phần ngày dư của chênh lệch), `MonthSeniority` (tháng tròn), `IsQuit`, `IsHire` và `IsProbation` (0/1). Các biến ngày `CurrentMonth`, `DateStart`, `DateEnd`, `DateQuit`, `DateHire`, `DateEndProbation`, `FirstMonth`, `LastMonth` và mã `Position`, `JobTitle` có trong context để đối chiếu sau. Parser chưa hỗ trợ chuỗi, ngày, IF, so sánh, hàm RedCalc hoặc phép cộng AddinLastYear. Kết quả âm của số dư được giữ, kết quả cấp phép phải hữu hạn, không âm, vừa DECIMAL(12,4). Thiếu công thức, chia cho 0 hoặc biểu thức chưa hiểu báo skipped, bảo toàn header và snapshot.
 
-Ví dụ để thử trên DB test khi HR đồng ý, `[Budget]` cấp toàn bộ base năm; `[Budget] / 12 * MonthNumber` là ví dụ tích lũy theo tháng lịch của người làm đủ năm. Không suy diễn chính sách cấp phép từ ví dụ. Các trường annual_seniority_year/type, is_annual_probation, annual_is_advance, annual_advance_no có trong schema nhưng quy tắc cấp tự động chưa được xác minh. Không tự áp dụng ngoài biểu thức thực tế. Chưa seed công thức.
+### Cấp lũy kế theo thời gian làm việc ngày 23/12/2026
+
+Nền `3675298`. Biến `AccruedBudget` được bổ sung trong LeaveBudgetCalculator, dùng parser số hiện có. Các biến `Budget` và `MonthNumber` tiếp tục có ý nghĩa sau đây.
+
+| Biến | Ý nghĩa |
+|---|---|
+| `[Budget]` | Tổng hạn mức phép của cả năm đã prorate theo khoảng làm việc và hạn mức từng giai đoạn |
+| `[MonthNumber]` | Tháng dương lịch, từ 1 đến 12 |
+| `[AccruedBudget]` | Hạn mức phép lũy kế đến hết tháng đang tính, theo cùng khoảng làm việc, lịch sử và quy tắc làm tròn của Budget |
+
+Công thức đề xuất tại **Loại phương thức tính công**, trường `annual_leave_formula`, cho chính sách cấp lũy kế theo thời gian làm việc từ ngày vào làm.
+
+```text
+[AccruedBudget]
+```
+
+Calculator xác định giao giữa năm phép và [ngày vào làm, ngày nghỉ việc), giải quyết hạn mức hiệu lực theo lịch sử từng ngày rồi gộp các đoạn liên tiếp cùng hạn mức một lần. Với từng tháng, cắt mỗi đoạn theo ngày đầu tháng kế tiếp (biên loại trừ), dùng lại `segmentBudget()` cho phần đã qua, cộng các đoạn và làm tròn kết quả tới bốn chữ số lẻ. Trước khi vào làm, không có đoạn nào đóng góp và kết quả bằng 0. Sau khi nghỉ việc, kết quả giữ ở hạn mức đã tích lũy. Tỷ lệ dùng số ngày lịch trong tháng thuộc khoảng làm việc theo quy tắc hiện có. Tháng 12 bằng Budget, kể cả khi có thay đổi chức vụ/chức danh hoặc phần tháng lẻ. Không tích lũy bằng tổng số phép đã làm tròn riêng từng tháng.
+
+Ví dụ với hạn mức chuẩn 12 ngày/năm và giả định hưởng từ ngày vào làm.
+
+| Trường hợp | T1 | T2 | T3 | T4 | T5 | T6 | T7 | T8 | T9 | T10 | T11 | T12 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Làm đủ năm | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+| Vào làm 01/10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 3 |
+| Vào làm 01/12 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| Nghỉ việc 01/07 | 1 | 2 | 3 | 4 | 5 | 6 | 6 | 6 | 6 | 6 | 6 | 6 |
+| Nghỉ việc 15/07 | 1 | 2 | 3 | 4 | 5 | 6 | 6,5 | 6,5 | 6,5 | 6,5 | 6,5 | 6,5 |
+| Vào 01/10, công thức cũ `[Budget]/12*[MonthNumber]` | 0,25 | 0,5 | 0,75 | 1 | 1,25 | 1,5 | 1,75 | 2 | 2,25 | 2,5 | 2,75 | 3 |
+
+Nếu nhân viên vào 01/10 đã dùng một ngày phép tháng 12 và chưa có phép tồn, công thức mới cho tháng 12 cấp 3, dùng 1, còn 2. Công thức `[Budget]` vẫn cấp toàn bộ base năm; `[Budget]/12*[MonthNumber]` vẫn phân bổ base theo tháng lịch như trước. HR lựa chọn công thức theo chính sách và xem trước khi phân tích lại. Thay đổi source này không thực hiện UPDATE công thức trong database hay tự chạy phân tích.
+
+#### Phương thức công và thử việc
+
+LeaveBudgetSource hiện chọn một AttGrade mới nhất có `date_effective <= grade_cutoff`, thứ tự ngày hiệu lực rồi ID giảm dần. Cutoff là hết ngày phân tích nếu cùng năm, hoặc cuối năm được chọn nếu khác năm. Cả 12 tháng dùng hạn mức dự phòng và công thức của grade đó. Ví dụ grade hiệu lực từ 01/12, trước mốc này nếu không có grade khác thì nhân viên bị bỏ qua. Sau mốc này, cách chọn grade của module hiện hành dùng grade được chọn cho cả năm, kể cả lịch sử từ tháng 10. Việc chia riêng các giai đoạn grade theo ngày hiệu lực cần chốt công thức áp dụng cho từng đoạn và cách xử lý giai đoạn chưa có grade. Đợt cấp lũy kế giữ nguyên cách chọn grade.
+
+| Trường | Xử lý hiện tại |
+|---|---|
+| `date_end_probation` | Đọc từ hồ sơ nhân viên, truyền DateEndProbation vào context và dùng để tính `IsProbation = 1` khi ngày kết thúc thử việc lớn hơn hoặc bằng ngày đầu tháng. Chỉ ảnh hưởng phép cấp nếu công thức tham chiếu biến hỗ trợ liên quan. |
+| `is_annual_probation` | Có trong danh mục phương thức công; chưa được đọc bởi LeaveBudgetSource hoặc tự động quyết định ngày bắt đầu hưởng phép. |
+| `annual_is_advance`, `annual_advance_no` | Chưa được áp dụng để tự cấp ứng trước. |
+| `annual_seniority_year`, `annual_seniority_type` | Chưa được áp dụng để tự cộng thâm niên. Công thức số có thể dùng DaySeniority và MonthSeniority hiện tại. |
+
+Hai chính sách thử việc cần phân biệt rõ. Nếu nhân viên vào ngày 01/10 và được hưởng phép trong thử việc, `[AccruedBudget]` cấp 3 ngày đến cuối năm. Nếu chính sách loại trừ toàn bộ thử việc và 01/12 là ngày đầu đủ điều kiện, khoảng hưởng phép chỉ bắt đầu từ 01/12, hạn mức là 1 ngày. Đề xuất riêng cho chính sách loại trừ là xác định ngày bắt đầu hưởng phép theo `is_annual_probation`, `date_employment` và `date_end_probation`, sau khi HR xác nhận ngày kết thúc thử việc có phải ngày đầu hưởng phép hay ngày cuối thử việc, cách xử lý ngày thiếu và lịch sử grade. Khoảng dùng phép từ đơn đã duyệt vẫn được tính độc lập. Quy tắc này chưa được triển khai trong đợt hiện tại. Công thức ví dụ `[AccruedBudget] * (1 - [IsProbation])` chỉ trì hoãn cấp cho tới khi cờ tháng hết hiệu lực và có thể cấp lại cả lượng đã tích lũy trong thử việc; vì vậy không dùng làm công thức loại trừ thử việc.
+
+#### Kiểm chứng cấp lũy kế
+
+- Sửa `src/Service/LeaveBudgetCalculator.php` để dùng chung các đoạn hạn mức cho Budget và AccruedBudget. Bổ sung ca thử trong `tests/TestCase/Service/LeaveBudgetCalculatorTest.php` và `tests/TestCase/Controller/LeaveBudgetsTest.php`. `LeaveBudgetFormula`, `LeaveBudgetSource`, `LeaveBudgetAnalysisService`, `LeaveBudgetReadService`, schema và giao diện giữ hợp đồng hiện có.
+- PHP 8.2.0, PHPUnit 10.5.66. Bộ LeaveBudgets đạt 40 bài, 272 xác nhận. Toàn suite đạt 422 bài, 5.575 xác nhận. PHP lint, PHP_CodeSniffer, git diff --check và smoke Workday/Attendance chế độ v2 cùng bảng chấm công 100 nhân viên đạt.
+- Fixture kiểm tra 12 tháng cho các khoảng làm việc trong bảng trên, nghỉ giữa tháng, quy tắc làm tròn, đổi hạn mức và giữ override 0, công thức cũ, biến thử việc hiện có, trừ đơn nghỉ và phép tồn. Fixture tích hợp có ngày hiệu lực phương thức công muộn hơn ngày vào làm, kiểm tra preview chỉ đọc, chuyển công thức theo thao tác cấu hình thử, lưu và phân tích lại đủ 12 dòng giữ nguyên ID, xem chi tiết và đọc lại cả hai sheet XLSX.
+- Kiểm tra dữ liệu dựa trên fixture SQLite trong bộ nhớ với ngày tháng và hạn mức tương ứng ca yêu cầu. Chưa áp dụng thay đổi công thức, ghi sổ phép hoặc chạy phân tích lại trên database MySQL thực tế. Chính sách loại trừ thử việc và phân chia grade theo từng giai đoạn hiệu lực chờ xác nhận nghiệp vụ riêng.
 
 ### 4. Phép tồn và snapshot
 

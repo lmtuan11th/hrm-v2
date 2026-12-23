@@ -358,6 +358,74 @@ final class LeaveBudgetsTest extends TestCase
         self::assertEquals(18, $future['details'][0]['base_annual_entitlement']);
     }
 
+    public function testAccruedBudgetReanalysisReplacesMonthlySnapshotsWithoutChangingKeys(): void
+    {
+        foreach (['view', 'analyse', 'export'] as $permission) {
+            $this->grant($permission);
+        }
+        Configure::write('HRM.leaveBudgetWriteEnabled', true);
+        $this->db->update('employees', [
+            'date_employment' => '2026-10-01 00:00:00',
+            'date_end_probation' => '2026-12-01 00:00:00',
+        ], ['id' => 1]);
+        $this->db->update('work_histories', ['date_effective' => '2026-10-01 00:00:00'], ['employee_id' => 1]);
+        $this->db->update('att_grades', ['date_effective' => '2026-12-01 00:00:00'], ['employee_id' => 1]);
+        WorkdayFixture::leave($this->db, 1, 'Full', '2026-12-07 00:00:00', '2026-12-07 00:00:00');
+        $service = new LeaveBudgetAnalysisService($this->tables);
+        $asOf = new DateTimeImmutable('2026-12-23');
+
+        $beforeGrade = $service->analyse(2026, [1], 42, true, new DateTimeImmutable('2026-11-30'));
+        self::assertSame(1, $beforeGrade['skipped']);
+        self::assertSame('Thiếu phương thức tính công hợp lệ.', $beforeGrade['details'][0]['message']);
+
+        $old = $service->analyse(2026, [1], 42, false, $asOf);
+        self::assertSame(1, $old['calculated']);
+        self::assertEquals(3, $old['details'][0]['base_annual_entitlement']);
+        self::assertEquals(0.25, $old['details'][0]['months'][0]['budget']);
+        $masterId = $this->db->execute('SELECT id FROM leave_budgets')->fetchColumn(0);
+        $oldRows = $this->db->execute('SELECT * FROM leave_budget_details ORDER BY month')->fetchAll('assoc');
+        self::assertCount(12, $oldRows);
+
+        // This is an explicit configuration change on the isolated fixture, not an automatic migration.
+        $this->db->update('att_grade_types', ['annual_leave_formula' => '[AccruedBudget]'], ['id' => 1]);
+        $this->db->execute('PRAGMA query_only=ON');
+        try {
+            $preview = $service->analyse(2026, [1], 42, true, $asOf);
+            self::assertSame(1, $preview['calculated']);
+            self::assertSame($oldRows, $this->db->execute('SELECT * FROM leave_budget_details ORDER BY month')->fetchAll('assoc'));
+        } finally {
+            $this->db->execute('PRAGMA query_only=OFF');
+        }
+        $expected = [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3];
+        self::assertEquals($expected, array_column($preview['details'][0]['months'], 'budget'));
+        self::assertEquals(2, $preview['details'][0]['months'][11]['remain']);
+
+        $saved = $service->analyse(2026, [1], 42, false, $asOf);
+        self::assertSame(1, $saved['calculated']);
+        self::assertSame($preview['details'][0]['months'], $saved['details'][0]['months']);
+        self::assertSame(1, $service->analyse(2026, [1], 42, false, $asOf)['calculated']);
+        self::assertEquals($masterId, $this->db->execute('SELECT id FROM leave_budgets')->fetchColumn(0));
+        self::assertEquals(1, $this->db->execute('SELECT COUNT(*) FROM leave_budgets')->fetchColumn(0));
+        $newRows = $this->db->execute('SELECT * FROM leave_budget_details ORDER BY month')->fetchAll('assoc');
+        self::assertSame(array_column($oldRows, 'id'), array_column($newRows, 'id'));
+        self::assertEquals($expected, array_column($newRows, 'budget'));
+
+        $period = '?year=2026&month=12&employee_id=1';
+        $detail = $this->data(self::BASE . '/view' . $period);
+        self::assertEquals($expected, array_column($detail['months'], 'budget'));
+        self::assertEquals(3, $detail['row']['budget']);
+        self::assertEquals(1, $detail['row']['used']);
+        self::assertEquals(2, $detail['row']['remain']);
+        $book = $this->workbook(self::BASE . '/export' . $period);
+        self::assertEquals(3, $book->getSheet(0)->getCell('D6')->getValue());
+        self::assertEquals(2, $book->getSheet(0)->getCell('L6')->getValue());
+        self::assertEquals(0, $book->getSheet(1)->getCell('E6')->getValue());
+        self::assertEquals(1, $book->getSheet(1)->getCell('E15')->getValue());
+        self::assertEquals(3, $book->getSheet(1)->getCell('E17')->getValue());
+        self::assertEquals(2, $book->getSheet(1)->getCell('L17')->getValue());
+        $book->disconnectWorksheets();
+    }
+
     public function testApiValidationCsrfAuthenticationAndAuditAllowlist(): void
     {
         foreach (['view', 'analyse', 'edit'] as $permission) {

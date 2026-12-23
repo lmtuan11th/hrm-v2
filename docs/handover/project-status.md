@@ -1,5 +1,9 @@
 # HRM V2 — Project Status
 
+## 23/12/2026 · Cấp phép năm lũy kế theo thời gian làm việc · IMPLEMENTED / UAT_PENDING
+
+Nền `3675298`. [AccruedBudget, ví dụ 12 tháng và ca kiểm chứng](../requirements/leave-budgets.md#cấp-lũy-kế-theo-thời-gian-làm-việc-ngày-23122026). Dùng đoạn hạn mức hiện có và cắt tại cuối tháng, giữ ý nghĩa Budget và MonthNumber. Bộ LeaveBudgets đạt 40 bài/272 xác nhận, toàn suite 422 bài/5.575 xác nhận. Kiểm tra preview, ghi lại 12 tháng trên SQLite, đọc Web và XLSX đạt. Chờ cấu hình công thức được HR duyệt và nghiệm thu MySQL. Chính sách thử việc, thâm niên, ứng trước và chia grade theo hiệu lực có đề xuất review riêng.
+
 ## 23/12/2026 · Chuẩn hóa bảy báo cáo chấm công · IMPLEMENTED / UAT_PENDING
 
 Nền `7e5d21b`. [Kiến trúc jqxGrid và kiểm chứng](../development/hrm-reporting-architecture.md#chuẩn-hóa-jqxgrid-ngày-23122026). Sáu báo cáo dùng pager jqxGrid virtual mode. Bảng chấm công dùng cột ngày động, nhóm và tổng từ API, điều hướng theo trang nhân viên. Giữ định dạng Excel dọc/ngang và các giới hạn xuất hiện có. PHPUnit 408 bài, 5.507 xác nhận, Chrome với bảy template thực tế và API mô phỏng đạt. Chờ nghiệm thu HR trên MySQL và phiên đăng nhập thực tế.
