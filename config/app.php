@@ -315,7 +315,7 @@ return [
             'host' => env('ATTLOG_HOST', ''),
             'port' => (int)env('ATTLOG_PORT', 1433),
             'database' => env('ATTLOG_DATABASE', ''),
-            'username' => env('ATTLOG_USERNAME', ''),
+            'username' => env('ATTLOG_USER', ''),
             'password' => env('ATTLOG_PASSWORD', ''),
             'persistent' => false,
             'loginTimeout' => 8,
