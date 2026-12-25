@@ -166,7 +166,98 @@ final class AttendanceDailyFormulaTest extends TestCase
         }
         $paid = $engine->calculateEmployee($cases['Full1'] + $input);
         self::assertSame(8.0, $paid['header']['paid_leave_hours']);
-        self::assertSame(0.0, $paid['header']['paid_work_day']);
+        self::assertSame(0.5, $paid['header']['paid_work_day']);
+    }
+
+    public function testPaidLeaveRatesAndWorkingTimeWithAndWithoutFormula(): void
+    {
+        $engine = new AttendanceLegacyEngine();
+        $input = $this->input();
+        $date = $input['workdays'][0]['work_date'];
+        $input['leave_types'][2]['insurance_rate'] = 1;
+        foreach ([null, 'IF(LateMin > 0 OR EarlyMin > 0, 0, BasePaidDays)'] as $expression) {
+            $input['grade_type']['paid_work_day_formula'] = $expression;
+            foreach ([
+                ['Full', '1.00', 1.0], ['FirstHalfShift', '1.00', 1.0],
+                ['FirstHalfShift', '0.00', 0.5], ['Full', '0.00', 0.0],
+                ['Full', '0.50', 0.5], ['Full', '50.00', 0.5], ['Full', '100.00', 1.0],
+                ['Full', null, 0.0], ['LastHalfShift', '0.50', 0.75],
+            ] as [$duration, $rate, $expected]) {
+                $input['leave_types'][1] = ['company_rate' => $rate, 'insurance_rate' => 1];
+                $input['leaves'] = [[
+                    'date_start' => $date, 'date_end' => $date, 'duration_type' => $duration, 'leave_type_id' => 1,
+                ]];
+                $data = $engine->calculateEmployee($input);
+                self::assertSame($expected, $data['header']['paid_work_day']);
+                self::assertArrayNotHasKey('paid_work_day_formula_result', $data['items'][0]);
+                self::assertEquals($duration === 'Full' ? 0.0 : 4.0, $data['items'][0]['work_paid_hours']);
+            }
+            unset($input['leaves']);
+            $missing = $input;
+            $missing['workdays'][0]['in_time'] = null;
+            self::assertSame(0.0, $engine->calculateEmployee($missing)['header']['paid_work_day']);
+            $input['leave_types'][1]['company_rate'] = '1.00';
+            foreach ([
+                ['workdays' => [['workday_type' => 'Holiday'] + $input['workdays'][0]]],
+                ['business_trips' => [['date_start_actual' => $date, 'date_end_actual' => $date]]],
+                ['maternities' => [['date_start' => $date, 'date_end' => $date]]],
+            ] as $exception) {
+                self::assertSame(1.0, $engine->calculateEmployee($exception + $input)['header']['paid_work_day']);
+            }
+        }
+    }
+
+    public function testLeaveCoverageUsesShiftHoursAndDoesNotCountOverlappingIntervalsTwice(): void
+    {
+        $engine = new AttendanceLegacyEngine();
+        $input = $this->input();
+        $date = $input['workdays'][0]['work_date'];
+        $input['leave_types'][1]['company_rate'] = '1.00';
+        $input['leave_types'][3] = ['company_rate' => '0.50'];
+        $leave = ['date_start' => $date, 'date_end' => $date, 'leave_type_id' => 1];
+        $first = ['duration_type' => 'FirstHalfShift'] + $leave;
+        $last = ['duration_type' => 'LastHalfShift', 'leave_type_id' => 3] + $leave;
+        $full = ['duration_type' => 'Full'] + $leave;
+        foreach ([6, 8, 10] as $paidHours) {
+            $input['shifts'][1]['paid_hours'] = $paidHours;
+            foreach ([[[$full], 1.0], [[$first], 1.0], [[$first, $last], 0.75]] as [$leaves, $expected]) {
+                $input['leaves'] = $leaves;
+                $data = $engine->calculateEmployee($input);
+                self::assertEqualsWithDelta($expected, $data['header']['paid_work_day'], 0.000001);
+                $raw = max(0, $paidHours - ($leaves === [$first] ? 4 : 8));
+                self::assertEquals($raw, $data['items'][0]['work_paid_hours']);
+            }
+        }
+        $input['shifts'][1]['paid_hours'] = 8;
+        $input['leaves'] = [$full, $first, $last];
+        self::assertSame(1.0, $engine->calculateEmployee($input)['header']['paid_work_day']);
+        $input['leaves'] = [$full];
+        $input['shifts'][2] = ['work_hours' => 6, 'paid_hours' => 7];
+        $input['workdays'][] = ['shift_id' => 2] + $input['workdays'][0];
+        self::assertSame(1.0, $engine->calculateEmployee($input)['header']['paid_work_day']);
+        array_pop($input['workdays']);
+        $input['leaves'] = [
+            ['duration_type' => 'MiddleShift', 'date_start' => "$date 09:00:00", 'date_end' => "$date 11:00:00"] + $leave,
+            ['duration_type' => 'MiddleShift', 'date_start' => "$date 10:00:00", 'date_end' => "$date 12:00:00"] + $leave,
+        ];
+        $result = $engine->calculateEmployee($input);
+        self::assertSame(0.875, $result['header']['paid_work_day']);
+        self::assertSame(4.0, $result['items'][0]['paid_leave_hours']);
+        $input['workdays'][0]['resolved_shift_times'] = [
+            'shift_start' => "$date 08:00:00", 'shift_end' => "$date 17:00:00",
+            'break_start' => "$date 12:00:00", 'break_end' => "$date 13:00:00",
+        ];
+        $input['leaves'] = [
+            ['duration_type' => 'MiddleShift', 'date_start' => "$date 11:00:00", 'date_end' => "$date 14:00:00"] + $leave,
+        ];
+        $result = $engine->calculateEmployee($input);
+        self::assertSame(2.0, $result['items'][0]['paid_leave_hours']);
+        self::assertSame(1.0, $result['header']['paid_work_day']);
+        $input['grade_type']['method_count_type'] = 'Subtraction';
+        $input['leaves'] = [$last];
+        self::assertSame(27.0, $engine->calculateEmployee($input)['header']['paid_work_day']);
+        $input['leaves'] = [['leave_type_id' => 2] + $last];
+        self::assertSame(26.5, $engine->calculateEmployee($input)['header']['paid_work_day']);
     }
 
     public function testOvertimeAndBlankFormula(): void

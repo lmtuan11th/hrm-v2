@@ -638,7 +638,11 @@ final class AttendanceTimesheetReportService
                 );
             }
         }
-        if ($addition !== null && !$outside && !$missing && $employee['daily']) {
+        // Paid leave hours alone cannot reconstruct the historical company rate.
+        if (
+            $addition !== null && !$outside && !$missing && $employee['daily']
+            && (float)($header['paid_leave_hours'] ?? 0) === 0.0 && $itemTotals['paid_leave_hours'] == 0
+        ) {
             $this->compare(
                 $differences,
                 'Công hưởng và chi tiết Addition',

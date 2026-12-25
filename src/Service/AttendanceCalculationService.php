@@ -336,7 +336,7 @@ class AttendanceCalculationService
                     }
 
                     // The monthly header is DECIMAL(10,2). Round once after duty, for preview and save alike.
-                    if ($useDailyFormula && $applied > 0) {
+                    if (($useDailyFormula && $applied > 0) || $data['paid_base_by_date']) {
                         $data['header']['paid_work_day'] = round($data['header']['paid_work_day'], 2);
                     }
                     if ($capture !== null) {

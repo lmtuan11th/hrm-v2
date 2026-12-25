@@ -267,6 +267,10 @@ final class DutyCreditEngine
     private function baseDayCredit(array $input, string $method, array $items, string $date): float
     {
         if ($method === 'Addition') {
+            // Use the calculated base for paid leave, including automatic paid holidays.
+            if (isset($input['paid_base_by_date'][$date])) {
+                return $input['paid_base_by_date'][$date];
+            }
             $credit = 0.0;
             foreach ($items as $item) {
                 $shift = $input['shifts'][(int)($item['shift_id'] ?? 0)] ?? null;

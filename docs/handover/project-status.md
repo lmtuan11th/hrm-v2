@@ -1,5 +1,9 @@
 # HRM V2 — Project Status
 
+## 25/12/2026 · Công nghỉ hưởng lương · IMPLEMENTED / UAT_PENDING
+
+Nền `660b052`. [Quy tắc Addition và đối soát](../requirements/attendance-formulas.md). Tính riêng công nghỉ theo giờ ca, tỷ lệ từng loại và phạm vi thời gian hợp lệ. Duty dùng công gốc đã gồm công nghỉ, Subtraction giữ nguyên. Fixture SQLite tháng 12/2026 đạt 7 công ở preview và lưu, giữ 8 giờ phép năm, 112 giờ thiếu chấm công, 2 giờ OT và điều chỉnh trực +1. Không có DDL. Datasource ứng dụng ngoài local, chờ đối chiếu kỳ thật trên môi trường được duyệt.
+
 ## 25/12/2026 · Công thức chấm công · IMPLEMENTED / UAT_PENDING
 
 Nền `121e776`. [Hướng dẫn và kết quả kiểm chứng](../requirements/attendance-formulas.md). Parser hỗ trợ điều kiện và hàm số, có hướng dẫn và tính thử cho sáu trường. Công ngày giới hạn ở Addition, InOut, một ca đủ log, giữ công gốc cho ngày ngoại lệ. Phép năm giữ số học. Bộ test SQLite và API đạt 490 bài/6.272 xác nhận, Chrome với Axios mô phỏng và XLSX 100 nhân viên đạt. Workday trùng baseline, Attendance chỉ đổi hai thông báo lỗi hàm không hỗ trợ. MySQL local chỉ đọc, chờ duyệt [SQL cấu hình](../../data/attendance_paid_work_day_formula.sql) và [đề xuất lưu kết quả chi tiết](../../data/attendance_paid_work_day_trace.sql) trước khi bật công thức. Chờ UAT MySQL và chính sách nhiều ca, phép hưởng lương, công tối thiểu.

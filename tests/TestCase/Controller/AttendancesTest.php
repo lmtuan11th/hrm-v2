@@ -614,6 +614,58 @@ final class AttendancesTest extends TestCase
         self::assertEquals(6, $this->db->execute('SELECT paid_work_day FROM attendances')->fetchColumn(0));
     }
 
+    public function testMonthlyPaidLeaveCreditWithDailyFormulaAndDuty(): void
+    {
+        $this->configureDailyFormula('IF(LateMin > 0 OR EarlyMin > 0, 0, BasePaidDays)');
+        $this->db->update('att_grade_types', ['std_work_day' => 'CountDay - CountSun'], ['id' => 1]);
+        $this->db->update('leave_types', [
+            'code' => 'P', 'leave_type' => 'AnnualLeave', 'company_rate' => '1.00', 'insurance_rate' => null,
+        ], ['id' => 1]);
+        Fixture::dutyConfiguration($this->db);
+        Fixture::rest($this->db, 1, '2026-12-15', '2026-12-16');
+        Workdays::leave($this->db, 1, 'Full', '2026-12-23 00:00:00', '2026-12-23 23:59:59', 1);
+        Fixture::overtime($this->db, 1, '2026-12-01', ['approved_hours' => 2]);
+        for ($day = 1; $day <= 31; $day++) {
+            $fields = match (true) {
+                $day <= 2 => ['late_min' => 40, 'late_min_round' => 40],
+                $day <= 7 => ['early_min' => 120, 'early_min_round' => 120],
+                $day <= 12 => [],
+                $day >= 28 => ['workday_type' => 'Weekend', 'in_time' => null, 'out_time' => null],
+                default => ['in_time' => null, 'out_time' => null],
+            };
+            Fixture::workday($this->db, 1, sprintf('2026-12-%02d', $day), $fields);
+        }
+        Configure::write(['HRM.dutyCreditEnabled' => true, 'HRM.attendanceWriteEnabled' => true]);
+        $service = new AttendanceCalculationService($this->tables);
+        foreach ([true, false] as $preview) {
+            $detail = $service->calculate('2026-12', [1], 42, $preview)['details'][0];
+            self::assertSame('success', $detail['status'], $detail['message']);
+            self::assertEquals(27, $detail['std_work_day']);
+            self::assertEquals(12, $detail['real_work_day']);
+            self::assertEquals(1, $detail['duty_adjustment_days']);
+            self::assertEquals(7, $detail['paid_work_day']);
+        }
+        $header = $this->db->execute('SELECT * FROM attendances')->fetch('assoc');
+        self::assertEquals(7, $header['paid_work_day']);
+        self::assertEquals(8, $header['paid_leave_hours']);
+        self::assertEquals(112, $header['un_paid_leave_hours']);
+        self::assertEquals(2, $header['overtime_hours1']);
+        self::assertEquals(1.33, round((float)$header['late_hours'], 2));
+        self::assertEquals(10, $header['early_hours']);
+        self::assertSame(31, $this->countRows('attendance_items'));
+        self::assertSame(7, $this->countRows('attendance_items', ['paid_work_day_formula_result' => 0]));
+        self::assertSame(5, $this->countRows('attendance_items', ['paid_work_day_formula_result' => 1]));
+        $item = $this->db->execute("SELECT * FROM attendance_items WHERE attendance_date = '2026-12-23 00:00:00'")
+            ->fetch('assoc');
+        self::assertNull($item['work_hours']);
+        self::assertEquals(0, $item['work_paid_hours']);
+        self::assertEquals(1, $item['leave_type_id1']);
+        self::assertEquals(8, $item['leave_hours1']);
+        self::assertEquals(8, $item['paid_leave_hours']);
+        self::assertNull($item['un_paid_leave_hours']);
+        self::assertNull($item['paid_work_day_formula_result']);
+    }
+
     public function testDailyFormulaExcludesDutyAndRestWithOrWithoutCredit(): void
     {
         $this->configureDailyFormula('0');

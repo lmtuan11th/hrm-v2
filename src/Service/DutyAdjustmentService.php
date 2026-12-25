@@ -95,6 +95,7 @@ final class DutyAdjustmentService
         $result = $this->calculator->calculate(array_merge($input, [
             'track_unpriced' => $schema->hasColumn('employee_duty_id') && $schema->hasColumn('verification_snapshot'),
             'items' => $data['items'],
+            'paid_base_by_date' => $data['paid_base_by_date'] ?? [],
             'duty_rests' => $rests,
             'employee_duties' => $context['duties'],
             'duty_types' => $context['types'],

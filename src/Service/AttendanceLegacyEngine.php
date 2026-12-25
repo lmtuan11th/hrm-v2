@@ -30,7 +30,7 @@ final class AttendanceLegacyEngine
      *  leaves/overtimes/maternities/business_trips/holidays/leave_types,
      *  period: ['attendance_from','attendance_to','leave_from','leave_to','overtime_from','overtime_to'],
      *  work_history_id: nullable int.
-     * @return array{header:array<string,mixed>,items:array<int,array<string,mixed>>}
+     * @return array{header:array<string,mixed>,items:array<int,array<string,mixed>>,paid_base_by_date:array}
      */
     public function calculateEmployee(array $input): array
     {
@@ -85,6 +85,8 @@ final class AttendanceLegacyEngine
         });
 
         $allocatedOvertimes = [];
+        $paidLeaveCredit = new AttendancePaidLeaveCredit();
+        $workingDays = [];
         foreach ($workdays as $workday) {
             $date = self::date($workday['work_date'])->format('Y-m-d');
             $type = (string)($workday['workday_type'] ?? '');
@@ -236,8 +238,19 @@ final class AttendanceLegacyEngine
                         $leaveHours
                     );
                     $leaveType = $leaveTypes[(int)($leave['leave_type_id'] ?? 0)] ?? null;
-                    $name = $leaveType !== null && self::number($leaveType['company_rate'] ?? 0) > 0
-                        ? 'paid_leave_hours' : 'un_paid_leave_hours';
+                    $companyRate = self::number($leaveType['company_rate'] ?? null);
+                    $name = $companyRate > 0 ? 'paid_leave_hours' : 'un_paid_leave_hours';
+                    if ($method === 'Addition' && $companyRate > 0) {
+                        $paidLeaveCredit->add(
+                            $date,
+                            $leave,
+                            $leaveHours,
+                            $shiftHours,
+                            $companyRate,
+                            $resolved,
+                            $item['first_time_in'],
+                        );
+                    }
                     $item[$name] = self::number($item[$name] ?? null) + $leaveHours;
                 }
             }
@@ -343,6 +356,13 @@ final class AttendanceLegacyEngine
                 );
                 $credit = $item[AttendanceFormulaRegistry::RESULT]
                     ?? self::number($item['work_paid_hours'] ?? null) / $paidHours;
+                // On unequal shifts, the leave fraction must reduce the working portion on the same basis.
+                if ($type === 'Workday' && $paidLeaveHours > 0 && $paidHours !== $shiftHours) {
+                    $otherHours = $lateHours + $earlyHours + $unpaidLeaveHours
+                        + $weekendHours + $weekendNightHours + $holidayHours + $holidayNightHours;
+                    $credit = max(0.0, 1 - $paidLeaveHours / $shiftHours - $otherHours / $paidHours);
+                }
+                $workingDays[$date] = ($workingDays[$date] ?? 0.0) + $credit;
                 $header['paid_work_day'] = self::number($header['paid_work_day'] ?? null) + $credit;
             } else {
                 // C# GetDouble() trên nullable => 0; không thay bằng phương pháp khác.
@@ -354,9 +374,17 @@ final class AttendanceLegacyEngine
             $items[] = $item;
         }
 
+        // Only dates with paid leave need a new base for Duty. Never persist this intermediate map.
+        $paidBase = [];
+        foreach ($paidLeaveCredit->daysByDate() as $date => $leaveDays) {
+            $header['paid_work_day'] += $leaveDays;
+            $paidBase[$date] = $workingDays[$date] + $leaveDays;
+        }
+
         return [
             'header' => $header,
             'items' => $items,
+            'paid_base_by_date' => $paidBase,
         ];
     }
 

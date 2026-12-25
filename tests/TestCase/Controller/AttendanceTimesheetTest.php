@@ -268,6 +268,25 @@ final class AttendanceTimesheetTest extends TestCase
         self::assertNotSame($stored['metadata']['version'], $this->data($list)['metadata']['version']);
     }
 
+    public function testPaidLeaveUsesStoredTotalEvenWhenCompanyRateChanges(): void
+    {
+        TimesheetFixture::populate($this->db, 1);
+        $this->db->update('attendances', ['paid_work_day' => 30.5, 'paid_leave_hours' => 8], ['id' => 1]);
+        $this->db->update('attendance_items', [
+            'work_hours' => null, 'work_paid_hours' => 0, 'paid_leave_hours' => 8,
+            'leave_type_id1' => 1, 'leave_hours1' => 8, 'first_time_in' => null, 'last_time_out' => null,
+        ], ['attendance_date' => '2025-12-23 00:00:00']);
+        $this->grant('view');
+        foreach ([0.5, 1.0, 0.0] as $rate) {
+            $this->db->update('leave_types', ['company_rate' => $rate], ['id' => 1]);
+            $view = $this->data(self::DATA);
+            $row = $view['groups'][0]['rows'][0];
+            self::assertSame(30.5, $row['summary']['total_work_days']);
+            self::assertSame(30.5, $view['grand_total']['total_work_days']);
+            self::assertNotContains('Công hưởng và chi tiết Addition', array_column($row['differences'], 'label'));
+        }
+    }
+
     public function testStoredDailyFormulaResultsReconcileWithoutReadingCurrentFormula(): void
     {
         TimesheetFixture::populate($this->db, 1);

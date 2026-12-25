@@ -212,7 +212,10 @@ final class DirectDutyCreditTest extends TestCase
             'date_start' => '2026-12-10 00:00:00', 'date_end' => '2026-12-10 00:00:00',
         ]);
         (new WorkdayAnalysisService($this->tables))->analyse('2026-12', [1], 42, false);
-        self::assertEquals(0, $this->calculate()['duty_adjustment_days']);
+        $detail = $this->calculate();
+        self::assertEquals(0, $detail['duty_adjustment_days']);
+        self::assertEquals(0.5, $detail['paid_work_day']);
+        self::assertEquals(0.5, $detail['duty_adjustments'][0]['base_paid_days']);
         $view = (new AttendanceTimesheetReportService($this->db))->build(self::FILTERS);
         $cell = $view['groups'][0]['rows'][0]['days']['2026-12-10'];
         self::assertSame('LV-7/LV-7', $cell['symbol']);
@@ -348,7 +351,10 @@ final class DirectDutyCreditTest extends TestCase
         }
         $detail = $this->calculate();
         $days = array_column($this->saved(), null, 'work_date');
-        self::assertEquals([0.5, 0.5, 1, 1.75, 0], array_column($days, 'adjustment_paid_days'));
+        // The automatic paid holiday already contributes one day towards the 1.75 target.
+        self::assertEquals(1, $days['2026-12-04']['base_paid_days']);
+        self::assertEquals(1.75, $days['2026-12-04']['target_paid_days']);
+        self::assertEquals([0.5, 0.5, 1, 0.75, 0], array_column($days, 'adjustment_paid_days'));
         self::assertSame('3,4', $days['2026-12-03']['source_duty_ids']);
         self::assertEquals(4.75, $detail['paid_work_day']);
         foreach (['MorningDuty' => 'TS', 'AfternoonDuty' => 'TC', 'DayDuty' => 'TD'] as $key => $code) {
