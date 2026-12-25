@@ -45,9 +45,11 @@ final class AttendanceDailyFormula
             $exception || $this->rowsPerDate[$date] !== 1 || isset($this->dutyDays[$date])
             || $shift === null || $item['workday_type'] !== 'Workday'
             || $item['first_time_in'] === null || $item['last_time_out'] === null
-            || !empty($item['pregnancy_hours']) || !empty($item['weekend_hours'])
-            || !empty($item['weekend_night_hours']) || !empty($item['holiday_hours'])
-            || !empty($item['holiday_night_hours'])
+            || (float)($item['pregnancy_hours'] ?? 0) !== 0.0
+            || (float)($item['weekend_hours'] ?? 0) !== 0.0
+            || (float)($item['weekend_night_hours'] ?? 0) !== 0.0
+            || (float)($item['holiday_hours'] ?? 0) !== 0.0
+            || (float)($item['holiday_night_hours'] ?? 0) !== 0.0
         ) {
             return;
         }

@@ -574,6 +574,46 @@ final class AttendancesTest extends TestCase
         self::assertSame(1, $this->countRows('attendances', ['is_deleted' => 0]));
     }
 
+    public function testDailyFormulaMonthlyPreviewAndSaveWithMissingPunchesAndDuty(): void
+    {
+        $this->configureDailyFormula('IF(LateMin > 0 OR EarlyMin > 0, 0, BasePaidDays)');
+        $this->db->update('att_grade_types', ['std_work_day' => 'CountDay - CountSun'], ['id' => 1]);
+        Fixture::dutyConfiguration($this->db);
+        Fixture::rest($this->db, 1, '2025-12-15', '2025-12-16');
+        for ($day = 1; $day <= 31; $day++) {
+            $date = sprintf('2025-12-%02d', $day);
+            $fields = match (true) {
+                $day <= 7 => ['late_min' => 25, 'late_min_round' => 25],
+                $day <= 12 => [],
+                default => ['in_time' => null, 'out_time' => null],
+            };
+            if ($day === 17) {
+                $this->db->update('workdays', $fields, ['employee_id' => 1, 'work_date' => "$date 00:00:00"]);
+            } else {
+                Fixture::workday($this->db, 1, $date, $fields);
+            }
+        }
+        Configure::write(['HRM.dutyCreditEnabled' => true, 'HRM.attendanceWriteEnabled' => true]);
+        $service = new AttendanceCalculationService($this->tables);
+        foreach ([true, false] as $preview) {
+            $result = $service->calculate(Fixture::MONTH, [1], 42, $preview);
+            $detail = $result['details'][0];
+            self::assertSame('success', $detail['status'], $detail['message']);
+            self::assertEquals(27, $detail['std_work_day']);
+            self::assertEquals(12, $detail['real_work_day']);
+            self::assertEquals(1, $detail['duty_adjustment_days']);
+            self::assertEquals(6, $detail['paid_work_day']);
+            if ($preview) {
+                self::assertSame(0, $this->countRows('attendance_items'));
+            }
+        }
+        self::assertSame(31, $this->countRows('attendance_items'));
+        self::assertSame(19, $this->countRows('attendance_items', ['paid_work_day_formula_result IS' => null]));
+        self::assertSame(7, $this->countRows('attendance_items', ['paid_work_day_formula_result' => 0]));
+        self::assertSame(5, $this->countRows('attendance_items', ['paid_work_day_formula_result' => 1]));
+        self::assertEquals(6, $this->db->execute('SELECT paid_work_day FROM attendances')->fetchColumn(0));
+    }
+
     public function testDailyFormulaExcludesDutyAndRestWithOrWithoutCredit(): void
     {
         $this->configureDailyFormula('0');

@@ -39,6 +39,62 @@ final class AttendanceDailyFormulaTest extends TestCase
         ];
     }
 
+    public function testZeroHourFieldsAllowDailyFormulaAndNonzeroHoursPreserveExclusions(): void
+    {
+        $engine = new AttendanceLegacyEngine();
+        $input = $this->input();
+        $input['grade_type']['paid_work_day_formula'] = 'IF(LateMin > 0 OR EarlyMin > 0, 0, BasePaidDays)';
+        foreach ([
+            'pregnancy_hours', 'weekend_hours', 'weekend_night_hours', 'holiday_hours', 'holiday_night_hours',
+        ] as $field) {
+            foreach ([null, 0, 0.0, '0', '0.00', '0.0000'] as $zero) {
+                $case = $input;
+                $case['workdays'][0][$field] = $zero;
+                $data = $engine->calculateEmployee($case);
+                self::assertSame(
+                    1.0,
+                    $data['items'][0]['paid_work_day_formula_result'] ?? null,
+                    $field . ' = ' . var_export($zero, true),
+                );
+            }
+            foreach (['0.50', 1, '1.00'] as $nonzero) {
+                $case = $input;
+                $case['workdays'][0][$field] = $nonzero;
+                $data = $engine->calculateEmployee($case);
+                self::assertArrayNotHasKey('paid_work_day_formula_result', $data['items'][0], $field);
+                unset($case['grade_type']['paid_work_day_formula']);
+                self::assertSame($engine->calculateEmployee($case), $data);
+            }
+        }
+    }
+
+    public function testDailyFormulaWithDecimalHoursAndLateEarlyMinutes(): void
+    {
+        $engine = new AttendanceLegacyEngine();
+        $input = $this->input();
+        $input['grade_type']['paid_work_day_formula'] = 'IF(LateMin > 0 OR EarlyMin > 0, 0, BasePaidDays)';
+        $input['workdays'][0] += [
+            'pregnancy_hours' => '0.00',
+            'weekend_hours' => '0.00',
+            'weekend_night_hours' => '0.00',
+            'holiday_hours' => '0.00',
+            'holiday_night_hours' => '0.00',
+        ];
+        foreach ([[0, 0, 1.0], [25, 0, 0.0], [0, 45, 0.0], [25, 45, 0.0]] as [$late, $early, $expected]) {
+            $case = $input;
+            $case['workdays'][0]['late_min'] = $case['workdays'][0]['late_min_round'] = $late;
+            $case['workdays'][0]['early_min'] = $case['workdays'][0]['early_min_round'] = $early;
+            $data = $engine->calculateEmployee($case);
+            self::assertSame($expected, $data['header']['paid_work_day']);
+            self::assertSame($expected, $data['items'][0]['paid_work_day_formula_result'] ?? null);
+            unset($case['grade_type']['paid_work_day_formula']);
+            $original = $engine->calculateEmployee($case);
+            unset($data['items'][0]['paid_work_day_formula_result'], $data['header']['paid_work_day']);
+            unset($original['header']['paid_work_day']);
+            self::assertSame($original, $data);
+        }
+    }
+
     public function testMinutesAndDayContext(): void
     {
         $engine = new AttendanceLegacyEngine();
