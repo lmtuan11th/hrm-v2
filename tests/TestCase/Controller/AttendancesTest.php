@@ -521,6 +521,79 @@ final class AttendancesTest extends TestCase
         self::assertSame(1, $this->countRows('attendance_items', ['attendance_id' => $header, 'is_deleted' => 0]));
     }
 
+    private function configureDailyFormula(string $expression): void
+    {
+        $this->db->execute('ALTER TABLE att_grade_types ADD COLUMN paid_work_day_formula TEXT');
+        $this->db->execute('ALTER TABLE attendance_items ADD COLUMN paid_work_day_formula_result NUMERIC');
+        $this->db->update('att_grade_types', ['paid_work_day_formula' => $expression], ['id' => 1]);
+    }
+
+    public function testDailyFormulaRequiresTraceColumnEvenForPreview(): void
+    {
+        $this->db->execute('ALTER TABLE att_grade_types ADD COLUMN paid_work_day_formula TEXT');
+        $this->db->update('att_grade_types', ['paid_work_day_formula' => '0'], ['id' => 1]);
+        $service = new AttendanceCalculationService($this->tables);
+        $detail = $service->calculate(Fixture::MONTH, [1], 42, true)['details'][0];
+        self::assertSame('skipped', $detail['status']);
+        self::assertStringContainsString('Thiếu cột', $detail['message']);
+        self::assertSame(0, $this->countRows('attendances'));
+    }
+
+    public function testDailyFormulaPreviewSaveReplacementAndInvalidExpression(): void
+    {
+        $this->configureDailyFormula('IF(LateMin > 0 OR EarlyMin > 0, 0, BasePaidDays)');
+        $this->db->update('workdays', ['late_min' => 15, 'late_min_round' => 30], ['employee_id' => 1]);
+        Fixture::workday($this->db, 1, '2025-12-18');
+        $service = new AttendanceCalculationService($this->tables);
+        $calculate = fn(bool $preview) => $service->calculate(Fixture::MONTH, [1], 42, $preview)['details'][0];
+        $preview = $calculate(true);
+        self::assertSame('success', $preview['status'], $preview['message']);
+        self::assertEquals(1, $preview['paid_work_day']);
+        self::assertSame(0, $this->countRows('attendances'));
+        Configure::write(['HRM.attendanceWriteEnabled' => true, 'HRM.attendanceReplaceEnabled' => true]);
+        $save = $calculate(false);
+        self::assertSame('success', $save['status'], $save['message']);
+        self::assertSame($preview['paid_work_day'], $save['paid_work_day']);
+        $rows = $this->db->execute('SELECT * FROM attendance_items ORDER BY attendance_date')->fetchAll('assoc');
+        self::assertEquals(7.5, $rows[0]['work_paid_hours']);
+        self::assertEquals(7.5, $rows[0]['work_hours']);
+        self::assertEquals(15, $rows[0]['late_min']);
+        self::assertEquals(30, $rows[0]['late_min_round']);
+        self::assertEquals(0, $rows[0]['paid_work_day_formula_result']);
+        self::assertEquals(1, $rows[1]['paid_work_day_formula_result']);
+        $this->db->update('att_grade_types', ['paid_work_day_formula' => 'BasePaidDays / 2'], ['id' => 1]);
+        self::assertEquals(0.97, $calculate(true)['paid_work_day']);
+        self::assertEquals(0.97, $calculate(false)['paid_work_day']);
+        $this->db->update('att_grade_types', ['paid_work_day_formula' => '1 / EarlyMin'], ['id' => 1]);
+        foreach ([true, false] as $mode) {
+            $bad = $calculate($mode);
+            self::assertSame('skipped', $bad['status']);
+            self::assertStringContainsString('chia cho 0', $bad['message']);
+        }
+        self::assertSame(2, $this->countRows('attendance_items', ['is_deleted' => 0]));
+        self::assertSame(1, $this->countRows('attendances', ['is_deleted' => 0]));
+    }
+
+    public function testDailyFormulaExcludesDutyAndRestWithOrWithoutCredit(): void
+    {
+        $this->configureDailyFormula('0');
+        Fixture::dutyConfiguration($this->db);
+        Fixture::rest($this->db, 1, '2025-12-16', '2025-12-17', 0);
+        Fixture::workday($this->db, 1, '2025-12-16');
+        Fixture::workday($this->db, 1, '2025-12-18');
+        $this->db->insert('duty_credit_rules', [
+            'duty_policy_id' => 1, 'rest_type' => 0, 'worked_mask' => 3, 'target_paid_days' => 2,
+        ]);
+        $service = new AttendanceCalculationService($this->tables);
+        foreach ([false, true] as $credit) {
+            Configure::write('HRM.dutyCreditEnabled', $credit);
+            $detail = $service->calculate(Fixture::MONTH, [1], 42, true)['details'][0];
+            self::assertSame('success', $detail['status'], $detail['message']);
+            self::assertEquals($credit ? 3 : 2, $detail['paid_work_day']);
+            self::assertEquals($credit ? 1 : 0, $detail['duty_adjustment_days']);
+        }
+    }
+
     public function testAdditionPreservesQuarterDayCreditsAndZeroWithoutRounding(): void
     {
         $lastMinutes = [360, 240, 120, 480, 0, 0.5];

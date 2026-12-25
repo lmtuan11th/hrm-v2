@@ -83,6 +83,7 @@
             'late_min_formular' => ['Công thức làm tròn trễ (phút)', 'textarea', 300],
             'early_min_formular' => ['Công thức làm tròn sớm (phút)', 'textarea', 300],
             'night_shift_formular' => ['Công thức phút ca đêm', 'textarea', 300],
+            'paid_work_day_formula' => ['Công thức công hưởng lương theo ngày', 'textarea', 500],
         ] as $field => $definition): ?>
             <?= $this->element('AttendanceConfiguration/field', [
                 'prefix' => 'AttGradeType', 'field' => $field, 'definition' => $definition,

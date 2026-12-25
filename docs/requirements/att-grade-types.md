@@ -1,5 +1,9 @@
 # AttGradeTypes — Phương thức tính công
 
+## Công thức chấm công · 25/12/2026
+
+[Hướng dẫn cấu hình, biến, ví dụ và phạm vi áp dụng](attendance-formulas.md). Sáu ô công thức dùng chung hướng dẫn, kiểm tra và tính thử. Công thức công hưởng lương theo ngày chỉ dùng cho Addition, InOut đủ log và một ca hợp lệ. Cần duyệt cả hai script cấu hình và đối soát trước khi kích hoạt. Trường rỗng giữ cách tính cũ.
+
 ## Phase 10 V2
 
 **READY_FOR_MANUAL_ACCEPTANCE**. Form Modal chung cho thêm/sửa/xem, danh sách riêng tại `/att-grade-types`. Bắt buộc mã và tên. Mốc kỳ công/phép/tăng ca được nhập từ 1–31, giữ NULL nếu không nhập. Ghi nhận công giữ `InOut/NoInOut`, cách tính giữ `Addition/Subtraction`. Bảo toàn các biểu thức, cờ nullable, ca theo thứ và loại phép ngoại lệ. Mã mới/đổi mã kiểm trùng trên cờ 0/NULL. Chặn xóa khi còn AttGrades hiệu lực. [Field mapping](../migration/attendance-configuration-field-mapping.md) · [Báo cáo Phase 10](../migration/phase-10-attendance-configuration-review.md)
@@ -49,6 +53,7 @@ Cấu hình khai báo từng nhóm control. Dấu — ở cột mặc định ch
 | Field | Control | Options | Bắt buộc | Giới hạn | Mặc định UI |
 | --- | --- | --- | --- | --- | --- |
 | `std_work_day` | textarea | — | — | 1000 | — |
+| `paid_work_day_formula` | textarea | — | — | 500 | NULL |
 | `w_from` | number | — | — | — | — |
 | `w_end` | number | — | — | — | — |
 | `ot_from` | number | — | — | — | — |

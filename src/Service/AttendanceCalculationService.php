@@ -163,6 +163,21 @@ class AttendanceCalculationService
                 'date_effective <=' => $m->modify('+1 month')->modify('-1 second')->format('Y-m-d H:i:s')
             ]);
             $available = $this->gradeSelector->available($month, $ids, $grades, $types);
+            // Exclude turns and rests even when duty credit is disabled, without applying any credit.
+            if (!$reviewDuty) {
+                $formulaIds = array_keys(array_filter(
+                    $available,
+                    static fn(array $info): bool => AttendanceDailyFormula::enabled($info['type']),
+                ));
+                if ($formulaIds) {
+                    $assignments = $evidence->load(
+                        $employeesTable->getConnection(),
+                        $formulaIds,
+                        substr($from, 0, 10),
+                        $m->format('Y-m-t'),
+                    );
+                }
+            }
             $histories = $this->load('WorkHistories', ['employee_id IN' => $ids]);
             $orgIds = array_values(array_unique(array_filter(array_map('intval', array_column($histories, 'org_structure_id')))));
             $historiesByEmployee = $this->groupByEmployee($histories);
@@ -266,7 +281,21 @@ class AttendanceCalculationService
                             break;
                         }
                     }
+                    $useDailyFormula = AttendanceDailyFormula::enabled($grade);
+                    if (
+                        $useDailyFormula
+                        && !$this->table('AttendanceItems')->getSchema()->hasColumn(AttendanceFormulaRegistry::RESULT)
+                    ) {
+                        throw new RuntimeException('Thiếu cột lưu công theo ngày trong chi tiết công.');
+                    }
+                    $dutyDays = $evidence->processingDays(
+                        $assignments[$employeeId] ?? [],
+                        substr($attStart, 0, 10),
+                        substr($attEnd, 0, 10),
+                        ($grade['tracking_method_type'] ?? null) === 'NoInOut' ? [] : $persistedWorkdays,
+                    );
                     $data = $this->engine->calculateEmployee([
+                        'duty_days' => $dutyDays,
                         'employee' => $employee,
                         'attendance_month' => $month . '-01',
                         'grade_type' => $grade,
@@ -282,13 +311,13 @@ class AttendanceCalculationService
                         'work_history_id' => $workHistoryId,
                     ]);
 
-                    $dutyDays = $evidence->processingDays(
-                        $assignments[$employeeId] ?? [],
-                        substr($attStart, 0, 10),
-                        substr($attEnd, 0, 10),
-                        ($grade['tracking_method_type'] ?? null) === 'NoInOut' ? [] : $persistedWorkdays,
-                    );
-                    $dutySummary = $evidence->summary($dutyDays);
+                    $dutySummary = $evidence->summary($reviewDuty ? $dutyDays : []);
+                    $formulaMessage = '';
+                    if ($useDailyFormula) {
+                        $applied = count(array_column($data['items'], AttendanceFormulaRegistry::RESULT));
+                        $excluded = count($data['items']) - $applied;
+                        $formulaMessage = " · Công thức ngày: $applied dòng áp dụng, $excluded dòng giữ công gốc";
+                    }
                     // Only the paid header changes. Turns and rests are accounted for on their own dates.
                     if ($dutyEnabled) {
                         $data = $this->dutyService->apply($data, $dutyContext, [
@@ -306,6 +335,10 @@ class AttendanceCalculationService
                         ]);
                     }
 
+                    // The monthly header is DECIMAL(10,2). Round once after duty, for preview and save alike.
+                    if ($useDailyFormula && $applied > 0) {
+                        $data['header']['paid_work_day'] = round($data['header']['paid_work_day'], 2);
+                    }
                     if ($capture !== null) {
                         $capture($employeeId, $data);
                     }
@@ -337,7 +370,7 @@ class AttendanceCalculationService
                         'employee_id' => $employeeId,
                         'status' => 'success',
                         'message' => 'Đã tính ' . count($data['items']) . ' chi tiết công'
-                            . $dutyMessage . ($preview ? ' (xem trước)' : ''),
+                            . $formulaMessage . $dutyMessage . ($preview ? ' (xem trước)' : ''),
                         'paid_work_day' => $data['header']['paid_work_day'] ?? null,
                         'std_work_day' => $data['header']['std_work_day'] ?? null,
                         'real_work_day' => $data['header']['real_work_day'] ?? null,

@@ -311,12 +311,13 @@
             [
                 dateTime(item.attendance_date).split(' ')[0], item.shift_name, dayTypes[item.workday_type] ?? '—',
                 dateTime(item.first_time_in), dateTime(item.last_time_out), item.work_hours, item.work_paid_hours,
-                item.late_min_round, item.early_min_round, item.paid_leave_hours, item.un_paid_leave_hours
+                item.paid_work_day_formula_result, item.late_min_round, item.early_min_round,
+                item.paid_leave_hours, item.un_paid_leave_hours
             ].forEach(value => $row.append($('<td>').text(value ?? '—')));
             $rows.append($row);
         }
         if (!items.length) {
-            $rows.append($('<tr>').append($('<td colspan="11">').text('Chưa có chi tiết công.')));
+            $rows.append($('<tr>').append($('<td colspan="12">').text('Chưa có chi tiết công.')));
         }
         $('#modalAttendanceDetail').modal('show');
     }

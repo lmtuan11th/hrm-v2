@@ -4,10 +4,12 @@ declare(strict_types=1);
 namespace App\Model\Table;
 
 use App\Service\AttendanceConfigurationRules as Rules;
+use App\Service\AttendanceFormulaRegistry;
 use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
+use RuntimeException;
 
 class AttGradeTypesTable extends Table
 {
@@ -36,8 +38,26 @@ class AttGradeTypesTable extends Table
         foreach (['code' => 32, 'att_grade_name' => 100] as $field => $length) {
             Rules::text($validator, $field, $length, required: true);
         }
-        foreach (['description' => 100, 'std_work_day' => 1000, 'annual_seniority_type' => 32, 'annual_leave_formula' => 1000, 'late_min_formular' => 300, 'early_min_formular' => 300, 'night_shift_formular' => 300] as $field => $length) {
+        Rules::text($validator, 'description', 100);
+        Rules::text($validator, 'annual_seniority_type', 32);
+        $registry = new AttendanceFormulaRegistry();
+        foreach (AttendanceFormulaRegistry::LENGTHS as $field => $length) {
             Rules::text($validator, $field, $length);
+            $validator->add($field, 'expression', [
+                'rule' => static function (mixed $value) use ($registry, $field): bool|string {
+                    if (!is_string($value)) {
+                        return false;
+                    }
+                    try {
+                        $registry->validate($field, $value);
+
+                        return true;
+                    } catch (RuntimeException $error) {
+                        return $error->getMessage();
+                    }
+                },
+                'message' => 'Công thức không hợp lệ.',
+            ]);
         }
         foreach (['w_from', 'w_end', 'l_from', 'l_end', 'ot_from', 'ot_end'] as $field) {
             Rules::integer($validator, $field, 1, 31);
@@ -72,6 +92,14 @@ class AttGradeTypesTable extends Table
         }
 
         return $validator;
+    }
+
+    /** A daily formula requires both its configuration and its audit column. */
+    public function dailyFormulaAvailable(): bool
+    {
+        return $this->getSchema()->hasColumn(AttendanceFormulaRegistry::DAILY)
+            && $this->getConnection()->getSchemaCollection()->describe('attendance_items')
+                ->hasColumn(AttendanceFormulaRegistry::RESULT);
     }
 
     public function buildRules(RulesChecker $rules): RulesChecker

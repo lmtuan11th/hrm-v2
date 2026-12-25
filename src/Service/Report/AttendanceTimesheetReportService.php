@@ -491,6 +491,7 @@ final class AttendanceTimesheetReportService
             'paid_leave_hours', 'un_paid_leave_hours', 'holiday_hours', 'holiday_night_hours',
         ], 0);
         $addition = ($employee['grade']['method_count_type'] ?? '') === 'Addition' ? 0.0 : null;
+        $hasDailyResult = false;
         $real = 0;
         $dailyOvertime = 0.0;
         foreach ($dates as $column) {
@@ -541,8 +542,13 @@ final class AttendanceTimesheetReportService
             }
             foreach ($employee['daily'][$date] ?? [] as $item) {
                 if ($addition !== null && $item['workday_type'] !== 'Weekend') {
-                    $addition = $item['paid_hours'] > 0 && $item['work_paid_hours'] !== null
-                        ? $addition + $item['work_paid_hours'] / $item['paid_hours'] : null;
+                    if (isset($item['paid_work_day_formula_result'])) {
+                        $hasDailyResult = true;
+                        $addition += (float)$item['paid_work_day_formula_result'];
+                    } else {
+                        $addition = $item['paid_hours'] > 0 && $item['work_paid_hours'] !== null
+                            ? $addition + $item['work_paid_hours'] / $item['paid_hours'] : null;
+                    }
                 }
                 foreach ($itemTotals as $field => $sum) {
                     $itemTotals[$field] += (float)$item[$field];
@@ -633,7 +639,12 @@ final class AttendanceTimesheetReportService
             }
         }
         if ($addition !== null && !$outside && !$missing && $employee['daily']) {
-            $this->compare($differences, 'Công hưởng và chi tiết Addition', $summary['total_work_days'], $addition);
+            $this->compare(
+                $differences,
+                'Công hưởng và chi tiết Addition',
+                $summary['total_work_days'],
+                $hasDailyResult ? round($addition, 2) : $addition,
+            );
         }
         if ($differences) {
             $warnings[] = 'Có chênh lệch đối soát.';

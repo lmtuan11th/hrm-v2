@@ -7,7 +7,9 @@ use App\Exception\ApiProblemException;
 use App\Model\Entity\AttGradeType;
 use App\Model\Table\AttGradeTypesTable;
 use App\Service\AttendanceConfigurationRules as Rules;
+use App\Service\AttendanceFormulaRegistry;
 use App\Service\OptionService;
+use RuntimeException;
 
 class AttGradeTypesController extends AppController
 {
@@ -20,6 +22,7 @@ class AttGradeTypesController extends AppController
             'pageTitle' => 'Loại phương thức tính công',
             'breadcrumbs' => [['title' => 'Chấm công', 'url' => null]],
             'crudPermissions' => $this->getCrudPermissions($table),
+            'dailyFormulaAvailable' => $table->dailyFormulaAvailable(),
         ]);
     }
 
@@ -73,6 +76,45 @@ class AttGradeTypesController extends AppController
             }
         }
         $this->setJsonResponse(['success' => true, 'data' => $row]);
+    }
+
+    /** Read formula guidance with the same permission as grade details. */
+    public function getFormulaMetadata(): void
+    {
+        $this->request->allowMethod(['get']);
+        $this->Authorization->authorize($this->fetchTable('AttGradeTypes'), 'view');
+        $this->setJsonResponse(['success' => true, 'data' => (new AttendanceFormulaRegistry())->metadata()]);
+    }
+
+    /** Validate an expression or run an isolated trial without writing attendance. */
+    public function testFormula(): void
+    {
+        $this->request->allowMethod(['post']);
+        $this->Authorization->authorize($this->fetchTable('AttGradeTypes'), 'view');
+        $field = $this->request->getData('field');
+        $expression = $this->request->getData('expression');
+        $values = $this->request->getData('values');
+        $registry = new AttendanceFormulaRegistry();
+        try {
+            if (!is_string($field) || !is_string($expression) || ($values !== null && !is_array($values))) {
+                throw new RuntimeException('Vui lòng nhập nhóm công thức, biểu thức và giá trị hợp lệ.');
+            }
+            $result = $values === null
+                ? ['variables' => $registry->validate($field, $expression)]
+                : $registry->test($field, $expression, $values);
+            $this->setJsonResponse([
+                'success' => true,
+                'message' => 'Công thức hợp lệ.',
+                'data' => $result,
+            ]);
+        } catch (RuntimeException $error) {
+            $this->setJsonResponse([
+                'success' => false,
+                'error_code' => 'VALIDATION_ERROR',
+                'message' => $error->getMessage(),
+                'errors' => ['expression' => ['formula' => $error->getMessage()]],
+            ], 422);
+        }
     }
 
     public function getOptions(): void
@@ -137,6 +179,22 @@ class AttGradeTypesController extends AppController
         $input = Rules::normalize(array_intersect_key($input, AttGradeType::WRITE_FIELDS));
         if ($id !== null && $input === []) {
             throw new ApiProblemException('Không có dữ liệu cần cập nhật.', 400);
+        }
+
+        if (
+            array_key_exists('paid_work_day_formula', $input)
+            && (!$table->getSchema()->hasColumn('paid_work_day_formula')
+                || ($input['paid_work_day_formula'] !== null && !$table->dailyFormulaAvailable()))
+        ) {
+            $message = 'Cần cập nhật schema cấu hình và chi tiết công trước khi dùng công thức ngày.';
+            $this->setJsonResponse([
+                'success' => false,
+                'message' => $message,
+                'error_code' => 'VALIDATION_ERROR',
+                'errors' => ['paid_work_day_formula' => ['schema' => $message]],
+            ], 422);
+
+            return;
         }
 
         $saved = Rules::write($table->getConnection(), function () use ($table, $input, $id): AttGradeType|false {

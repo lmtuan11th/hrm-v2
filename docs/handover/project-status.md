@@ -1,5 +1,9 @@
 # HRM V2 — Project Status
 
+## 25/12/2026 · Công thức chấm công · IMPLEMENTED / UAT_PENDING
+
+Nền `121e776`. [Hướng dẫn và kết quả kiểm chứng](../requirements/attendance-formulas.md). Parser hỗ trợ điều kiện và hàm số, có hướng dẫn và tính thử cho sáu trường. Công ngày giới hạn ở Addition, InOut, một ca đủ log, giữ công gốc cho ngày ngoại lệ. Phép năm giữ số học. Bộ test SQLite và API đạt 490 bài/6.272 xác nhận, Chrome với Axios mô phỏng và XLSX 100 nhân viên đạt. Workday trùng baseline, Attendance chỉ đổi hai thông báo lỗi hàm không hỗ trợ. MySQL local chỉ đọc, chờ duyệt [SQL cấu hình](../../data/attendance_paid_work_day_formula.sql) và [đề xuất lưu kết quả chi tiết](../../data/attendance_paid_work_day_trace.sql) trước khi bật công thức. Chờ UAT MySQL và chính sách nhiều ca, phép hưởng lương, công tối thiểu.
+
 ## 23/12/2026 · Payroll 01 — Danh mục lương · IMPLEMENTED / UAT_PENDING
 
 Nền `8158fd6`. [Đặc tả, mapping, checklist tuần tự và kiểm chứng](../requirements/payroll-catalogs.md). Đủ chín CRUD độc lập, server paging/sort và menu Lương. Tái sử dụng ba bảng legacy, hai Model ngạch và currency. MySQL local `hrm` xác minh schema và ORM chỉ đọc 9/9. PayrollCatalogs 11 bài/454 xác nhận, toàn suite 433 bài/6.029 xác nhận, Chrome 9/9 và hai modal 390px đạt. [Danh mục 36 mã quyền](../../data/payroll_catalog_permissions.sql) chưa chạy. Chờ UAT MySQL ghi, quyền và nguồn C07_Operation/D02_Export. Payroll calculation engine chờ đặc tả riêng.

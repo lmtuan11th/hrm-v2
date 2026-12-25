@@ -24,6 +24,7 @@ class AttGradeType extends Entity
         'min_work_day' => true,
         'is_overtime' => true,
         'std_work_day' => true,
+        'paid_work_day_formula' => true,
         'annual_leave_on_year' => true,
         'annual_seniority_year' => true,
         'annual_seniority_type' => true,

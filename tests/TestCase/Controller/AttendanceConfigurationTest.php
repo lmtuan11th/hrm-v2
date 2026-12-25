@@ -66,6 +66,7 @@ final class AttendanceConfigurationTest extends TestCase
                 'business_leave_id INTEGER',
                 'holiday_leave_id INTEGER',
                 'night_shift_formular TEXT',
+                'paid_work_day_formula TEXT',
                 'description TEXT',
                 'created_by TEXT',
                 'modified_by TEXT',
@@ -140,7 +141,7 @@ final class AttendanceConfigurationTest extends TestCase
             'leave_days' => 'id INTEGER PRIMARY KEY, leave_type_id INTEGER, is_deleted BOOLEAN',
             'attendances' => 'id INTEGER PRIMARY KEY, is_deleted BOOLEAN, leave_type_id1 INTEGER, leave_type_id2 INTEGER, '
                 . 'leave_type_id3 INTEGER, leave_type_id4 INTEGER, leave_type_id5 INTEGER, leave_type_id6 INTEGER',
-            'attendance_items' => 'id INTEGER PRIMARY KEY, is_deleted BOOLEAN, leave_type_id1 INTEGER, leave_type_id2 INTEGER, leave_type_id3 INTEGER',
+            'attendance_items' => 'id INTEGER PRIMARY KEY, paid_work_day_formula_result NUMERIC, is_deleted BOOLEAN, leave_type_id1 INTEGER, leave_type_id2 INTEGER, leave_type_id3 INTEGER',
             'users' => 'id INTEGER PRIMARY KEY, is_active BOOLEAN, employee_id INTEGER',
             'roles' => 'id INTEGER PRIMARY KEY, code TEXT, is_active BOOLEAN',
             'permissions' => 'id INTEGER PRIMARY KEY, code TEXT',
@@ -260,6 +261,78 @@ final class AttendanceConfigurationTest extends TestCase
         $this->db->update('att_grades', ['is_deleted' => 1], ['att_grade_type_id' => $id]);
         $this->delete('/att-grade-types/delete/' . $id);
         $this->assertResponseOk();
+    }
+
+    public function testFormulaApiUsesReadPermissionAndCsrfWithoutWriting(): void
+    {
+        $url = '/att-grade-types/test-formula';
+        $request = [
+            'field' => 'paid_work_day_formula',
+            'expression' => 'IF(LateMin > 0 OR EarlyMin > 0, 0, BasePaidDays)',
+        ];
+        $this->get('/att-grade-types/get-formula-metadata');
+        $this->assertResponseCode(403);
+        $this->post($url, $request);
+        $this->assertResponseCode(403);
+        $this->grant('att_grade_types', 'view');
+        $this->get('/att-grade-types/get-formula-metadata');
+        $this->assertResponseOk();
+        $groups = $this->body()['data'];
+        self::assertCount(6, $groups);
+        self::assertCount(18, $groups['paid_work_day_formula']['variables']);
+        self::assertSame([], $groups['annual_leave_formula']['functions']);
+        $this->get($url);
+        $this->assertResponseCode(405);
+        $this->post($url, $request);
+        $this->assertResponseOk();
+        self::assertSame(['LateMin', 'EarlyMin', 'BasePaidDays'], $this->body()['data']['variables']);
+        $values = ['LateMin' => 25, 'EarlyMin' => 0, 'BasePaidDays' => 0.9479167];
+        $this->post($url, $request + ['values' => $values]);
+        $this->assertResponseOk();
+        self::assertSame(0, $this->body()['data']['result']);
+        self::assertSame('công', $this->body()['data']['unit']);
+        self::assertNull($this->row('att_grade_types', 15)['paid_work_day_formula']);
+        foreach ([
+            ['field' => 'danger'],
+            ['expression' => 'IF(1, 0, system(1))'],
+            ['expression' => 'HasTimeIn', 'values' => ['HasTimeIn' => 2]],
+            ['values' => ['LateMin' => 0]],
+            ['values' => $values + ['Other' => 1]],
+            ['values' => 'bad'],
+        ] as $invalid) {
+            $this->post($url, $invalid + $request);
+            $this->assertResponseCode(422);
+        }
+        $this->_csrfToken = false;
+        $this->post($url, $request);
+        $this->assertResponseCode(403);
+    }
+
+    public function testDailyFormulaValidationAndPartialEdit(): void
+    {
+        $this->grant('att_grade_types', 'view', 'edit');
+        $expression = 'IF(LateMin > 0, 0, BasePaidDays)';
+        $this->put('/att-grade-types/edit/15', ['paid_work_day_formula' => $expression]);
+        $this->assertResponseOk();
+        $this->get('/att-grade-types/view/15');
+        self::assertSame($expression, $this->body()['data']['paid_work_day_formula']);
+        foreach ([
+            'paid_work_day_formula' => 'IF(1, 0, Unknown)',
+            'late_min_formular' => 'EarlyMin',
+            'annual_leave_formula' => 'IF(1, 2, 3)',
+            'std_work_day' => '1 / 0',
+            'night_shift_formular' => 'ROUND(1)',
+        ] as $field => $bad) {
+            $this->put('/att-grade-types/edit/15', [$field => $bad]);
+            $this->assertResponseCode(422);
+            self::assertArrayHasKey($field, $this->body()['errors']);
+        }
+        $this->put('/att-grade-types/edit/15', ['paid_work_day_formula' => str_repeat('1', 501)]);
+        $this->assertResponseCode(422);
+        self::assertSame($expression, $this->row('att_grade_types', 15)['paid_work_day_formula']);
+        $this->put('/att-grade-types/edit/15', ['paid_work_day_formula' => '  ']);
+        $this->assertResponseOk();
+        self::assertNull($this->row('att_grade_types', 15)['paid_work_day_formula']);
     }
 
     public function testShiftTimesAndReferenceChecks(): void

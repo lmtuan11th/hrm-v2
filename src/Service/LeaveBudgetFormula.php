@@ -34,7 +34,7 @@ final class LeaveBudgetFormula
         // Deliberately reject date/string functions, comparisons and IF until their
         // RedCalcEngine semantics and the actual saved expressions are confirmed.
         try {
-            $result = (new AttendanceLegacyFormula())->evaluate($expression, $numeric);
+            $result = (new AttendanceLegacyFormula(arithmeticOnly: true))->evaluate($expression, $numeric);
         } catch (RuntimeException $e) {
             throw new RuntimeException('Công thức phép năm chưa được hỗ trợ: ' . $e->getMessage(), 0, $e);
         }

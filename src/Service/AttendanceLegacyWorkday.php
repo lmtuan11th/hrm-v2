@@ -11,7 +11,7 @@ use RuntimeException;
 /**
  * Port nghiệp vụ AnalyseWorkday/AnalyseLateEarly/AnalyseOvertime trong D06_WorkdayService.
  * Xử lý tuần tự để tránh thứ tự ghi bất định của Parallel.ForEach C#.
- * Các phép Round chỉ xử lý biểu thức số học an toàn; không đoán hàm RedExpress chưa có mã.
+ * Làm tròn phút sử dụng các biến và hàm được hỗ trợ trong AttendanceLegacyFormula.
  */
 final class AttendanceLegacyWorkday
 {

@@ -45,7 +45,9 @@ return [
     'ProductGroupTypes' => ['getList', 'view', 'add', 'edit', 'delete'],
     'Products' => ['getList', 'view', 'add', 'edit', 'delete', 'getOptions'],
     'Procedures' => ['getList', 'view', 'add', 'edit', 'delete', 'getOptions'],
-    'AttGradeTypes' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete'],
+    'AttGradeTypes' => [
+        'getList', 'getOptions', 'view', 'add', 'edit', 'delete', 'getFormulaMetadata', 'testFormula',
+    ],
     'Shifts' => ['getList', 'view', 'add', 'edit', 'delete'],
     'AttGrades' => ['getList', 'getOptions', 'view', 'add', 'edit', 'delete'],
     'LeaveTypes' => ['getList', 'view', 'add', 'edit', 'delete'],

@@ -268,6 +268,45 @@ final class AttendanceTimesheetTest extends TestCase
         self::assertNotSame($stored['metadata']['version'], $this->data($list)['metadata']['version']);
     }
 
+    public function testStoredDailyFormulaResultsReconcileWithoutReadingCurrentFormula(): void
+    {
+        TimesheetFixture::populate($this->db, 1);
+        $this->db->execute('ALTER TABLE attendance_items ADD COLUMN paid_work_day_formula_result NUMERIC');
+        $this->db->execute('ALTER TABLE att_grade_types ADD COLUMN paid_work_day_formula TEXT');
+        $this->db->update('att_grade_types', ['paid_work_day_formula' => '1 / 0'], ['id' => 1]);
+        $this->db->update('attendances', ['paid_work_day' => 29.95], ['id' => 1]);
+        foreach ([1 => 0, 2 => 0.947917] as $day => $credit) {
+            $this->db->update('attendance_items', ['paid_work_day_formula_result' => $credit], [
+                'attendance_date' => "2025-12-0$day 00:00:00",
+            ]);
+        }
+        $this->grant('view');
+        $this->grant('export');
+        $view = $this->data(self::DATA);
+        $row = $view['groups'][0]['rows'][0];
+        self::assertSame(29.95, $row['summary']['total_work_days']);
+        self::assertNotContains('Công hưởng và chi tiết Addition', array_column($row['differences'], 'label'));
+        $day = $this->data('/reports/get-attendance-day-detail?attendance_month=2025-12'
+            . '&period=2025-12-01_2025-12-31&employee_id=1&date=2025-12-01');
+        self::assertEquals(0, $day['items'][0]['paid_work_day_formula_result']);
+        self::assertEquals(8, $day['items'][0]['work_paid_hours']);
+        $this->get(self::EXPORT . '&version=' . $view['metadata']['version']);
+        $this->assertResponseOk();
+        ob_start();
+        try {
+            $this->_response->getBody()->getContents();
+        } finally {
+            $bytes = ob_get_clean();
+        }
+        $file = tempnam(sys_get_temp_dir(), 'ts-');
+        try {
+            file_put_contents($file, $bytes);
+            self::assertSame(29.95, IOFactory::load($file)->getSheet(0)->getCell('AS8')->getValue());
+        } finally {
+            unlink($file);
+        }
+    }
+
     public function testWorkbookAndStaleData(): void
     {
         TimesheetFixture::populate($this->db, 51);

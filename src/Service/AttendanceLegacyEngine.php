@@ -16,8 +16,7 @@ use RuntimeException;
  * - GetAvailableGrades: caller truyền đúng att grade theo kỳ.
  * - D06_WorkdayService.AnalyseLateEarly: caller truyền phút đã phân tích.
  * - D06_RosterService.GetShiftTimes: caller truyền resolved_shift_times cho ca cần dùng.
- * - RedCalcEngine: hỗ trợ tập biểu thức số học an toàn; biểu thức khác sẽ BÁO LỖI.
- * - Round('NightShiftMin', ...): có cấu hình không rỗng thì BÁO LỖI.
+ * - Công thức công chuẩn, giờ đêm và công ngày dùng bộ phân tích số an toàn.
  * - NoInOut mà chưa có Workday: BÁO LỖI (chưa có GetShifts).
  *
  * Không tự suy đoán các phụ thuộc trên. Không ghi database trong class này.
@@ -54,6 +53,9 @@ final class AttendanceLegacyEngine
             throw new RuntimeException('MethodCountType chưa biết: ' . $method);
         }
 
+        $dailyFormula = AttendanceDailyFormula::enabled($grade)
+            ? new AttendanceDailyFormula($grade[AttendanceFormulaRegistry::DAILY], $workdays, $input['duty_days'] ?? [])
+            : null;
         $holidayDates = [];
         foreach ($input['holidays'] ?? [] as $holiday) {
             $hDate = self::date($holiday['holiday_date']);
@@ -331,8 +333,17 @@ final class AttendanceLegacyEngine
             }
 
             if ($method === 'Addition') {
-                $header['paid_work_day'] = self::number($header['paid_work_day'] ?? null)
-                    + self::number($item['work_paid_hours'] ?? null) / $paidHours;
+                $dailyFormula?->apply(
+                    $item,
+                    $date,
+                    $shift,
+                    $shiftHours,
+                    $paidHours,
+                    $dailyLeaves !== [] || $hasTrip || $hasMaternity || isset($holidayDates[$date]),
+                );
+                $credit = $item[AttendanceFormulaRegistry::RESULT]
+                    ?? self::number($item['work_paid_hours'] ?? null) / $paidHours;
+                $header['paid_work_day'] = self::number($header['paid_work_day'] ?? null) + $credit;
             } else {
                 // C# GetDouble() trên nullable => 0; không thay bằng phương pháp khác.
                 $paidWorkDayRemain = ($paidWorkDayRemain ?? 0)

@@ -29,7 +29,8 @@
                             <tr>
                                 <?php foreach ([
                                     'Ngày', 'Ca', 'Loại ngày', 'Giờ vào', 'Giờ ra', 'Giờ làm', 'Giờ hưởng lương',
-                                    'Trễ (phút)', 'Sớm (phút)', 'Nghỉ có lương (giờ)', 'Nghỉ không lương (giờ)',
+                                    'Công sau công thức ngày', 'Trễ (phút)', 'Sớm (phút)',
+                                    'Nghỉ có lương (giờ)', 'Nghỉ không lương (giờ)',
                                 ] as $label): ?>
                                     <th scope="col"><?= h($label) ?></th>
                                 <?php endforeach; ?>

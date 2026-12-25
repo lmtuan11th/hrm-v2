@@ -1,5 +1,9 @@
 # Tiến độ chuyển đổi HRM V2
 
+## 25/12/2026 · Công thức chấm công · IMPLEMENTED / UAT_PENDING
+
+Nền `121e776`. [Hướng dẫn và kết quả kiểm chứng](../requirements/attendance-formulas.md). Parser hỗ trợ điều kiện và hàm số, có hướng dẫn và tính thử cho sáu trường. Công ngày giới hạn ở Addition, InOut, một ca đủ log, giữ công gốc cho ngày ngoại lệ. Phép năm giữ số học. Bộ test SQLite và API đạt 490 bài/6.272 xác nhận, Chrome với Axios mô phỏng và XLSX 100 nhân viên đạt. Workday trùng baseline, Attendance chỉ đổi hai thông báo lỗi hàm không hỗ trợ. MySQL local chỉ đọc, chờ duyệt [SQL cấu hình](../../data/attendance_paid_work_day_formula.sql) và [đề xuất lưu kết quả chi tiết](../../data/attendance_paid_work_day_trace.sql) trước khi bật công thức. Chờ UAT MySQL và chính sách nhiều ca, phép hưởng lương, công tối thiểu.
+
 ## 23/12/2026 · Payroll phase 01 — Danh mục lương
 
 Nền `8158fd6`. [Hồ sơ từng màn hình](../requirements/payroll-catalogs.md) ghi đủ chín mốc triển khai tuần tự và test. MySQL local xác nhận cả chín bảng và ORM chỉ đọc. Danh mục có transaction/khóa ghi riêng, dùng lại jqxGrid/Common, kiểm tra tham chiếu và audit theo schema. PHPUnit 11 bài/454 xác nhận riêng Payroll và toàn dự án 433 bài/6.029 xác nhận. Chrome chín trang, hai modal 390px, PHP lint, JS syntax và smoke Workday/Attendance/bảng công đạt. Không chạy DDL hay seed quyền, chưa có payroll calculation engine. Bước tiếp theo là UAT được duyệt và đặc tả nghiệp vụ tính lương.

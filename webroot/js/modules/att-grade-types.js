@@ -10,6 +10,7 @@
     const fields = AttendanceConfigurationFields;
     const pendingDeletes = new Set();
     let api;
+    let formulaEditor;
     let permissions;
     let grid;
     let ui;
@@ -22,7 +23,9 @@
     let catalogRequest;
 
     $(function () {
-        ({ api, permissions } = JSON.parse($('#AttGradeTypesConfig').text()));
+        const config = JSON.parse($('#AttGradeTypesConfig').text());
+        ({ api, permissions } = config);
+        formulaEditor = AttendanceFormulaEditor(form, api, config.dailyFormulaAvailable);
         fields.init(form);
         fields.init(search);
         fields.options(search);
@@ -109,6 +112,7 @@
             mode = nextMode;
             editingId = id;
             fields.bind(form, options, record, mode === 'view');
+            formulaEditor.reset();
             original = FormCommon.getData(form);
             fields.errors(form);
             $save.toggle(mode !== 'view').prop('disabled', true);
@@ -124,6 +128,7 @@
         const adding = mode === 'add';
         if ($save.prop('disabled') || mode === 'view' || !permissions[adding ? 'create' : 'edit']) return;
         const current = FormCommon.getData(form);
+        if (!formulaEditor.available) delete current.paid_work_day_formula;
         const data = adding ? current : Object.fromEntries(Object.entries(current).filter(([field, value]) => value !== original[field]));
         if (!Object.keys(data).length) {
             showWarning('Không có thay đổi cần lưu.');
@@ -189,7 +194,12 @@
         $modal.on('hide.bs.modal', event => {
             if ($save.attr('aria-busy') === 'true') event.preventDefault();
         });
+        $modal.on('hidden.bs.modal', () => formulaEditor.reset());
         $(form).on('submit', event => {
+            if ($(event.target).find('#attendanceFormulaEditor :focus').length) {
+                event.preventDefault();
+                return;
+            }
             event.preventDefault();
             save();
         });

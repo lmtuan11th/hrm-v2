@@ -86,6 +86,8 @@ final class AttendanceTimesheetSource
     public function employees(array $filters): Generator
     {
         $this->queries = 0;
+        $formulaColumn = $this->db->getSchemaCollection()->describe('attendance_items')
+            ->hasColumn('paid_work_day_formula_result') ? ' paid_work_day_formula_result' : '';
         $month = $filters['attendance_month'];
         $first = new DateTimeImmutable($month . '-01');
         $prior = $first->modify('-1 month')->format('Y-m-d 00:00:00');
@@ -220,7 +222,7 @@ final class AttendanceTimesheetSource
                     . 'late_min early_min late_min_round early_min_round leave_type_id1 leave_type_id2 leave_type_id3 '
                     . 'leave_hours1 leave_hours2 leave_hours3 '
                     . 'overtime_type_id1 overtime_type_id2 overtime_type_id3 overtime_type_id4 '
-                    . 'overtime_hours1 overtime_hours2 overtime_hours3 overtime_hours4',
+                    . 'overtime_hours1 overtime_hours2 overtime_hours3 overtime_hours4' . $formulaColumn,
                 )->where(['attendance_id IN' => $attendanceIds])->orderByAsc('id'), 'attendance_id', 'attendance_date');
                 $adjustments = $snapshotReader->load($attendanceIds);
                 $this->queries++;

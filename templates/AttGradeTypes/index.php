@@ -3,7 +3,7 @@ $this->assign('useCrudPageHeader', '1');
 $this->Html->css('common/crud-ui', ['block' => true]);
 $this->Html->script([
     'common/crud-ui',
-    'modules/attendance-configuration-fields', 'modules/att-grade-types',
+    'modules/attendance-configuration-fields', 'modules/attendance-formula-editor', 'modules/att-grade-types',
 ], ['block' => true]);
 ?>
 <div id="pageAttGradeTypes" class="crud-page" data-entity-label="loại phương thức tính công">
@@ -32,9 +32,11 @@ $this->Html->script([
         'formElement' => 'AttGradeTypes/form',
     ]) ?>
 </div>
+<?= $this->element('AttGradeTypes/formula_editor') ?>
 <script id="AttGradeTypesConfig" type="application/json">
 <?= json_encode([
     'permissions' => $crudPermissions,
+    'dailyFormulaAvailable' => $dailyFormulaAvailable,
     'api' => [
         'list' => $this->Url->build(['action' => 'getList']),
         'view' => $this->Url->build(['action' => 'view']),
@@ -42,6 +44,8 @@ $this->Html->script([
         'edit' => $this->Url->build(['action' => 'edit']),
         'delete' => $this->Url->build(['action' => 'delete']),
         'options' => $this->Url->build(['action' => 'getOptions']),
+        'formulaMetadata' => $this->Url->build(['action' => 'getFormulaMetadata']),
+        'testFormula' => $this->Url->build(['action' => 'testFormula']),
     ],
 ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR) ?>
 </script>

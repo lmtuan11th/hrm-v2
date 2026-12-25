@@ -394,6 +394,9 @@
                         element('p', (item.first_time_in || '—') + ' → ' + (item.last_time_out || '—') +
                             ' · Làm ' + number(item.work_hours) + ' giờ · Hưởng ' + number(item.work_paid_hours) +
                             ' giờ · Trễ ' + number(item.late_min) + ' phút · Sớm ' + number(item.early_min) + ' phút'));
+                    if (item.paid_work_day_formula_result != null) {
+                        body.append(element('p', 'Công sau công thức ngày · ' + item.paid_work_day_formula_result));
+                    }
                     for (let n = 1; !data.cell.leave_types && n <= 3; n++) {
                         const id = item['leave_type_id' + n];
                         if (id) body.append(element('p', (item.leaves?.[id]?.name || 'Loại nghỉ #' + id) +

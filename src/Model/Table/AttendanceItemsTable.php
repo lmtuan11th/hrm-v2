@@ -46,6 +46,10 @@ class AttendanceItemsTable extends Table
             'pregnancy_hours',
         ];
 
+        if ($this->getSchema()->hasColumn('paid_work_day_formula_result')) {
+            $fields[] = 'paid_work_day_formula_result';
+        }
+
         return $query->find('forAttendance', attendanceId: $attendanceId)
             ->select(array_map($this->aliasField(...), $fields))
             ->select(['shift_name' => 'Shifts.shift_name'])
