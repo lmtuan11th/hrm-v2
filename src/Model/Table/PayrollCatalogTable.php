@@ -20,7 +20,7 @@ use Closure;
 use DateTimeInterface;
 use PDOException;
 
-/** Shared storage rules for the nine payroll catalogs. */
+/** Shared storage rules for payroll catalogs and effective-dated salary histories. */
 abstract class PayrollCatalogTable extends Table
 {
     public const MAX_ID = 4294967295;
@@ -31,6 +31,7 @@ abstract class PayrollCatalogTable extends Table
     protected const DOUBLE_FIELDS = [];
     protected const BOOLEAN_FIELDS = [];
     protected const DATE_FIELDS = [];
+    protected const REQUIRED_DATES = [];
     protected const REFERENCES = [];
     protected const REQUIRED_REFERENCES = [];
     protected const READ_ONLY_FIELDS = [];
@@ -80,10 +81,11 @@ abstract class PayrollCatalogTable extends Table
             Rules::boolean($validator, $field);
         }
         foreach (static::DATE_FIELDS as $field) {
-            Rules::dateTime($validator, $field, false);
+            Rules::dateTime($validator, $field, in_array($field, static::REQUIRED_DATES, true));
         }
         foreach (static::REFERENCES as $field => $definition) {
-            Rules::integer($validator, $field, 1, self::MAX_ID, in_array($field, static::REQUIRED_REFERENCES, true));
+            $max = $field === 'employee_id' ? 2147483647 : self::MAX_ID;
+            Rules::integer($validator, $field, 1, $max, in_array($field, static::REQUIRED_REFERENCES, true));
         }
 
         return $validator;
@@ -142,11 +144,7 @@ abstract class PayrollCatalogTable extends Table
             }
         }
         if ($filters['keyword'] !== '') {
-            $pattern = '%' . addcslashes($filters['keyword'], '%_\\') . '%';
-            $query->where(['OR' => [
-                $this->aliasField('code') . ' LIKE' => $pattern,
-                $this->aliasField(static::NAME_FIELD ?? 'description') . ' LIKE' => $pattern,
-            ]]);
+            $this->applyKeyword($query, '%' . addcslashes($filters['keyword'], '%_\\') . '%');
         }
         foreach (static::FILTER_FIELDS as $field => $type) {
             $value = $filters[$field];
@@ -181,6 +179,15 @@ abstract class PayrollCatalogTable extends Table
         return $query;
     }
 
+    /** Apply the keyword only to searchable fields, never to numeric pay values. */
+    protected function applyKeyword(SelectQuery $query, string $pattern): void
+    {
+        $query->where(['OR' => [
+            $this->aliasField('code') . ' LIKE' => $pattern,
+            $this->aliasField(static::NAME_FIELD ?? 'description') . ' LIKE' => $pattern,
+        ]]);
+    }
+
     /** Server paging and whitelisted sort. Labels join archived records by stored ID. */
     public function page(array $filters): array
     {
@@ -195,27 +202,61 @@ abstract class PayrollCatalogTable extends Table
         $total = $query->count();
         $size = 50;
         $page = min(max(1, (int)$filters['page']), max(1, (int)ceil($total / $size)));
-        $sorts = [];
-        foreach (['id', ...array_keys(static::WRITE_FIELDS), ...static::READ_ONLY_FIELDS] as $field) {
-            $sorts[$field] = $this->aliasField($field);
-        }
-        $this->projection($query);
-        foreach (static::REFERENCES as $field => [$alias, $label]) {
-            $sorts[$field . '_label'] = 'Ref' . $alias . '.' . $label;
-        }
-        $sort = $filters['sort'] === '' ? 'id' : $filters['sort'];
-        $direction = $filters['direction'] === '' ? 'DESC' : strtoupper($filters['direction']);
-        if (!isset($sorts[$sort]) || !in_array($direction, ['ASC', 'DESC'], true)) {
-            throw new ApiProblemException('Thứ tự sắp xếp không hợp lệ.', 422);
-        }
-        $rows = $query->orderBy([$sorts[$sort] => $direction] + [$this->aliasField('id') => 'DESC'])
+        $rows = $this->orderedList($query, $filters)
             ->limit($size)->offset(($page - 1) * $size)->disableHydration()
             ->all()->map($this->formatRow(...))->toList();
 
         return ['data' => $rows, 'total' => $total, 'page' => $page, 'page_size' => $size];
     }
 
-    /** Read one visible record with the same projection used for the list. */
+    /** Export all matching rows with the same projection and sort as the grid. */
+    public function exportRows(array $filters): array
+    {
+        $query = $this->find('filtered', filters: $filters);
+        $rows = $this->orderedList($query, $filters)->limit(5001)->disableHydration()
+            ->all()->map($this->formatRow(...))->toList();
+        if (count($rows) > 5000) {
+            throw new ApiProblemException('Vui lòng thu hẹp bộ lọc để xuất tối đa 5.000 dòng.', 422);
+        }
+
+        return $rows;
+    }
+
+    /** Allow a history page to omit detail-only columns from its list. */
+    protected function listFields(): array
+    {
+        return ['id', ...array_keys(static::WRITE_FIELDS), ...static::READ_ONLY_FIELDS];
+    }
+
+    /** Extra whitelisted sort fields for joined employee and organization names. */
+    protected function extraSorts(): array
+    {
+        return [];
+    }
+
+    /** Use the same filtered projection for paging and export. */
+    private function orderedList(SelectQuery $query, array $filters): SelectQuery
+    {
+        $sorts = $this->extraSorts();
+        foreach ($this->listFields() as $field) {
+            $sorts[$field] = $this->aliasField($field);
+        }
+        $this->projection($query, true);
+        foreach (static::REFERENCES as $field => [$alias, $label]) {
+            if (isset($sorts[$field])) {
+                $sorts[$field . '_label'] = 'Ref' . $alias . '.' . $label;
+            }
+        }
+        $sort = $filters['sort'] === '' ? 'id' : $filters['sort'];
+        $direction = $filters['direction'] === '' ? 'DESC' : strtoupper($filters['direction']);
+        if (!isset($sorts[$sort]) || !in_array($direction, ['ASC', 'DESC'], true)) {
+            throw new ApiProblemException('Thứ tự sắp xếp không hợp lệ.', 422);
+        }
+
+        return $query->orderBy([$sorts[$sort] => $direction] + [$this->aliasField('id') => 'DESC']);
+    }
+
+    /** Read one visible record, including detail-only fields and historical labels. */
     public function viewRecord(int $id): array
     {
         $query = $this->find('visible')->where([$this->aliasField('id') => $id]);
@@ -239,11 +280,14 @@ abstract class PayrollCatalogTable extends Table
     }
 
     /** Join reference labels without excluding a previously archived target. */
-    private function projection(SelectQuery $query): SelectQuery
+    protected function projection(SelectQuery $query, bool $list = false): SelectQuery
     {
-        $fields = ['id', ...array_keys(static::WRITE_FIELDS), ...static::READ_ONLY_FIELDS];
+        $fields = $list ? $this->listFields() : ['id', ...array_keys(static::WRITE_FIELDS), ...static::READ_ONLY_FIELDS];
         $query->select(array_map($this->aliasField(...), $fields));
         foreach (static::REFERENCES as $field => [$alias, $label]) {
+            if (!in_array($field, $fields, true)) {
+                continue;
+            }
             $target = $this->getAssociation($alias)->getTarget();
             $join = 'Ref' . $alias;
             $query->leftJoin([$join => $target->getTable()], $join . '.id = ' . $this->aliasField($field))
@@ -258,7 +302,7 @@ abstract class PayrollCatalogTable extends Table
     }
 
     /** Preserve DECIMAL strings, nullable flags and DATETIME seconds on the wire. */
-    private function formatRow(array $row): array
+    protected function formatRow(array $row): array
     {
         foreach (static::DATE_FIELDS as $field) {
             if ($row[$field] instanceof DateTimeInterface) {
@@ -266,10 +310,15 @@ abstract class PayrollCatalogTable extends Table
             }
         }
         foreach (static::DECIMAL_FIELDS as $field) {
-            $row[$field] = $row[$field] === null ? null : (string)$row[$field];
+            if (isset($row[$field])) {
+                $row[$field] = (string)$row[$field];
+            }
         }
         $stored = [];
         foreach (static::REFERENCES as $field => $definition) {
+            if (!array_key_exists($field, $row)) {
+                continue;
+            }
             $label = $field . '_label';
             if ($row[$field] !== null) {
                 $row[$label] = $row[$label] ?: ($row[$field . '_code'] ?: 'ID #' . $row[$field]);
@@ -327,6 +376,7 @@ abstract class PayrollCatalogTable extends Table
             if ($this->isReferenced($id)) {
                 throw new ApiProblemException('Không thể xóa danh mục đang được sử dụng.', 409);
             }
+            $this->guardDelete($row);
             $row->set('is_deleted', true);
             $audit($row);
             if (
@@ -342,6 +392,11 @@ abstract class PayrollCatalogTable extends Table
 
     /** Allow a concrete catalog to guard edits to historical parent relationships. */
     protected function guardUpdate(EntityInterface $row): void
+    {
+    }
+
+    /** Check the business context of an existing history before soft deletion. */
+    protected function guardDelete(EntityInterface $row): void
     {
     }
 

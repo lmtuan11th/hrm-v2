@@ -1,5 +1,13 @@
 # HRM V2 — Project Status
 
+## 26/12/2026 · Payroll Phase 01 — Thiết lập lương nhân viên · IMPLEMENTED / UAT_PENDING
+
+Nền `c328212`. [Hồ sơ Phase 01](../payroll/phase-01.md) ghi nhận bốn CRUD jqxGrid độc lập, phân quyền theo bộ phận, xuất Excel, lịch sử công tác và PayrollSalaryResolver. PHPUnit 507 test / 6.646 assertion, Chrome 4/4 với Axios giả lập. [SQL 23 mã quyền](../../data/payroll_employee_setup_permissions.sql) chờ duyệt. Chờ UAT MySQL, xác nhận phạm vi, tỷ lệ bảo hiểm và quy tắc khóa kỳ. Thuật toán tính lương chờ đặc tả.
+
+## 26/12/2026 · Payroll Phase 00 — Database và kiến trúc · COMPLETED
+
+Người dùng xác nhận hoàn thành thủ công [Phase 00](../payroll/phase-00.md). Metadata chỉ đọc trên MariaDB 10.4.27 local `hrm` khớp 17 bảng, 426 cột, 66 index, 19 cột tiền DECIMAL(20,4) nullable và hai index trên work_histories. Đã chốt lưu tiền dạng số. Cấu hình sau đó trỏ tới `hrm_test` ngoài local, chưa truy cập.
+
 ## 25/12/2026 · Công nghỉ hưởng lương · IMPLEMENTED / UAT_PENDING
 
 Nền `660b052`. [Quy tắc Addition và đối soát](../requirements/attendance-formulas.md). Tính riêng công nghỉ theo giờ ca, tỷ lệ từng loại và phạm vi thời gian hợp lệ. Duty dùng công gốc đã gồm công nghỉ, Subtraction giữ nguyên. Fixture SQLite tháng 12/2026 đạt 7 công ở preview và lưu, giữ 8 giờ phép năm, 112 giờ thiếu chấm công, 2 giờ OT và điều chỉnh trực +1. Không có DDL. Datasource ứng dụng ngoài local, chờ đối chiếu kỳ thật trên môi trường được duyệt.
@@ -103,7 +111,7 @@ Lần rà 2026-12-06 (Asia/Bangkok). Nhánh `main`, HEAD `2ffa674b8cf2379b9f6187
 | RC và production | RELEASE_REVIEW_COMPLETE, RELEASE_CANDIDATE_BLOCKED, production BLOCKED, PRODUCTION_WRITE_NOT_APPROVED. Gate 1 PASS, 4 PARTIAL, 4 BLOCKED, 1 NEEDS_APPROVAL. |
 | Version và package | `v1.0.0-rc.1` đề xuất, app config mặc định `2.0.0-dev`. P16-46 có 15 asset tracked ở 2ffa674. Việc pin artifact sạch và smoke còn mở. |
 | Findings | 46 ID Phase 16 gồm 0 P0, 9 P1, 28 P2, 9 P3. Trừ 10 đã xử lý trong fixture/harness, còn 0 P0, 7 P1, 22 P2, 7 P3 theo sổ Phase 16.9. P16-46 đang mở ở bước xác minh artifact. |
-| Payroll | FOUNDATION_AVAILABLE, DATA_PARTIALLY_VERIFIED, BUSINESS_REQUIREMENTS_PENDING, PRODUCTION_DEPENDENCIES_BLOCKED. Phase 17 WAITING_FOR_BUSINESS_REQUIREMENTS. Payroll NOT_STARTED. |
+| Payroll | Phase 00 COMPLETED. Chín danh mục và [thiết lập lương nhân viên](../payroll/phase-01.md) IMPLEMENTED / UAT_PENDING. Engine NOT_STARTED, chờ đặc tả. |
 | Phase 18 | Production Release PLANNED. Topology, môi trường, approvals và cửa sổ thay đổi cần quyết định sau. |
 
 [Release matrix](../migration/release-feature-matrix.md) · [Gate Matrix](../migration/release-readiness-matrix.md) · [Final regression](../testing/final-regression-report.md) · [Roadmap](development-roadmap.md) · [Blocker register](../migration/release-blocker-register.md)
@@ -112,6 +120,6 @@ Lần rà 2026-12-06 (Asia/Bangkok). Nhánh `main`, HEAD `2ffa674b8cf2379b9f6187
 
 - Release owner xác minh bundle revision, smoke checkout/artifact sạch, version và go/no-go. Ops xác nhận topology, vhost/private storage, TLS/session/logs và data-source isolation cùng DBA. Bảo mật hoàn tất advisory, role/grant và PII scope.
 - DBA và owner nghiệp vụ công chốt môi trường MySQL độc lập, source/cursor SQL Server, ownership và một writer, Manual/kỳ chốt, ID và test rollback/concurrency. Chủ module hoàn tất UAT với persona và dữ liệu đã duyệt.
-- Người dùng chuẩn bị business requirements Payroll gồm phạm vi, kỳ, đầu vào, quy tắc, quyền và đầu ra. Bước tiếp theo của Phase 17 là nhận đặc tả được duyệt, sau đó mới phân tích thiết kế.
+- HR và DBA nghiệm thu thiết lập lương, quyền và phạm vi trên bản sao được duyệt. Chủ nghiệp vụ chốt kỳ, đầu vào, quy tắc, quyền và đầu ra trước khi mở bước tính lương.
 
 [Quyết định UAT](../business/uat-pending-business-decisions.md) · [Payroll readiness](../migration/phase-17-readiness-review.md) · [Deployment checklist](../setup/deployment-readiness-checklist.md)

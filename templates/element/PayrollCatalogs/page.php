@@ -4,8 +4,10 @@ declare(strict_types=1);
 $this->assign('useCrudPageHeader', '1');
 $this->assign('title', $pageTitle);
 $this->Html->css('common/crud-ui', ['block' => true]);
+$employeeHistory ??= false;
 $this->Html->script([
     'common/crud-ui',
+    ...($employeeHistory ? ['common/employee-lookup', 'common/tree-dropdown'] : []),
     'modules/attendance-configuration-fields',
     'modules/payroll-catalog',
     'modules/' . $scriptName,
@@ -14,6 +16,12 @@ $api = [];
 $actions = ['list' => 'getList', 'view' => 'view', 'add' => 'add', 'edit' => 'edit', 'delete' => 'delete'];
 foreach ($actions as $key => $action) {
     $api[$key] = $this->Url->build(['action' => $action]);
+}
+if ($employeeHistory) {
+    $api['employeeLookup'] = $this->Url->build(['action' => 'employeeLookup']);
+}
+if ($canExport ?? false) {
+    $api['export'] = $this->Url->build(['action' => 'export']);
 }
 if ($hasReferences) {
     $api['options'] = $this->Url->build(['action' => 'getOptions']);
@@ -31,6 +39,13 @@ if ($hasReferences) {
                 'placeholder' => $searchPlaceholder,
                 'filterId' => $hasFilters ? $module . 'Filters' : null,
             ]) ?>
+            <?php if (isset($api['export'])) : ?>
+                <div class="d-flex justify-content-end px-3 pb-2">
+                    <button type="button" class="crud-btn crud-btn-outline" data-payroll-export>
+                        <i class="feather icon-download" aria-hidden="true"></i> Xuất Excel
+                    </button>
+                </div>
+            <?php endif; ?>
             <?php if ($hasFilters) : ?>
                 <?= $this->element('common/search_panel', [
                     'panelId' => $module . 'Filters',

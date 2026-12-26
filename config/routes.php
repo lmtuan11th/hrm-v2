@@ -67,6 +67,14 @@ return function (RouteBuilder $routes): void {
          */
         $builder->connect('/pages/*', 'Pages::display');
         $builder->connect('/workdays', ['controller' => 'Workdays', 'action' => 'index'])->setMethods(['GET']);
+        $builder->connect('/payroll-groups', ['controller' => 'PayrollGroups', 'action' => 'index'])
+            ->setMethods(['GET']);
+        $builder->connect('/sal-grades', ['controller' => 'SalGrades', 'action' => 'index'])
+            ->setMethods(['GET']);
+        $builder->connect('/basic-salaries', ['controller' => 'BasicSalaries', 'action' => 'index'])
+            ->setMethods(['GET']);
+        $builder->connect('/insurance-salaries', ['controller' => 'InsuranceSalaries', 'action' => 'index'])
+            ->setMethods(['GET']);
         $builder->connect('/payroll-tables', ['controller' => 'PayrollTables', 'action' => 'index'])
             ->setMethods(['GET']);
         $builder->connect('/sal-grade-types', ['controller' => 'SalGradeTypes', 'action' => 'index'])

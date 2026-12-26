@@ -9,6 +9,7 @@ class SalGradeTypesTable extends PayrollCatalogTable
 {
     public const WRITE_FIELDS = SalGradeType::WRITE_FIELDS;
     protected const NAME_FIELD = 'sal_grade_type_name';
+    protected const USED_BY = ['sal_grades' => 'sal_grade_type_id'];
     protected const TEXT_FIELDS = [
         'code' => 32,
         'sal_grade_type_name' => 50,

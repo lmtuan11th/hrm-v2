@@ -404,8 +404,13 @@ return [
                 'icon' => 'feather icon-list',
                 'children' => [
                     [
-                        'title' => 'Cấu hình lương',
+                        'title' => 'Danh mục lương',
                         'children' => [
+                            [
+                                'title' => 'Nhóm lương',
+                                'url' => ['controller' => 'PayrollGroups', 'action' => 'index'],
+                                'permission' => 'payroll_groups.view',
+                            ],
                             [
                                 'title' => 'Bảng lương',
                                 'url' => ['controller' => 'PayrollTables', 'action' => 'index'],
@@ -462,6 +467,27 @@ return [
                                 'permission' => 'procedures.view',
                             ],
                         ],
+                    ],
+                ],
+            ],
+            [
+                'title' => 'Thiết lập lương nhân viên',
+                'icon' => 'feather icon-user-check',
+                'children' => [
+                    [
+                        'title' => 'Phương thức lương nhân viên',
+                        'url' => ['controller' => 'SalGrades', 'action' => 'index'],
+                        'permission' => 'sal_grades.view',
+                    ],
+                    [
+                        'title' => 'Lương cơ bản',
+                        'url' => ['controller' => 'BasicSalaries', 'action' => 'index'],
+                        'permission' => 'basic_salaries.view',
+                    ],
+                    [
+                        'title' => 'Lương bảo hiểm',
+                        'url' => ['controller' => 'InsuranceSalaries', 'action' => 'index'],
+                        'permission' => 'insurance_salaries.view',
                     ],
                 ],
             ],

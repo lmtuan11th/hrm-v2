@@ -1,5 +1,13 @@
 # Tiến độ chuyển đổi HRM V2
 
+## 26/12/2026 · Payroll Phase 01 — Thiết lập lương nhân viên · IMPLEMENTED / UAT_PENDING
+
+Nền `c328212`. [Hồ sơ Phase 01](../payroll/phase-01.md) ghi nhận bốn CRUD jqxGrid độc lập, phân quyền theo bộ phận, xuất Excel, lịch sử công tác và PayrollSalaryResolver. PHPUnit 507 test / 6.646 assertion, Chrome 4/4 với Axios giả lập. [SQL 23 mã quyền](../../data/payroll_employee_setup_permissions.sql) chờ duyệt. Chờ UAT MySQL, xác nhận phạm vi, tỷ lệ bảo hiểm và quy tắc khóa kỳ. Thuật toán tính lương chờ đặc tả.
+
+## 26/12/2026 · Payroll Phase 00 — Database và kiến trúc · COMPLETED
+
+Người dùng xác nhận hoàn thành thủ công [Phase 00](../payroll/phase-00.md). Metadata chỉ đọc trên MariaDB 10.4.27 local `hrm` khớp 17 bảng, 426 cột, 66 index, 19 cột tiền DECIMAL(20,4) nullable và hai index trên work_histories. Đã chốt lưu tiền dạng số. Cấu hình sau đó trỏ tới `hrm_test` ngoài local, chưa truy cập.
+
 ## 25/12/2026 · Công nghỉ hưởng lương · IMPLEMENTED / UAT_PENDING
 
 Nền `660b052`. [Quy tắc Addition và đối soát](../requirements/attendance-formulas.md). Tính riêng công nghỉ theo giờ ca, tỷ lệ từng loại và phạm vi thời gian hợp lệ. Duty dùng công gốc đã gồm công nghỉ, Subtraction giữ nguyên. Fixture SQLite tháng 12/2026 đạt 7 công ở preview và lưu, giữ 8 giờ phép năm, 112 giờ thiếu chấm công, 2 giờ OT và điều chỉnh trực +1. PHPUnit 497 bài/6.490 xác nhận. Không có DDL. Datasource ứng dụng ngoài local, chờ đối chiếu kỳ thật trên môi trường được duyệt.

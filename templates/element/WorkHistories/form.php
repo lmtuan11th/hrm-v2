@@ -22,8 +22,8 @@ $groups = [
     ],
     'Công và lương' => [
         'att_grade_type_id' => ['Phương thức tính công'],
-        'payroll_table_id' => ['Bảng lương áp dụng'],
-        'payroll_group_id' => ['Nhóm tính lương'],
+        'payroll_table_id' => ['Mẫu bảng lương'],
+        'payroll_group_id' => ['Nhóm lương'],
         'cost_center_id' => ['Trung tâm chi phí'],
     ],
     'Lao động' => [

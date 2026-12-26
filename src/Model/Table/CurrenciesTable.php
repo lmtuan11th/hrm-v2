@@ -22,9 +22,8 @@ class CurrenciesTable extends Table
     public const CODE_LENGTH = 32;
     public const NAME_LENGTH = 50;
     public const DESCRIPTION_LENGTH = 100;
-    public const CONTRACT_FIELDS = [
+    private const BASIC_SALARY_FIELDS = [
         'salary_currency_id' => true,
-        'ins_sal_currency_id' => true,
         'allowance_currency_id1' => true,
         'allowance_currency_id2' => true,
         'allowance_currency_id3' => true,
@@ -36,9 +35,13 @@ class CurrenciesTable extends Table
         'allowance_currency_id9' => true,
     ];
 
+    public const CONTRACT_FIELDS = ['ins_sal_currency_id' => true] + self::BASIC_SALARY_FIELDS;
+
     private const REFERENCE_FIELDS = [
         'contracts' => self::CONTRACT_FIELDS,
         'appendix_contracts' => self::CONTRACT_FIELDS,
+        'basic_salaries' => self::BASIC_SALARY_FIELDS,
+        'insurance_salaries' => ['ins_sal_currency_id' => true],
         'business_trip_costs' => ['currency_id' => true],
         'business_trip_employees' => ['currency_id' => true],
         'business_trips' => ['currency_id' => true],

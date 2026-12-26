@@ -188,10 +188,16 @@ final class OptionService
     }
 
     /** Only call after authorizing the consumer of the employee lookup. */
-    public static function searchEmployees(Table $employees, string $keyword): array
+    public static function searchEmployees(Table $employees, string $keyword, ?array $organizationIds = null): array
     {
         $alias = $employees->getAlias();
         $query = self::optionQuery($employees, 'employee_name', null, null);
+        if ($organizationIds !== null) {
+            if ($organizationIds === []) {
+                return [];
+            }
+            $query->where([$alias . '.org_structure_id IN' => $organizationIds]);
+        }
         if ($keyword !== '') {
             $pattern = '%' . addcslashes($keyword, '%_\\') . '%';
             $query->where(['OR' => [$alias . '.code LIKE' => $pattern, $alias . '.employee_name LIKE' => $pattern]]);

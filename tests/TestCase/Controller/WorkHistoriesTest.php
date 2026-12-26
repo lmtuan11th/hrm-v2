@@ -131,6 +131,38 @@ final class WorkHistoriesTest extends TestCase
         $this->assertResponseCode(404);
     }
 
+    public function testPayrollReferencesAreActiveAndOptional(): void
+    {
+        $this->grant('view', 'create', 'edit');
+        foreach (['payroll_groups' => 'payroll_group_name', 'payroll_tables' => 'payroll_table_name'] as $table => $name) {
+            $this->db->execute("CREATE TABLE $table (id INTEGER PRIMARY KEY, code TEXT, $name TEXT, is_deleted BOOLEAN)");
+            $this->db->insert($table, ['id' => 1, 'code' => 'A', $name => 'Active']);
+            $this->db->insert($table, ['id' => 2, 'code' => 'B', $name => 'Deleted', 'is_deleted' => 1]);
+        }
+        $this->get('/work-histories/get-options');
+        $this->assertResponseOk();
+        $assignments = ['payroll_group_id' => 1, 'payroll_table_id' => 1];
+        $options = $this->data();
+        foreach (array_keys($assignments) as $field) {
+            self::assertSame([1], array_column($options[$field], 'id'));
+            $this->post('/work-histories/add', self::FIRST + [$field => 2]);
+            $this->assertResponseCode(422);
+        }
+        $this->post('/work-histories/add', self::FIRST + $assignments);
+        $this->assertResponseOk();
+        $this->get('/work-histories/view/1');
+        $this->assertResponseOk();
+        $record = $this->data();
+        foreach ($assignments as $field => $id) {
+            self::assertSame($id, $record[$field]);
+        }
+        $this->put('/work-histories/edit/1', array_fill_keys(array_keys($assignments), null));
+        $this->assertResponseOk();
+        $saved = $this->table->get(1);
+        self::assertNull($saved->payroll_group_id);
+        self::assertNull($saved->payroll_table_id);
+    }
+
     public function testTransferAndRollback(): void
     {
         $this->grant('view', 'create', 'edit', 'delete');

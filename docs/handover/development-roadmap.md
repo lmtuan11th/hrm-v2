@@ -1,5 +1,9 @@
 # HRM V2 — Development Roadmap
 
+## 26/12/2026 · Payroll Phase 00 và Phase 01
+
+Phase 00 đã hoàn tất thủ công và xác minh metadata local. [Phase 01](../payroll/phase-01.md) đã triển khai bốn màn hình thiết lập lương nhân viên. Chờ UAT MySQL, đăng ký quyền và chốt quy tắc nghiệp vụ trước bước tiếp theo.
+
 ## 18/12/2026 · RP · IMPLEMENTED / UAT_PENDING
 
 Đã triển khai [danh mục ký hiệu theo hiệu lực](../testing/attendance-symbols.md) và [đối soát ngày nghỉ](../business/attendance-timesheet-report.md). HR cần xác nhận các quy tắc quy đổi, kiểm tra thay đổi phiên bản giữa kỳ, ngày có nhiều đơn, kỳ đã chốt và bản in. Phase 17 tiếp tục chờ đặc tả.
@@ -53,7 +57,9 @@ Rà soát 2026-12-06 tại `2ffa674`. Các mốc hoàn tất được hiểu the
 | 16.8 | UAT | Persona và hành trình, sign-off template | TECHNICAL_UAT_COMPLETE | 39 scenarios, manual pending | [Hồ sơ](../migration/phase-16-08-user-acceptance-testing-review.md) | 38 manual items và user sign-off |
 | 16.9 | Release Candidate | Scope/gates, RC plan, backup/rollback | RELEASE_REVIEW_COMPLETE | 249/2.945, RC BLOCKED | [Hồ sơ](../migration/phase-16-09-release-candidate-review.md) | Artifact/target, approvals |
 | 16.10 | Knowledge Base & AI Handover | Tài liệu và continuity | PHASE_16_DOCUMENTATION_COMPLETE | Kiểm tra docs và handover | [Hồ sơ](../migration/phase-16-10-project-knowledge-base-review.md) | Gate production giữ theo evidence |
+| 17.00 | Payroll Foundation | Chuẩn hóa database và kiến trúc | COMPLETED | Xác nhận thủ công, metadata MariaDB local 17 bảng, 426 cột, 66 index và 2 index lịch sử | [Phase 00](../payroll/phase-00.md) | Lưu tiền DECIMAL(20,4) |
 | 17.01 | Payroll Catalogs | Chín danh mục lương độc lập | IMPLEMENTED / UAT_PENDING | REST/SQLite, Chrome, MySQL chỉ đọc | [Hồ sơ](../requirements/payroll-catalogs.md) | Quyền, nghiệm thu MySQL, enum, C07_Operation và D02_Export |
+| 17.01 | Thiết lập lương nhân viên | Nhóm lương, phương thức, lương cơ bản, lương bảo hiểm và resolver | IMPLEMENTED / UAT_PENDING | SQLite, Chrome 4/4, 507 test / 6.646 assertion | [Phase 01](../payroll/phase-01.md) | Đăng ký quyền, duyệt phạm vi, UAT MySQL, tỷ lệ bảo hiểm và khóa kỳ |
 | 17 | Payroll Management | Thuật toán tính lương và nghiệp vụ tiếp theo chờ đặc tả | WAITING_FOR_BUSINESS_REQUIREMENTS | NOT_STARTED đối với engine | [Hồ sơ](../migration/phase-17-readiness-review.md) | Kỳ lương, công thức, nguồn chốt kỳ và workflow |
 | 18 | Production Release | Release khi có approval | PLANNED | NOT_EXECUTED | [Hồ sơ](../migration/release-readiness-matrix.md) | Topology, artifact, UAT, rollback và sign-off |
 | Sau 18 | Phạm vi tương lai | Tra yêu cầu mới | FUTURE_SCOPE_UNDEFINED | — | [Hồ sơ](../migration/migration-plan.md) | Chờ owner xác định |

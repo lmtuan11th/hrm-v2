@@ -1,4 +1,4 @@
-/** UI shared by the nine independent payroll catalog pages. */
+/** UI shared by payroll catalogs and employee salary histories. */
 const PayrollCatalogUI = (() => {
     'use strict';
 
@@ -10,6 +10,10 @@ const PayrollCatalogUI = (() => {
             return String(value) === '1' || value === true || value === 'true' ? 'Có' : 'Không';
         }
         if (value === null || value === '' || value === undefined) return '—';
+        if (kind === 'day') {
+            const date = moment(String(value).slice(0, 10), 'YYYY-MM-DD', true);
+            return date.isValid() ? date.format('DD/MM/YYYY') : value;
+        }
         if (kind === 'datetime') {
             const date = moment(value, 'YYYY-MM-DD HH:mm:ss', true);
             return date.isValid() ? date.format('DD/MM/YYYY HH:mm:ss') : value;
@@ -44,6 +48,23 @@ const PayrollCatalogUI = (() => {
 
         fields.init(form);
         fields.init(search);
+        let employee;
+        let tree;
+        let offset = 0;
+        const amounts = 'input[name="basic_salary"], input[name="insurance_salary"], input[name^="allowance_value"]';
+        if (api.employeeLookup) {
+            EmployeeLookup.init(search.find('[data-employee-lookup]'), api.employeeLookup, module);
+            employee = EmployeeLookup.init(form.find('[data-employee-lookup]'), api.employeeLookup, module);
+            tree = '#' + search.find('[data-control="tree-dropdown"]').attr('id');
+            TreeDropdownSingle.init(tree, {
+                treeSelector: tree + '-tree', searchSelector: tree + '-search', clearSelector: tree + '-clear',
+                statusSelector: tree + '-status', expandSelector: tree + '-expand', collapseSelector: tree + '-collapse',
+                treeHeight: 210, placeholder: '-- Chọn bộ phận --'
+            });
+            form.on('blur', amounts, function () {
+                if (this.value) this.value = display(this.value.trim(), 'decimal');
+            });
+        }
         const grid = GridCommon.create(gridSelector, {
             url: api.list,
             columns: [{
@@ -52,7 +73,10 @@ const PayrollCatalogUI = (() => {
                     const record = $(gridSelector).jqxGrid('getrowdata', row);
                     return CrudUI.actionButtons(record?.id, permissions);
                 }
-            }, ...columns.map(([datafield, text, width, kind]) => ({
+            }, ...(employee ? [{
+                ...GridCommon.numberColumn(),
+                cellsrenderer: row => GridCommon.textCell(row, 'stt', offset + row + 1)
+            }] : []), ...columns.map(([datafield, text, width, kind]) => ({
                 datafield, text, width, cellsalign: ['decimal', 'number'].includes(kind) ? 'right' : 'left',
                 cellsrenderer(row, field, value) {
                     const rendered = display(value, kind);
@@ -79,6 +103,7 @@ const PayrollCatalogUI = (() => {
             },
             onLoaded({ total, page: number, page_size: size }) {
                 currentPage = number;
+                offset = (number - 1) * size;
                 const pages = Math.max(1, Math.ceil(total / size));
                 page.find('[data-payroll-status]').text('Trang ' + number + '/' + pages);
                 page.find('[data-payroll-page="-1"]').prop('disabled', number <= 1);
@@ -117,7 +142,14 @@ const PayrollCatalogUI = (() => {
                 catalogs = options;
                 mode = nextMode;
                 editingId = id;
+                if (employee && record.date_effective) record.date_effective = record.date_effective.slice(0, 10);
                 fields.bind(form, catalogs, record, mode === 'view');
+                if (employee) {
+                    employee.bind(record);
+                    employee.setDisabled(mode !== 'add');
+                    form.find('details').prop('open', false);
+                    form.find(amounts).trigger('blur');
+                }
                 form.find('[data-payroll-legacy]').each(function () {
                     $(this).text(record[this.dataset.payrollLegacy] ?? 'Chưa cấu hình');
                 });
@@ -156,6 +188,7 @@ const PayrollCatalogUI = (() => {
                     showError(error.response?.data?.message || error.message || 'Không thể lưu bản ghi.');
                     return false;
                 } finally {
+                    form.find('details [data-field-error]:not([hidden])').closest('details').prop('open', true);
                     saveButton.html(oldLabel).removeAttr('aria-busy');
                 }
             });
@@ -181,6 +214,29 @@ const PayrollCatalogUI = (() => {
             }
         }
 
+        page.on('click', '[data-payroll-export]', function () {
+            CrudCommon.withButton($(this), async () => {
+                try {
+                    const response = await axios.get(api.export, {
+                        params: { ...filters, sort, direction }, responseType: 'blob', timeout: 90000
+                    });
+                    if (!response.headers['content-type']?.includes('spreadsheetml')) {
+                        throw new Error('Không thể tải tệp Excel.');
+                    }
+                    const link = document.createElement('a');
+                    link.href = URL.createObjectURL(response.data);
+                    link.download = module + '.xlsx';
+                    link.click();
+                    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+                } catch (error) {
+                    const body = error.response?.data;
+                    const message = body instanceof Blob
+                        ? await body.text().then(JSON.parse).catch(() => null)
+                        : body;
+                    showError(message?.message || error.message || 'Không thể xuất Excel.');
+                }
+            });
+        });
         FormSearch.bind(search, () => {
             filters = FormSearch.getData(search);
             load(1);
@@ -212,6 +268,7 @@ const PayrollCatalogUI = (() => {
             try {
                 catalogs = await getOptions();
                 fields.options(search, catalogs);
+                if (tree) TreeDropdownSingle.setData(tree, catalogs.org_structure_id ?? []);
             } catch (error) {
                 showError(error.response?.data?.message || error.message || 'Không thể tải danh mục liên kết.');
             }
