@@ -9,6 +9,7 @@ class UsualAllowancesTable extends PayrollCatalogTable
 {
     public const WRITE_FIELDS = UsualAllowance::WRITE_FIELDS;
     protected const NAME_FIELD = 'usual_allowance_name';
+    protected const USED_BY = ['employee_usual_allowances' => 'usual_allowance_id'];
     protected const TEXT_FIELDS = [
         'code' => 32,
         'usual_allowance_name' => 100,

@@ -75,6 +75,10 @@ return function (RouteBuilder $routes): void {
             ->setMethods(['GET']);
         $builder->connect('/insurance-salaries', ['controller' => 'InsuranceSalaries', 'action' => 'index'])
             ->setMethods(['GET']);
+        $builder->connect('/employee-usual-allowances', ['controller' => 'EmployeeUsualAllowances', 'action' => 'index'])
+            ->setMethods(['GET']);
+        $builder->connect('/employee-unusual-allowances', ['controller' => 'EmployeeUnusualAllowances', 'action' => 'index'])
+            ->setMethods(['GET']);
         $builder->connect('/payroll-tables', ['controller' => 'PayrollTables', 'action' => 'index'])
             ->setMethods(['GET']);
         $builder->connect('/sal-grade-types', ['controller' => 'SalGradeTypes', 'action' => 'index'])

@@ -42,6 +42,8 @@ class CurrenciesTable extends Table
         'appendix_contracts' => self::CONTRACT_FIELDS,
         'basic_salaries' => self::BASIC_SALARY_FIELDS,
         'insurance_salaries' => ['ins_sal_currency_id' => true],
+        'employee_usual_allowances' => ['amount_currency_id' => true],
+        'employee_unusual_allowances' => ['amount_currency_id' => true],
         'business_trip_costs' => ['currency_id' => true],
         'business_trip_employees' => ['currency_id' => true],
         'business_trips' => ['currency_id' => true],

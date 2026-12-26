@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Test\TestCase\Controller;
 
+use App\Service\Payroll\PayrollAllowanceResolver;
 use App\Service\Payroll\PayrollSalaryResolver;
 use App\Test\Support\AttendanceFixture;
 use App\Test\Support\WorkHistoryTestApplication;
@@ -14,6 +15,8 @@ use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
 use DateTimeImmutable;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use UnexpectedValueException;
 
 final class PayrollSetupTest extends TestCase
 {
@@ -105,6 +108,264 @@ final class PayrollSetupTest extends TestCase
     private function body(): array
     {
         return json_decode((string)$this->_response->getBody(), true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    private function exportSheet(): Worksheet
+    {
+        ob_start();
+        try {
+            $this->_response->getBody()->getContents();
+        } finally {
+            $bytes = ob_get_clean();
+        }
+        $tmp = tempnam(sys_get_temp_dir(), 'payroll-');
+        try {
+            file_put_contents($tmp, $bytes);
+
+            return IOFactory::load($tmp)->getActiveSheet();
+        } finally {
+            unlink($tmp);
+        }
+    }
+
+    /** Build both allowance sources on the existing isolated payroll connection. */
+    private function setupAllowances(): void
+    {
+        foreach (['usual', 'unusual'] as $kind) {
+            $type = $kind . '_allowance';
+            $this->db->execute("CREATE TABLE {$type}s (
+                id INTEGER PRIMARY KEY, code TEXT, {$type}_name TEXT, is_deleted BOOLEAN NOT NULL DEFAULT 0
+            )");
+            $this->db->execute("CREATE TABLE employee_{$type}s (
+                id INTEGER PRIMARY KEY, employee_id INTEGER, {$type}_id INTEGER, amount TEXT,
+                amount_currency_id INTEGER, date_start DATETIME, date_end DATETIME, description TEXT,
+                created_by INTEGER, modified_by INTEGER, created DATETIME, modified DATETIME,
+                is_deleted BOOLEAN NOT NULL DEFAULT 0
+            )");
+            foreach ([1, 2, 3] as $id) {
+                $this->db->insert($type . 's', [
+                    'id' => $id, 'code' => "PC_$id", $type . '_name' => "Phụ cấp $id", 'is_deleted' => (int)($id === 3),
+                ]);
+            }
+            $this->tables->setConfig(ucfirst($kind) . 'Allowances', ['connection' => $this->db]);
+            $this->tables->setConfig('Employee' . ucfirst($kind) . 'Allowances', ['connection' => $this->db]);
+        }
+    }
+
+    public function testUsualAllowanceHistoryAndPeriods(): void
+    {
+        $this->setupAllowances();
+        $this->grant('employee_usual_allowances', 'view', 'create', 'edit', 'delete');
+        $url = '/employee-usual-allowances';
+        $this->get($url);
+        $this->assertResponseOk();
+        $this->get("$url/get-options");
+        $this->assertResponseOk();
+        self::assertCount(2, $this->body()['data']['usual_allowance_id']);
+        $input = [
+            'employee_id' => 2, 'usual_allowance_id' => 1, 'amount_currency_id' => 1,
+            'date_start' => '2027-01-01', 'amount' => '1,000,000.0001',
+        ];
+        $this->post("$url/add", $input);
+        $this->assertResponseOk();
+        $this->get("$url/view/1");
+        $this->assertResponseOk();
+        self::assertNull($this->body()['data']['date_end']);
+        self::assertSame('1000000.0001', $this->body()['data']['amount']);
+        $next = ['date_start' => '2027-01-15', 'amount' => '1500000'] + $input;
+        $this->post("$url/add", $next);
+        $this->assertResponseCode(409);
+        $this->put("$url/edit/1", ['date_end' => '2027-01-14']);
+        $this->assertResponseOk();
+        $this->post("$url/add", ['date_start' => '2027-01-14'] + $next);
+        $this->assertResponseCode(409);
+        $this->post("$url/add", $next);
+        $this->assertResponseOk();
+        $this->put("$url/edit/1", ['date_end' => null]);
+        $this->assertResponseCode(409);
+        $this->put("$url/edit/1", ['date_start' => '2027-01-15']);
+        $this->assertResponseCode(422);
+        $this->post("$url/add", [
+            'usual_allowance_id' => 2, 'date_start' => '2026-12-01', 'date_end' => '2027-01-16',
+            'amount' => '0', 'amount_currency_id' => 2,
+        ] + $input);
+        $this->assertResponseOk();
+        $this->get("$url/get-list?date_from=2027-01-14&date_to=2027-01-15&org_structure_id=1&sort=status");
+        $this->assertResponseOk();
+        self::assertSame(3, $this->body()['total']);
+        $resolver = new PayrollAllowanceResolver($this->tables);
+        $rows = $resolver->resolveUsualAllowancePeriods(2, '2027-01-10', '2027-01-31');
+        self::assertSame(['2027-01-10', '2027-01-10', '2027-01-15'], array_column($rows, 'from'));
+        self::assertSame(['2027-01-16', '2027-01-14', '2027-01-31'], array_column($rows, 'to'));
+        self::assertSame(['0', '1000000.0001', '1500000'], array_column($rows, 'amount'));
+        self::assertSame('UsualAllowance_PC_1', $rows[1]['element']);
+        self::assertSame(['C2', 'C1', 'C1'], array_column($rows, 'currency_code'));
+        self::assertSame([3, 1], array_column($resolver->resolveUsualAllowances(2, '2027-01-14'), 'id'));
+        self::assertSame([3, 2], array_column($resolver->resolveUsualAllowances(2, '2027-01-15'), 'id'));
+        self::assertSame([2], array_column($resolver->resolveUsualAllowances(2, '2027-01-17'), 'id'));
+        self::assertSame([], $resolver->resolveUsualAllowances(1, '2027-01-15'));
+        self::assertTrue($this->tables->get('UsualAllowances')->isReferenced(1));
+        self::assertTrue($this->tables->get('Currencies')->isReferenced(2));
+        $this->delete("$url/delete/2");
+        $this->assertResponseOk();
+        $this->get("$url/view/2");
+        $this->assertResponseCode(404);
+        self::assertSame([], $resolver->resolveUsualAllowances(2, '2027-01-17'));
+    }
+
+    public function testUsualAllowanceStatusesAndExport(): void
+    {
+        $this->setupAllowances();
+        $this->grant('employee_usual_allowances', 'view', 'create');
+        $url = '/employee-usual-allowances';
+        $today = new DateTimeImmutable('today');
+        $days = [];
+        foreach ([-1, 0, 1] as $delta) {
+            $days[] = $today->modify("$delta days")->format('Y-m-d');
+        }
+        foreach ($days as $i => $date) {
+            $this->post("$url/add", [
+                'employee_id' => 2, 'usual_allowance_id' => 1, 'amount_currency_id' => 1,
+                'date_start' => $date, 'date_end' => $i === 2 ? null : $date, 'amount' => '10',
+            ]);
+            $this->assertResponseOk();
+        }
+        foreach (['expired' => 'Hết hiệu lực', 'active' => 'Đang hiệu lực', 'future' => 'Chưa hiệu lực'] as $key => $name) {
+            $this->get("$url/get-list?status=$key&usual_allowance_id=1");
+            $this->assertResponseOk();
+            self::assertSame(1, $this->body()['total']);
+            self::assertSame($name, $this->body()['data'][0]['status']);
+        }
+        $this->get("$url/get-list?status=invalid");
+        $this->assertResponseCode(422);
+        $this->get("$url/export?status=active");
+        $this->assertResponseCode(403);
+        $this->grant('employee_usual_allowances', 'export');
+        $this->get("$url/export?status=active");
+        $this->assertResponseOk();
+        $this->assertHeaderContains('Content-Type', 'spreadsheetml');
+        $sheet = $this->exportSheet();
+        self::assertSame(2, $sheet->getHighestRow());
+        self::assertSame('Đang hiệu lực', $sheet->getCell('I2')->getValue());
+        self::assertSame('E2', $sheet->getCell('A2')->getValue());
+    }
+
+    public function testUnusualAllowanceOverlapAndConfirmation(): void
+    {
+        $this->setupAllowances();
+        $this->grant('employee_unusual_allowances', 'view', 'create', 'edit', 'delete', 'export');
+        $url = '/employee-unusual-allowances';
+        $this->get($url);
+        $this->assertResponseOk();
+        $input = [
+            'employee_id' => 2, 'unusual_allowance_id' => 1, 'amount_currency_id' => 1,
+            'date_start' => '2027-01-10', 'date_end' => '2027-01-10', 'amount' => '500000',
+        ];
+        $this->post("$url/add", $input);
+        $this->assertResponseOk();
+        $this->post("$url/add", $input);
+        $this->assertResponseCode(409);
+        self::assertSame('DUPLICATE_ALLOWANCE', $this->body()['error_code']);
+        $this->post("$url/add", ['confirm_duplicate' => true] + $input);
+        $this->assertResponseOk();
+        $this->post("$url/add", [
+            'date_start' => '2027-01-20', 'date_end' => '2027-01-20', 'amount' => '700000',
+        ] + $input);
+        $this->assertResponseOk();
+        $this->post("$url/add", [
+            'date_start' => '2026-12-31', 'date_end' => '2027-01-25', 'amount_currency_id' => 2,
+        ] + $input);
+        $this->assertResponseOk();
+        $this->put("$url/edit/3", ['date_end' => null]);
+        $this->assertResponseCode(422);
+        $this->put("$url/edit/3", ['description' => 'Khác']);
+        $this->assertResponseOk();
+        $this->get("$url/get-list?date_from=2027-01-20&date_to=2027-01-20&unusual_allowance_id=1");
+        $this->assertResponseOk();
+        self::assertSame(2, $this->body()['total']);
+        $resolver = new PayrollAllowanceResolver($this->tables);
+        $rows = $resolver->resolveUnusualAllowances(2, '2027-01-01', '2027-01-20');
+        self::assertSame([4, 1, 2, 3], array_column($rows, 'id'));
+        self::assertSame('UnusualAllowance_PC_1', $rows[0]['element']);
+        self::assertSame('2027-01-01', $rows[0]['from']);
+        self::assertSame('2027-01-20', $rows[0]['to']);
+        self::assertSame('700000', $rows[3]['amount']);
+        self::assertTrue($this->tables->get('UnusualAllowances')->isReferenced(1));
+        $this->delete("$url/delete/2");
+        $this->assertResponseOk();
+        self::assertCount(3, $resolver->resolveUnusualAllowances(2, '2027-01-01', '2027-01-31'));
+        $this->db->insert('employee_unusual_allowances', ['employee_id' => 3] + $input);
+        $this->get("$url/export?date_from=2027-01-10&date_to=2027-01-10");
+        $this->assertResponseOk();
+        $this->assertHeaderContains('Content-Type', 'spreadsheetml');
+        $sheet = $this->exportSheet();
+        self::assertSame(3, $sheet->getHighestRow());
+        self::assertSame('500000', $sheet->getCell('E2')->getValue());
+        self::assertSame('s', $sheet->getCell('E2')->getDataType());
+        self::assertSame('E2', $sheet->getCell('A3')->getValue());
+    }
+
+    public function testAllowanceValidationAndAccess(): void
+    {
+        $this->setupAllowances();
+        foreach (['usual', 'unusual'] as $kind) {
+            $url = "/employee-$kind-allowances";
+            $field = $kind . '_allowance_id';
+            $prefix = "employee_{$kind}_allowances";
+            $input = [
+                'employee_id' => 2, $field => 1, 'amount_currency_id' => 1, 'amount' => '0',
+                'date_start' => '2027-01-01', 'date_end' => '2027-01-02',
+            ];
+            foreach (['get-list', 'get-options', 'view/1', 'employee-lookup', 'export'] as $action) {
+                $this->get("$url/$action");
+                $this->assertResponseCode(403);
+            }
+            $this->post("$url/add", $input);
+            $this->assertResponseCode(403);
+            $this->grant($prefix, 'view', 'create', 'edit', 'delete');
+            $invalidInputs = [
+                ['amount' => '-1'], ['amount' => null], ['amount' => '0.00001'], ['amount' => '1,23'],
+                ['amount' => '10000000000000000'], [$field => 3], ['amount_currency_id' => 3],
+                ['amount_currency_id' => null], ['date_start' => '2027-02-29'], ['date_start' => null],
+                ['date_end' => '2026-12-31'],
+            ];
+            foreach ($invalidInputs as $invalid) {
+                $this->post("$url/add", $invalid + $input);
+                $this->assertResponseCode(422);
+            }
+            if ($kind === 'unusual') {
+                $this->post("$url/add", ['date_end' => null] + $input);
+                $this->assertResponseCode(422);
+            }
+            $this->post("$url/add", ['employee_id' => 3] + $input);
+            $this->assertResponseCode(403);
+            $this->db->insert($prefix, ['employee_id' => 3] + $input);
+            $this->put("$url/edit/1", ['amount' => '1']);
+            $this->assertResponseCode(404);
+            $this->delete("$url/delete/1");
+            $this->assertResponseCode(404);
+            $this->get("$url/get-list");
+            $this->assertResponseOk();
+            self::assertSame(0, $this->body()['total']);
+            $this->get("$url/employee-lookup?keyword=E3");
+            self::assertSame([], $this->body()['data']);
+            $this->grant($prefix, 'scope_all');
+            $this->get("$url/get-list");
+            $this->assertResponseOk();
+            self::assertSame(1, $this->body()['total']);
+        }
+    }
+
+    public function testAllowanceResolverReportsInvalidCatalog(): void
+    {
+        $this->setupAllowances();
+        $this->db->insert('employee_usual_allowances', [
+            'employee_id' => 2, 'usual_allowance_id' => 3, 'amount_currency_id' => 1,
+            'date_start' => '2027-01-01', 'amount' => '0',
+        ]);
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessage('Thiếu danh mục');
+        (new PayrollAllowanceResolver($this->tables))->resolveUsualAllowances(2, '2027-01-01');
     }
 
     public function testGroupCrudAndReferenceProtection(): void
@@ -387,23 +648,11 @@ final class PayrollSetupTest extends TestCase
         $this->get('/insurance-salaries/export');
         $this->assertResponseOk();
         $this->assertHeaderContains('Content-Type', 'spreadsheetml');
-        ob_start();
-        try {
-            $this->_response->getBody()->getContents();
-        } finally {
-            $bytes = ob_get_clean();
-        }
-        $tmp = tempnam(sys_get_temp_dir(), 'payroll-');
-        try {
-            file_put_contents($tmp, $bytes);
-            $sheet = IOFactory::load($tmp)->getActiveSheet();
-            self::assertSame(2, $sheet->getHighestRow());
-            self::assertSame('8000000.0001', $sheet->getCell('D2')->getValue());
-            self::assertSame('=1+1', $sheet->getCell('H2')->getValue());
-            self::assertSame('s', $sheet->getCell('H2')->getDataType());
-        } finally {
-            unlink($tmp);
-        }
+        $sheet = $this->exportSheet();
+        self::assertSame(2, $sheet->getHighestRow());
+        self::assertSame('8000000.0001', $sheet->getCell('D2')->getValue());
+        self::assertSame('=1+1', $sheet->getCell('H2')->getValue());
+        self::assertSame('s', $sheet->getCell('H2')->getDataType());
         $resolver = new PayrollSalaryResolver($this->tables);
         self::assertNull($resolver->resolveInsuranceSalary(2, '2027-01-31'));
         self::assertSame('0.123456', $resolver->resolveInsuranceSalary(2, '2027-02-01')['insurance_rate']);

@@ -489,6 +489,16 @@ return [
                         'url' => ['controller' => 'InsuranceSalaries', 'action' => 'index'],
                         'permission' => 'insurance_salaries.view',
                     ],
+                    [
+                        'title' => 'Phụ cấp thường xuyên',
+                        'url' => ['controller' => 'EmployeeUsualAllowances', 'action' => 'index'],
+                        'permission' => 'employee_usual_allowances.view',
+                    ],
+                    [
+                        'title' => 'Phụ cấp bất thường',
+                        'url' => ['controller' => 'EmployeeUnusualAllowances', 'action' => 'index'],
+                        'permission' => 'employee_unusual_allowances.view',
+                    ],
                 ],
             ],
         ],

@@ -94,14 +94,16 @@ abstract class PayrollCatalogTable extends Table
     /** Enforce the scoped code and any newly selected references. */
     public function buildRules(RulesChecker $rules): RulesChecker
     {
-        Rules::uniqueActive(
-            $rules,
-            $this,
-            static::CODE_SCOPE,
-            'uniqueCode',
-            'Mã đã tồn tại trong phạm vi danh mục.',
-            static::NULLABLE_CODE_SCOPE,
-        );
+        if (static::CODE_SCOPE) {
+            Rules::uniqueActive(
+                $rules,
+                $this,
+                static::CODE_SCOPE,
+                'uniqueCode',
+                'Mã đã tồn tại trong phạm vi danh mục.',
+                static::NULLABLE_CODE_SCOPE,
+            );
+        }
         foreach (static::REFERENCES as $field => [$alias]) {
             $rules->add(function (EntityInterface $row) use ($field, $alias): bool {
                 $id = $row->get($field);
@@ -168,15 +170,16 @@ abstract class PayrollCatalogTable extends Table
             }
         }
         if (static::DATE_FIELDS) {
-            Rules::filterDateRange(
-                $query,
-                $this->aliasField('date_effective'),
-                $filters['date_from'],
-                $filters['date_to'],
-            );
+            $this->applyDateFilters($query, $filters['date_from'], $filters['date_to']);
         }
 
         return $query;
+    }
+
+    /** Filter point-in-time histories by their effective date. */
+    protected function applyDateFilters(SelectQuery $query, string $from, string $to): void
+    {
+        Rules::filterDateRange($query, $this->aliasField('date_effective'), $from, $to);
     }
 
     /** Apply the keyword only to searchable fields, never to numeric pay values. */
@@ -282,7 +285,8 @@ abstract class PayrollCatalogTable extends Table
     /** Join reference labels without excluding a previously archived target. */
     protected function projection(SelectQuery $query, bool $list = false): SelectQuery
     {
-        $fields = $list ? $this->listFields() : ['id', ...array_keys(static::WRITE_FIELDS), ...static::READ_ONLY_FIELDS];
+        $fields = $list ? $this->listFields() :
+            ['id', ...array_keys(static::WRITE_FIELDS), ...static::READ_ONLY_FIELDS];
         $query->select(array_map($this->aliasField(...), $fields));
         foreach (static::REFERENCES as $field => [$alias, $label]) {
             if (!in_array($field, $fields, true)) {
@@ -359,6 +363,9 @@ abstract class PayrollCatalogTable extends Table
                 return $row;
             }
             $this->guardUpdate($row);
+            if ($row->hasErrors()) {
+                return $row;
+            }
             $audit($row);
             if (!$this->save($row, ['atomic' => false, 'associated' => []]) && !$row->hasErrors()) {
                 $row->setError('code', ['save' => 'Không thể lưu bản ghi.']);

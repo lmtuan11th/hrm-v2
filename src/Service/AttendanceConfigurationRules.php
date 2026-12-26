@@ -178,8 +178,14 @@ final class AttendanceConfigurationRules
             ->limit(1)->execute()->fetch('assoc') !== false;
     }
 
-    public static function filterDateRange(SelectQuery $query, string $field, string $from, string $to): void
-    {
+    /** Match a single date or an inclusive interval with an optional open end. */
+    public static function filterDateRange(
+        SelectQuery $query,
+        string $field,
+        string $from,
+        string $to,
+        ?string $endField = null,
+    ): void {
         foreach ([$from, $to] as $value) {
             if ($value === '') {
                 continue;
@@ -193,7 +199,9 @@ final class AttendanceConfigurationRules
             throw new ApiProblemException('Từ ngày không được lớn hơn đến ngày.', 422);
         }
         if ($from !== '') {
-            $query->where([$field . ' >=' => $from . ' 00:00:00']);
+            $query->where($endField === null
+                ? [$field . ' >=' => $from . ' 00:00:00']
+                : ['OR' => [$endField . ' >=' => $from . ' 00:00:00', $endField . ' IS' => null]]);
         }
         if ($to !== '') {
             $query->where([$field . ' <=' => $to . ' 23:59:59']);

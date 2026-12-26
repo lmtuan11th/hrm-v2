@@ -51,7 +51,7 @@ const PayrollCatalogUI = (() => {
         let employee;
         let tree;
         let offset = 0;
-        const amounts = 'input[name="basic_salary"], input[name="insurance_salary"], input[name^="allowance_value"]';
+        const amounts = 'input[name="basic_salary"], input[name="insurance_salary"], input[name="amount"], input[name^="allowance_value"]';
         if (api.employeeLookup) {
             EmployeeLookup.init(search.find('[data-employee-lookup]'), api.employeeLookup, module);
             employee = EmployeeLookup.init(form.find('[data-employee-lookup]'), api.employeeLookup, module);
@@ -142,7 +142,12 @@ const PayrollCatalogUI = (() => {
                 catalogs = options;
                 mode = nextMode;
                 editingId = id;
-                if (employee && record.date_effective) record.date_effective = record.date_effective.slice(0, 10);
+                if (employee) {
+                    form.find('[data-control="jqx-date"]').each(function () {
+                        const field = this.dataset.field;
+                        if (record[field]) record[field] = record[field].slice(0, 10);
+                    });
+                }
                 fields.bind(form, catalogs, record, mode === 'view');
                 if (employee) {
                     employee.bind(record);
@@ -175,7 +180,20 @@ const PayrollCatalogUI = (() => {
                 const oldLabel = saveButton.html();
                 saveButton.text('Đang lưu…').attr('aria-busy', 'true');
                 try {
-                    const { data: response } = await (adding ? axios.post(api.add, data) : axios.put(api.edit + '/' + editingId, data));
+                    const send = body => adding ? axios.post(api.add, body) : axios.put(api.edit + '/' + editingId, body);
+                    let result;
+                    try {
+                        result = await send(data);
+                    } catch (error) {
+                        const problem = error.response?.data;
+                        if (problem?.error_code !== 'DUPLICATE_ALLOWANCE') throw error;
+                        const confirmed = await CrudCommon.confirmAction(problem.message, {
+                            title: 'Phụ cấp trùng', icon: 'warning', confirmButtonText: 'Lưu thêm', focusCancel: true
+                        });
+                        if (!confirmed) return false;
+                        result = await send({ ...data, confirm_duplicate: true });
+                    }
+                    const response = result.data;
                     if (!response?.success) {
                         fields.errors(form, response?.errors);
                         showError(response?.message || 'Không thể lưu bản ghi.');

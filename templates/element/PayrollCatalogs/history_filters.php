@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+use App\Model\Table\EmployeeUsualAllowancesTable;
+
 $definitions = [
     'employee_id' => ['Nhân viên', 'employee', null],
     'date_from' => ['Hiệu lực từ ngày', 'date', null],
@@ -8,6 +10,12 @@ $definitions = [
 ];
 if ($gradeFilter) {
     $definitions['sal_grade_type_id'] = ['Phương thức lương', 'reference', 'sal_grade_type_id'];
+}
+if (isset($allowanceField)) {
+    $definitions[$allowanceField] = ['Loại phụ cấp', 'reference', $allowanceField];
+}
+if ($statusFilter ?? false) {
+    $definitions['status'] = ['Trạng thái hiệu lực', 'enum', EmployeeUsualAllowancesTable::STATUSES];
 }
 $id = $prefix . '-org_structure_id';
 ?>

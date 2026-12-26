@@ -9,6 +9,7 @@ class UnusualAllowancesTable extends PayrollCatalogTable
 {
     public const WRITE_FIELDS = UnusualAllowance::WRITE_FIELDS;
     protected const NAME_FIELD = 'unusual_allowance_name';
+    protected const USED_BY = ['employee_unusual_allowances' => 'unusual_allowance_id'];
     protected const TEXT_FIELDS = [
         'code' => 32,
         'unusual_allowance_name' => 100,

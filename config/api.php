@@ -40,6 +40,12 @@ return [
     'SalGrades' => ['getList', 'view', 'add', 'edit', 'delete', 'export', 'getOptions', 'employeeLookup'],
     'BasicSalaries' => ['getList', 'view', 'add', 'edit', 'delete', 'export', 'getOptions', 'employeeLookup'],
     'InsuranceSalaries' => ['getList', 'view', 'add', 'edit', 'delete', 'export', 'getOptions', 'employeeLookup'],
+    'EmployeeUsualAllowances' => [
+        'getList', 'view', 'add', 'edit', 'delete', 'export', 'getOptions', 'employeeLookup',
+    ],
+    'EmployeeUnusualAllowances' => [
+        'getList', 'view', 'add', 'edit', 'delete', 'export', 'getOptions', 'employeeLookup',
+    ],
     'PayrollTables' => ['getList', 'view', 'add', 'edit', 'delete'],
     'SalGradeTypes' => ['getList', 'view', 'add', 'edit', 'delete'],
     'SalaryRanks' => ['getList', 'view', 'add', 'edit', 'delete'],

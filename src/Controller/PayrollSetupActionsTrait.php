@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Exception\ApiProblemException;
+use App\Model\Table\EmployeeUnusualAllowancesTable;
 use App\Model\Table\PayrollCatalogTable;
 use App\Model\Table\PayrollGroupsTable;
 use App\Model\Table\SalaryHistoryTable;
@@ -134,7 +135,19 @@ trait PayrollSetupActionsTrait
         if ($id !== null && !$fields) {
             throw new ApiProblemException('Không có dữ liệu cần cập nhật.', 400);
         }
+        if ($table instanceof EmployeeUnusualAllowancesTable) {
+            $table->confirmDuplicate(in_array($input['confirm_duplicate'] ?? null, [true, '1'], true));
+        }
         $row = $table->saveCatalog($fields, $id, fn(EntityInterface $row) => $this->auditSetup($table, $row));
+        if (isset($row->getError('amount')['duplicateAllowance'])) {
+            $this->setJsonResponse([
+                'success' => false,
+                'error_code' => 'DUPLICATE_ALLOWANCE',
+                'message' => $row->getError('amount')['duplicateAllowance'],
+            ], 409);
+
+            return;
+        }
         if (isset($row->getError('code')['uniqueCode'])) {
             $this->setJsonResponse([
                 'success' => false,

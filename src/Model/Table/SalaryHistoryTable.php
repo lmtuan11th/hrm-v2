@@ -17,6 +17,7 @@ use DateTimeInterface;
 /** Effective-dated employee records share the payroll write lock and catalog validation. */
 abstract class SalaryHistoryTable extends PayrollCatalogTable
 {
+    protected const EFFECTIVE_FIELD = 'date_effective';
     protected const DATE_FIELDS = ['date_effective'];
     protected const REQUIRED_DATES = ['date_effective'];
     protected const FILTER_FIELDS = ['employee_id' => 'reference', 'date_from' => 'date', 'date_to' => 'date'];
@@ -170,9 +171,11 @@ abstract class SalaryHistoryTable extends PayrollCatalogTable
     public function beforeMarshal(EventInterface $event, ArrayObject $data): void
     {
         parent::beforeMarshal($event, $data);
-        $date = $data['date_effective'] ?? null;
-        if (is_string($date) && preg_match('/\A\d{4}-\d{2}-\d{2}\z/', $date)) {
-            $data['date_effective'] = $date . ' 00:00:00';
+        foreach (static::DATE_FIELDS as $field) {
+            $date = $data[$field] ?? null;
+            if (is_string($date) && preg_match('/\A\d{4}-\d{2}-\d{2}\z/', $date)) {
+                $data[$field] = $date . ' 00:00:00';
+            }
         }
         foreach (static::DECIMAL_FIELDS as $field) {
             $value = $data[$field] ?? null;
@@ -187,18 +190,22 @@ abstract class SalaryHistoryTable extends PayrollCatalogTable
     {
         parent::validationDefault($validator);
 
-        $validator->add('date_effective', 'calendarDay', [
-            'rule' => static fn(mixed $value): bool => is_string($value) && str_ends_with($value, ' 00:00:00'),
-            'message' => 'Vui lòng chọn ngày hiệu lực.',
-        ]);
+        foreach (static::DATE_FIELDS as $field) {
+            $validator->add($field, 'calendarDay', [
+                'rule' => static fn(mixed $value): bool => is_string($value) && str_ends_with($value, ' 00:00:00'),
+                'message' => 'Vui lòng chọn ngày hiệu lực.',
+            ]);
+        }
         if (static::AMOUNT_FIELD !== null) {
-            $validator->requirePresence(static::AMOUNT_FIELD, 'create', 'Vui lòng nhập mức lương.')
-                ->notEmptyString(static::AMOUNT_FIELD, 'Vui lòng nhập mức lương.')
+            $validator->requirePresence(static::AMOUNT_FIELD, 'create', 'Vui lòng nhập số tiền.')
+                ->notEmptyString(static::AMOUNT_FIELD, 'Vui lòng nhập số tiền.')
                 ->add(static::AMOUNT_FIELD, 'nonNegative', [
                     'rule' => static fn(mixed $value): bool => (is_string($value) || is_int($value))
                         && !str_starts_with((string)$value, '-'),
-                    'message' => 'Mức lương không được âm.',
+                    'message' => 'Số tiền không được âm.',
                 ]);
+        }
+        if (static::RATE_FIELD !== null) {
             $validator->add(static::RATE_FIELD, 'decimal20_6', [
                 'rule' => static fn(mixed $value): bool => (is_string($value) || is_int($value))
                     && preg_match('/\A0*\d{1,14}(?:\.\d{1,6})?\z/', (string)$value) === 1,
@@ -216,6 +223,12 @@ abstract class SalaryHistoryTable extends PayrollCatalogTable
             throw new ApiProblemException('Không thể đổi nhân viên trên bản ghi đã lưu.', 422);
         }
         $this->guardEmployee($row);
+        $this->checkHistory($row);
+    }
+
+    /** Check uniqueness for a point-in-time salary history under the employee lock. */
+    protected function checkHistory(EntityInterface $row): void
+    {
         $day = $row->get('date_effective')->format('Y-m-d');
         $query = $this->find()->select(['id'])->where([
             'employee_id' => $row->get('employee_id'),
@@ -252,8 +265,8 @@ abstract class SalaryHistoryTable extends PayrollCatalogTable
         }
         if (!$row->isNew() && in_array('payrolls', $this->getConnection()->getSchemaCollection()->listTables(), true)) {
             // No finalized-status enum is confirmed yet. Protect any existing result that may use this record.
-            $original = $row->getOriginal('date_effective');
-            $effective = $row->get('date_effective');
+            $original = $row->getOriginal(static::EFFECTIVE_FIELD);
+            $effective = $row->get(static::EFFECTIVE_FIELD);
             $from = ($original instanceof DateTimeInterface && $original < $effective ? $original : $effective)
                 ->format('Y-m-01');
             $used = $this->getConnection()->selectQuery()->from('payrolls')->select(['id'])->useWriteRole()
