@@ -1,8 +1,8 @@
 # HRM V2 — Development Roadmap
 
-## 26/12/2026 · Payroll Phase 00–02
+## 26/12/2026 · Payroll Phase 00–03
 
-Phase 00 đã hoàn tất thủ công và xác minh metadata local. [Phase 01](../payroll/phase-01.md) đã triển khai bốn màn hình thiết lập lương nhân viên. [Phase 02](../payroll/phase-02.md) bổ sung phụ cấp thường xuyên, bất thường và truy xuất theo kỳ. Chờ UAT MySQL, đăng ký quyền và chốt quy tắc nghiệp vụ trước bước tiếp theo.
+Phase 00 đã hoàn tất thủ công và xác minh metadata local. [Phase 01](../payroll/phase-01.md) đã triển khai bốn màn hình thiết lập lương nhân viên. [Phase 02](../payroll/phase-02.md) bổ sung phụ cấp thường xuyên, bất thường và truy xuất theo kỳ. [Phase 03](../payroll/phase-03.md) đã triển khai cấu hình công thức lương và chạy thử với dữ liệu mẫu. Chờ UAT MySQL, đăng ký quyền và chốt quy tắc nghiệp vụ trước bước tiếp theo.
 
 ## 18/12/2026 · RP · IMPLEMENTED / UAT_PENDING
 
@@ -61,6 +61,7 @@ Rà soát 2026-12-06 tại `2ffa674`. Các mốc hoàn tất được hiểu the
 | 17.01 | Payroll Catalogs | Chín danh mục lương độc lập | IMPLEMENTED / UAT_PENDING | REST/SQLite, Chrome, MySQL chỉ đọc | [Hồ sơ](../requirements/payroll-catalogs.md) | Quyền, nghiệm thu MySQL, enum, C07_Operation và D02_Export |
 | 17.01 | Thiết lập lương nhân viên | Nhóm lương, phương thức, lương cơ bản, lương bảo hiểm và resolver | IMPLEMENTED / UAT_PENDING | SQLite, Chrome 4/4, 507 test / 6.646 assertion | [Phase 01](../payroll/phase-01.md) | Đăng ký quyền, duyệt phạm vi, UAT MySQL, tỷ lệ bảo hiểm và khóa kỳ |
 | 17.02 | Phụ cấp nhân viên | Hai CRUD, Excel và PayrollAllowanceResolver | IMPLEMENTED / UAT_PENDING | SQLite, Chrome 2/2, 512 test / 6.775 assertion | [Phase 02](../payroll/phase-02.md) | Đăng ký quyền, UAT MySQL, quy tắc khoản âm, nguồn phụ cấp và khóa kỳ |
+| 17.03 | Bộ phần tử và công thức lương động | Registry, parser, BCMath, kiểm tra phụ thuộc, CRUD và chạy thử | IMPLEMENTED / UAT_PENDING | SQLite, Chrome, 567 test / 6.935 assertion | [Phase 03](../payroll/phase-03.md) | Đăng ký quyền, UAT MySQL, enum, làm tròn và nguồn dữ liệu trước Phase 04 |
 | 17 | Payroll Management | Thuật toán tính lương và nghiệp vụ tiếp theo chờ đặc tả | WAITING_FOR_BUSINESS_REQUIREMENTS | NOT_STARTED đối với engine | [Hồ sơ](../migration/phase-17-readiness-review.md) | Kỳ lương, công thức, nguồn chốt kỳ và workflow |
 | 18 | Production Release | Release khi có approval | PLANNED | NOT_EXECUTED | [Hồ sơ](../migration/release-readiness-matrix.md) | Topology, artifact, UAT, rollback và sign-off |
 | Sau 18 | Phạm vi tương lai | Tra yêu cầu mới | FUTURE_SCOPE_UNDEFINED | — | [Hồ sơ](../migration/migration-plan.md) | Chờ owner xác định |

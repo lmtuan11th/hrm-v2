@@ -36,6 +36,8 @@ abstract class PayrollCatalogTable extends Table
     protected const REQUIRED_REFERENCES = [];
     protected const READ_ONLY_FIELDS = [];
     protected const FILTER_FIELDS = [];
+    protected const DEFAULT_SORT = 'id';
+    protected const DEFAULT_DIRECTION = 'DESC';
     protected const CODE_SCOPE = ['code'];
     protected const NULLABLE_CODE_SCOPE = [];
     protected const USED_BY = [];
@@ -250,13 +252,18 @@ abstract class PayrollCatalogTable extends Table
                 $sorts[$field . '_label'] = 'Ref' . $alias . '.' . $label;
             }
         }
-        $sort = $filters['sort'] === '' ? 'id' : $filters['sort'];
-        $direction = $filters['direction'] === '' ? 'DESC' : strtoupper($filters['direction']);
+        $sort = $filters['sort'] === '' ? static::DEFAULT_SORT : $filters['sort'];
+        $direction = $filters['direction'] === '' ? static::DEFAULT_DIRECTION : strtoupper($filters['direction']);
         if (!isset($sorts[$sort]) || !in_array($direction, ['ASC', 'DESC'], true)) {
             throw new ApiProblemException('Thứ tự sắp xếp không hợp lệ.', 422);
         }
 
-        return $query->orderBy([$sorts[$sort] => $direction] + [$this->aliasField('id') => 'DESC']);
+        $order = [$sorts[$sort] => $direction] + [$this->aliasField(static::DEFAULT_SORT) => static::DEFAULT_DIRECTION];
+        if (static::DEFAULT_SORT !== 'id') {
+            $order += [$this->aliasField('code') => 'ASC'];
+        }
+
+        return $query->orderBy($order + [$this->aliasField('id') => 'DESC']);
     }
 
     /** Read one visible record, including detail-only fields and historical labels. */

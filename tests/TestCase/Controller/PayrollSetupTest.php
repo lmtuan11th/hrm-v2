@@ -55,7 +55,10 @@ final class PayrollSetupTest extends TestCase
             'org_structures' => $prefix . 'org_structure_name TEXT, parent_id INTEGER, order_number INTEGER, '
                 . 'date_start DATETIME, date_end DATETIME, is_deleted BOOLEAN',
             'work_histories' => $prefix . 'payroll_group_id INTEGER, is_deleted BOOLEAN',
-            'payroll_formulas' => $prefix . 'payroll_group_id INTEGER, is_deleted BOOLEAN',
+            'payroll_formulas' => $prefix . 'formula_name TEXT, formula_type TEXT, order_no INTEGER, '
+                . 'payroll_group_id INTEGER, formula TEXT, is_all_payroll_group BOOLEAN, payslip_order_no INTEGER, '
+                . 'payslip_tab_index INTEGER, payslip_is_visible BOOLEAN, payslip_is_bold BOOLEAN, statistic_type TEXT, '
+                . 'is_get_back BOOLEAN, month_get_back INTEGER, is_save_payroll BOOLEAN, is_bonus BOOLEAN' . $audit,
             'payrolls' => $prefix . 'employee_id INTEGER, payroll_month DATETIME, is_deleted BOOLEAN',
             ] as $name => $columns
         ) {
@@ -150,6 +153,175 @@ final class PayrollSetupTest extends TestCase
             $this->tables->setConfig(ucfirst($kind) . 'Allowances', ['connection' => $this->db]);
             $this->tables->setConfig('Employee' . ucfirst($kind) . 'Allowances', ['connection' => $this->db]);
         }
+    }
+
+    private function setupFormulas(): void
+    {
+        $this->setupAllowances();
+
+        $this->db->execute('CREATE TABLE payslip_visibilities (id INTEGER PRIMARY KEY, formula_id INTEGER, is_deleted BOOLEAN)');
+        $this->tables->setConfig('PayrollFormulas', ['connection' => $this->db]);
+        foreach ([1, 2, 3] as $id) {
+            $this->db->insert('payroll_groups', [
+                'id' => $id, 'code' => "G$id", 'payroll_group_name' => "Nhóm $id", 'is_deleted' => (int)($id === 3),
+            ]);
+        }
+        $catalogs = ['leave_types' => 'name', 'overtime_types' => 'overtime_type_name', 'shifts' => 'shift_name'];
+        foreach ($catalogs as $table => $label) {
+            $this->db->execute("CREATE TABLE $table (id INTEGER PRIMARY KEY, code TEXT, $label TEXT, is_deleted BOOLEAN)");
+            $this->db->insert($table, ['code' => 'TYPE_1', $label => 'Mẫu', 'is_deleted' => 0]);
+            $this->db->insert($table, ['code' => 'OLD', $label => 'Cũ', 'is_deleted' => 1]);
+            $this->db->insert($table, ['code' => 'BAD-CODE', $label => 'Sai', 'is_deleted' => 0]);
+        }
+    }
+
+    public function testFormulaMetadataAndPermissions(): void
+    {
+        $this->setupFormulas();
+        $url = '/payroll-formulas';
+        foreach (['get-list', 'get-options', 'get-formula-metadata', 'view/1', 'export'] as $action) {
+            $this->get("$url/$action");
+            $this->assertResponseCode(403);
+        }
+        foreach (['add', 'validate-formula', 'test-formula', 'test-set'] as $action) {
+            $this->post("$url/$action", []);
+            $this->assertResponseCode(403);
+        }
+        $this->put("$url/edit/1", ['order_no' => 1]);
+        $this->assertResponseCode(403);
+        $this->delete("$url/delete/1");
+        $this->assertResponseCode(403);
+        $this->grant('payroll_formulas', 'view');
+        $this->get($url);
+        $this->assertResponseOk();
+        $this->assertResponseNotContains('data-payroll-test-set');
+        $this->post("$url/test-set", ['payroll_group_id' => 1]);
+        $this->assertResponseCode(403);
+        $this->get("$url/get-formula-metadata?index=5");
+        $this->assertResponseOk();
+        $metadata = $this->body()['data'];
+        $names = array_column($metadata['variables'], 'name');
+        foreach (
+            ['LeaveHours_TYPE_1', 'LeaveCount_TYPE_1', 'OvertimeHours_TYPE_1', 'OvertimeHoursItem_TYPE_1',
+            'UsualAllowance_PC_1', 'UnusualAllowance_PC_1', 'BasicSalary_5', 'WorkHours_5'] as $name
+        ) {
+            self::assertContains($name, $names);
+        }
+        self::assertContains('CountShiftType_TYPE_1_8', $names);
+        self::assertNotContains('LeaveHours_OLD', $names);
+        self::assertNotContains('LeaveHours_BAD-CODE', $names);
+        self::assertNotEmpty($metadata['warnings']);
+        $this->db->insert('leave_types', ['code' => 'type_1', 'name' => 'Trùng', 'is_deleted' => 0]);
+        $this->get("$url/get-formula-metadata");
+        self::assertNotContains('LeaveHours_TYPE_1', array_column($this->body()['data']['variables'], 'name'));
+        $this->get("$url/get-formula-metadata?payroll_group_id=3");
+        $this->assertResponseCode(422);
+    }
+
+    public function testFormulaCrudAndDependentChanges(): void
+    {
+        $this->setupFormulas();
+        $this->grant('payroll_formulas', 'view', 'create', 'edit', 'delete', 'export');
+        $url = '/payroll-formulas';
+        $base = [
+            'code' => 'LUONG_CB', 'formula_name' => 'Lương cơ bản', 'formula_type' => 'Number',
+            'order_no' => 10, 'is_all_payroll_group' => 1, 'formula' => '[BasicSalaryNew]',
+            'is_save_payroll' => 1, 'is_bonus' => 0, 'payslip_is_visible' => 1, 'payslip_is_bold' => 1,
+            'payslip_tab_index' => 1, 'payslip_order_no' => 2, 'statistic_type' => 'Legacy.Unknown',
+        ];
+        $this->post("$url/add", $base);
+        $this->assertResponseOk();
+        $this->get("$url/view/1");
+        $this->assertResponseOk();
+        self::assertSame('Legacy.Unknown', $this->body()['data']['statistic_type']);
+        $child = [
+            'code' => 'TONG', 'formula' => 'LUONG_CB + UsualAllowance_PC_1', 'order_no' => 30,
+            'payroll_group_id' => 1, 'is_all_payroll_group' => 0,
+        ] + $base;
+        $this->post("$url/add", $child);
+        $this->assertResponseOk();
+        $this->post("$url/add", ['payroll_group_id' => 2] + $child);
+        $this->assertResponseOk();
+        $this->post("$url/add", ['payroll_group_id' => 2, 'is_all_payroll_group' => 0] + $base);
+        $this->assertResponseCode(422);
+        $invalid = [
+            ['payroll_group_id' => 3], ['formula' => '[Unknown]'], ['formula_type' => 'Date'],
+            ['order_no' => 10], ['code' => 'MAX'], ['is_all_payroll_group' => 1],
+            ['formula' => '1 + 2', 'is_get_back' => 1, 'month_get_back' => 1],
+        ];
+        foreach ($invalid as $bad) {
+            $this->post("$url/add", $bad + ['code' => 'NEW'] + $child);
+            $this->assertResponseCode(422);
+        }
+        foreach ([['code' => 'RENAMED'], ['order_no' => 30], ['payroll_group_id' => 1, 'is_all_payroll_group' => 0]] as $bad) {
+            $this->put("$url/edit/1", $bad);
+            $this->assertResponseCode(409);
+        }
+        $this->delete("$url/delete/1");
+        $this->assertResponseCode(409);
+        $this->put("$url/edit/1", ['description' => 'Mẫu']);
+        $this->assertResponseOk();
+        $this->get("$url/get-list?formula_type=Number&is_bonus=0&is_save_payroll=1");
+        $this->assertResponseOk();
+        self::assertSame(['LUONG_CB', 'TONG', 'TONG'], array_column($this->body()['data'], 'code'));
+        $this->get("$url/export?payroll_group_id=1");
+        $this->assertResponseOk();
+        $sheet = $this->exportSheet();
+        self::assertSame(2, $sheet->getHighestRow());
+        self::assertSame('LUONG_CB + UsualAllowance_PC_1', $sheet->getCell('G2')->getValue());
+        $this->delete("$url/delete/2");
+        $this->assertResponseOk();
+        $this->get("$url/view/2");
+        $this->assertResponseCode(404);
+        $this->post("$url/add", ['formula' => 'TONG + 1', 'code' => 'NEW', 'order_no' => 50] + $child);
+        $this->assertResponseCode(422);
+        $this->db->insert('payslip_visibilities', ['formula_id' => 3, 'is_deleted' => 0]);
+        $this->delete("$url/delete/3");
+        $this->assertResponseCode(409);
+    }
+
+    public function testFormulaDraftAndGroupTrialsNeverPersist(): void
+    {
+        $this->setupFormulas();
+        $this->grant('payroll_formulas', 'view', 'test');
+        $url = '/payroll-formulas';
+        $draft = [
+            'code' => 'LUONG_CONG', 'formula_name' => 'Lương theo công', 'formula_type' => 'Number',
+            'order_no' => 10, 'is_all_payroll_group' => 0, 'payroll_group_id' => 1,
+            'formula' => 'ROUND(BasicSalaryNew / StdWorkDay * PaidWorkDay, 0)',
+        ];
+        $this->post("$url/test-formula", [
+            'draft' => ['formula' => 'CountShiftType_TYPE_1_6 + 1', 'formula_type' => 'Number'],
+            'values' => ['CountShiftType_TYPE_1_6' => '5'],
+        ]);
+        $this->assertResponseOk();
+        self::assertSame('6', $this->body()['data'][0]['result']);
+        $this->post("$url/validate-formula", ['draft' => $draft]);
+        $this->assertResponseOk();
+        self::assertSame(['BasicSalaryNew', 'StdWorkDay', 'PaidWorkDay'], array_column($this->body()['data']['inputs'], 'name'));
+        $values = ['BasicSalaryNew' => '15000000', 'StdWorkDay' => '27', 'PaidWorkDay' => '20'];
+        $this->post("$url/test-formula", ['draft' => $draft, 'values' => $values]);
+        $this->assertResponseOk();
+        self::assertSame('11111111', $this->body()['data'][0]['result']);
+        $this->post("$url/test-formula", ['draft' => $draft, 'values' => $values + ['Other' => '0']]);
+        $this->assertResponseCode(422);
+        $this->post("$url/test-formula", ['draft' => $draft, 'values' => ['StdWorkDay' => '0'] + $values]);
+        $this->assertResponseOk();
+        self::assertSame('error', $this->body()['data'][0]['status']);
+        self::assertNull($this->body()['data'][0]['result']);
+        self::assertSame(0, (int)$this->db->execute('SELECT COUNT(*) FROM payroll_formulas')->fetchColumn(0));
+        $this->db->insert('payroll_formulas', $draft);
+        $this->db->insert('payroll_formulas', [
+            'code' => 'TONG', 'formula' => '[LUONG_CONG] + UsualAllowance_PC_1', 'order_no' => 20,
+        ] + $draft);
+        $this->post("$url/test-set", ['payroll_group_id' => 1, 'values' => $values + ['UsualAllowance_PC_1' => '100']]);
+        $this->assertResponseOk();
+        self::assertSame(['11111111', '11111211'], array_column($this->body()['data'], 'result'));
+        $this->post("$url/test-set", ['payroll_group_id' => 2, 'values' => []]);
+        $this->assertResponseOk();
+        self::assertSame([], $this->body()['data']);
+        self::assertSame(0, (int)$this->db->execute('SELECT COUNT(*) FROM payrolls')->fetchColumn(0));
+        self::assertSame(2, (int)$this->db->execute('SELECT COUNT(*) FROM payroll_formulas')->fetchColumn(0));
     }
 
     public function testUsualAllowanceHistoryAndPeriods(): void

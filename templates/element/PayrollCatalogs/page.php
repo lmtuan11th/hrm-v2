@@ -23,6 +23,11 @@ if ($employeeHistory) {
 if ($canExport ?? false) {
     $api['export'] = $this->Url->build(['action' => 'export']);
 }
+if ($module === 'PayrollFormulas') {
+    foreach (['getFormulaMetadata', 'validateFormula', 'testFormula', 'testSet'] as $action) {
+        $api[$action] = $this->Url->build(['action' => $action]);
+    }
+}
 if ($hasReferences) {
     $api['options'] = $this->Url->build(['action' => 'getOptions']);
 }
@@ -39,6 +44,13 @@ if ($hasReferences) {
                 'placeholder' => $searchPlaceholder,
                 'filterId' => $hasFilters ? $module . 'Filters' : null,
             ]) ?>
+            <?php if ($module === 'PayrollFormulas' && $canTest) : ?>
+                <div class="d-flex justify-content-end px-3 pb-2">
+                    <button type="button" class="crud-btn crud-btn-outline" data-payroll-test-set>
+                        Chạy thử bộ công thức
+                    </button>
+                </div>
+            <?php endif; ?>
             <?php if (isset($api['export'])) : ?>
                 <div class="d-flex justify-content-end px-3 pb-2">
                     <button type="button" class="crud-btn crud-btn-outline" data-payroll-export>

@@ -1,5 +1,9 @@
 # Tiến độ chuyển đổi HRM V2
 
+## 26/12/2026 · Payroll Phase 03 — Phần tử và công thức lương động · IMPLEMENTED / UAT_PENDING
+
+Nền `3bd666c`. [Hồ sơ Phase 03](../payroll/phase-03.md) ghi nhận registry, parser, BCMath, kiểm tra dependency, màn hình jqxGrid và chạy thử bằng giá trị mẫu. PHPUnit 567 test / 6.935 assertion, Chrome với Axios giả lập đạt. [SQL 6 mã quyền](../../data/payroll_formula_permissions.sql) chờ duyệt. Chờ UAT MySQL, xác nhận enum, quy tắc làm tròn và ánh xạ dữ liệu. Chưa tính lương tháng.
+
 ## 26/12/2026 · Payroll Phase 02 — Phụ cấp nhân viên · IMPLEMENTED / UAT_PENDING
 
 Nền `661bb42`. [Hồ sơ Phase 02](../payroll/phase-02.md) ghi nhận hai CRUD jqxGrid, chống chồng lấn phụ cấp thường xuyên, xác nhận khoản bất thường trùng, xuất Excel theo quyền và PayrollAllowanceResolver. PHPUnit 512 test / 6.775 assertion, Chrome 2/2 với Axios giả lập. [SQL 12 mã quyền](../../data/payroll_employee_allowance_permissions.sql) chờ duyệt. Chờ UAT MySQL và quy tắc nguồn phụ cấp, khoản âm, khóa kỳ.

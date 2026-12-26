@@ -501,6 +501,17 @@ return [
                     ],
                 ],
             ],
+            [
+                'title' => 'Cấu hình tính lương',
+                'icon' => 'feather icon-settings',
+                'children' => [
+                    [
+                        'title' => 'Công thức lương',
+                        'url' => ['controller' => 'PayrollFormulas', 'action' => 'index'],
+                        'permission' => 'payroll_formulas.view',
+                    ],
+                ],
+            ],
         ],
     ],
     [

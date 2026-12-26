@@ -6,6 +6,7 @@ namespace App\Controller;
 use App\Exception\ApiProblemException;
 use App\Model\Table\EmployeeUnusualAllowancesTable;
 use App\Model\Table\PayrollCatalogTable;
+use App\Model\Table\PayrollFormulasTable;
 use App\Model\Table\PayrollGroupsTable;
 use App\Model\Table\SalaryHistoryTable;
 use App\Service\Excel\ExcelResponseService;
@@ -40,11 +41,15 @@ trait PayrollSetupActionsTrait
             'entityLabel' => self::LABEL,
             'breadcrumbs' => [
                 ['title' => 'Lương', 'url' => null],
-                ['title' => $table instanceof PayrollGroupsTable ? 'Danh mục lương' : 'Thiết lập lương nhân viên',
-                    'url' => null],
+                ['title' => match (true) {
+                    $table instanceof PayrollGroupsTable => 'Danh mục lương',
+                    $table instanceof SalaryHistoryTable => 'Thiết lập lương nhân viên',
+                    default => 'Cấu hình tính lương',
+                }, 'url' => null],
             ],
             'crudPermissions' => $this->getCrudPermissions($table),
             'canExport' => $this->Authorization->can($table, 'export'),
+            'canTest' => $table instanceof PayrollFormulasTable && $this->Authorization->can($table, 'test'),
         ]);
     }
 

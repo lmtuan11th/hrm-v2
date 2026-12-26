@@ -26,7 +26,7 @@ const PayrollCatalogUI = (() => {
         return value;
     }
 
-    function init(module) {
+    function init(module, editor = null) {
         const { api, permissions, columns, label } = JSON.parse($('#' + module + 'Config').text());
         const page = $('#page' + module);
         const search = $('#formSearch' + module);
@@ -43,8 +43,8 @@ const PayrollCatalogUI = (() => {
         let editingId;
         let original = {};
         let opening = false;
-        let sort = 'id';
-        let direction = 'DESC';
+        let sort = editor ? 'order_no' : 'id';
+        let direction = editor ? 'ASC' : 'DESC';
 
         fields.init(form);
         fields.init(search);
@@ -73,7 +73,7 @@ const PayrollCatalogUI = (() => {
                     const record = $(gridSelector).jqxGrid('getrowdata', row);
                     return CrudUI.actionButtons(record?.id, permissions);
                 }
-            }, ...(employee ? [{
+            }, ...(employee || editor ? [{
                 ...GridCommon.numberColumn(),
                 cellsrenderer: row => GridCommon.textCell(row, 'stt', offset + row + 1)
             }] : []), ...columns.map(([datafield, text, width, kind]) => ({
@@ -92,8 +92,8 @@ const PayrollCatalogUI = (() => {
             layout: { minHeight: 260, bottomSpacing: 84 },
             onSort(field, order) {
                 if (order == null) {
-                    field = 'id';
-                    order = false;
+                    field = editor ? 'order_no' : 'id';
+                    order = !!editor;
                 }
                 const next = order === true || /^(a|asc|ascending)$/i.test(order) ? 'ASC' : 'DESC';
                 if (field === sort && next === direction) return;
@@ -112,6 +112,7 @@ const PayrollCatalogUI = (() => {
             }
         });
         const ui = CrudUI.bind(page, search, () => grid.refreshLayout());
+        editor?.init(api, form, page);
 
         async function load(target = 1) {
             const loading = ++version;
@@ -158,6 +159,7 @@ const PayrollCatalogUI = (() => {
                 form.find('[data-payroll-legacy]').each(function () {
                     $(this).text(record[this.dataset.payrollLegacy] ?? 'Chưa cấu hình');
                 });
+                editor?.open(record, mode, catalogs);
                 original = FormCommon.getData(form);
                 fields.errors(form);
                 saveButton.toggle(mode !== 'view').prop('disabled', true);
@@ -173,6 +175,7 @@ const PayrollCatalogUI = (() => {
             const adding = mode === 'add';
             if (saveButton.prop('disabled') || mode === 'view' || !permissions[adding ? 'create' : 'edit']) return;
             const current = FormCommon.getData(form);
+            editor?.prepare(current);
             const data = adding ? current : Object.fromEntries(Object.entries(current).filter(([field, value]) => value !== original[field]));
             if (!Object.keys(data).length) return showWarning('Không có thay đổi cần lưu.');
             fields.errors(form);
@@ -286,6 +289,7 @@ const PayrollCatalogUI = (() => {
             try {
                 catalogs = await getOptions();
                 fields.options(search, catalogs);
+                editor?.options(catalogs);
                 if (tree) TreeDropdownSingle.setData(tree, catalogs.org_structure_id ?? []);
             } catch (error) {
                 showError(error.response?.data?.message || error.message || 'Không thể tải danh mục liên kết.');

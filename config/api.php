@@ -36,6 +36,10 @@ return [
     'Contracts' => ['getList', 'getOptions', 'view', 'saveNew', 'saveExisting', 'delete'],
     'AppendixContracts' => ['getList', 'view', 'add', 'edit', 'delete'],
     'Currencies' => ['getCurrencies', 'view', 'add', 'edit', 'delete'],
+    'PayrollFormulas' => [
+        'getList', 'view', 'add', 'edit', 'delete', 'export', 'getOptions', 'getFormulaMetadata',
+        'validateFormula', 'testFormula', 'testSet',
+    ],
     'PayrollGroups' => ['getList', 'view', 'add', 'edit', 'delete', 'export'],
     'SalGrades' => ['getList', 'view', 'add', 'edit', 'delete', 'export', 'getOptions', 'employeeLookup'],
     'BasicSalaries' => ['getList', 'view', 'add', 'edit', 'delete', 'export', 'getOptions', 'employeeLookup'],

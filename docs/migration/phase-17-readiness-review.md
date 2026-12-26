@@ -1,6 +1,6 @@
 # Phase 17 — Payroll Management readiness
 
-Cập nhật 26/12/2026. [Phase 00](../payroll/phase-00.md) đã hoàn tất. [Payroll Catalogs](../requirements/payroll-catalogs.md) có chín danh mục độc lập. [Phase 01](../payroll/phase-01.md) bổ sung bốn màn hình, phân quyền, Excel và truy xuất lịch sử theo ngày. [Phase 02](../payroll/phase-02.md) đã triển khai hai màn hình phụ cấp nhân viên và truy xuất theo kỳ. Nội dung bên dưới là đánh giá trước triển khai. Thuật toán tính lương và nghiệm thu nghiệp vụ vẫn chờ chốt.
+Cập nhật 26/12/2026. [Phase 00](../payroll/phase-00.md) đã hoàn tất. [Payroll Catalogs](../requirements/payroll-catalogs.md) có chín danh mục độc lập. [Phase 01](../payroll/phase-01.md) bổ sung bốn màn hình, phân quyền, Excel và truy xuất lịch sử theo ngày. [Phase 02](../payroll/phase-02.md) đã triển khai hai màn hình phụ cấp nhân viên và truy xuất theo kỳ. [Phase 03](../payroll/phase-03.md) bổ sung bộ phần tử, kiểm tra công thức và chạy thử mẫu. Nội dung bên dưới là đánh giá trước triển khai. Thuật toán tính lương và nghiệm thu nghiệp vụ vẫn chờ chốt.
 
 Rà soát 2026-12-06 tại `2ffa674`. **WAITING_FOR_BUSINESS_REQUIREMENTS**. Detailed requirements **NOT_PROVIDED**, formulas **NOT_DEFINED**, implementation **NOT_STARTED**. Nền kỹ thuật và tài liệu hiện hữu sẵn sàng để đọc khi người dùng cung cấp scope. Nguồn cụ thể chỉ trở thành đầu vào Payroll khi chủ nghiệp vụ xác nhận.
 
