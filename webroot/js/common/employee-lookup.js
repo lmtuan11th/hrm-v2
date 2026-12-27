@@ -35,7 +35,8 @@ const EmployeeLookup = {
 
         const load = async (version, show) => {
             try {
-                const { data } = await axios.get(url, { params: { context, keyword: $search.val().trim() } });
+                const endpoint = typeof url === 'function' ? url() : url;
+                const { data } = await axios.get(endpoint, { params: { context, keyword: $search.val().trim() } });
                 if (version !== revision) return;
                 if (!data?.success) throw new Error(data?.message || 'Không thể tra cứu nhân viên.');
 

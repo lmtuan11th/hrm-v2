@@ -36,6 +36,7 @@ return [
     'Contracts' => ['getList', 'getOptions', 'view', 'saveNew', 'saveExisting', 'delete'],
     'AppendixContracts' => ['getList', 'view', 'add', 'edit', 'delete'],
     'Currencies' => ['getCurrencies', 'view', 'add', 'edit', 'delete'],
+    'PayrollContexts' => ['getList', 'getOptions', 'employeeLookup', 'detail', 'export'],
     'PayrollFormulas' => [
         'getList', 'view', 'add', 'edit', 'delete', 'export', 'getOptions', 'getFormulaMetadata',
         'validateFormula', 'testFormula', 'testSet',

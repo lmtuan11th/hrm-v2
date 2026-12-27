@@ -1,5 +1,9 @@
 # HRM V2 — Project Status
 
+## 27/12/2026 · Payroll Phase 04 — Kiểm tra dữ liệu đầu vào lương · IMPLEMENTED / UAT_PENDING
+
+Nền `09cfda1`. [Hồ sơ Phase 04](../payroll/phase-04.md) ghi nhận năm provider, context theo kỳ, kiểm tra biến bắt buộc, jqxGrid và xuất Excel. PHPUnit 578 test / 7.124 assertion, Chrome với API giả lập đạt. Trang đầu dùng 11 truy vấn cho 2 và 50 nhân viên sau khởi tạo. [SQL 4 mã quyền](../../data/payroll_context_permissions.sql) chờ duyệt. Chờ UAT MySQL, xác nhận phân bổ công và chuyển nhóm trước bước tính lương.
+
 ## 26/12/2026 · Payroll Phase 03 — Phần tử và công thức lương động · IMPLEMENTED / UAT_PENDING
 
 Nền `3bd666c`. [Hồ sơ Phase 03](../payroll/phase-03.md) ghi nhận registry, parser, BCMath, kiểm tra dependency, màn hình jqxGrid và chạy thử bằng giá trị mẫu. PHPUnit 567 test / 6.935 assertion, Chrome với Axios giả lập đạt. [SQL 6 mã quyền](../../data/payroll_formula_permissions.sql) chờ duyệt. Chờ UAT MySQL, xác nhận enum, quy tắc làm tròn và ánh xạ dữ liệu. Chưa tính lương tháng.
@@ -119,7 +123,7 @@ Lần rà 2026-12-06 (Asia/Bangkok). Nhánh `main`, HEAD `2ffa674b8cf2379b9f6187
 | RC và production | RELEASE_REVIEW_COMPLETE, RELEASE_CANDIDATE_BLOCKED, production BLOCKED, PRODUCTION_WRITE_NOT_APPROVED. Gate 1 PASS, 4 PARTIAL, 4 BLOCKED, 1 NEEDS_APPROVAL. |
 | Version và package | `v1.0.0-rc.1` đề xuất, app config mặc định `2.0.0-dev`. P16-46 có 15 asset tracked ở 2ffa674. Việc pin artifact sạch và smoke còn mở. |
 | Findings | 46 ID Phase 16 gồm 0 P0, 9 P1, 28 P2, 9 P3. Trừ 10 đã xử lý trong fixture/harness, còn 0 P0, 7 P1, 22 P2, 7 P3 theo sổ Phase 16.9. P16-46 đang mở ở bước xác minh artifact. |
-| Payroll | Phase 00 COMPLETED. Chín danh mục và [thiết lập lương nhân viên](../payroll/phase-01.md) cùng [phụ cấp nhân viên](../payroll/phase-02.md) và [công thức động](../payroll/phase-03.md) IMPLEMENTED / UAT_PENDING. Engine tính lương tháng NOT_STARTED, chờ đặc tả. |
+| Payroll | Phase 00 COMPLETED. Chín danh mục và [thiết lập lương nhân viên](../payroll/phase-01.md) cùng [phụ cấp nhân viên](../payroll/phase-02.md) và [công thức động](../payroll/phase-03.md) và [kiểm tra dữ liệu lương](../payroll/phase-04.md) IMPLEMENTED / UAT_PENDING. Engine tính lương tháng NOT_STARTED, chờ đặc tả. |
 | Phase 18 | Production Release PLANNED. Topology, môi trường, approvals và cửa sổ thay đổi cần quyết định sau. |
 
 [Release matrix](../migration/release-feature-matrix.md) · [Gate Matrix](../migration/release-readiness-matrix.md) · [Final regression](../testing/final-regression-report.md) · [Roadmap](development-roadmap.md) · [Blocker register](../migration/release-blocker-register.md)

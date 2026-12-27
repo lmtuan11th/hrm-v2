@@ -512,6 +512,17 @@ return [
                     ],
                 ],
             ],
+            [
+                'title' => 'Tính lương',
+                'icon' => 'feather icon-check-square',
+                'children' => [
+                    [
+                        'title' => 'Kiểm tra dữ liệu lương',
+                        'url' => ['controller' => 'PayrollContexts', 'action' => 'index'],
+                        'permission' => 'payroll_contexts.view',
+                    ],
+                ],
+            ],
         ],
     ],
     [

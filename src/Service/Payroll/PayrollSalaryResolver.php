@@ -57,22 +57,66 @@ final class PayrollSalaryResolver
         string|DateTimeInterface $fromDate,
         string|DateTimeInterface $toDate,
     ): array {
+        return $this->resolveBatch([$employeeId], $fromDate, $toDate)[$employeeId]['periods'];
+    }
+
+    /** Load the three histories in one query each, retaining the predecessor of the latest salary. */
+    public function resolveBatch(
+        array $employeeIds,
+        string|DateTimeInterface $fromDate,
+        string|DateTimeInterface $toDate,
+    ): array {
         $from = $this->day($fromDate);
         $to = $this->day($toDate);
-        if ($from > $to) {
-            throw new InvalidArgumentException('Ngày đầu kỳ phải trước hoặc bằng ngày cuối kỳ.');
+        if ($from > $to || !$employeeIds || min($employeeIds) <= 0) {
+            throw new InvalidArgumentException('Nhân viên hoặc khoảng ngày lương không hợp lệ.');
         }
-        $current = [];
-        $changes = [];
+        $initial = array_fill_keys(array_keys(self::SOURCES), null);
+        $current = array_fill_keys($employeeIds, $initial);
+        $changes = $basic = [];
         foreach (self::SOURCES as $key => $alias) {
-            $current[$key] = $this->resolve($alias, $employeeId, $from);
-            $rows = $this->query($alias, $employeeId)
-                ->where(['date_effective >' => $from . ' 23:59:59', 'date_effective <=' => $to . ' 23:59:59'])
-                ->orderBy(['date_effective' => 'ASC', 'id' => 'ASC']);
-            foreach ($rows as $row) {
-                $changes[$row['date_effective']->format('Y-m-d')][$key] = $row;
+            $table = $this->tables->get($alias);
+            $query = $this->query($alias, $employeeIds)->where(['date_effective <=' => $to . ' 23:59:59']);
+            // Keep the last pre-period row and, for base salary, its predecessor.
+            $prior = $table->getConnection()->selectQuery()->from(['prior' => $table->getTable()])
+                ->select(['prior.date_effective'])
+                ->where(['prior.is_deleted' => 0, 'prior.date_effective <' => $from])
+                ->where(['prior.employee_id = ' . $alias . '.employee_id'])
+                ->orderBy(['prior.date_effective' => 'DESC', 'prior.id' => 'DESC'])->limit(1);
+            $conditions = [['date_effective >=' => $from], ['date_effective' => $prior]];
+            if ($key === 'basic_salary') {
+                $conditions[] = ['date_effective' => (clone $prior)->offset(1)];
+            }
+            $query->where(['OR' => $conditions])
+                ->orderBy(['employee_id' => 'ASC', 'date_effective' => 'ASC', 'id' => 'ASC']);
+            foreach ($query as $row) {
+                $id = $row['employee_id'];
+                $day = $row['date_effective']->format('Y-m-d');
+                if ($key === 'basic_salary') {
+                    $basic[$id][$day] = $row;
+                }
+                if ($day <= $from) {
+                    $current[$id][$key] = $row;
+                } else {
+                    $changes[$id][$day][$key] = $row;
+                }
             }
         }
+        $result = [];
+        foreach ($current as $id => $initialValues) {
+            $history = array_values($basic[$id] ?? []);
+            $result[$id] = [
+                'periods' => $this->periods($from, $to, $initialValues, $changes[$id] ?? []),
+                'previous_basic' => $history[count($history) - 2] ?? null,
+            ];
+        }
+
+        return $result;
+    }
+
+    /** Combine simultaneous changes into one inclusive period boundary. */
+    private function periods(string $from, string $to, array $current, array $changes): array
+    {
         ksort($changes);
         $periods = [];
         $start = $from;
@@ -95,15 +139,15 @@ final class PayrollSalaryResolver
     }
 
     /** Restrict every lookup to rows for the requested employee and the storage allowlist. */
-    private function query(string $alias, int $employeeId): SelectQuery
+    private function query(string $alias, int|array $employeeId): SelectQuery
     {
-        if ($employeeId <= 0) {
+        if (min((array)$employeeId) <= 0) {
             throw new InvalidArgumentException('ID nhân viên không hợp lệ.');
         }
         $table = $this->tables->get($alias);
 
         return $table->find()->select(['id', ...array_keys($table::WRITE_FIELDS)])
-            ->where(['employee_id' => $employeeId, 'is_deleted' => 0])->disableHydration();
+            ->where(['employee_id IN' => (array)$employeeId, 'is_deleted' => 0])->disableHydration();
     }
 
     /** Reject invalid dates instead of silently normalizing them to another month. */

@@ -52,9 +52,24 @@ final class PayrollAllowanceResolver
         string|DateTimeInterface $dateTo,
         bool $usual,
     ): array {
+        $result = $this->resolveBatch([$employeeId], $dateFrom, $dateTo, $usual)[$employeeId];
+        if ($result['errors']) {
+            throw new UnexpectedValueException($result['errors'][0]);
+        }
+
+        return $result['rows'];
+    }
+
+    /** Isolate invalid source records by employee so one bad assignment cannot hide a whole batch. */
+    public function resolveBatch(
+        array $employeeIds,
+        string|DateTimeInterface $dateFrom,
+        string|DateTimeInterface $dateTo,
+        bool $usual,
+    ): array {
         $from = $this->day($dateFrom);
         $to = $this->day($dateTo);
-        if ($employeeId <= 0 || $from > $to) {
+        if (!$employeeIds || min($employeeIds) <= 0 || $from > $to) {
             throw new InvalidArgumentException('Nhân viên hoặc khoảng ngày phụ cấp không hợp lệ.');
         }
         $table = $this->tables->get($usual ? 'EmployeeUsualAllowances' : 'EmployeeUnusualAllowances');
@@ -76,27 +91,37 @@ final class PayrollAllowanceResolver
                 'currency_code' => 'Currency.code',
                 'currency_deleted' => 'Currency.is_deleted',
             ])
-            ->where(["$alias.employee_id" => $employeeId, "$alias.is_deleted" => 0])
+            ->where(["$alias.employee_id IN" => $employeeIds, "$alias.is_deleted" => 0])
             ->where(['OR' => ["$alias.date_start <=" => $to . ' 23:59:59', "$alias.date_start IS" => null]])
-            ->where(['OR' => ["$alias.date_end >=" => $from . ' 00:00:00', "$alias.date_end IS" => null]])
+            ->where(['OR' => ["$alias.date_end >=" => $from, "$alias.date_end IS" => null]])
             ->orderBy(["$alias.date_start" => 'ASC', "$alias.id" => 'ASC']);
 
-        $result = [];
+        $schema = $table->getConnection()->getSchemaCollection()->describe($catalog);
+        foreach (['formula', 'method_payroll_type'] as $fieldName) {
+            if ($schema->hasColumn($fieldName)) {
+                $query->select([$fieldName => 'AllowanceType.' . $fieldName]);
+            }
+        }
+        $result = array_fill_keys($employeeIds, ['rows' => [], 'errors' => []]);
         foreach ($query as $row) {
             $start = $row['date_start']?->format('Y-m-d');
             $end = $row['date_end']?->format('Y-m-d');
             $code = trim((string)$row['allowance_code']);
             if ($code === '' || trim((string)$row['allowance_name']) === '') {
-                throw new UnexpectedValueException("Thiếu danh mục hoặc mã phụ cấp hợp lệ ở bản ghi #{$row['id']}.");
+                $result[$row['employee_id']]['errors'][] = "Thiếu danh mục hoặc mã phụ cấp ở bản ghi #{$row['id']}.";
+                continue;
             }
             if ($row['currency_deleted'] || trim((string)$row['currency_code']) === '') {
-                throw new UnexpectedValueException("Tiền tệ không hợp lệ ở bản ghi phụ cấp #{$row['id']}.");
+                $result[$row['employee_id']]['errors'][] = "Tiền tệ không hợp lệ ở bản ghi phụ cấp #{$row['id']}.";
+                continue;
             }
             if ($start === null || (!$usual && $end === null) || ($end !== null && $start > $end)) {
-                throw new UnexpectedValueException("Khoảng ngày không hợp lệ ở bản ghi phụ cấp #{$row['id']}.");
+                $result[$row['employee_id']]['errors'][] = "Khoảng ngày không hợp lệ ở bản ghi phụ cấp #{$row['id']}.";
+                continue;
             }
             if (!preg_match('/\A\d{1,16}(?:\.\d{1,4})?\z/', (string)$row['amount'])) {
-                throw new UnexpectedValueException("Số tiền không hợp lệ ở bản ghi phụ cấp #{$row['id']}.");
+                $result[$row['employee_id']]['errors'][] = "Số tiền không hợp lệ ở bản ghi phụ cấp #{$row['id']}.";
+                continue;
             }
             unset($row['currency_deleted']);
             $row['date_start'] = $start;
@@ -105,7 +130,10 @@ final class PayrollAllowanceResolver
             $row['from'] = max($from, $start);
             $row['to'] = min($to, $end ?? $to);
             $row['element'] = ($usual ? 'UsualAllowance_' : 'UnusualAllowance_') . $code;
-            $result[] = $row;
+            $row['requires_rule'] = trim((string)($row['formula'] ?? '')) !== ''
+                || trim((string)($row['method_payroll_type'] ?? '')) !== '';
+            unset($row['formula'], $row['method_payroll_type']);
+            $result[$row['employee_id']]['rows'][] = $row;
         }
 
         return $result;
