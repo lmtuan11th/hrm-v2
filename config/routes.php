@@ -131,6 +131,22 @@ return function (RouteBuilder $routes): void {
             'action' => 'syncAttendanceLog',
         ])->setMethods(['POST']);
         $builder->connect('/workdays/analyse', ['controller' => 'Workdays', 'action' => 'analyse'])->setMethods(['POST']);
+        foreach (['summary', 'detail', 'insurance', 'tax', 'performance', 'payslips'] as $report) {
+            $builder->connect('/reports/payroll-' . $report, [
+                'controller' => 'PayrollReports', 'action' => $report,
+            ])->setMethods(['GET']);
+        }
+        foreach (['data', 'options', 'employees', 'export'] as $endpoint) {
+            $builder->connect('/reports/payroll-{report}/' . $endpoint, [
+                'controller' => 'PayrollReports', 'action' => $endpoint,
+            ])->setPatterns(['report' => 'summary|detail|insurance|tax|performance|payslips'])
+                ->setPass(['report'])->setMethods(['GET']);
+        }
+        foreach (['slip' => 'slip', 'print' => 'printSlip'] as $path => $action) {
+            $builder->connect('/reports/payroll-payslips/' . $path . '/{id}', [
+                'controller' => 'PayrollReports', 'action' => $action,
+            ])->setPatterns(['id' => '\d+'])->setPass(['id'])->setMethods(['GET']);
+        }
         foreach (['overtime', 'leaves', 'duties'] as $report) {
             $builder->connect('/reports/attendance-' . $report, [
                 'controller' => 'Reports',

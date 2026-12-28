@@ -138,6 +138,35 @@ final class PayrollPhase06Test extends TestCase
         return $this->service()->preview(['payroll_month' => self::MONTH, 'employee_ids' => [2]])['data'][0];
     }
 
+    public function testPhase09ReportsUseOnlySavedPolicyAndPaymentEvidence(): void
+    {
+        $this->configure();
+        $preview = $this->preview();
+        self::assertSame(1, $this->service()->save(self::MONTH, [2 => $preview['token']], false)['success_count']);
+        $this->db->update('payrolls', ['status' => 'Locked'], ['id' => 1]);
+        $this->db->update('payroll_policies', ['rules_json' => '{}'], ['id' => 3]);
+        $this->db->update('payroll_period_confirmations', ['payment_date' => '2027-03-01'], ['id' => 1]);
+        $this->db->update('insurance_salaries', ['insurance_salary' => '500'], ['id' => 1]);
+        $reports = new \App\Service\Report\PayrollReportService($this->tables, 42, false);
+        $filters = ['from' => self::MONTH, 'to' => self::MONTH];
+        $insurance = $reports->report('insurance', $filters)['rows'][0];
+        self::assertSame('1000', $insurance['si_basis']);
+        self::assertSame('500', $insurance['hi_basis']);
+        self::assertSame('Không áp dụng', $insurance['ui_state']);
+        self::assertArrayNotHasKey('ui_employee', $insurance);
+        self::assertSame('450.0000', $insurance['contribution']);
+        $tax = $reports->report('tax', $filters)['rows'][0];
+        self::assertSame('2027-01', $tax['tax_month']);
+        self::assertSame('2027-01-05', $tax['payment_date']);
+        self::assertSame('100', $tax['PersonalIncomeTax']);
+        self::assertSame('100', $tax['TaxExemptIncome']);
+        self::assertSame('1', $tax['DependantCount']);
+        $summary = $reports->report('summary', $filters)['rows'][0];
+        self::assertSame('1150', $summary['gross']);
+        self::assertSame('700', $summary['net']);
+        self::assertSame('450', $summary['deductions']);
+    }
+
     public function testConfirmedPolicyGraphPreviewAndHistoricalSnapshot(): void
     {
         $this->configure();

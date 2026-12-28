@@ -1,5 +1,9 @@
 # HRM V2 — Project Status
 
+## 28/12/2026 · Payroll Phase 09 — Báo cáo, Excel và phiếu lương · IMPLEMENTED / UAT_PENDING
+
+Nền `ffd57ef`. [Phase 09](../payroll/phase-09.md) bổ sung năm báo cáo, XLSX và phiếu lương HR. [Hướng dẫn vận hành](../payroll/operations.md). 09A–D đạt 13 test / 146 assertion, regression lương 157 test / 1.799 assertion, toàn bộ 643 test / 7.835 assertion. SQLite cô lập, Chrome giả lập 6/6. Chờ đăng ký quyền thủ công, kiểm tra metadata, quy ước mẫu và UAT trên bản sao được duyệt.
+
 ## 28/12/2026 · Payroll Phase 08 — Duyệt, khóa và lịch sử · IMPLEMENTED / UAT_PENDING
 
 Nền `b0273bc`. [Phase 08](../payroll/phase-08.md) gồm 08A chuyển trạng thái, 08B đối soát, khóa nhân viên và audit, 08C jqxGrid, quyền và xử lý hàng loạt. PHPUnit 630 test / 7.689 assertion. MariaDB cô lập kiểm tra cạnh tranh ghi. Chrome với API mô phỏng đạt. Chờ phê duyệt DDL, gán quyền và nghiệm thu. Khóa theo bảng lương nhân viên.

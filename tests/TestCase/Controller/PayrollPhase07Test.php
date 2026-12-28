@@ -349,6 +349,37 @@ final class PayrollPhase07Test extends TestCase
         $groups->preview(1);
     }
 
+    public function testPhase09ReportsUseFrozenGroupInputs(): void
+    {
+        $ddl = file_get_contents(dirname(__DIR__, 3) . '/data/payroll_detail_snapshot_optional.sql');
+        foreach (explode(',', substr($ddl, strpos($ddl, 'ADD COLUMN'))) as $column) {
+            $this->db->execute('ALTER TABLE payroll_detail_items ' . trim($column));
+        }
+        $this->group();
+        $groups = new ProductGroupService($this->tables, 42, false);
+        foreach ([1 => '1', 2 => '2'] as $id => $rate) {
+            $groups->members(1, $id, ['rate' => $rate, 'kpi' => '1']);
+        }
+        $groups->save(1, $groups->preview(1)['token']);
+        $this->db->update('payroll_formulas', [
+            'formula' => 'ProductGroupSalary + ProductGroup2Type_TEAM + KPIMonthFinalResult', 'is_save_payroll' => 1,
+        ], ['id' => 1]);
+        $preview = $this->monthly();
+        $service = new PayrollCalculationService($this->tables, 42);
+        self::assertSame(1, $service->save(self::MONTH, [2 => $preview['token']], false)['success_count']);
+        $results = new PayrollResultService($this->tables, 42, false);
+        self::assertSame([], $results->detail(self::MONTH, 1)['warnings']);
+        $this->db->update('payrolls', ['status' => 'Locked'], ['id' => 1]);
+        $this->db->update('product_group_details', ['rate' => '99'], ['employee_id' => 2]);
+        $report = new \App\Service\Report\PayrollReportService($this->tables, 42, false);
+        $row = $report->report('performance', ['from' => self::MONTH, 'to' => self::MONTH])['rows'][0];
+        self::assertSame('2', $row['rate']);
+        self::assertSame('14', $row['weight']);
+        self::assertSame('2026-12', $row['origin']);
+        self::assertSame(0, bccomp('200', bcadd($row['ProductGroupSalary'], $row['ProductGroupSalary2'], 4), 4));
+        self::assertArrayNotHasKey('ProductBonus', $row);
+    }
+
     public function testGroupProviderUsesAllMembersAndChecksSourceOverlap(): void
     {
         $this->group();

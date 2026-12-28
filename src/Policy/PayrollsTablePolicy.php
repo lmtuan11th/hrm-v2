@@ -63,6 +63,56 @@ class PayrollsTablePolicy extends BasePolicy
         return $this->canView($identity, $table) && $this->check($identity, 'payrolls.audit_view');
     }
 
+    public function canSummaryView(IdentityInterface $identity, Table $table): bool
+    {
+        return $this->check($identity, 'payroll_reports.summary_view');
+    }
+
+    public function canDetailView(IdentityInterface $identity, Table $table): bool
+    {
+        return $this->check($identity, 'payroll_reports.detail_view');
+    }
+
+    public function canInsuranceView(IdentityInterface $identity, Table $table): bool
+    {
+        return $this->check($identity, 'payroll_reports.insurance_view');
+    }
+
+    public function canTaxView(IdentityInterface $identity, Table $table): bool
+    {
+        return $this->check($identity, 'payroll_reports.tax_view');
+    }
+
+    public function canPerformanceView(IdentityInterface $identity, Table $table): bool
+    {
+        return $this->check($identity, 'payroll_reports.performance_view');
+    }
+
+    public function canUnlockedView(IdentityInterface $identity, Table $table): bool
+    {
+        return $this->check($identity, 'payroll_reports.unlocked_view');
+    }
+
+    public function canReportExport(IdentityInterface $identity, Table $table): bool
+    {
+        return $this->check($identity, 'payroll_reports.export');
+    }
+
+    public function canPayslipsView(IdentityInterface $identity, Table $table): bool
+    {
+        return $this->check($identity, 'payslips.view');
+    }
+
+    public function canPreviewSlip(IdentityInterface $identity, Table $table): bool
+    {
+        return $this->canPayslipsView($identity, $table) && $this->check($identity, 'payslips.preview');
+    }
+
+    public function canPrintSlip(IdentityInterface $identity, Table $table): bool
+    {
+        return $this->canPayslipsView($identity, $table) && $this->check($identity, 'payslips.print');
+    }
+
     /** Access outside the actor's department tree is opt-in. */
     public function canScopeAll(IdentityInterface $identity, Table $table): bool
     {

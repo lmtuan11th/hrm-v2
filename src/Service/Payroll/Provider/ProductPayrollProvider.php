@@ -263,7 +263,14 @@ final class ProductPayrollProvider
                     throw new InvalidArgumentException('Nhiều điểm KPI trong kỳ.');
                 }
                 $this->add($context, $name, $value, $field === 'kpi' ? null : $group['currency_id']);
-                $context['product_sources'][$key] = ['revision' => $result['revision'], 'member_id' => $member['id']];
+                $context['product_sources'][$key] = [
+                    'revision' => $result['revision'], 'member_id' => $member['id'],
+                ];
+                // Display metadata must not invalidate existing Phase 07 receipts or Phase 08 approvals.
+                $context['report_groups'][$key] = [
+                    'origin' => $group['month_year'], 'transfer' => $group['month_transfer'],
+                    'rate' => $member['rate'], 'weight' => $member['conversed_work_hours'], 'kpi' => $member['kpi'],
+                ];
                 if ($field !== 'kpi') {
                     $periods[] = [substr($group['date_from'], 0, 10), substr($group['date_to'], 0, 10)];
                 }

@@ -595,6 +595,7 @@ return [
                     ],
                 ],
             ],
+            require __DIR__ . '/payroll_reports_menu.php',
         ],
     ],
     [

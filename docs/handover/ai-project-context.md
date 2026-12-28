@@ -58,7 +58,7 @@ MySQL độc lập, grants/PII, vhost, advisory, ingress/cursor, approval ghi, m
 
 ## 14. Lộ trình
 
-Phase 0–15.11 và checkpoints 16 có hồ sơ theo phạm vi. Phase 16.10 bàn giao tài liệu. Phase 17 Payroll đã triển khai Phase 00–08, chờ nghiệm thu và đặc tả các bước tiếp theo. [Phase 08](../payroll/phase-08.md) Phase 18 Production Release PLANNED, phạm vi khác FUTURE_SCOPE_UNDEFINED. [Roadmap](development-roadmap.md)
+Phase 0–15.11 và checkpoints 16 có hồ sơ theo phạm vi. Phase 16.10 bàn giao tài liệu. Phase 17 Payroll đã triển khai Phase 00–09, chờ nghiệm thu và đặc tả các bước tiếp theo. [Phase 09](../payroll/phase-09.md) bổ sung năm báo cáo, XLSX và phiếu lương HR. [Hướng dẫn vận hành](../payroll/operations.md). Phase 18 Production Release PLANNED, phạm vi khác FUTURE_SCOPE_UNDEFINED. [Roadmap](development-roadmap.md)
 
 ## 15. Cách AI làm việc
 

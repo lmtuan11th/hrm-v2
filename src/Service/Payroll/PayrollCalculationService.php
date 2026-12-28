@@ -210,8 +210,17 @@ final class PayrollCalculationService
         if ($row['errors']) {
             return $row;
         }
+        $configuration = $this->contexts->monthlyConfiguration((int)$context['payroll_group_id']);
+        $products = $row['product_sources'];
+        foreach ($context['report_groups'] ?? [] as $key => $metadata) {
+            $products[$key] += $metadata;
+        }
+        unset($context['report_groups']);
         try {
-            $projection = PayrollResultService::project($row['steps'], $this->results->snapshot, $row['product_sources']);
+            $projection = PayrollResultService::project(
+                $row['steps'], $this->results->snapshot, $products, $configuration,
+                $context['variable_sources'],
+            );
         } catch (ApiProblemException $error) {
             $row['errors'][] = $error->getMessage();
 
@@ -220,7 +229,6 @@ final class PayrollCalculationService
         $row['action'] = $existing ? 'recalculate' : 'calculate';
         $row['status'] = 'ok';
         $row['totals'] = $projection['master'];
-        $configuration = $this->contexts->monthlyConfiguration((int)$context['payroll_group_id']);
         $row['token'] = hash('sha256', json_encode([
             $this->actorId, $existing, $context, $configuration, $row['steps'],
         ], JSON_THROW_ON_ERROR));

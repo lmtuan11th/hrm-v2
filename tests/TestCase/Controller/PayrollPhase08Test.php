@@ -59,6 +59,23 @@ final class PayrollPhase08Test extends TestCase
         return $this->workflow->apply($action, self::FILTER, [1 => $preview['data'][0]['token']], $reason);
     }
 
+    public function testPhase09ReportsVerifySavedResultWithoutRecalculation(): void
+    {
+        $this->calculate();
+        $this->transition('approve');
+        $this->transition('lock');
+        $this->db->update('payroll_formulas', ['formula' => '1/0'], ['id' => 1]);
+        $service = new \App\Service\Report\PayrollReportService($this->tables, 42, false);
+        $filters = ['from' => self::MONTH, 'to' => self::MONTH];
+        $data = $service->report('detail', $filters);
+        self::assertSame(1, $data['total']);
+        self::assertSame('Đã khóa', $data['rows'][0]['status']);
+        $this->db->update('payroll_detail_items', ['formula_name_snapshot' => 'Giả lập'], ['slot_no' => 1]);
+        $this->expectException(\App\Exception\ApiProblemException::class);
+        $this->expectExceptionMessage('Bảng lương không khớp lịch sử thao tác');
+        $service->report('detail', $filters);
+    }
+
     public function testUncalculatedAndMissingEvidenceCannotBeApproved(): void
     {
         $page = $this->results->page(self::FILTER + ['payroll_status' => 'new'], 1);

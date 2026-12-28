@@ -38,7 +38,7 @@ final class PayrollResultService
     }
 
     /** Filter by both the employee's monthly scope and the specific assignment stored on the result. */
-    private function visible(array $filters): SelectQuery
+    public function visible(array $filters): SelectQuery
     {
         [$from, $to] = PayrollContextService::period($filters['payroll_month']);
         $people = $this->employees->people($filters, $from, $to)->select('e.id', true)->orderBy([], true);
@@ -208,6 +208,26 @@ final class PayrollResultService
         ], JSON_THROW_ON_ERROR));
     }
 
+    /** Check only saved result hashes. Reports must never re-evaluate current payroll inputs. */
+    public function verifyStoredResults(array $headers): void
+    {
+        if (!$headers || !$this->history->enabled) {
+            return;
+        }
+        $events = $this->history->latest(array_column($headers, 'id'));
+        $checked = array_filter($headers, static fn(array $row): bool =>
+            isset($events[$row['id']]) || str_contains((string)$row['description'], ':A8:'));
+        if (!$checked) {
+            return;
+        }
+        $valid = $this->integrity($checked, $events);
+        foreach ($checked as $row) {
+            if (empty($valid[$row['id']])) {
+                throw new ApiProblemException('Bảng lương không khớp lịch sử thao tác. Cần đối soát.', 409);
+            }
+        }
+    }
+
     /** Archived or unverified records never become approvable merely because the values look plausible. */
     private function review(array $headers, string $month): array
     {
@@ -337,6 +357,36 @@ final class PayrollResultService
             'columns' => array_values(array_intersect_key($columns, $codes)), 'statuses' => $result['statuses']];
     }
 
+    /** Batch read of stored slots only. No reconciliation against live inputs or formulas. */
+    public function storedSteps(array $ids): array
+    {
+        if (!$ids) {
+            return [];
+        }
+        $fields = [
+            'payroll_id' => 'd.payroll_id', 'code' => 'i.element', 'result' => 'i.value',
+            'slot_no' => 'i.slot_no', 'detail_id' => 'd.id',
+        ];
+        if ($this->snapshot) {
+            $fields += [
+                'name' => 'i.formula_name_snapshot', 'type' => 'i.formula_type_snapshot',
+                'formula' => 'i.formula_snapshot', 'order_no' => 'i.order_no_snapshot', 'inputs' => 'i.inputs_snapshot',
+            ];
+        }
+        $query = $this->db->selectQuery()->from(['d' => 'payroll_details'])->useWriteRole()
+            ->innerJoin(['i' => 'payroll_detail_items'], 'i.payroll_detail_id = d.id')
+            ->select($fields)->where(['d.payroll_id IN' => $ids, 'd.is_deleted' => 0, 'i.is_deleted' => 0])
+            ->orderByAsc('d.id')->orderByAsc('i.slot_no');
+        $steps = [];
+        foreach ($query->execute()->fetchAll('assoc') as $step) {
+            $id = $step['payroll_id'];
+            unset($step['payroll_id']);
+            $steps[$id][] = $step;
+        }
+
+        return $steps;
+    }
+
     /** Never reconstruct historical formulas from the live catalog. */
     public function detail(string $month, int $id): array
     {
@@ -351,17 +401,7 @@ final class PayrollResultService
             'id', 'employee_code', 'employee_name', 'org_structure_name', 'payroll_group_name',
             'payroll_month', 'status', 'work_history_id', 'modified', 'created', 'employee_id', 'description',
         ]));
-        $fields = ['code' => 'i.element', 'result' => 'i.value', 'slot_no' => 'i.slot_no', 'detail_id' => 'd.id'];
-        if ($this->snapshot) {
-            $fields += [
-                'name' => 'i.formula_name_snapshot', 'type' => 'i.formula_type_snapshot',
-                'formula' => 'i.formula_snapshot', 'order_no' => 'i.order_no_snapshot', 'inputs' => 'i.inputs_snapshot',
-            ];
-        }
-        $row['steps'] = $this->db->selectQuery()->from(['d' => 'payroll_details'])->useWriteRole()
-            ->innerJoin(['i' => 'payroll_detail_items'], 'i.payroll_detail_id = d.id')
-            ->select($fields)->where(['d.payroll_id' => $id, 'd.is_deleted' => 0, 'i.is_deleted' => 0])
-            ->orderByAsc('d.id')->orderByAsc('i.slot_no')->execute()->fetchAll('assoc');
+        $row['steps'] = $this->storedSteps([$id])[$id] ?? [];
         $row['snapshot'] = $row['steps'] !== [];
         $row['warnings'] = [];
         if ($this->history->enabled) {
@@ -392,6 +432,7 @@ final class PayrollResultService
         foreach ($row['steps'] as &$step) {
             $row['snapshot'] = $row['snapshot'] && isset($step['formula']);
             $step['inputs'] = isset($step['inputs']) ? json_decode($step['inputs'], true) : null;
+            unset($step['inputs']['__report']);
             if (isset($step['inputs']['__product'])) {
                 $row['product_sources'] = $step['inputs']['__product'];
                 unset($step['inputs']['__product']);
@@ -455,8 +496,14 @@ final class PayrollResultService
     }
 
     /** Validate every slot before writing, including results that appear only in detail. */
-    public static function project(array $steps, bool $snapshot = false, array $products = []): array
-    {
+    public static function project(
+        array $steps,
+        bool $snapshot = false,
+        array $products = [],
+        array $configuration = [],
+        array $variables = [],
+    ): array {
+        $configuration = array_column($configuration, null, 'code');
         $master = [];
         $items = [];
         foreach ($steps as $step) {
@@ -472,6 +519,15 @@ final class PayrollResultService
             $item = ['element' => $code, 'value' => $value];
             if ($snapshot) {
                 $source = $step['inputs'];
+                if (isset($configuration[$code])) {
+                    $formula = $configuration[$code];
+                    $meta = ['formula_id' => $formula['id'], 'statistic_type' => $formula['statistic_type']];
+                    $direct = $variables[trim($step['formula'], " []\t\n\r")] ?? null;
+                    if ($direct && count($source) === 1) {
+                        $meta += ['unit' => $direct['unit'], 'currency_id' => $direct['currency_id']];
+                    }
+                    $source['__report'] = $meta;
+                }
                 if ($products && !$items) {
                     $source['__product'] = $products;
                 }
