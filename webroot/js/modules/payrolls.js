@@ -6,13 +6,22 @@
     const list = $('#contextGrid');
     const modal = $('#payrollCalculation');
     const detail = $('#payrollDetail');
+    const workflowModal = $('#payrollWorkflow');
+    const selected = new Set();
+    const before = { approve: 'Draft', revokeApproval: 'Approved', lock: 'Approved', unlock: 'Locked' };
+    const syncLabel = value => ({
+        current: 'Đã đối soát', stale: 'Nguồn đã đổi', frozen: 'Đã khóa',
+        invalid: 'Cần kiểm tra', unverified: 'Thiếu đối soát'
+    })[value] ?? '—';
+    let workflowBatch;
     const show = value => value == null ? '—' : value === '' ? 'Chuỗi rỗng' : String(value);
     const status = value => Object.hasOwn(states, value) ? states[value] : show(value);
     const amount = value => show(value).replace(/^-?\d+/, digits => digits.replace(/\B(?=(\d{3})+(?!\d))/g, ','));
     const fields = [
         ['employee_code', 'Mã nhân viên', 120], ['employee_name', 'Họ tên', 180],
         ['org_structure_name', 'Đơn vị', 160], ['payroll_group_name', 'Nhóm lương', 145],
-        ['payroll_month', 'Tháng lương', 115, value => show(value).slice(0, 7)], ['status', 'Trạng thái', 120, status]
+        ['payroll_month', 'Tháng lương', 115, value => show(value).slice(0, 7)], ['status', 'Trạng thái', 120, status],
+        ['sync', 'Đối soát', 140, syncLabel]
     ];
     let submitted;
     let page = 1;
@@ -54,15 +63,15 @@
 
     function renderList(response) {
         const filter = form.find('[data-field=payroll_status]');
-        const selected = JqxCommon.getDropdown(filter);
+        const selectedStatus = JqxCommon.getDropdown(filter);
         const choices = Object.assign(Object.create(null), states);
         for (const value of response.statuses) {
             if (value && !Object.hasOwn(choices, value)) choices[value] = value;
         }
-        if (selected) choices[selected] = status(selected);
+        if (selectedStatus) choices[selectedStatus] = status(selectedStatus);
         filter.attr('data-choices', JSON.stringify(choices));
-        AttendanceConfigurationFields.options(filter.parent(), {}, { payroll_status: selected });
-        JqxCommon.setDropdown(filter, selected);
+        AttendanceConfigurationFields.options(filter.parent(), {}, { payroll_status: selectedStatus });
+        JqxCommon.setDropdown(filter, selectedStatus);
         const columns = fields.map(column);
         columns[0].pinned = columns[1].pinned = true;
         const offset = (response.page - 1) * response.page_size;
@@ -70,13 +79,27 @@
             ...GridCommon.numberColumn(), pinned: true,
             cellsrenderer: row => GridCommon.textCell(row, 'stt', offset + row + 1)
         });
-        if (api.detail) {
+        if (api.detail || api.audit || api.workflowPreview) {
             columns.unshift({
-                text: 'Thao tác', datafield: 'actions', width: 85, pinned: true, sortable: false,
-                cellsrenderer: row => CrudUI.actionButtons(list.jqxGrid('getrowdata', row)?.id, { view: true })
+                text: 'Thao tác', datafield: 'actions', width: 125, pinned: true, sortable: false,
+                cellsrenderer(row) {
+                    const id = Number(list.jqxGrid('getrowdata', row)?.id);
+                    if (!Number.isSafeInteger(id) || id < 1) return '';
+                    const buttons = $(CrudUI.actionButtons(id, { view: !!api.detail }));
+                    if (api.workflowPreview) {
+                        buttons.prepend($('<input type="checkbox" aria-label="Chọn bảng lương">')
+                            .attr('data-select-payroll', id).prop('checked', selected.has(id)));
+                    }
+                    if (api.audit) {
+                        buttons.append($('<button type="button" class="crud-icon-btn" title="Lịch sử thao tác">')
+                            .attr({ 'aria-label': 'Lịch sử thao tác', 'data-audit': id })
+                            .append($('<i class="feather icon-clock" aria-hidden="true">')));
+                    }
+                    return buttons[0].outerHTML;
+                }
             });
         }
-        const rows = response.data.map(row => ({ ...row }));
+        const rows = response.data.map(row => ({ ...row, id: row.id ?? 'new-' + row.employee_id }));
         const numericFields = [];
         response.columns.forEach((meta, index) => {
             const key = 'element' + index;
@@ -92,6 +115,7 @@
         });
         const source = adapter(rows, ['id', ...columns.map(item => item.datafield)], numericFields);
         list.jqxGrid({ columns, source });
+        if (api.workflowPreview) updateActions();
     }
 
     function renderGrid(selector, rows, captions, height) {
@@ -158,10 +182,7 @@
         ], 310);
     }
 
-    function openBatch(action) {
-        const filters = FormSearch.getData(form);
-        if (!filters.payroll_month) return showWarning('Vui lòng chọn tháng lương.');
-        if (action === 'recalculate') filters.payroll_status = 'Draft';
+    function scopeLabel(filters) {
         const label = (key, id) => options[key]?.find(item => String(item.id) === String(id))?.name || id;
         const scope = [
             filters.payroll_month.slice(0, 7), all ? 'Toàn công ty' : 'Đơn vị được phân quyền',
@@ -170,8 +191,127 @@
             'Nhân viên ' + (filters.employee_id ? '#' + filters.employee_id : 'tất cả'), filters.keyword,
             filters.payroll_status ? status(filters.payroll_status) : ''
         ];
+        return scope.filter(Boolean).join(' · ');
+    }
+
+    function updateActions() {
+        const rows = list.jqxGrid('getrows').filter(row => row.id && (!selected.size || selected.has(Number(row.id))));
+        const filtered = submitted?.payroll_status;
+        const buttons = $('[data-workflow]');
+        buttons.each(function () {
+            const required = before[this.dataset.workflow];
+            const matches = selected.size ? rows.some(row => row.status === required)
+                : filtered ? filtered === required : true;
+            $(this).prop('disabled', !matches);
+        });
+        $('[data-workflow-menu]').prop('disabled', !submitted || !buttons.filter(':enabled').length);
+        $('[data-selection]').text(selected.size ? 'Đã chọn ' + selected.size + ' bảng lương trên trang'
+            : 'Áp dụng theo bộ lọc đã tìm kiếm khi chưa chọn dòng');
+    }
+
+    function showWorkflow(response, saved) {
+        const rows = response.data.map(row => ({
+            ...row,
+            outcome: saved ? ({ ok: 'Thành công', skipped: 'Bỏ qua', error: 'Thất bại' })[row.status]
+                : row.token ? 'Đủ điều kiện' : 'Không đủ điều kiện',
+            reason: row.reason || '—'
+        }));
+        const progress = saved
+            ? response.success_count + ' thành công · ' + response.skipped_count + ' bỏ qua · ' + response.error_count + ' thất bại'
+            : response.eligible + ' đủ điều kiện · ' + response.ineligible + ' không đủ điều kiện';
+        workflowModal.find('[data-progress]').text(response.total + ' bảng lương · ' + progress);
+        const captions = [
+            ['employee_code', 'Mã nhân viên', 125], ['employee_name', 'Họ tên', 180],
+            ...(!saved ? [['status', 'Trạng thái', 110, status], ['sync', 'Đối soát', 145, syncLabel]] : []),
+            ['outcome', 'Kết quả', 160], ['reason', 'Lý do', 360]
+        ];
+        renderGrid('#workflowGrid', rows, captions, 290);
+        workflowModal.find('[data-confirm]').prop('disabled', saved || !response.eligible);
+    }
+
+    async function previewWorkflow(button) {
+        const action = button.dataset.workflow;
+        if (!submitted || !api[action] || !api.workflowPreview || !options) return;
+        const filters = { ...submitted };
+        const payroll_ids = Array.from(selected);
+        const current = revision;
+        try {
+            const { data } = await axios.post(api.workflowPreview, { action, filters, payroll_ids });
+            if (current !== revision) return;
+            const required = ['unlock', 'revokeApproval'].includes(action);
+            const title = $(button).text().trim();
+            const scope = scopeLabel(filters) + (payroll_ids.length ? ' · Dòng đã chọn' : ' · Toàn bộ kết quả lọc');
+            const tokens = Object.fromEntries(data.data.map(row => [row.id, row.token]));
+            workflowBatch = { action, filters, tokens, required, title, scope, eligible: data.eligible };
+            FormCommon.clear('#workflowForm');
+            workflowModal.find('[data-reason]').prop('hidden', !required);
+            workflowModal.find('[name=reason]').prop('required', required);
+            workflowModal.find('[data-scope]').text(scope);
+            workflowModal.find('[data-confirm]').prop('disabled', true).text(title);
+            $('#workflowTitle').text(title);
+            workflowModal.one('shown.bs.modal', () => showWorkflow(data, false));
+            workflowModal.modal('show');
+        } catch (error) {
+            showError(error.response?.data?.message || 'Không thể kiểm tra phạm vi thao tác.');
+        }
+    }
+
+    async function saveWorkflow() {
+        if (!workflowBatch || pending || !workflowBatch.eligible) return;
+        const { action, filters, tokens, required, title, scope, eligible } = workflowBatch;
+        const reason = String(FormCommon.getData('#workflowForm').reason ?? '').trim();
+        if (required && !reason) return showWarning('Vui lòng nhập lý do.');
+        pending = true;
+        try {
+            if (!await CrudCommon.confirmAction(scope + ' · ' + title + ' cho ' + eligible + ' bảng lương?')) return;
+            workflowModal.find('[data-confirm]').prop('disabled', true);
+            workflowModal.find('[data-progress]').text('Đang xử lý…');
+            const { data } = await axios.post(api[action], { filters, tokens, reason });
+            workflowBatch = null;
+            showWorkflow(data, true);
+            workflowModal.find('[data-reason]').prop('hidden', true);
+            form.trigger('submit');
+        } catch (error) {
+            workflowModal.find('[data-progress]').text(error.response?.data?.message || 'Vui lòng tải lại và kiểm tra kết quả.');
+            workflowBatch = null;
+        } finally {
+            pending = false;
+        }
+    }
+
+    async function openAudit(id) {
+        if (!submitted || !api.audit) return;
+        const current = revision;
+        const row = list.jqxGrid('getrows').find(item => String(item.id) === id);
+        if (!row) return;
+        try {
+            const { data } = await axios.get(api.audit + '/' + id, { params: { payroll_month: submitted.payroll_month } });
+            if (current !== revision) return;
+            const audit = $('#payrollAudit');
+            audit.find('[data-person]').text([row.employee_code, row.employee_name, row.payroll_month.slice(0, 7)].join(' · '));
+            const labels = {
+                Calculate: 'Tính lương', Recalculate: 'Tính lại', Approve: 'Duyệt lương',
+                RevokeApproval: 'Hủy duyệt', Lock: 'Khóa lương', Unlock: 'Mở khóa'
+            };
+            const rows = data.data.map(event => ({
+                ...event, actor: event.actor || '#' + event.created_by, action_type: labels[event.action_type] ?? event.action_type
+            }));
+            audit.one('shown.bs.modal', () => renderGrid('#auditGrid', rows, [
+                ['created', 'Thời gian', 165], ['actor', 'Người thực hiện', 175], ['action_type', 'Thao tác', 130],
+                ['old_status', 'Trước', 115, status], ['new_status', 'Sau', 115, status], ['reason', 'Lý do', 330]
+            ], 310));
+            audit.modal('show');
+        } catch (error) {
+            showError(error.response?.data?.message || 'Không thể tải lịch sử thao tác.');
+        }
+    }
+
+    function openBatch(action) {
+        const filters = FormSearch.getData(form);
+        if (!filters.payroll_month) return showWarning('Vui lòng chọn tháng lương.');
+        if (action === 'recalculate' && filters.payroll_status !== 'stale') filters.payroll_status = 'Draft';
         batch = { filters, action, page: 1, rows: [], total: 0 };
-        modal.find('[data-scope]').text(scope.filter(Boolean).join(' · '));
+        modal.find('[data-scope]').text(scopeLabel(filters));
         modal.find('[data-progress]').text('Mỗi lô tối đa 50 nhân viên. Chọn dòng để xem công thức và kết quả.');
         modal.find('[data-preview-detail]').prop('hidden', true);
         modal.find('[data-save], [data-next]').prop('disabled', true);
@@ -221,7 +361,7 @@
                     .map(row => ({ ...row, ...results.get(row.employee_id), token: null }));
                 displayBatch(data, true);
                 // A successful save removes employees from the "Chưa tính" filter.
-                batch.refresh = batch.filters.payroll_status === 'new' && data.success_count > 0;
+                batch.refresh = ['new', 'stale'].includes(batch.filters.payroll_status) && data.success_count > 0;
                 if (batch.refresh) modal.find('[data-next]').text('Cập nhật lô').prop('disabled', false);
                 form.trigger('submit');
             } else {
@@ -276,6 +416,8 @@
         const ui = CrudUI.bind('#payrolls', form, () => grid.refreshLayout());
         async function load(target) {
             const current = ++revision;
+            selected.clear();
+            $('[data-workflow-menu]').prop('disabled', true);
             ui.loading();
             $('[data-step]').prop('disabled', true);
             const ok = await grid.load({ ...submitted, page: target });
@@ -299,6 +441,26 @@
         });
         $('[data-step]').on('click', function () {
             if (submitted) load(page + Number(this.dataset.step));
+        });
+        list.on('change', '[data-select-payroll]', function () {
+            const id = Number(this.dataset.selectPayroll);
+            if (this.checked) selected.add(id);
+            else selected.delete(id);
+            updateActions();
+        });
+        list.on('click', '[data-audit]', function () {
+            CrudCommon.withButton($(this), () => openAudit(this.dataset.audit));
+        });
+        $('[data-workflow]').on('click', function () {
+            CrudCommon.withButton($(this), () => previewWorkflow(this));
+        });
+        workflowModal.on('hide.bs.modal', event => {
+            if (pending) event.preventDefault();
+        });
+        workflowModal.on('hidden.bs.modal', () => { workflowBatch = null; });
+        $('#workflowForm').on('submit', event => {
+            event.preventDefault();
+            saveWorkflow();
         });
         list.on('click', '[data-crud-action=view]', function () {
             if (!submitted || !api.detail) return;

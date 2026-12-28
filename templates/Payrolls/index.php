@@ -8,6 +8,8 @@ $this->Html->script([
     'common/crud-ui', 'common/employee-lookup', 'common/tree-dropdown',
     'modules/attendance-configuration-fields', 'modules/payroll-result-terms', 'modules/payrolls',
 ], ['block' => true]);
+$workflow = array_filter($workflow ?? []);
+$canAudit ??= false;
 $api = [];
 foreach (['getList', 'getOptions', 'employeeLookup'] as $action) {
     $api[$action] = $this->Url->build(['action' => $action]);
@@ -17,6 +19,9 @@ $actions = [
     'preview' => $canPreview,
     'calculate' => $canCalculate,
     'recalculate' => $canRecalculate,
+    'audit' => $canAudit,
+    'workflowPreview' => (bool)$workflow,
+    ...$workflow,
 ];
 foreach ($actions as $action => $allowed) {
     if ($allowed) {
@@ -36,6 +41,26 @@ foreach ($actions as $action => $allowed) {
             'canCalculate' => $canCalculate, 'canRecalculate' => $canRecalculate,
         ]) ?>
         <div class="px-3 pb-3">
+            <?php if ($workflow) : ?>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <div class="dropdown">
+                        <button type="button" class="crud-btn crud-btn-outline dropdown-toggle"
+                                data-bs-toggle="dropdown" data-workflow-menu disabled>Thao tác</button>
+                        <div class="dropdown-menu">
+                            <?php foreach ([
+                                'approve' => 'Duyệt lương', 'revokeApproval' => 'Hủy duyệt',
+                                'lock' => 'Khóa lương', 'unlock' => 'Mở khóa',
+                            ] as $action => $label) : ?>
+                                <?php if (isset($workflow[$action])) : ?>
+                                    <button class="dropdown-item" type="button"
+                                            data-workflow="<?= h($action) ?>"><?= h($label) ?></button>
+                                <?php endif; ?>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                    <span data-selection role="status"></span>
+                </div>
+            <?php endif; ?>
 
             <p class="small text-muted mb-2">Cột tổng hợp theo kết quả đã lưu. Tên cột theo danh mục hiện tại.
                 Sắp xếp trong trang. Dấu — biểu thị chưa có giá trị.</p>
@@ -47,6 +72,9 @@ foreach ($actions as $action => $allowed) {
             </nav>
         </div>
     </div>
+    <?php if ($workflow || $canAudit) : ?>
+        <?= $this->element('Payrolls/workflow', compact('workflow', 'canAudit')) ?>
+    <?php endif; ?>
     <?php if ($canPreview) : ?>
         <?= $this->element('Payrolls/calculation', compact('canCalculate', 'canRecalculate')) ?>
     <?php endif; ?>

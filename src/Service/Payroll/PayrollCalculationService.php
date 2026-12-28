@@ -32,15 +32,52 @@ final class PayrollCalculationService
     public function preview(array $filters, int $page = 1): array
     {
         $this->contexts = new PayrollContextService($this->tables, $this->actorId, $this->all, monthly: true);
-        $batch = $this->contexts->calculationPage($filters, $page);
+        if (($filters['payroll_status'] ?? '') === 'stale') {
+            $stale = $this->results->page($filters, $page);
+            $ids = array_column($stale['data'], 'employee_id');
+            if (!$ids) {
+                return $this->summary([], 0, 1);
+            }
+            $filters['employee_ids'] = $ids;
+            $filters['payroll_status'] = 'Draft';
+            $batch = $this->contexts->calculationPage($filters, 1);
+            $batch['total'] = $stale['total'];
+        } else {
+            $batch = $this->contexts->calculationPage($filters, $page);
+        }
         $ids = array_column($batch['contexts'], 'employee_id');
         $saved = $this->results->existing($ids, $filters['payroll_month']);
         $rows = [];
         foreach ($batch['contexts'] as $context) {
-            $rows[] = $this->evaluate($context, $saved[$context['employee_id']] ?? []);
+            $previous = $saved[$context['employee_id']] ?? [];
+            $row = $this->evaluate($context, $previous, $this->results->history->enabled);
+            if ($previous && $this->results->history->enabled && $row['status'] === 'ok') {
+                if ($previous[0]['source_hash'] !== $row['source_hash']) {
+                    $row['warnings'][] = 'Thông tin đối soát thiếu hoặc nguồn đã thay đổi. Cần tính lại.';
+                }
+            }
+            unset($row['source_hash'], $row['projection']);
+            $rows[] = $row;
         }
 
         return $this->summary($rows, $batch['total'], $page);
+    }
+
+    /** Read-only comparison of the current inputs, without authorizing a write to an approved result. */
+    public function sourceHashes(string $month, array $ids): array
+    {
+        if (!$ids) {
+            return [];
+        }
+        $this->contexts = new PayrollContextService($this->tables, $this->actorId, $this->all, monthly: true);
+        $batch = $this->contexts->calculationPage(['payroll_month' => $month, 'employee_ids' => $ids], 1);
+        $hashes = [];
+        foreach ($batch['contexts'] as $context) {
+            $row = $this->evaluate($context, [], true);
+            $hashes[$context['employee_id']] = $row['source_hash'] ?? null;
+        }
+
+        return $hashes;
     }
 
     /** Only a server-generated, current preview for the same actor and operation can be saved. */
@@ -183,13 +220,20 @@ final class PayrollCalculationService
         $row['action'] = $existing ? 'recalculate' : 'calculate';
         $row['status'] = 'ok';
         $row['totals'] = $projection['master'];
+        $configuration = $this->contexts->monthlyConfiguration((int)$context['payroll_group_id']);
         $row['token'] = hash('sha256', json_encode([
-            $this->actorId, $existing, $context,
-            $this->contexts->monthlyConfiguration((int)$context['payroll_group_id']),
-            $row['steps'],
+            $this->actorId, $existing, $context, $configuration, $row['steps'],
         ], JSON_THROW_ON_ERROR));
         if ($writing) {
             $row['projection'] = $projection;
+            // Presentation labels and unused registry entries are not part of an employee's calculation.
+            $context['variable_sources'] = array_filter(
+                $context['variable_sources'],
+                static fn(array $source): bool => $source['required'],
+            );
+            $row['source_hash'] = hash('sha256', json_encode([
+                $context, $configuration, $row['steps'],
+            ], JSON_THROW_ON_ERROR));
         }
 
         return $row;

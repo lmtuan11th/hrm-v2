@@ -22,6 +22,7 @@ final class PayrollResultService
     private readonly Connection $db;
     private readonly EmployeeProvider $employees;
     public readonly bool $snapshot;
+    public readonly PayrollActionHistory $history;
 
     /** Detect the optional historical evidence columns once per request. */
     public function __construct(
@@ -31,6 +32,7 @@ final class PayrollResultService
     ) {
         $this->db = $tables->get('Payrolls')->getConnection();
         $this->employees = new EmployeeProvider($tables, $actorId, $all);
+        $this->history = new PayrollActionHistory($this->db, $actorId);
         $schema = $this->db->getSchemaCollection()->describe('payroll_detail_items');
         $this->snapshot = !array_diff(self::SNAPSHOT, $schema->columns());
     }
@@ -51,6 +53,9 @@ final class PayrollResultService
                 'p.employee_id IN' => $people,
                 'p.work_history_id IN' => $histories,
             ]);
+        if (!empty($filters['payroll_ids'])) {
+            $query->where(['p.id IN' => $filters['payroll_ids']]);
+        }
         if (!empty($filters['payroll_status'])) {
             $query->where(['p.status' => $filters['payroll_status']]);
         }
@@ -64,6 +69,12 @@ final class PayrollResultService
     /** Expose only saved master values. Current configuration supplies labels for the list only. */
     public function page(array $filters, int $page): array
     {
+        if (($filters['payroll_status'] ?? '') === 'new') {
+            return $this->uncalculated($filters, $page);
+        }
+        if (($filters['payroll_status'] ?? '') === 'stale') {
+            return $this->stalePage($filters, $page);
+        }
         $query = $this->visible($filters);
         $statusQuery = $this->visible(['payroll_month' => $filters['payroll_month']]);
         $statuses = $statusQuery->select(['status' => 'p.status'])->distinct()->where(['p.status IS NOT' => null])
@@ -77,6 +88,7 @@ final class PayrollResultService
             'payroll_group_id' => 'w.payroll_group_id'])
             ->orderByAsc('e.code')->orderByAsc('p.id')->limit($size)->offset(($page - 1) * $size)
             ->execute()->fetchAll('assoc');
+        $reviews = $this->review($headers, $filters['payroll_month']);
         $rows = [];
         $columns = [];
         $config = $headers ? $this->tables->get('PayrollFormulas')->configuration() : [];
@@ -93,6 +105,7 @@ final class PayrollResultService
                 'payroll_group_name', 'payroll_month', 'work_history_id', 'status',
             ]));
             $row['recalculable'] = $this->draft($header);
+            $row += $reviews[$header['id']] ?? ['sync' => 'unverified'];
             $row['values'] = [];
             for ($i = 1; $i <= PayrollsTable::MASTER_SLOTS; $i++) {
                 $code = $header['element' . $i];
@@ -126,19 +139,218 @@ final class PayrollResultService
         ];
     }
 
-    /** Never reconstruct historical formulas from the live catalog. */
-    public function detail(string $month, int $id): array
+    /** Compare all saved master slots and active detail rows against the recorded projection. */
+    private function integrity(array $headers, array $events): array
     {
-        $row = $this->visible(['payroll_month' => $month])->where(['p.id' => $id])->select([
-            'id' => 'p.id', 'employee_code' => 'e.code', 'employee_name' => 'e.employee_name',
-            'org_structure_name' => 'o.org_structure_name', 'payroll_group_name' => 'g.payroll_group_name',
-            'payroll_month' => 'p.payroll_month', 'status' => 'p.status', 'work_history_id' => 'w.id',
-            'modified' => 'p.modified', 'created' => 'p.created',
-            'employee_id' => 'p.employee_id', 'description' => 'p.description',
-        ])->execute()->fetch('assoc');
+        $ids = array_column($headers, 'id');
+        $query = $this->db->selectQuery()->from(['d' => 'payroll_details'])->useWriteRole()
+            ->leftJoin(['i' => 'payroll_detail_items'], 'i.payroll_detail_id = d.id AND i.is_deleted = 0')
+            ->select(['d.payroll_id', 'detail_id' => 'd.id', 'i.slot_no', 'i.element', 'i.value'])
+            ->where(['d.payroll_id IN' => $ids, 'd.is_deleted' => 0])->orderByAsc('d.id')->orderByAsc('i.slot_no');
+        if ($this->snapshot) {
+            $query->select(array_map(static fn(string $field): string => "i.$field", self::SNAPSHOT));
+        }
+        $items = [];
+        $groups = [];
+        foreach ($query->execute()->fetchAll('assoc') as $item) {
+            $id = $item['payroll_id'];
+            $groups[$id][$item['detail_id']] = true;
+            $index = count($items[$id] ?? []);
+            if ((int)$item['slot_no'] !== $index % PayrollsTable::DETAIL_SLOTS + 1
+                || count($groups[$id]) !== intdiv($index, PayrollsTable::DETAIL_SLOTS) + 1) {
+                $items[$id][] = [];
+                continue;
+            }
+            unset($item['payroll_id'], $item['detail_id'], $item['slot_no']);
+            $items[$id][] = $item;
+        }
+        $valid = [];
+        foreach ($headers as $header) {
+            $id = $header['id'];
+            $event = $events[$id] ?? [];
+            $master = [];
+            $empty = false;
+            for ($slot = 1; $slot <= PayrollsTable::MASTER_SLOTS; $slot++) {
+                $code = $header["element$slot"];
+                $value = $header["value$slot"];
+                if ($code === null && $value === null) {
+                    $empty = true;
+                    continue;
+                }
+                if ($empty || $code === null || $value === null || isset($master[$code])) {
+                    continue 2;
+                }
+                $master[$code] = $value;
+            }
+            $detail = $items[$id] ?? [];
+            if (!$master || !$detail || in_array([], $detail, true) || $event['new_status'] !== $header['status']) {
+                continue;
+            }
+            $projection = ['master' => $master, 'items' => $detail];
+            $valid[$id] = hash_equals($event['result_hash'], self::resultHash($header, $projection));
+        }
+
+        return $valid;
+    }
+
+    /** Bind the result to its employee, assignment, period, slots and historical evidence. */
+    private static function resultHash(array $header, array $projection): string
+    {
+        $items = [];
+        foreach ($projection['items'] as $item) {
+            $item['order_no_snapshot'] = isset($item['order_no_snapshot']) ? (int)$item['order_no_snapshot'] : null;
+            $items[] = $item;
+        }
+
+        return hash('sha256', json_encode([
+            (int)$header['employee_id'], (int)$header['work_history_id'], substr($header['payroll_month'], 0, 10),
+            $projection['master'], $items,
+        ], JSON_THROW_ON_ERROR));
+    }
+
+    /** Archived or unverified records never become approvable merely because the values look plausible. */
+    private function review(array $headers, string $month): array
+    {
+        if (!$headers || !$this->history->enabled) {
+            return [];
+        }
+        $events = $this->history->latest(array_column($headers, 'id'));
+        $existing = $this->existing(array_unique(array_column($headers, 'employee_id')), $month, includeHistory: false);
+        $checked = array_filter($headers, static fn(array $header): bool => isset($events[$header['id']]));
+        $valid = $checked ? $this->integrity($checked, $events) : [];
+        $ids = [];
+        foreach ($checked as $header) {
+            if (($valid[$header['id']] ?? false) && $header['status'] !== PayrollsTable::LOCKED) {
+                $ids[] = $header['employee_id'];
+            }
+        }
+        $sources = [];
+        if ($ids && $this->snapshot) {
+            $service = new PayrollCalculationService($this->tables, $this->actorId, $this->all);
+            try {
+                $sources = $service->sourceHashes($month, $ids);
+            } catch (ApiProblemException) {
+                // An unavailable source must not conceal the saved results or authorize a transition.
+            }
+        }
+        $reviews = [];
+        foreach ($headers as $header) {
+            $id = $header['id'];
+            $event = $events[$id] ?? null;
+            $source = $sources[$header['employee_id']] ?? null;
+            $sync = match (true) {
+                count($existing[$header['employee_id']] ?? []) !== 1 => 'invalid',
+                !$event || !$this->snapshot || !str_starts_with((string)$header['description'], self::VERSION)
+                    || !str_contains($header['description'], ':A8:') => 'unverified',
+                !($valid[$id] ?? false) => 'invalid',
+                $header['status'] === PayrollsTable::LOCKED => 'frozen',
+                $source !== $event['source_hash'] => 'stale',
+                default => 'current',
+            };
+            $reviews[$id] = [
+                'sync' => $sync,
+                'version' => hash('sha256', json_encode([
+                    $header['description'], $header['status'], $event, $sync, $source,
+                ], JSON_THROW_ON_ERROR)),
+            ];
+        }
+
+        return $reviews;
+    }
+
+    /** Authorize the payroll itself before looking up any actions. */
+    public function audit(string $month, int $id): array
+    {
+        $row = $this->visible(['payroll_month' => $month])->select('p.id')->where(['p.id' => $id])
+            ->execute()->fetch('assoc');
         if (!$row) {
             throw new ApiProblemException('Không tìm thấy bảng lương trong phạm vi truy cập.', 404);
         }
+
+        return $this->history->events($id);
+    }
+
+    /** List candidates without creating placeholder payrolls. */
+    private function uncalculated(array $filters, int $page): array
+    {
+        [$from, $to] = PayrollContextService::period($filters['payroll_month']);
+        $query = $this->employees->people($filters, $from, $to);
+        $count = (clone $query)->select(['total' => $query->func()->count('*')], true)->orderBy([], true)
+            ->execute()->fetch('assoc');
+        $total = (int)$count['total'];
+        $size = PayrollContextService::BATCH;
+        $page = min($page, max(1, (int)ceil($total / $size)));
+        $people = $query->limit($size)->offset(($page - 1) * $size)->execute()->fetchAll('assoc');
+        $histories = $people ? $this->employees->assignments(array_column($people, 'id'), $from, $to) : [];
+        $data = [];
+        foreach ($people as $person) {
+            $assignments = $histories[$person['id']] ?? [];
+            $history = count($assignments) === 1 ? $assignments[0] : [];
+            $data[] = [
+                'id' => null, 'employee_id' => $person['id'], 'employee_code' => $person['code'],
+                'employee_name' => $person['name'], 'org_structure_name' => $history['org_structure_name'] ?? null,
+                'payroll_group_name' => $history['payroll_group_name'] ?? null, 'payroll_month' => $from,
+                'status' => 'new', 'values' => [], 'recalculable' => false, 'sync' => null,
+            ];
+        }
+
+        return compact('data', 'total', 'page') + ['columns' => [], 'statuses' => [], 'page_size' => $size];
+    }
+
+    /** A derived state is filtered after reconciliation, before pagination. */
+    private function stalePage(array $filters, int $page): array
+    {
+        $filters['payroll_status'] = PayrollsTable::DRAFT;
+        $size = PayrollContextService::BATCH;
+        $total = 0;
+        $rows = $columns = $last = [];
+        for ($index = 1; ; $index++) {
+            $result = $this->page($filters, $index);
+            foreach ($result['data'] as $row) {
+                if (!$row['recalculable'] || $row['sync'] === 'current') {
+                    continue;
+                }
+                if ($total % $size === 0) {
+                    $last = [];
+                }
+                $last[] = $row;
+                if (intdiv($total, $size) + 1 === $page) {
+                    $rows[] = $row;
+                }
+                $total++;
+            }
+            $columns += array_column($result['columns'], null, 'code');
+            if ($index * $size >= $result['total']) {
+                break;
+            }
+        }
+        if (!$rows && $last) {
+            $rows = $last;
+            $page = (int)ceil($total / $size);
+        }
+        $codes = [];
+        foreach ($rows as $row) {
+            $codes += $row['values'];
+        }
+
+        return ['data' => $rows, 'total' => $total, 'page' => $page, 'page_size' => $size,
+            'columns' => array_values(array_intersect_key($columns, $codes)), 'statuses' => $result['statuses']];
+    }
+
+    /** Never reconstruct historical formulas from the live catalog. */
+    public function detail(string $month, int $id): array
+    {
+        $header = $this->visible(['payroll_month' => $month])->where(['p.id' => $id])->select([
+            'p.*', 'employee_code' => 'e.code', 'employee_name' => 'e.employee_name',
+            'org_structure_name' => 'o.org_structure_name', 'payroll_group_name' => 'g.payroll_group_name',
+        ])->execute()->fetch('assoc');
+        if (!$header) {
+            throw new ApiProblemException('Không tìm thấy bảng lương trong phạm vi truy cập.', 404);
+        }
+        $row = array_intersect_key($header, array_flip([
+            'id', 'employee_code', 'employee_name', 'org_structure_name', 'payroll_group_name',
+            'payroll_month', 'status', 'work_history_id', 'modified', 'created', 'employee_id', 'description',
+        ]));
         $fields = ['code' => 'i.element', 'result' => 'i.value', 'slot_no' => 'i.slot_no', 'detail_id' => 'd.id'];
         if ($this->snapshot) {
             $fields += [
@@ -152,7 +364,20 @@ final class PayrollResultService
             ->orderByAsc('d.id')->orderByAsc('i.slot_no')->execute()->fetchAll('assoc');
         $row['snapshot'] = $row['steps'] !== [];
         $row['warnings'] = [];
-        if (str_contains((string)$row['description'], ':P7:')) {
+        if ($this->history->enabled) {
+            $row['sync'] = $this->review([$header], $month)[$id]['sync'];
+            $notice = match ($row['sync']) {
+                'stale' => $row['status'] === PayrollsTable::APPROVED
+                    ? 'Nguồn đã thay đổi. Cần hủy duyệt và tính lại trước khi khóa.'
+                    : 'Nguồn đã thay đổi. Cần tính lại bảng lương.',
+                'invalid' => 'Kết quả đã lưu hoặc lịch sử thao tác không khớp. Cần đối soát.',
+                'unverified' => 'Thiếu thông tin đối soát. Cần kiểm tra trước khi duyệt.',
+                default => null,
+            };
+            if ($notice) {
+                $row['warnings'][] = $notice;
+            }
+        } elseif ($row['status'] !== PayrollsTable::LOCKED && str_contains((string)$row['description'], ':P7:')) {
             try {
                 $service = new PayrollContextService($this->tables, $this->actorId, $this->all, monthly: true);
                 $context = $service->detail($month, (int)$row['employee_id']);
@@ -183,7 +408,7 @@ final class PayrollResultService
     }
 
     /** Check the entire employee-month for duplicates or a different assignment, including legacy drafts. */
-    public function existing(array $ids, string $month, bool $lock = false): array
+    public function existing(array $ids, string $month, bool $lock = false, bool $includeHistory = true): array
     {
         if (!$ids) {
             return [];
@@ -197,7 +422,11 @@ final class PayrollResultService
             $query->epilog('FOR UPDATE');
         }
         $existing = [];
-        foreach ($query->execute()->fetchAll('assoc') as $row) {
+        $rows = $query->execute()->fetchAll('assoc');
+        $events = $includeHistory ? $this->history->latest(array_column($rows, 'id')) : [];
+        foreach ($rows as $row) {
+            $row['event_id'] = $events[$row['id']]['id'] ?? null;
+            $row['source_hash'] = $events[$row['id']]['source_hash'] ?? null;
             $existing[$row['employee_id']][] = $row;
         }
 
@@ -207,7 +436,8 @@ final class PayrollResultService
     /** Legacy statuses have no confirmed workflow, so only drafts created here may be replaced. */
     public function draft(array $row): bool
     {
-        return $row['status'] === PayrollsTable::DRAFT && str_starts_with((string)$row['description'], self::VERSION);
+        return $row['status'] === PayrollsTable::DRAFT && str_starts_with((string)$row['description'], self::VERSION)
+            && ($this->history->enabled || !str_contains($row['description'], ':A8:'));
     }
 
     /** A compact revision supports stale checks even on installations without the optional detail columns. */
@@ -269,13 +499,23 @@ final class PayrollResultService
     /** Persist only calculated values. A new revision also invalidates concurrent previews within the same second. */
     public function write(array $row, ?int $id, int $actorId): int
     {
+        if (!$this->db->inTransaction() || $actorId !== $this->actorId) {
+            throw new ApiProblemException('Cần giao dịch hợp lệ để ghi bảng lương.', 409);
+        }
+        $employee = $row['employee_id'];
+        $saved = $this->existing([$employee], $row['payroll_month'], true)[$employee] ?? [];
+        if (($id === null && $saved) || ($id !== null && (count($saved) !== 1 || (int)$saved[0]['id'] !== $id
+            || !$this->draft($saved[0]) || $saved[0]['work_history_id'] != $row['work_history_id']))) {
+            throw new ApiProblemException('Bảng lương đã thay đổi hoặc không được tính lại.', 409);
+        }
         $now = date('Y-m-d H:i:s');
         $audit = ['modified' => $now, 'modified_by' => $actorId];
         $created = ['created' => $now, 'created_by' => $actorId];
         $header = [
             'employee_id' => $row['employee_id'], 'work_history_id' => $row['work_history_id'],
             'payroll_month' => $row['payroll_month'], 'status' => PayrollsTable::DRAFT,
-            'description' => self::VERSION . bin2hex(random_bytes(12)) . self::productVersion($row['product_sources'] ?? []),
+            'description' => self::VERSION . bin2hex(random_bytes(12)) . ($this->history->enabled ? ':A8:' : '')
+                . self::productVersion($row['product_sources'] ?? []),
             'is_deleted' => 0,
         ] + $audit;
         $master = $row['projection']['master'];
@@ -288,9 +528,21 @@ final class PayrollResultService
             $header['code'] = bin2hex(random_bytes(16));
             $id = (int)$this->db->insert('payrolls', $header + $created)->lastInsertId();
         } else {
-            $this->db->update('payrolls', $header, ['id' => $id]);
+            $updated = $this->db->update('payrolls', $header, [
+                'id' => $id, 'status' => PayrollsTable::DRAFT, 'is_deleted' => 0,
+            ]);
+            if ($updated->rowCount() !== 1) {
+                throw new ApiProblemException('Bảng lương đã thay đổi. Vui lòng xem trước lại.', 409);
+            }
         }
         $this->replaceDetails($id, $row['projection']['items'], $audit, $created);
+        if ($this->history->enabled) {
+            $this->history->append(
+                $id, $saved ? 'Recalculate' : 'Calculate', $saved ? PayrollsTable::DRAFT : null,
+                PayrollsTable::DRAFT, '', $now,
+                ['source_hash' => $row['source_hash'], 'result_hash' => self::resultHash($header, $row['projection'])],
+            );
+        }
 
         return $id;
     }

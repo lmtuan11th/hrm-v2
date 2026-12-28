@@ -1,5 +1,9 @@
 # Tiến độ chuyển đổi HRM V2
 
+## 28/12/2026 · Payroll Phase 08 — Duyệt, khóa và lịch sử · IMPLEMENTED / UAT_PENDING
+
+Nền `b0273bc`. [Phase 08](../payroll/phase-08.md) gồm 08A chuyển trạng thái, 08B đối soát, khóa nhân viên và audit, 08C jqxGrid, quyền và xử lý hàng loạt. PHPUnit 630 test / 7.689 assertion. MariaDB cô lập kiểm tra cạnh tranh ghi. Chrome với API mô phỏng đạt. Chờ phê duyệt DDL, gán quyền và nghiệm thu. Khóa theo bảng lương nhân viên.
+
 ## 28/12/2026 · Payroll Phase 07 — Sản lượng, quỹ nhóm và thưởng · IMPLEMENTED / UAT_PENDING
 
 Nền `f732133`. [Phase 07](../payroll/phase-07.md) gồm 07A cấu hình và sản lượng, 07B phân tích, 07C phân bổ hai quỹ và 07D thưởng, tích hợp công thức lương tháng và chính sách Phase 06. PHPUnit 620 test / 7.551 assertion, SQLite cô lập và Chrome với API giả lập 6/6. Chờ áp dụng thủ công SQL quyền, đối soát quy tắc thưởng, nguồn độc lập và UAT. C07_Operation chưa xác minh bảng đích.

@@ -50,7 +50,10 @@ return [
     'PayrollDependents' => ['getList', 'view', 'add', 'edit', 'delete', 'getOptions', 'confirm', 'employeeLookup'],
     'PayrollPeriodConfirmations' => ['getList', 'view', 'add', 'edit', 'delete', 'getOptions', 'confirm', 'employeeLookup'],
     'PayrollContexts' => ['getList', 'getOptions', 'employeeLookup', 'detail', 'export'],
-    'Payrolls' => ['getList', 'getOptions', 'employeeLookup', 'detail', 'preview', 'calculate', 'recalculate'],
+    'Payrolls' => [
+        'getList', 'getOptions', 'employeeLookup', 'detail', 'preview', 'calculate', 'recalculate',
+        'workflowPreview', 'approve', 'revokeApproval', 'lock', 'unlock', 'audit',
+    ],
     'PayrollFormulas' => [
         'getList', 'view', 'add', 'edit', 'delete', 'export', 'getOptions', 'getFormulaMetadata',
         'validateFormula', 'testFormula', 'testSet',

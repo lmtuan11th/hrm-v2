@@ -1,8 +1,8 @@
 # HRM V2 — Development Roadmap
 
-## 28/12/2026 · Payroll Phase 00–07
+## 28/12/2026 · Payroll Phase 00–08
 
-Phase 00 đã hoàn tất thủ công và xác minh metadata local. [Phase 01](../payroll/phase-01.md) đã triển khai bốn màn hình thiết lập lương nhân viên. [Phase 02](../payroll/phase-02.md) bổ sung phụ cấp thường xuyên, bất thường và truy xuất theo kỳ. [Phase 03](../payroll/phase-03.md) đã triển khai cấu hình công thức lương và chạy thử với dữ liệu mẫu. [Phase 04](../payroll/phase-04.md) bổ sung kiểm tra đầu vào theo kỳ và phạm vi nhân viên. [Phase 05](../payroll/phase-05.md) bổ sung tính lương tháng, xem trước, lưu và tính lại bản nháp. [Phase 06](../payroll/phase-06.md) bổ sung chính sách bảo hiểm, thuế, khấu trừ và thực lĩnh. [Phase 07](../payroll/phase-07.md) bổ sung sản lượng cá nhân, hiệu suất, phân bổ quỹ nhóm, thưởng và tích hợp lương tháng. Chờ SQL, quyền, xác nhận chính sách và UAT.
+Phase 00 đã hoàn tất thủ công và xác minh metadata local. [Phase 01](../payroll/phase-01.md) đã triển khai bốn màn hình thiết lập lương nhân viên. [Phase 02](../payroll/phase-02.md) bổ sung phụ cấp thường xuyên, bất thường và truy xuất theo kỳ. [Phase 03](../payroll/phase-03.md) đã triển khai cấu hình công thức lương và chạy thử với dữ liệu mẫu. [Phase 04](../payroll/phase-04.md) bổ sung kiểm tra đầu vào theo kỳ và phạm vi nhân viên. [Phase 05](../payroll/phase-05.md) bổ sung tính lương tháng, xem trước, lưu và tính lại bản nháp. [Phase 06](../payroll/phase-06.md) bổ sung chính sách bảo hiểm, thuế, khấu trừ và thực lĩnh. [Phase 07](../payroll/phase-07.md) bổ sung sản lượng cá nhân, hiệu suất, phân bổ quỹ nhóm, thưởng và tích hợp lương tháng. [Phase 08](../payroll/phase-08.md) bổ sung duyệt, khóa theo nhân viên và lịch sử thao tác. Chờ SQL, quyền, xác nhận chính sách và UAT.
 
 ## 18/12/2026 · RP · IMPLEMENTED / UAT_PENDING
 
@@ -66,6 +66,7 @@ Rà soát 2026-12-06 tại `2ffa674`. Các mốc hoàn tất được hiểu the
 | 17.05 | Tính lương tháng | Preview, lưu và tính lại bản nháp, jqxGrid động | IMPLEMENTED / UAT_PENDING | SQLite, MariaDB cô lập, Chrome, 592 test / 7.243 assertion | [Phase 05](../payroll/phase-05.md) | Quyền, UAT, trạng thái, phân bổ giữa kỳ và kỳ trước |
 | 17.06 | Bảo hiểm, thuế và khấu trừ | Chính sách, hồ sơ, người phụ thuộc, kỳ chi trả, thực lĩnh | IMPLEMENTED / UAT_PENDING | SQLite, MariaDB cô lập, Chrome, 606 test / 7.382 assertion | [Phase 06](../payroll/phase-06.md) | DDL, quyền, chính sách HR, UAT |
 | 17.07 | Sản lượng, quỹ nhóm và thưởng | 07A–D, sáu màn hình, công thức và nguồn lương tháng | IMPLEMENTED / UAT_PENDING | SQLite, Chrome 6/6, 620 test / 7.551 assertion | [Phase 07](../payroll/phase-07.md) | Quyền, quy tắc thưởng, C07_Operation, UAT |
-| 17 | Payroll Management | Phase 00–07 đã triển khai | IMPLEMENTED / UAT_PENDING | Các nghiệp vụ tiếp theo chờ đặc tả | [Hồ sơ](../migration/phase-17-readiness-review.md) | Kỳ lương, nguồn chốt kỳ và workflow |
+| 17.08 | Duyệt và khóa lương | 08A trạng thái, 08B bảo vệ và audit, 08C quyền và jqxGrid | IMPLEMENTED / UAT_PENDING | SQLite, MariaDB cô lập, Chrome giả lập, 630 test / 7.689 assertion | [Phase 08](../payroll/phase-08.md) | DDL, quyền, UAT, quy tắc đóng toàn kỳ |
+| 17 | Payroll Management | Phase 00–08 đã triển khai | IMPLEMENTED / UAT_PENDING | Các nghiệp vụ tiếp theo chờ đặc tả | [Hồ sơ](../migration/phase-17-readiness-review.md) | Kỳ lương, nguồn chốt kỳ và thanh toán |
 | 18 | Production Release | Release khi có approval | PLANNED | NOT_EXECUTED | [Hồ sơ](../migration/release-readiness-matrix.md) | Topology, artifact, UAT, rollback và sign-off |
 | Sau 18 | Phạm vi tương lai | Tra yêu cầu mới | FUTURE_SCOPE_UNDEFINED | — | [Hồ sơ](../migration/migration-plan.md) | Chờ owner xác định |

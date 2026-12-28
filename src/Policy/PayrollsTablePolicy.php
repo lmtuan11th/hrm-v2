@@ -38,6 +38,31 @@ class PayrollsTablePolicy extends BasePolicy
         return $this->canPreview($identity, $table) && $this->check($identity, 'payrolls.recalculate');
     }
 
+    public function canApprove(IdentityInterface $identity, Table $table): bool
+    {
+        return $this->canView($identity, $table) && $this->check($identity, 'payrolls.approve');
+    }
+
+    public function canRevokeApproval(IdentityInterface $identity, Table $table): bool
+    {
+        return $this->canView($identity, $table) && $this->check($identity, 'payrolls.revoke_approval');
+    }
+
+    public function canLock(IdentityInterface $identity, Table $table): bool
+    {
+        return $this->canView($identity, $table) && $this->check($identity, 'payrolls.lock');
+    }
+
+    public function canUnlock(IdentityInterface $identity, Table $table): bool
+    {
+        return $this->canView($identity, $table) && $this->check($identity, 'payrolls.unlock');
+    }
+
+    public function canAudit(IdentityInterface $identity, Table $table): bool
+    {
+        return $this->canView($identity, $table) && $this->check($identity, 'payrolls.audit_view');
+    }
+
     /** Access outside the actor's department tree is opt-in. */
     public function canScopeAll(IdentityInterface $identity, Table $table): bool
     {

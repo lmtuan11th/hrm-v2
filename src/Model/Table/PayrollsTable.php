@@ -11,6 +11,8 @@ class PayrollsTable extends Table
     public const MASTER_SLOTS = 30;
     public const DETAIL_SLOTS = 200;
     public const DRAFT = 'Draft';
+    public const APPROVED = 'Approved';
+    public const LOCKED = 'Locked';
 
     /** Map the existing monthly result and its employee and assignment. */
     public function initialize(array $config): void
