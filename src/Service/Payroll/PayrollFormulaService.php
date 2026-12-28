@@ -5,7 +5,7 @@ namespace App\Service\Payroll;
 
 use InvalidArgumentException;
 
-/** Compose group-specific formula sets and run them exclusively with supplied sample values. */
+/** Compose group-specific formula sets and evaluate only the supplied inputs. */
 final class PayrollFormulaService
 {
     private readonly PayrollFormulaValidator $validator;
@@ -65,6 +65,15 @@ final class PayrollFormulaService
     /** Describe direct dependencies and the external inputs needed for the selected run. */
     public function inspect(array $rows, ?int $groupId, ?string $target = null): array
     {
+        $prepared = $this->prepare($rows, $groupId, $target);
+        unset($prepared['plans']);
+
+        return $prepared;
+    }
+
+    /** Compile once per applicable group and keep the executable plans private to the server. */
+    public function prepare(array $rows, ?int $groupId, ?string $target = null): array
+    {
         $plans = $this->plans($rows, $groupId, $target);
         $inputs = [];
         $steps = [];
@@ -81,13 +90,18 @@ final class PayrollFormulaService
             ];
         }
 
-        return ['inputs' => array_values($inputs), 'steps' => $steps];
+        return ['inputs' => array_values($inputs), 'steps' => $steps, 'plans' => $plans];
     }
 
     /** Keep all values local to this call. Only a successful result can feed a later formula. */
     public function trial(array $rows, ?int $groupId, array $values, ?string $target = null): array
     {
-        $plans = $this->plans($rows, $groupId, $target);
+        return $this->execute($this->plans($rows, $groupId, $target), $values);
+    }
+
+    /** Evaluate prepared plans with a fresh result dictionary for each employee. */
+    public function execute(array $plans, array $values): array
+    {
         $allowed = [];
         foreach ($plans as $plan) {
             foreach ($plan['inputs'] as $input) {
@@ -103,6 +117,8 @@ final class PayrollFormulaService
             $step = [
                 'code' => $code,
                 'formula' => $plan['row']['formula'],
+                'name' => $plan['row']['formula_name'] ?? $code,
+                'save' => !empty($plan['row']['is_save_payroll']),
                 'order_no' => $plan['row']['order_no'],
                 'type' => $plan['type'],
                 'inputs' => [],

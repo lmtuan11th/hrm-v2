@@ -1,8 +1,8 @@
 # HRM V2 — Development Roadmap
 
-## 27/12/2026 · Payroll Phase 00–04
+## 27/12/2026 · Payroll Phase 00–05
 
-Phase 00 đã hoàn tất thủ công và xác minh metadata local. [Phase 01](../payroll/phase-01.md) đã triển khai bốn màn hình thiết lập lương nhân viên. [Phase 02](../payroll/phase-02.md) bổ sung phụ cấp thường xuyên, bất thường và truy xuất theo kỳ. [Phase 03](../payroll/phase-03.md) đã triển khai cấu hình công thức lương và chạy thử với dữ liệu mẫu. [Phase 04](../payroll/phase-04.md) bổ sung kiểm tra đầu vào theo kỳ và phạm vi nhân viên. Chờ UAT MySQL, đăng ký quyền và chốt quy tắc nghiệp vụ trước bước tiếp theo.
+Phase 00 đã hoàn tất thủ công và xác minh metadata local. [Phase 01](../payroll/phase-01.md) đã triển khai bốn màn hình thiết lập lương nhân viên. [Phase 02](../payroll/phase-02.md) bổ sung phụ cấp thường xuyên, bất thường và truy xuất theo kỳ. [Phase 03](../payroll/phase-03.md) đã triển khai cấu hình công thức lương và chạy thử với dữ liệu mẫu. [Phase 04](../payroll/phase-04.md) bổ sung kiểm tra đầu vào theo kỳ và phạm vi nhân viên. [Phase 05](../payroll/phase-05.md) bổ sung tính lương tháng, xem trước, lưu và tính lại bản nháp. Chờ UAT, đăng ký quyền và chốt quy tắc nghiệp vụ.
 
 ## 18/12/2026 · RP · IMPLEMENTED / UAT_PENDING
 
@@ -63,6 +63,7 @@ Rà soát 2026-12-06 tại `2ffa674`. Các mốc hoàn tất được hiểu the
 | 17.02 | Phụ cấp nhân viên | Hai CRUD, Excel và PayrollAllowanceResolver | IMPLEMENTED / UAT_PENDING | SQLite, Chrome 2/2, 512 test / 6.775 assertion | [Phase 02](../payroll/phase-02.md) | Đăng ký quyền, UAT MySQL, quy tắc khoản âm, nguồn phụ cấp và khóa kỳ |
 | 17.03 | Bộ phần tử và công thức lương động | Registry, parser, BCMath, kiểm tra phụ thuộc, CRUD và chạy thử | IMPLEMENTED / UAT_PENDING | SQLite, Chrome, 567 test / 6.935 assertion | [Phase 03](../payroll/phase-03.md) | Đăng ký quyền, UAT MySQL, enum, làm tròn và nguồn dữ liệu trước Phase 04 |
 | 17.04 | Kiểm tra dữ liệu lương | Payroll Context, 5 provider, jqxGrid, Excel | IMPLEMENTED / UAT_PENDING | SQLite, Chrome, 578 test / 7.124 assertion | [Phase 04](../payroll/phase-04.md) | Đăng ký quyền, UAT MySQL, chuyển nhóm, phân bổ công và phụ cấp |
-| 17 | Payroll Management | Thuật toán tính lương và nghiệp vụ tiếp theo chờ đặc tả | WAITING_FOR_BUSINESS_REQUIREMENTS | NOT_STARTED đối với engine | [Hồ sơ](../migration/phase-17-readiness-review.md) | Kỳ lương, công thức, nguồn chốt kỳ và workflow |
+| 17.05 | Tính lương tháng | Preview, lưu và tính lại bản nháp, jqxGrid động | IMPLEMENTED / UAT_PENDING | SQLite, MariaDB cô lập, Chrome, 592 test / 7.243 assertion | [Phase 05](../payroll/phase-05.md) | Quyền, UAT, trạng thái, phân bổ giữa kỳ và kỳ trước |
+| 17 | Payroll Management | Phase 00–05 đã triển khai | IMPLEMENTED / UAT_PENDING | Các nghiệp vụ tiếp theo chờ đặc tả | [Hồ sơ](../migration/phase-17-readiness-review.md) | Kỳ lương, nguồn chốt kỳ và workflow |
 | 18 | Production Release | Release khi có approval | PLANNED | NOT_EXECUTED | [Hồ sơ](../migration/release-readiness-matrix.md) | Topology, artifact, UAT, rollback và sign-off |
 | Sau 18 | Phạm vi tương lai | Tra yêu cầu mới | FUTURE_SCOPE_UNDEFINED | — | [Hồ sơ](../migration/migration-plan.md) | Chờ owner xác định |

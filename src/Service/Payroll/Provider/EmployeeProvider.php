@@ -93,6 +93,19 @@ final class EmployeeProvider
                 ['e.org_structure_id IN' => $this->scope],
             ]]);
         }
+        if (!empty($filters['payroll_status'])) {
+            $saved = $this->db->selectQuery()->from('payrolls')->select('employee_id')
+                ->where([
+                    'employee_id IS NOT' => null, 'is_deleted' => 0,
+                    'payroll_month >=' => $from, 'payroll_month <=' => $to . ' 23:59:59',
+                ]);
+            if ($filters['payroll_status'] === 'new') {
+                $query->where(['e.id NOT IN' => $saved]);
+            } else {
+                $saved->where(['status' => $filters['payroll_status']]);
+                $query->where(['e.id IN' => $saved]);
+            }
+        }
         if (!empty($filters['employee_ids'])) {
             $query->where(['e.id IN' => $filters['employee_ids']]);
         }
@@ -115,6 +128,21 @@ final class EmployeeProvider
         }
         if ($hasFilter) {
             $query->where(['e.id IN' => $matching]);
+        }
+
+        return $query;
+    }
+
+    /** Restrict stored results to the actual linked assignment, even for inconsistent legacy records. */
+    public function visibleHistories(string $from, string $to, int $unit = 0): SelectQuery
+    {
+        $query = $this->histories($from, $to)->select('h.id');
+        if ($unit) {
+            $ids = $this->tree->getSelfAndDescendantIds($unit, $this->scope);
+            $query->where($ids ? ['h.org_structure_id IN' => $ids] : ['1 = 0']);
+        }
+        if ($this->scope !== null) {
+            $query->where(['h.org_structure_id IN' => $this->scope]);
         }
 
         return $query;

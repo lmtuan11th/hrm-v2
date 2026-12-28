@@ -521,6 +521,11 @@ return [
                         'url' => ['controller' => 'PayrollContexts', 'action' => 'index'],
                         'permission' => 'payroll_contexts.view',
                     ],
+                    [
+                        'title' => 'Bảng lương nhân viên',
+                        'url' => ['controller' => 'Payrolls', 'action' => 'index'],
+                        'permission' => 'payrolls.view',
+                    ],
                 ],
             ],
         ],

@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+$monthly ??= false;
 ?>
 <form id="contextSearch" class="p-3" autocomplete="off">
     <div class="row g-3">
@@ -30,11 +31,13 @@ declare(strict_types=1);
     <div class="crud-advanced" hidden>
         <div class="row">
             <?php
-            $fields = [
-                'payroll_group_id' => ['Nhóm lương', 'reference', 'payroll_group_id'],
-                'payroll_table_id' => ['Mẫu bảng lương', 'reference', 'payroll_table_id'],
-                'status' => ['Trạng thái dữ liệu', 'enum', $states],
-            ];
+            $fields = ['payroll_group_id' => ['Nhóm lương', 'reference', 'payroll_group_id']];
+            if ($monthly) {
+                $fields['payroll_status'] = ['Trạng thái bảng lương', 'enum', $states];
+            } else {
+                $fields['payroll_table_id'] = ['Mẫu bảng lương', 'reference', 'payroll_table_id'];
+                $fields['status'] = ['Trạng thái dữ liệu', 'enum', $states];
+            }
             foreach ($fields as $field => $definition) : ?>
                 <?= $this->element('AttendanceConfiguration/field', [
                     'prefix' => 'ContextFilter', 'field' => $field, 'definition' => $definition, 'filter' => true,
@@ -43,13 +46,20 @@ declare(strict_types=1);
         </div>
     </div>
     <div class="d-flex flex-wrap gap-2 mt-2">
-        <button class="crud-btn crud-btn-primary" type="submit">Kiểm tra dữ liệu</button>
+        <button class="crud-btn crud-btn-primary" type="submit"><?= $monthly ? 'Tìm kiếm' : 'Kiểm tra dữ liệu' ?></button>
         <button class="crud-btn crud-btn-outline" type="button" data-action="reset-search">Làm mới</button>
         <button class="crud-btn crud-btn-outline me-auto" type="button"
                 data-crud-action="filters" aria-expanded="false">
             Lọc thêm <span data-crud-filter-count hidden></span>
         </button>
-        <?php if ($canExport) : ?>
+        <?php if ($monthly && $canPreview) : ?>
+            <button class="crud-btn crud-btn-primary" type="button" data-calculate>
+                <?= $canCalculate ? 'Tính lương' : 'Xem trước' ?>
+            </button>
+            <?php if ($canRecalculate) : ?>
+                <button class="crud-btn crud-btn-outline" type="button" data-recalculate>Tính lại</button>
+            <?php endif; ?>
+        <?php elseif (!$monthly && $canExport) : ?>
             <button class="crud-btn crud-btn-outline" type="button" data-export disabled>
                 <i class="feather icon-download" aria-hidden="true"></i> Xuất Excel
             </button>

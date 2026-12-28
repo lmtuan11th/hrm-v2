@@ -35,8 +35,12 @@ final class PayrollContextService
     private array $configuration;
 
     /** Bind the authorized actor before opening any source query. */
-    public function __construct(private readonly LocatorInterface $tables, int $actorId, bool $all = false)
-    {
+    public function __construct(
+        private readonly LocatorInterface $tables,
+        int $actorId,
+        bool $all = false,
+        bool $monthly = false,
+    ) {
         $this->employees = new EmployeeProvider($tables, $actorId, $all);
         $this->salary = new SalaryProvider($tables);
         $this->allowances = new AllowanceProvider($tables);
@@ -47,6 +51,9 @@ final class PayrollContextService
         $this->formulas = new PayrollFormulaService($registry);
         $this->validator = new PayrollContextValidator($registry);
         $this->configuration = $tables->get('PayrollFormulas')->configuration();
+        if ($monthly) {
+            $this->configuration = array_filter($this->configuration, static fn(array $row): bool => !$row['is_bonus']);
+        }
     }
 
     /** Normalize a month or a valid ISO day to its inclusive calendar period. */
@@ -91,6 +98,51 @@ final class PayrollContextService
         }
 
         return $this->batch([$person], $from, $to)[0];
+    }
+
+    /** Resolve a bounded, authorized page of calculation candidates, including those without attendance. */
+    public function calculationPage(array $filters, int $page): array
+    {
+        [$from, $to] = self::period($filters['payroll_month']);
+        $query = $this->employees->people($filters, $from, $to);
+        $total = (clone $query)->select(['total' => $query->func()->count('*')], true)
+            ->orderBy([], true)->execute()->fetch('assoc')['total'];
+        $people = $query->limit(self::BATCH)->offset(($page - 1) * self::BATCH)->execute()->fetchAll('assoc');
+
+        return ['total' => (int)$total, 'contexts' => $this->batch($people, $from, $to)];
+    }
+
+    /** Include every applicable configuration field in the preview version. */
+    public function monthlyConfiguration(int $group): array
+    {
+        $rows = $this->formulas->forGroup($this->configuration, $group);
+        usort($rows, static fn(array $a, array $b): int => $a['id'] <=> $b['id']);
+
+        return $rows;
+    }
+
+    /** Use the exact same configuration and input dictionary as the context check. */
+    public function calculateElements(array $context): array
+    {
+        $group = (int)$context['payroll_group_id'];
+        $inputs = array_column($this->requirements[$group]['inputs'], 'name');
+        $values = array_intersect_key($context['variables'], array_fill_keys($inputs, true));
+
+        return $this->formulas->execute($this->requirements[$group]['plans'], $values);
+    }
+
+    /** Identify the affected formula even if an input is unavailable before evaluation. */
+    public function missingInputs(array $context): array
+    {
+        $errors = [];
+        $group = $context['payroll_group_id'];
+        foreach ($this->requirements[$group]['steps'] ?? [] as $step) {
+            foreach (array_intersect($step['variables'], $context['missing_variables']) as $name) {
+                $errors[] = $step['code'] . " ($name): " . $context['variable_sources'][$name]['note'];
+            }
+        }
+
+        return $errors;
     }
 
     /** Page people before loading salaries unless a derived status must be evaluated first. */
@@ -194,7 +246,7 @@ final class PayrollContextService
             }
             if (!isset($this->requirements[$group])) {
                 try {
-                    $this->requirements[$group] = $this->formulas->inspect($this->configuration, (int)$group);
+                    $this->requirements[$group] = $this->formulas->prepare($this->configuration, (int)$group);
                 } catch (InvalidArgumentException $e) {
                     $this->requirements[$group] = ['error' => $e->getMessage()];
                 }
