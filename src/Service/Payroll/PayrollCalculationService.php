@@ -8,6 +8,7 @@ use App\Service\DutyFields;
 use Cake\Database\Connection;
 use Cake\Database\Exception\DatabaseException;
 use Cake\ORM\Locator\LocatorInterface;
+use InvalidArgumentException;
 use PDOException;
 
 /** Monthly preview and save share the same authorized input batch and typed formula evaluation. */
@@ -136,7 +137,18 @@ final class PayrollCalculationService
         if ($row['errors']) {
             return $row;
         }
-        $row['steps'] = $this->contexts->calculateElements($context);
+        if (isset($context['policy_data']) && !$this->results->snapshot) {
+            $row['errors'][] = 'Cần đủ năm cột snapshot để lưu chính sách bảo hiểm và thuế.';
+
+            return $row;
+        }
+        try {
+            $row['steps'] = $this->contexts->calculateElements($context);
+        } catch (InvalidArgumentException $error) {
+            $row['errors'][] = $error->getMessage();
+
+            return $row;
+        }
         $inputs = [];
         foreach ($row['steps'] as $step) {
             if (isset($step['error'])) {

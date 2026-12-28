@@ -100,7 +100,7 @@ final class PayrollFormulaService
     }
 
     /** Evaluate prepared plans with a fresh result dictionary for each employee. */
-    public function execute(array $plans, array $values): array
+    public function execute(array $plans, array $values, ?callable $resolve = null): array
     {
         $allowed = [];
         foreach ($plans as $plan) {
@@ -133,6 +133,9 @@ final class PayrollFormulaService
                 }
                 foreach ($plan['inputs'] as $input) {
                     $name = $input['name'];
+                    if ($resolve !== null && $input['availability'] === 'service' && !isset($values[$name])) {
+                        $values += $resolve($results);
+                    }
                     if (!isset($values[$name])) {
                         throw new InvalidArgumentException("Thiếu giá trị cho $name.");
                     }

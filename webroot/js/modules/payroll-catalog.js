@@ -143,7 +143,7 @@ const PayrollCatalogUI = (() => {
                 catalogs = options;
                 mode = nextMode;
                 editingId = id;
-                if (employee) {
+                if (employee || form.find('[data-payroll-confirmation]').length) {
                     form.find('[data-control="jqx-date"]').each(function () {
                         const field = this.dataset.field;
                         if (record[field]) record[field] = record[field].slice(0, 10);
@@ -159,6 +159,16 @@ const PayrollCatalogUI = (() => {
                 form.find('[data-payroll-legacy]').each(function () {
                     $(this).text(record[this.dataset.payrollLegacy] ?? 'Chưa cấu hình');
                 });
+                const confirm = form.find('[data-payroll-confirmation]');
+                if (confirm.length) {
+                    const locked = Boolean(record.confirmed_by || record.approved_by);
+                    confirm.find('[data-confirm-record]').prop('hidden', !api.confirm || mode !== 'view' || locked)
+                        .data('version', record.version);
+                    confirm.find('[data-end-record]').prop('hidden', !api.confirm || mode !== 'view' || !locked
+                        || Boolean(record.date_expiry)).data('version', record.version);
+                    confirm.find('[data-confirm-status]').text(locked ? 'Đã xác nhận' : 'Bản nháp');
+                    if (locked && mode === 'edit') mode = 'view';
+                }
                 editor?.open(record, mode, catalogs);
                 original = FormCommon.getData(form);
                 fields.errors(form);
@@ -280,6 +290,32 @@ const PayrollCatalogUI = (() => {
         });
         modal.on('hide.bs.modal', event => {
             if (saveButton.attr('aria-busy') === 'true') event.preventDefault();
+        });
+        form.on('click', '[data-confirm-record], [data-end-record]', function () {
+            if (!api.confirm || mode !== 'view') return;
+            const button = $(this);
+            CrudCommon.withButton(button, async () => {
+                const payload = { version: button.data('version') };
+                if (button.is('[data-end-record]')) {
+                    const result = await Swal.fire({
+                        target: modal[0], titleText: 'Ngày hết hiệu lực', input: 'date', showCancelButton: true,
+                        confirmButtonText: 'Kết thúc hiệu lực', cancelButtonText: 'Hủy'
+                    });
+                    if (!result.isConfirmed || !result.value) return;
+                    payload.date_expiry = result.value;
+                } else if (!await CrudCommon.confirmAction('Xác nhận bản ghi đã kiểm tra và đủ điều kiện áp dụng?')) {
+                    return;
+                }
+                try {
+                    const { data } = await axios.post(api.confirm + '/' + editingId, payload);
+                    if (!data.success) return showError(data.message);
+                    modal.modal('hide');
+                    showSuccess(data.message);
+                    await load(currentPage);
+                } catch (error) {
+                    showError(error.response?.data?.message || 'Không thể xác nhận bản ghi.');
+                }
+            });
         });
         form.on('submit', event => {
             event.preventDefault();

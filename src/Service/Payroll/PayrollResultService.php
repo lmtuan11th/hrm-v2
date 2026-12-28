@@ -149,6 +149,11 @@ final class PayrollResultService
         foreach ($row['steps'] as &$step) {
             $row['snapshot'] = $row['snapshot'] && isset($step['formula']);
             $step['inputs'] = isset($step['inputs']) ? json_decode($step['inputs'], true) : null;
+            if (isset($step['inputs']['__group'])) {
+                $step['group'] = $step['inputs']['__group'];
+                $step['evidence'] = $step['inputs']['__evidence'] ?? null;
+                unset($step['inputs']['__group'], $step['inputs']['__evidence']);
+            }
         }
         unset($step);
 
@@ -200,7 +205,12 @@ final class PayrollResultService
             }
             $item = ['element' => $code, 'value' => $value];
             if ($snapshot) {
-                $inputs = json_encode($step['inputs'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+                $source = $step['inputs'];
+                if (isset($step['group'])) {
+                    $source['__group'] = $step['group'];
+                    $source['__evidence'] = $step['evidence'] ?? null;
+                }
+                $inputs = json_encode($source, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
                 if (strlen($inputs) > 65535) {
                     throw new ApiProblemException("$code: Dữ liệu đối soát vượt giới hạn TEXT.", 422);
                 }

@@ -17,6 +17,7 @@ class PayrollGroupsTable extends PayrollCatalogTable
     protected const USED_BY = [
         'work_histories' => 'payroll_group_id',
         'payroll_formulas' => 'payroll_group_id',
+        'payroll_policies' => 'payroll_group_id',
         'employees' => 'payroll_group_id',
         'job_titles' => 'payroll_group_id',
         'positions' => 'payroll_group_id',

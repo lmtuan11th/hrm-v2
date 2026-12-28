@@ -18,6 +18,7 @@ declare(strict_types=1);
                     <div data-person></div>
                     <div data-notices></div>
                     <div id="previewSteps"></div>
+                    <div data-policy-trace class="mt-3" hidden></div>
                 </div>
             </div>
             <div class="modal-footer">

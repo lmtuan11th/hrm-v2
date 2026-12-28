@@ -13,6 +13,7 @@ declare(strict_types=1);
                 <div data-person></div>
                 <div class="my-2" data-notices role="status"></div>
                 <div id="payrollSteps"></div>
+                <div data-policy-trace class="mt-3" hidden></div>
             </div>
         </div>
     </div>

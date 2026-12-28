@@ -97,7 +97,7 @@ final class PayrollAllowanceResolver
             ->orderBy(["$alias.date_start" => 'ASC', "$alias.id" => 'ASC']);
 
         $schema = $table->getConnection()->getSchemaCollection()->describe($catalog);
-        foreach (['formula', 'method_payroll_type'] as $fieldName) {
+        foreach (['formula', 'method_payroll_type', 'is_charge_pit', 'formula_pit'] as $fieldName) {
             if ($schema->hasColumn($fieldName)) {
                 $query->select([$fieldName => 'AllowanceType.' . $fieldName]);
             }

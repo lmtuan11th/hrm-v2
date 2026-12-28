@@ -50,6 +50,7 @@ trait PayrollSetupActionsTrait
             'crudPermissions' => $this->getCrudPermissions($table),
             'canExport' => $this->Authorization->can($table, 'export'),
             'canTest' => $table instanceof PayrollFormulasTable && $this->Authorization->can($table, 'test'),
+            'canConfirm' => method_exists($table, 'confirmRecord') && $this->Authorization->can($table, 'confirm'),
         ]);
     }
 

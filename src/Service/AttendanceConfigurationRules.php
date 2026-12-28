@@ -185,6 +185,7 @@ final class AttendanceConfigurationRules
         string $from,
         string $to,
         ?string $endField = null,
+        bool $dateOnly = false,
     ): void {
         foreach ([$from, $to] as $value) {
             if ($value === '') {
@@ -199,12 +200,13 @@ final class AttendanceConfigurationRules
             throw new ApiProblemException('Từ ngày không được lớn hơn đến ngày.', 422);
         }
         if ($from !== '') {
+            $start = $dateOnly ? $from : $from . ' 00:00:00';
             $query->where($endField === null
-                ? [$field . ' >=' => $from . ' 00:00:00']
-                : ['OR' => [$endField . ' >=' => $from . ' 00:00:00', $endField . ' IS' => null]]);
+                ? [$field . ' >=' => $start]
+                : ['OR' => [$endField . ' >=' => $start, $endField . ' IS' => null]]);
         }
         if ($to !== '') {
-            $query->where([$field . ' <=' => $to . ' 23:59:59']);
+            $query->where([$field . ' <=' => $dateOnly ? $to : $to . ' 23:59:59']);
         }
     }
 

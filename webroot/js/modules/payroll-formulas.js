@@ -2,7 +2,8 @@
     'use strict';
 
     const availability = {
-        source: 'Có nguồn V2', sample: 'Dữ liệu mẫu', future: 'Phase sau', formula: 'Kết quả công thức'
+        source: 'Có nguồn V2', sample: 'Dữ liệu mẫu', future: 'Phase sau', formula: 'Kết quả công thức',
+        service: 'Cần chính sách và hồ sơ đã xác nhận'
     };
     const trial = $('#payrollTrial');
     let api;

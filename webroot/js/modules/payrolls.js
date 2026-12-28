@@ -118,11 +118,34 @@
             : [...row.errors, ...row.warnings];
         container.find('[data-notices]').text(notices.join(' · '));
         const steps = row.steps.map((step, index) => ({
-            ...step, id: index + 1, result: step.type === 'Number' ? amount(step.result) : show(step.result),
+            id: index + 1, category: step.group, code: step.code, name: step.name, type: step.type,
+            formula: step.formula, error: step.error, result: step.type === 'Number' ? amount(step.result) : show(step.result),
             inputs: step.inputs ? Object.entries(step.inputs).map(([k, value]) => k + ' = ' + show(value)).join(' · ') : null
         }));
+        const evidence = row.steps.find(step => step.evidence)?.evidence;
+        const trace = container.find('[data-policy-trace]').empty().prop('hidden', !evidence);
+        if (evidence) {
+            const tax = evidence.policies.Tax;
+            const text = 'Chính sách #' + tax.id + ' · ' + tax.reference + ' · ' + evidence.payment_date
+                + ' · ' + evidence.method + ' · Làm tròn ' + evidence.precision + ' chữ số lẻ';
+            $('<p>').text(text).appendTo(trace);
+            for (const [kind, value] of Object.entries(evidence.insurance)) {
+                const line = kind + ' · ' + (value.apply ? 'Căn cứ ' + amount(value.basis) : 'Không đóng')
+                    + ' · Nhân viên ' + amount(value.employee) + ' · Doanh nghiệp ' + amount(value.employer);
+                $('<div>').text(line).appendTo(trace);
+            }
+            for (const band of evidence.bands) {
+                const line = amount(band.lower) + ' – ' + (band.upper === null ? 'Không giới hạn' : amount(band.upper))
+                    + ' · ' + band.rate + '% · Thu nhập ' + amount(band.amount) + ' · Thuế ' + amount(band.tax);
+                $('<div>').text(line).appendTo(trace);
+            }
+            for (const line of Object.values(evidence.deductions)) {
+                $('<div>').text(line.code + ' · ' + line.kind + ' · ' + amount(line.amount)).appendTo(trace);
+            }
+        }
+        const groups = steps.some(step => step.category) ? [['category', 'Nhóm', 180]] : [];
         renderGrid(selector, steps, [
-            ['code', 'Mã phần tử', 135], ['name', 'Tên phần tử', 180], ['type', 'Kiểu', 95],
+            ...groups, ['code', 'Mã phần tử', 135], ['name', 'Tên phần tử', 180], ['type', 'Kiểu', 95],
             ['result', 'Kết quả', 165], ['formula', 'Công thức', 280], ['inputs', 'Đầu vào', 360],
             ['error', 'Lỗi', 250]
         ], 310);

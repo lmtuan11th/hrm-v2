@@ -490,6 +490,21 @@ return [
                         'permission' => 'insurance_salaries.view',
                     ],
                     [
+                        'title' => 'Hồ sơ bảo hiểm và thuế',
+                        'url' => ['controller' => 'PayrollEmployeeProfiles', 'action' => 'index'],
+                        'permission' => 'payroll_employee_profiles.view',
+                    ],
+                    [
+                        'title' => 'Người phụ thuộc',
+                        'url' => ['controller' => 'PayrollDependents', 'action' => 'index'],
+                        'permission' => 'payroll_dependents.view',
+                    ],
+                    [
+                        'title' => 'Xác nhận kỳ lương',
+                        'url' => ['controller' => 'PayrollPeriodConfirmations', 'action' => 'index'],
+                        'permission' => 'payroll_period_confirmations.view',
+                    ],
+                    [
                         'title' => 'Phụ cấp thường xuyên',
                         'url' => ['controller' => 'EmployeeUsualAllowances', 'action' => 'index'],
                         'permission' => 'employee_usual_allowances.view',
@@ -509,6 +524,11 @@ return [
                         'title' => 'Công thức lương',
                         'url' => ['controller' => 'PayrollFormulas', 'action' => 'index'],
                         'permission' => 'payroll_formulas.view',
+                    ],
+                    [
+                        'title' => 'Chính sách bảo hiểm và thuế',
+                        'url' => ['controller' => 'PayrollPolicies', 'action' => 'index'],
+                        'permission' => 'payroll_policies.view',
                     ],
                 ],
             ],

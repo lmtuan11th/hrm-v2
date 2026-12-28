@@ -20,6 +20,9 @@ foreach ($actions as $key => $action) {
 if ($employeeHistory) {
     $api['employeeLookup'] = $this->Url->build(['action' => 'employeeLookup']);
 }
+if ($canConfirm ?? false) {
+    $api['confirm'] = $this->Url->build(['action' => 'confirm']);
+}
 if ($canExport ?? false) {
     $api['export'] = $this->Url->build(['action' => 'export']);
 }

@@ -1,5 +1,9 @@
 # Tiến độ chuyển đổi HRM V2
 
+## 28/12/2026 · Payroll Phase 06 — Bảo hiểm, thuế TNCN và khấu trừ · IMPLEMENTED / UAT_PENDING
+
+Nền `feb586d`. [Phase 06](../payroll/phase-06.md) bổ sung bốn CRUD jqxGrid, chính sách theo hiệu lực, xác nhận hồ sơ và kỳ, tính bảo hiểm, thuế, khấu trừ và thực lĩnh. PHPUnit 606 test / 7.382 assertion. MariaDB cô lập và Chrome với API mô phỏng đạt. Chờ áp dụng thủ công SQL, gán quyền và xác nhận nghiệp vụ với HR.
+
 ## 27/12/2026 · Payroll Phase 05 — Bảng lương nhân viên · IMPLEMENTED / UAT_PENDING
 
 Nền `e66376a`. [Hồ sơ Phase 05](../payroll/phase-05.md) ghi nhận preview, tính và tính lại từng nhân viên, lưu ba bảng, jqxGrid và phân quyền theo đơn vị. PHPUnit 592 test / 7.243 assertion. Chrome với API mô phỏng đạt. MariaDB cô lập xác nhận hai lượt ghi đồng thời chỉ tạo một bảng lương. [SQL quyền](../../data/payroll_monthly_permissions.sql) và [snapshot tùy chọn](../../data/payroll_detail_snapshot_optional.sql) chờ duyệt. Chờ UAT, xác nhận trạng thái nháp, phân bổ giữa kỳ và nguồn kỳ trước.

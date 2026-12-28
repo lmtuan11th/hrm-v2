@@ -66,7 +66,8 @@ final class PayrollContextValidator
                     $note = $error->getMessage();
                 }
             }
-            if ($status !== 'available' && $requiredInput) {
+            $deferred = $source['availability'] === 'service' && isset($context['policy_data']);
+            if ($status !== 'available' && $requiredInput && !$deferred) {
                 $context['missing_variables'][] = $name;
                 $states[$status] = true;
             }
@@ -94,6 +95,9 @@ final class PayrollContextValidator
     /** Explain absence without supplying a sample, a zero or a value from another source. */
     private function absence(array $context, string $name, array $source): array
     {
+        if ($source['availability'] === 'service') {
+            return ['unsupported', 'Cần chính sách bảo hiểm, thuế và xác nhận kỳ phù hợp.'];
+        }
         if (str_starts_with($name, 'previous:')) {
             return ['unsupported', 'Chưa có nguồn kết quả kỳ trước đã xác nhận.'];
         }

@@ -8,6 +8,7 @@ use App\Service\Payroll\Provider\AllowanceProvider;
 use App\Service\Payroll\Provider\AttendanceProvider;
 use App\Service\Payroll\Provider\EmployeeProvider;
 use App\Service\Payroll\Provider\InsuranceProvider;
+use App\Service\Payroll\Provider\PayrollPolicyProvider;
 use App\Service\Payroll\Provider\SalaryProvider;
 use Cake\ORM\Locator\LocatorInterface;
 use DateTimeImmutable;
@@ -29,6 +30,7 @@ final class PayrollContextService
     private readonly AllowanceProvider $allowances;
     private readonly AttendanceProvider $attendance;
     private readonly InsuranceProvider $insurance;
+    private readonly ?PayrollPolicyProvider $policies;
     private readonly PayrollContextValidator $validator;
     private readonly PayrollFormulaService $formulas;
     private array $requirements = [];
@@ -47,6 +49,7 @@ final class PayrollContextService
         $this->insurance = new InsuranceProvider();
         $db = $tables->get('Employees')->getConnection();
         $this->attendance = new AttendanceProvider($db);
+        $this->policies = $monthly ? new PayrollPolicyProvider($db) : null;
         $registry = new PayrollFormulaRegistry($db);
         $this->formulas = new PayrollFormulaService($registry);
         $this->validator = new PayrollContextValidator($registry);
@@ -128,7 +131,12 @@ final class PayrollContextService
         $inputs = array_column($this->requirements[$group]['inputs'], 'name');
         $values = array_intersect_key($context['variables'], array_fill_keys($inputs, true));
 
-        return $this->formulas->execute($this->requirements[$group]['plans'], $values);
+        $plans = $this->requirements[$group]['plans'];
+        if (isset($context['policy_data'])) {
+            return (new PayrollDeductionService())->calculate($this->formulas, $plans, $values, $context);
+        }
+
+        return $this->formulas->execute($plans, $values);
     }
 
     /** Identify the affected formula even if an input is unavailable before evaluation. */
@@ -209,6 +217,7 @@ final class PayrollContextService
         }
         $ids = array_column($people, 'id');
         $histories = $this->employees->assignments($ids, $from, $to);
+        $policies = $this->policies?->load($ids, $histories, $from, $to) ?? [];
         $salary = $this->salary->load($ids, $from, $to);
         $allowances = $this->allowances->load($ids, $from, $to);
         $attendance = $this->attendance->load($ids, $from, $to);
@@ -226,6 +235,7 @@ final class PayrollContextService
             $this->insurance->populate($context, $salary[$id]['periods']);
             $this->attendance->populate($context, $attendance);
             $this->allowances->populate($context, $allowances);
+            $this->policies?->populate($context, $policies);
             $this->validate($context);
             $contexts[] = $context;
         }

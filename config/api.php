@@ -36,6 +36,10 @@ return [
     'Contracts' => ['getList', 'getOptions', 'view', 'saveNew', 'saveExisting', 'delete'],
     'AppendixContracts' => ['getList', 'view', 'add', 'edit', 'delete'],
     'Currencies' => ['getCurrencies', 'view', 'add', 'edit', 'delete'],
+    'PayrollPolicies' => ['getList', 'view', 'add', 'edit', 'delete', 'getOptions', 'confirm'],
+    'PayrollEmployeeProfiles' => ['getList', 'view', 'add', 'edit', 'delete', 'getOptions', 'confirm', 'employeeLookup'],
+    'PayrollDependents' => ['getList', 'view', 'add', 'edit', 'delete', 'getOptions', 'confirm', 'employeeLookup'],
+    'PayrollPeriodConfirmations' => ['getList', 'view', 'add', 'edit', 'delete', 'getOptions', 'confirm', 'employeeLookup'],
     'PayrollContexts' => ['getList', 'getOptions', 'employeeLookup', 'detail', 'export'],
     'Payrolls' => ['getList', 'getOptions', 'employeeLookup', 'detail', 'preview', 'calculate', 'recalculate'],
     'PayrollFormulas' => [
