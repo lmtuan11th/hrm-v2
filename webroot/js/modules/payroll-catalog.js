@@ -52,7 +52,7 @@ const PayrollCatalogUI = (() => {
         let tree;
         let offset = 0;
         const amounts = 'input[name="basic_salary"], input[name="insurance_salary"], input[name="amount"], input[name^="allowance_value"]';
-        if (api.employeeLookup) {
+        if (api.employeeLookup && form.find('[data-employee-lookup]').length) {
             EmployeeLookup.init(search.find('[data-employee-lookup]'), api.employeeLookup, module);
             employee = EmployeeLookup.init(form.find('[data-employee-lookup]'), api.employeeLookup, module);
             tree = '#' + search.find('[data-control="tree-dropdown"]').attr('id');
@@ -68,10 +68,17 @@ const PayrollCatalogUI = (() => {
         const grid = GridCommon.create(gridSelector, {
             url: api.list,
             columns: [{
-                text: 'Thao tác', datafield: 'actions', width: 130, pinned: true, sortable: false,
+                text: 'Thao tác', datafield: 'actions', width: module === 'ProductGroups' ? 175 : 130,
+                pinned: true, sortable: false,
                 cellsrenderer(row) {
                     const record = $(gridSelector).jqxGrid('getrowdata', row);
-                    return CrudUI.actionButtons(record?.id, permissions);
+                    const buttons = CrudUI.actionButtons(record?.id, permissions);
+                    if (module !== 'ProductGroups' || !Number.isSafeInteger(Number(record?.id))) return buttons;
+                    const member = $('<button>', {
+                        class: 'crud-icon-btn', type: 'button', title: 'Thành viên', 'aria-label': 'Thành viên',
+                        'data-members': Number(record.id)
+                    }).append($('<i>', { class: 'feather icon-users' }));
+                    return $(buttons).append(member)[0].outerHTML;
                 }
             }, ...(employee || editor ? [{
                 ...GridCommon.numberColumn(),
@@ -143,7 +150,7 @@ const PayrollCatalogUI = (() => {
                 catalogs = options;
                 mode = nextMode;
                 editingId = id;
-                if (employee || form.find('[data-payroll-confirmation]').length) {
+                if (employee || form.find('[data-payroll-confirmation], [data-product-record]').length) {
                     form.find('[data-control="jqx-date"]').each(function () {
                         const field = this.dataset.field;
                         if (record[field]) record[field] = record[field].slice(0, 10);

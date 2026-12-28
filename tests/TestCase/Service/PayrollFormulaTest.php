@@ -160,7 +160,16 @@ final class PayrollFormulaTest extends TestCase
         self::assertArrayHasKey('BasicSalary_7', $variables);
         self::assertArrayHasKey('AllowanceValue9Old', $variables);
         self::assertStringContainsString('trực', $variables['PaidWorkDay']['description']);
-        self::assertSame('future', $variables['Efficiency']['availability']);
+        self::assertSame('source', $variables['Efficiency']['availability']);
+        self::assertSame('future', $variables['GSDMain']['availability']);
+        foreach (['ProductSalary', 'ProductQuantity', 'ProductGroupSalary', 'ProductGroupSalary2', 'ProductBonus',
+            'Efficiency', 'EfficiencyRequest', 'KPIMonthFinalResult'] as $name) {
+            $meta = $variables[$name];
+            self::assertSame('Number', $meta['type']);
+            self::assertStringContainsString('Ví dụ', $meta['description']);
+            self::assertNotEmpty($meta['source']);
+            self::assertNotEmpty($meta['unit']);
+        }
         self::assertSame('source', $variables['PaidWorkDay']['availability']);
         self::assertSame('sample', $variables['CountDay']['availability']);
         $rows = [$this->row('A', 'BasicSalary_27 + [WorkPaidHours_3]', 1)];

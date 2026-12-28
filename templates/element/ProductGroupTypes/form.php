@@ -18,3 +18,13 @@ $definitions = [
         ]) ?>
     <?php endforeach; ?>
 </div>
+<details>
+    <summary>Biến và công thức phân bổ nhóm</summary>
+    <p>Chọn Full để phân bổ hết quỹ hoặc Partial để theo dõi chênh lệch.</p>
+    <p>PaidWorkDay là công hưởng lương đã lưu. PersonalRate là hệ số thành viên.
+        FinalResult và Point là điểm KPI nhập theo nhóm.</p>
+    <p>Ví dụ công quy đổi (trọng số) <code>PaidWorkDay * PersonalRate</code></p>
+    <p>Ví dụ quỹ 1 <code>SalaryBudget * ConversedWorkHours / TotalConversedWorkHours</code></p>
+    <p>Quỹ 2 dùng SalaryBudget2. AmountSalary là kết quả quỹ 1.
+        ConversedWorkHours là trọng số cá nhân, TotalConversedWorkHours là tổng trọng số cả nhóm.</p>
+</details>

@@ -28,6 +28,8 @@ class ProductsTable extends PayrollCatalogTable
     ];
     protected const USED_BY = [
         'procedures' => 'product_id',
+        'product_bonus_rates' => 'product_id',
+        'product_personals' => 'product_id',
     ];
 
     /** Map the verified catalog schema and its associations. */

@@ -9,6 +9,7 @@ class ProductGroupTypesTable extends PayrollCatalogTable
 {
     public const WRITE_FIELDS = ProductGroupType::WRITE_FIELDS;
     protected const NAME_FIELD = 'product_group_type_name';
+    protected const USED_BY = ['product_groups' => 'product_group_type_id'];
     protected const TEXT_FIELDS = [
         'code' => 32,
         'product_group_type_name' => 50,

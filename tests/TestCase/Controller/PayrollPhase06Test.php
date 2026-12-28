@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Test\TestCase\Controller;
 
+use App\Service\Payroll\PayrollBonusService;
 use App\Service\Payroll\PayrollCalculationService;
 use App\Service\Payroll\PayrollResultService;
 use App\Test\Support\AttendanceFixture;
@@ -166,6 +167,40 @@ final class PayrollPhase06Test extends TestCase
         $draft = $this->preview();
         self::assertSame('720', $draft['totals']['N']);
         self::assertSame(1, $this->service()->save(self::MONTH, [2 => $draft['token']], true)['success_count']);
+    }
+
+    public function testProductBonusUsesConfiguredTaxClassOnceAndKeepsInsuranceBasis(): void
+    {
+        $this->configure();
+        AttendanceFixture::createSchema($this->db, ['payroll_bonuses'], dirname(__DIR__, 3) . '/docs/payroll/HRM_V2_Payroll_Business.sql');
+        $this->tables->setConfig('PayrollBonuses', ['connection' => $this->db]);
+        $this->db->insert('payroll_formulas', [
+            'code' => 'KPI', 'formula_type' => 'Number', 'formula' => 'KPIMonthFinalResult * 100',
+            'order_no' => 20, 'payroll_group_id' => 1, 'is_bonus' => 1, 'is_save_payroll' => 1,
+        ]);
+        $bonus = new PayrollBonusService($this->tables, 42, false);
+        $data = ['payroll_month' => self::MONTH, 'mode' => 'Monthly', 'currency_id' => 1, 'kpi' => '1.5'];
+        $bonus->save(2, $data, $bonus->preview(2, $data)['token']);
+        $this->db->update('payroll_formulas', ['formula' => 'ProductBonus'], ['code' => 'EX']);
+        $preview = $this->preview();
+        self::assertSame([], $preview['errors']);
+        $values = array_column($preview['steps'], 'result', 'code');
+        self::assertSame('1150', $values['G']);
+        self::assertSame('100', $values['TaxExemptIncome']);
+        self::assertSame('100', $values['PersonalIncomeTax']);
+        self::assertSame('150', $values['EmployeeInsuranceTotal']);
+        self::assertSame(1, $this->service()->save(self::MONTH, [2 => $preview['token']], false)['success_count']);
+        $detail = (new PayrollResultService($this->tables, 42, false))->detail(self::MONTH, 1);
+        self::assertSame('KPI', $detail['product_sources']['bonus:1']['code']);
+        $this->db->update('payroll_formulas', ['formula' => 'ProductBonus'], ['code' => 'F']);
+        self::assertSame('error', $this->preview()['status']);
+        $this->db->update('payroll_formulas', ['formula' => '1000'], ['code' => 'F']);
+        $this->db->update('payroll_policies', [
+            'rules_json' => json_encode(['income' => ['F' => 'taxable', 'EX' => 'taxable']] + self::TAX),
+        ], ['id' => 3]);
+        $values = array_column($this->preview()['steps'], 'result', 'code');
+        self::assertSame('120', $values['PersonalIncomeTax']);
+        self::assertSame('150', $values['EmployeeInsuranceTotal']);
     }
 
     public function testStalePolicyAndDeductionChangesCannotBeSaved(): void

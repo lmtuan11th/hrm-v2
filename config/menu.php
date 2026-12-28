@@ -546,6 +546,36 @@ return [
                         'url' => ['controller' => 'Payrolls', 'action' => 'index'],
                         'permission' => 'payrolls.view',
                     ],
+                    [
+                        'title' => 'Bảng thưởng nhân viên',
+                        'url' => ['controller' => 'PayrollBonuses', 'action' => 'index'],
+                        'permission' => 'payroll_bonuses.view',
+                    ],
+                    [
+                        'title' => 'Lương sản phẩm nhóm',
+                        'url' => ['controller' => 'ProductGroups', 'action' => 'index'],
+                        'permission' => 'product_groups.view',
+                    ],
+                    [
+                        'title' => 'Phân tích sản lượng',
+                        'url' => ['controller' => 'ProductAnalyses', 'action' => 'index'],
+                        'permission' => 'product_analyses.view',
+                    ],
+                    [
+                        'title' => 'Cấu hình hiệu suất',
+                        'url' => ['controller' => 'Efficiencies', 'action' => 'index'],
+                        'permission' => 'efficiencies.view',
+                    ],
+                    [
+                        'title' => 'Đơn giá thưởng sản phẩm',
+                        'url' => ['controller' => 'ProductBonusRates', 'action' => 'index'],
+                        'permission' => 'product_bonus_rates.view',
+                    ],
+                    [
+                        'title' => 'Sản lượng cá nhân',
+                        'url' => ['controller' => 'ProductPersonals', 'action' => 'index'],
+                        'permission' => 'product_personals.view',
+                    ],
                 ],
             ],
         ],

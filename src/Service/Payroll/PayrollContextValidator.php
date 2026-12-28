@@ -98,6 +98,18 @@ final class PayrollContextValidator
         if ($source['availability'] === 'service') {
             return ['unsupported', 'Cần chính sách bảo hiểm, thuế và xác nhận kỳ phù hợp.'];
         }
+        if ($source['group'] === 'Năng suất' && $source['availability'] === 'source') {
+            $reason = match (true) {
+                $name === 'ProductBonus' => 'Chưa có thưởng tháng hoặc thưởng chuyển đến đã lưu.',
+                $name === 'KPIMonthFinalResult' => 'Chưa có điểm KPI cá nhân hợp lệ.',
+                str_starts_with($name, 'ProductGroup'), str_starts_with($name, 'TotalAmoutSalaryTransfer_')
+                    => 'Chưa có khoản phân bổ nhóm phù hợp trong kỳ.',
+                str_starts_with($name, 'Efficiency') => 'Thiếu giờ hưởng lương, sản lượng hoặc mức hiệu suất hợp lệ.',
+                default => 'Chưa có sản lượng phù hợp trong kỳ.',
+            };
+
+            return ['missing', $reason];
+        }
         if (str_starts_with($name, 'previous:')) {
             return ['unsupported', 'Chưa có nguồn kết quả kỳ trước đã xác nhận.'];
         }

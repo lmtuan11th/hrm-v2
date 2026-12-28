@@ -30,7 +30,7 @@ abstract class SalaryHistoryTable extends PayrollCatalogTable
     /**
      * Empty scope denies access until the controller has checked permissions.
      */
-    private ?array $organizationIds = [];
+    protected ?array $organizationIds = [];
 
     /** Register the same employee and department sources used by the HR screens. */
     public function initialize(array $config): void

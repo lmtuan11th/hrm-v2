@@ -8,6 +8,7 @@ use App\Model\Table\EmployeeUnusualAllowancesTable;
 use App\Model\Table\PayrollCatalogTable;
 use App\Model\Table\PayrollFormulasTable;
 use App\Model\Table\PayrollGroupsTable;
+use App\Model\Table\ProductPersonalsTable;
 use App\Model\Table\SalaryHistoryTable;
 use App\Service\Excel\ExcelResponseService;
 use Cake\Datasource\EntityInterface;
@@ -23,7 +24,7 @@ trait PayrollSetupActionsTrait
     {
         $table = $this->fetchTable(self::MODEL);
         $this->Authorization->authorize($table, $action);
-        if ($table instanceof SalaryHistoryTable) {
+        if (method_exists($table, 'setActorScope')) {
             $table->setActorScope($this->currentUserId(), $this->Authorization->can($table, 'scopeAll'));
         }
 
@@ -50,6 +51,8 @@ trait PayrollSetupActionsTrait
             'crudPermissions' => $this->getCrudPermissions($table),
             'canExport' => $this->Authorization->can($table, 'export'),
             'canTest' => $table instanceof PayrollFormulasTable && $this->Authorization->can($table, 'test'),
+            'canPreview' => self::MODEL === 'ProductGroups' && $this->Authorization->can($table, 'preview'),
+            'canCalculate' => self::MODEL === 'ProductGroups' && $this->Authorization->can($table, 'calculate'),
             'canConfirm' => method_exists($table, 'confirmRecord') && $this->Authorization->can($table, 'confirm'),
         ]);
     }
@@ -136,6 +139,9 @@ trait PayrollSetupActionsTrait
         $input = $this->request->getData();
         if (!is_array($input) || ($input !== [] && array_is_list($input))) {
             throw new ApiProblemException('Dữ liệu không hợp lệ.', 400);
+        }
+        if ($table instanceof ProductPersonalsTable && isset($input['operation_id'])) {
+            throw new ApiProblemException('Chưa có danh mục công đoạn đã xác nhận.', 422);
         }
         $fields = array_intersect_key($input, $table::WRITE_FIELDS);
         if ($id !== null && !$fields) {

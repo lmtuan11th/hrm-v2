@@ -15,6 +15,7 @@ use Cake\ORM\Locator\LocatorInterface;
 final class PayrollResultService
 {
     public const VERSION = 'HRM_V2_PHASE05:';
+    public const PRODUCT_WARNING = 'Nguồn sản phẩm hoặc thưởng đã thay đổi. Cần đối soát và tính lại bản nháp.';
     private const SNAPSHOT = [
         'formula_name_snapshot', 'formula_type_snapshot', 'formula_snapshot', 'order_no_snapshot', 'inputs_snapshot',
     ];
@@ -23,8 +24,11 @@ final class PayrollResultService
     public readonly bool $snapshot;
 
     /** Detect the optional historical evidence columns once per request. */
-    public function __construct(private readonly LocatorInterface $tables, int $actorId, bool $all)
-    {
+    public function __construct(
+        private readonly LocatorInterface $tables,
+        private readonly int $actorId,
+        private readonly bool $all,
+    ) {
         $this->db = $tables->get('Payrolls')->getConnection();
         $this->employees = new EmployeeProvider($tables, $actorId, $all);
         $schema = $this->db->getSchemaCollection()->describe('payroll_detail_items');
@@ -130,6 +134,7 @@ final class PayrollResultService
             'org_structure_name' => 'o.org_structure_name', 'payroll_group_name' => 'g.payroll_group_name',
             'payroll_month' => 'p.payroll_month', 'status' => 'p.status', 'work_history_id' => 'w.id',
             'modified' => 'p.modified', 'created' => 'p.created',
+            'employee_id' => 'p.employee_id', 'description' => 'p.description',
         ])->execute()->fetch('assoc');
         if (!$row) {
             throw new ApiProblemException('Không tìm thấy bảng lương trong phạm vi truy cập.', 404);
@@ -146,9 +151,26 @@ final class PayrollResultService
             ->select($fields)->where(['d.payroll_id' => $id, 'd.is_deleted' => 0, 'i.is_deleted' => 0])
             ->orderByAsc('d.id')->orderByAsc('i.slot_no')->execute()->fetchAll('assoc');
         $row['snapshot'] = $row['steps'] !== [];
+        $row['warnings'] = [];
+        if (str_contains((string)$row['description'], ':P7:')) {
+            try {
+                $service = new PayrollContextService($this->tables, $this->actorId, $this->all, monthly: true);
+                $context = $service->detail($month, (int)$row['employee_id']);
+                if (!$context['can_calculate'] || self::productChanged($row['description'], $context['product_sources'] ?? [])) {
+                    $row['warnings'][] = self::PRODUCT_WARNING;
+                }
+            } catch (ApiProblemException) {
+                $row['warnings'][] = 'Không xác minh được nguồn sản phẩm của bảng lương đã lưu.';
+            }
+        }
+        unset($row['description'], $row['employee_id']);
         foreach ($row['steps'] as &$step) {
             $row['snapshot'] = $row['snapshot'] && isset($step['formula']);
             $step['inputs'] = isset($step['inputs']) ? json_decode($step['inputs'], true) : null;
+            if (isset($step['inputs']['__product'])) {
+                $row['product_sources'] = $step['inputs']['__product'];
+                unset($step['inputs']['__product']);
+            }
             if (isset($step['inputs']['__group'])) {
                 $step['group'] = $step['inputs']['__group'];
                 $step['evidence'] = $step['inputs']['__evidence'] ?? null;
@@ -188,8 +210,22 @@ final class PayrollResultService
         return $row['status'] === PayrollsTable::DRAFT && str_starts_with((string)$row['description'], self::VERSION);
     }
 
+    /** A compact revision supports stale checks even on installations without the optional detail columns. */
+    private static function productVersion(array $sources): string
+    {
+        return $sources ? ':P7:' . substr(hash('sha256', json_encode($sources, JSON_THROW_ON_ERROR)), 0, 32) : '';
+    }
+
+    public static function productChanged(?string $description, array $sources): bool
+    {
+        $position = strpos((string)$description, ':P7:');
+        $stored = $position === false ? '' : substr($description, $position);
+
+        return $stored !== self::productVersion($sources);
+    }
+
     /** Validate every slot before writing, including results that appear only in detail. */
-    public static function project(array $steps, bool $snapshot = false): array
+    public static function project(array $steps, bool $snapshot = false, array $products = []): array
     {
         $master = [];
         $items = [];
@@ -206,6 +242,9 @@ final class PayrollResultService
             $item = ['element' => $code, 'value' => $value];
             if ($snapshot) {
                 $source = $step['inputs'];
+                if ($products && !$items) {
+                    $source['__product'] = $products;
+                }
                 if (isset($step['group'])) {
                     $source['__group'] = $step['group'];
                     $source['__evidence'] = $step['evidence'] ?? null;
@@ -236,7 +275,8 @@ final class PayrollResultService
         $header = [
             'employee_id' => $row['employee_id'], 'work_history_id' => $row['work_history_id'],
             'payroll_month' => $row['payroll_month'], 'status' => PayrollsTable::DRAFT,
-            'description' => self::VERSION . bin2hex(random_bytes(12)), 'is_deleted' => 0,
+            'description' => self::VERSION . bin2hex(random_bytes(12)) . self::productVersion($row['product_sources'] ?? []),
+            'is_deleted' => 0,
         ] + $audit;
         $master = $row['projection']['master'];
         $codes = array_keys($master);

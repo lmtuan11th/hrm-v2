@@ -25,16 +25,16 @@ final class PayrollFormulaRegistry
             'UnusualAllowance' => ['Phụ cấp bất thường', 'tiền', 'PayrollAllowanceResolver theo từng khoản phát sinh'],
         ]],
         'product_group_types' => ['product_group_type_name', 'Năng suất', [
-            'ProductGroupType' => ['Lương nhóm sản phẩm', 'tiền', 'D07_ProductGroupService, chờ Phase 07'],
-            'ProductGroup2Type' => ['Lương nhóm sản phẩm thứ hai', 'tiền', 'D07_PayrollService, chờ Phase 07'],
+            'ProductGroupType' => ['Lương nhóm sản phẩm', 'tiền', 'product_group_details.amount_salary'],
+            'ProductGroup2Type' => ['Lương nhóm sản phẩm thứ hai', 'tiền', 'product_group_details.amount_salary2'],
             'ProductGroupPublicType' => ['Lương nhóm sản phẩm chung', 'tiền', 'D07_PayrollService, chờ Phase 07'],
-            'TotalAmoutSalaryTransfer' => ['Tổng tiền lương chuyển', 'tiền', 'D07_PayrollService, chờ Phase 07'],
+            'TotalAmoutSalaryTransfer' => ['Tổng tiền lương chuyển', 'tiền', 'product_groups.month_transfer và hai quỹ đã lưu'],
         ]],
         'shifts' => ['shift_name', 'Chấm công', [
             'CountShiftType' => ['Số ca đạt ngưỡng giờ', 'ca', 'V1 WorkPaidHours theo mã ca và ngưỡng giờ'],
         ]],
         'products' => ['product_name', 'Năng suất', [
-            'CountProduct' => ['Số sản phẩm', 'sản phẩm', 'D07_PayrollService, chờ Phase 07'],
+            'CountProduct' => ['Số sản phẩm', 'sản phẩm', 'product_personals.quantity theo mã sản phẩm'],
         ]],
     ];
     private const HISTORY = [
@@ -169,12 +169,25 @@ final class PayrollFormulaRegistry
             'CountHLDInMonth' => ['Số ngày lễ', 'Number', 'ngày', 'V1 HolidayType.Holiday', '1', 'sample'],
         ],
         'Năng suất' => [
-            'Efficiency' => ['Hiệu suất', 'Number', 'giá trị gốc', 'V1 hiệu suất', '1', 'future'],
-            'EfficiencyRequest' => ['Hiệu suất yêu cầu', 'Number', 'giá trị gốc', 'V1 hiệu suất', '1', 'future'],
+            'ProductQuantity' => ['Sản lượng cá nhân', 'Number', 'sản phẩm', 'product_analyses.amount2', '10',
+                'source', 'Tổng sản lượng cá nhân đã phân tích. Ví dụ: ProductQuantity * 2000.'],
+            'ProductSalary' => ['Lương sản phẩm cá nhân', 'Number', 'tiền', 'product_analyses.amount1', '500000',
+                'source', 'Tổng tiền sản phẩm đã lưu theo lịch sử. Ví dụ: ProductSalary + [LUONG_CONG].'],
+            'ProductGroupSalary' => ['Lương nhóm quỹ 1', 'Number', 'tiền', 'product_group_details.amount_salary',
+                '500000', 'source', 'Tổng quỹ 1 trong kỳ gốc. Ví dụ: ProductGroupSalary * 0.9.'],
+            'ProductGroupSalary2' => ['Lương nhóm quỹ 2', 'Number', 'tiền', 'product_group_details.amount_salary2',
+                '100000', 'source', 'Tổng quỹ 2 trong kỳ gốc. Ví dụ: ProductGroupSalary + ProductGroupSalary2.'],
+            'ProductBonus' => ['Thưởng nhận trong kỳ', 'Number', 'tiền', 'payroll_bonuses.value1', '100000',
+                'source', 'Thưởng tháng và chuyển kỳ đã lưu. Ví dụ: [LUONG_CONG] + ProductBonus.'],
+            'Efficiency' => ['Hiệu suất', 'Number', 'sản phẩm/giờ', 'product_analyses.efficiency', '1',
+                'source', 'Sản lượng trên giờ hưởng lương. Ví dụ: IF(Efficiency >= 1, 50000, 0).'],
+            'EfficiencyRequest' => ['Hiệu suất yêu cầu', 'Number', 'sản phẩm/giờ', 'product_analyses.efficiency_request',
+                '1', 'source', 'Mức theo thâm niên, tháng. Ví dụ: IF(Efficiency >= EfficiencyRequest, 50000, 0).'],
             'GSDMain' => ['GSD chính', 'Number', 'GSD', 'V1 phân tích sản phẩm', '100', 'future'],
             'GSDSupport' => ['GSD hỗ trợ', 'Number', 'GSD', 'V1 phân tích sản phẩm', '50', 'future'],
             'FinalResult' => ['Kết quả cuối', 'Number', 'giá trị gốc', 'V1 KPI', '1', 'future'],
-            'KPIMonthFinalResult' => ['KPI tháng cá nhân', 'Number', 'giá trị gốc', 'V1 KPI', '1', 'future'],
+            'KPIMonthFinalResult' => ['KPI tháng cá nhân', 'Number', 'điểm', 'product_group_details.kpi / điểm nhập khi tính thưởng',
+                '1', 'source', 'Điểm cá nhân duy nhất trong kỳ. Ví dụ: KPIMonthFinalResult * 100000.'],
             'DeptKPIsMonthFinalResult' => ['KPI tháng đơn vị', 'Number', 'giá trị gốc', 'V1 KPI', '1', 'future'],
             'BonusAmountOrg' => ['Thưởng đơn vị', 'Number', 'tiền', 'V1 quỹ thưởng', '100', 'future'],
         ],
@@ -310,6 +323,9 @@ final class PayrollFormulaRegistry
         $samples = [
             'Lương theo công' => 'IF(StdWorkDay > 0, ROUND(BasicSalaryNew / StdWorkDay * PaidWorkDay, 0), 0)',
             'Thưởng đủ công' => 'IF(PaidWorkDay >= StdWorkDay, 500000, 0)',
+            'Thưởng hiệu suất' => 'IF(Efficiency >= EfficiencyRequest, ProductSalary * 0.1, 0)',
+            'Thưởng KPI' => 'KPIMonthFinalResult * 100000',
+            'Hai quỹ nhóm' => 'ProductGroupSalary + ProductGroupSalary2',
             'Điều kiện kết hợp' => 'IF(PaidWorkDay >= StdWorkDay AND LateEarlyCount == 0, 1000000, 0)',
             'Liên kết công thức' => '[LUONG_CONG] + [PC_DT] + [PC_TRACH_NHIEM]',
             'Tổng khấu trừ' => 'EmployeeInsuranceTotal + PersonalIncomeTax + SalaryAdvance + OtherDeductions',
@@ -359,7 +375,7 @@ final class PayrollFormulaRegistry
                         $caption .= ' (mẫu 8 giờ)';
                     }
                     $availability = match ($table) {
-                        'products', 'product_group_types' => 'future',
+                        'product_group_types' => $prefix === 'ProductGroupPublicType' ? 'future' : 'source',
                         'shifts' => 'sample',
                         default => $prefix === 'LeaveCount' ? 'sample' : 'source',
                     };
@@ -372,6 +388,7 @@ final class PayrollFormulaRegistry
                         $source,
                         $unit === 'tiền' ? '500000' : '2',
                         $availability,
+                        $group === 'Năng suất' ? "$caption theo mã $code. Ví dụ: $name * 1." : null,
                     );
                 }
             }

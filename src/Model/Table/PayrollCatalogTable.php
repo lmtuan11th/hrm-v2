@@ -446,7 +446,7 @@ abstract class PayrollCatalogTable extends Table
     }
 
     /** One payroll-specific lock protects non-unique code indexes and parent/child writers. */
-    private function write(Closure $callback): mixed
+    protected function write(Closure $callback): mixed
     {
         $db = $this->getConnection();
         $driver = $db->getDriver();

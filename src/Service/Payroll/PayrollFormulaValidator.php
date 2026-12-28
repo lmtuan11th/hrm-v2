@@ -64,8 +64,14 @@ final class PayrollFormulaValidator
                 $plans[$code]['compiled'] = $compiled;
                 foreach ($compiled['variables'] as $name) {
                     if (isset($types[$name])) {
+                        if ((bool)($row['is_bonus'] ?? false) !== (bool)($plans[$name]['row']['is_bonus'] ?? false)) {
+                            throw new InvalidArgumentException('Không tham chiếu chéo giữa công thức thưởng và lương tháng.');
+                        }
                         $plans[$code]['dependencies'][] = $name;
                     } else {
+                        if (!empty($row['is_bonus']) && $name === 'ProductBonus') {
+                            throw new InvalidArgumentException('Công thức thưởng không được tham chiếu lại thưởng đã lưu.');
+                        }
                         $plans[$code]['inputs'][] = $this->registry->variable($name);
                     }
                 }
@@ -90,7 +96,47 @@ final class PayrollFormulaValidator
             return $order ?: strcmp($a['row']['code'], $b['row']['code']);
         });
 
+        $this->checkProductAmounts($plans);
+
         return $plans;
+    }
+
+    /** Resolve aliases in the typed expression tree to prevent adding the same monetary source twice. */
+    private function checkProductAmounts(array $plans): void
+    {
+        $sources = [];
+        foreach ($plans as $code => $plan) {
+            foreach ($plan['inputs'] as $input) {
+                if ($input['group'] === 'Năng suất' && $input['unit'] === 'tiền') {
+                    $sources[$input['name']] = [$input['name'] => true];
+                }
+            }
+            if (isset($plan['compiled'])) {
+                $sources[$code] = $this->productAmounts($plan['compiled']['tree'], $sources, $code);
+            }
+        }
+    }
+
+    /** Conditional branches are alternatives. Only additive operands must represent distinct receipts. */
+    private function productAmounts(array $node, array $sources, string $code): array
+    {
+        if ($node['op'] === 'variable') {
+            return $sources[$node['value']] ?? [];
+        }
+        if (!in_array($node['op'], ['+', 'IF', 'ROUND'], true)) {
+            return [];
+        }
+        $args = $node['op'] === 'IF' ? array_slice($node['args'], 1) : $node['args'];
+        $amounts = [];
+        foreach ($args as $arg) {
+            $child = $this->productAmounts($arg, $sources, $code);
+            if ($node['op'] === '+' && array_intersect_key($amounts, $child)) {
+                throw new InvalidArgumentException("$code: Cộng trùng nguồn tiền sản phẩm hoặc thưởng.");
+            }
+            $amounts += $child;
+        }
+
+        return $amounts;
     }
 
     /** A prior-period reference is a whole saved code, including underscores, not a current-period edge. */

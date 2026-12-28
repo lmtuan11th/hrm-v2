@@ -140,6 +140,10 @@ final class PayrollDeductionService
                 ) {
                     throw new InvalidArgumentException("$code: Nguồn thu nhập khác tiền tệ.");
                 }
+                $meta = $context['variable_sources'][$name] ?? [];
+                if (($meta['group'] ?? '') === 'Năng suất' && ($meta['unit'] ?? '') === 'tiền') {
+                    $seen[$name] = true;
+                }
                 if (str_contains($name, 'Allowance_')) {
                     $seen[$name] = true;
                     $this->checkAllowanceTax($context, $name, $rules['income'][$code]);

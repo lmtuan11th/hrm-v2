@@ -7,7 +7,7 @@ $this->Html->css('common/crud-ui', ['block' => true]);
 $employeeHistory ??= false;
 $this->Html->script([
     'common/crud-ui',
-    ...($employeeHistory ? ['common/employee-lookup', 'common/tree-dropdown'] : []),
+    ...($employeeHistory || $module === 'ProductGroups' ? ['common/employee-lookup', 'common/tree-dropdown'] : []),
     'modules/attendance-configuration-fields',
     'modules/payroll-catalog',
     'modules/' . $scriptName,
@@ -19,6 +19,21 @@ foreach ($actions as $key => $action) {
 }
 if ($employeeHistory) {
     $api['employeeLookup'] = $this->Url->build(['action' => 'employeeLookup']);
+}
+if ($module === 'ProductGroups') {
+    $actions = ['detail', 'employeeLookup'];
+    if ($crudPermissions['edit']) {
+        $actions = [...$actions, 'member', 'removeMember', 'populate'];
+    }
+    if ($canPreview) {
+        $actions[] = 'preview';
+    }
+    if ($canCalculate) {
+        $actions[] = 'calculate';
+    }
+    foreach ($actions as $action) {
+        $api[$action] = $this->Url->build(['action' => $action]);
+    }
 }
 if ($canConfirm ?? false) {
     $api['confirm'] = $this->Url->build(['action' => 'confirm']);

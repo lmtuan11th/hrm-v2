@@ -113,18 +113,28 @@ final class PayrollCalculationService
         ) {
             $row['errors'][] = 'Bảng lương hiện có không được phép tính lại hoặc khác lịch sử công tác.';
         }
+        $row['product_sources'] = $context['product_sources'] ?? [];
+        if ($existing && PayrollResultService::productChanged($existing[0]['description'], $row['product_sources'])) {
+            $row['warnings'][] = PayrollResultService::PRODUCT_WARNING;
+        }
         if ($row['errors']) {
             return $row;
         }
-        if (!$context['attendance']) {
+        $needsAttendance = !isset($context['product_sources']) || isset($context['policy_data']);
+        foreach ($context['variable_sources'] as $source) {
+            if ($source['required'] && in_array($source['group'], ['Chấm công', 'Trực', 'Nghỉ phép', 'Tăng ca'], true)) {
+                $needsAttendance = true;
+            }
+        }
+        if (!$context['attendance'] && $needsAttendance) {
             $row['status'] = 'skipped';
 
             return $row;
         }
         $days = $context['variables'];
         if (
-            !$context['attendance']['item_count']
-            || !isset($days['PaidWorkDay'], $days['RealWorkDay'], $days['StdWorkDay'])
+            $needsAttendance && (!$context['attendance']['item_count']
+            || !isset($days['PaidWorkDay'], $days['RealWorkDay'], $days['StdWorkDay']))
         ) {
             $row['errors'][] = 'Bảng công thiếu tổng công hoặc chi tiết ngày.';
         }
@@ -164,7 +174,7 @@ final class PayrollCalculationService
             return $row;
         }
         try {
-            $projection = PayrollResultService::project($row['steps'], $this->results->snapshot);
+            $projection = PayrollResultService::project($row['steps'], $this->results->snapshot, $row['product_sources']);
         } catch (ApiProblemException $error) {
             $row['errors'][] = $error->getMessage();
 

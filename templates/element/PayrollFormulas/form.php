@@ -42,6 +42,11 @@ $sections = [
                 ]) ?>
             <?php endforeach; ?>
         </div>
+        <?php if (isset($definitions['is_bonus'])) : ?>
+            <p class="text-muted">Bảng thưởng dùng các phần tử có chọn Thành phần thưởng.
+                Chọn Lưu kết quả cho đúng một tổng thưởng kiểu số. Trong lương tháng, dùng ProductBonus
+                để nhận khoản thưởng đã lưu theo kỳ.</p>
+        <?php endif; ?>
         <?php if (isset($definitions['formula'])) : ?>
             <p data-prior-hint hidden>Nhập một mã đã bật lưu kết quả, ví dụ [LUONG_CONG].</p>
             <div class="d-flex gap-2 flex-wrap">

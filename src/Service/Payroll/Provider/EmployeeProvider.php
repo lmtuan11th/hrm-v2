@@ -39,6 +39,20 @@ final class EmployeeProvider
         }
     }
 
+    /** Return null only when the actor has explicit company-wide access. */
+    public function units(): ?array
+    {
+        return $this->scope;
+    }
+
+    /** Reject access before reading any unit data. */
+    public function requireUnit(int $unit): void
+    {
+        if ($unit < 1 || ($this->scope !== null && !in_array($unit, $this->scope, true))) {
+            throw new ApiProblemException('Đơn vị ngoài phạm vi được phép.', 403);
+        }
+    }
+
     /** Return only authorized organization options and active payroll catalogs. */
     public function options(): array
     {

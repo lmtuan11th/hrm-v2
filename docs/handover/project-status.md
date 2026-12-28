@@ -1,5 +1,9 @@
 # HRM V2 — Project Status
 
+## 28/12/2026 · Payroll Phase 07 — Sản lượng, quỹ nhóm và thưởng · IMPLEMENTED / UAT_PENDING
+
+Nền `f732133`. [Phase 07](../payroll/phase-07.md) gồm 07A cấu hình và sản lượng, 07B phân tích, 07C phân bổ hai quỹ và 07D thưởng, tích hợp công thức lương tháng và chính sách Phase 06. PHPUnit 620 test / 7.551 assertion, SQLite cô lập và Chrome với API giả lập 6/6. Chờ áp dụng thủ công SQL quyền, đối soát quy tắc thưởng, nguồn độc lập và UAT. C07_Operation chưa xác minh bảng đích.
+
 ## 28/12/2026 · Payroll Phase 06 — Bảo hiểm, thuế TNCN và khấu trừ · IMPLEMENTED / UAT_PENDING
 
 Nền `feb586d`. [Phase 06](../payroll/phase-06.md) bổ sung bốn CRUD jqxGrid, chính sách theo hiệu lực, xác nhận hồ sơ và kỳ, tính bảo hiểm, thuế, khấu trừ và thực lĩnh. PHPUnit 606 test / 7.382 assertion. MariaDB cô lập và Chrome với API mô phỏng đạt. Chờ áp dụng thủ công SQL, gán quyền và xác nhận nghiệp vụ với HR.

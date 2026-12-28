@@ -9,6 +9,7 @@ use App\Service\Payroll\Provider\AttendanceProvider;
 use App\Service\Payroll\Provider\EmployeeProvider;
 use App\Service\Payroll\Provider\InsuranceProvider;
 use App\Service\Payroll\Provider\PayrollPolicyProvider;
+use App\Service\Payroll\Provider\ProductPayrollProvider;
 use App\Service\Payroll\Provider\SalaryProvider;
 use Cake\ORM\Locator\LocatorInterface;
 use DateTimeImmutable;
@@ -39,9 +40,11 @@ final class PayrollContextService
     /** Bind the authorized actor before opening any source query. */
     public function __construct(
         private readonly LocatorInterface $tables,
-        int $actorId,
-        bool $all = false,
+        private readonly int $actorId,
+        private readonly bool $all = false,
         bool $monthly = false,
+        private readonly bool $bonus = false,
+        private readonly array $bonusKpi = [],
     ) {
         $this->employees = new EmployeeProvider($tables, $actorId, $all);
         $this->salary = new SalaryProvider($tables);
@@ -54,8 +57,11 @@ final class PayrollContextService
         $this->formulas = new PayrollFormulaService($registry);
         $this->validator = new PayrollContextValidator($registry);
         $this->configuration = $tables->get('PayrollFormulas')->configuration();
-        if ($monthly) {
-            $this->configuration = array_filter($this->configuration, static fn(array $row): bool => !$row['is_bonus']);
+        if ($monthly || $bonus) {
+            $this->configuration = array_filter(
+                $this->configuration,
+                static fn(array $row): bool => (bool)$row['is_bonus'] === $bonus,
+            );
         }
     }
 
@@ -221,6 +227,7 @@ final class PayrollContextService
         $salary = $this->salary->load($ids, $from, $to);
         $allowances = $this->allowances->load($ids, $from, $to);
         $attendance = $this->attendance->load($ids, $from, $to);
+        $products = new ProductPayrollProvider($this->tables, $this->actorId, $this->all, $ids, $from, $to);
         $contexts = [];
         foreach ($people as $person) {
             $id = (int)$person['id'];
@@ -236,7 +243,7 @@ final class PayrollContextService
             $this->attendance->populate($context, $attendance);
             $this->allowances->populate($context, $allowances);
             $this->policies?->populate($context, $policies);
-            $this->validate($context);
+            $this->validate($context, $products);
             $contexts[] = $context;
         }
 
@@ -244,7 +251,7 @@ final class PayrollContextService
     }
 
     /** Inspect once per group. A broken formula affects only the corresponding group. */
-    private function validate(array &$context): void
+    private function validate(array &$context, ProductPayrollProvider $products): void
     {
         $required = [];
         $context['formula_codes'] = [];
@@ -274,6 +281,7 @@ final class PayrollContextService
                 }
             }
         }
+        $products->populate($context, $required, $this->bonusKpi[$context['employee_id']] ?? null);
         $this->validator->validate($context, $required);
     }
 

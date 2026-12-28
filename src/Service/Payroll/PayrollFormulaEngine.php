@@ -47,6 +47,16 @@ final class PayrollFormulaEngine
         return $plan['type'] === 'Number' ? PayrollDecimal::round($result, '4') : $result;
     }
 
+    /** Keep full precision for checking whether a fund difference is due only to rounding. */
+    public function decimalResult(array $plan, array $values): string
+    {
+        if ($plan['type'] !== 'Number') {
+            throw new InvalidArgumentException('Cần công thức trả về số.');
+        }
+
+        return $this->run($plan['tree'], $values);
+    }
+
     /** Evaluate only the selected branch of IF, AND or OR. */
     private function run(array $node, array $values): string|bool
     {

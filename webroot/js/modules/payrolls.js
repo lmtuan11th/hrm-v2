@@ -116,6 +116,13 @@
         const notices = stored
             ? (row.snapshot ? [] : ['Bản ghi thiếu thông tin công thức lịch sử. Hiển thị kết quả đã lưu.'])
             : [...row.errors, ...row.warnings];
+        if (stored) notices.push(...(row.warnings || []));
+        for (const [key, source] of Object.entries(row.product_sources || {})) {
+            if (key === 'kpi') notices.push('Điểm KPI nhập ' + source);
+            else if (source.analysis_ids) notices.push('Phân tích #' + source.analysis_ids.join(', '));
+            else if (source.member_id) notices.push('Phân bổ nhóm #' + source.member_id);
+            else if (source.origin) notices.push('Thưởng ' + source.code + ' kỳ ' + source.origin.slice(0, 7));
+        }
         container.find('[data-notices]').text(notices.join(' · '));
         const steps = row.steps.map((step, index) => ({
             id: index + 1, category: step.group, code: step.code, name: step.name, type: step.type,
