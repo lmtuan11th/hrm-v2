@@ -6,7 +6,7 @@ declare(strict_types=1);
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 id="groupMembersTitle">Thành viên và phân bổ</h5>
+                <h5 id="groupMembersTitle">Phân bổ lương thưởng nhóm</h5>
                 <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Đóng"></button>
             </div>
             <div class="modal-body">
@@ -20,16 +20,16 @@ declare(strict_types=1);
                                 'definition' => ['Nhân viên', 'employee', null, true],
                             ]) ?>
                             <div class="col-6 col-md-3 crud-field">
-                                <label for="memberRate">Hệ số</label>
+                                <label for="memberRate">Hệ số cá nhân</label>
                                 <input id="memberRate" name="rate" class="crud-input" inputmode="decimal">
                             </div>
                             <div class="col-6 col-md-3 crud-field">
-                                <label for="memberKpi">KPI</label>
+                                <label for="memberKpi">Điểm KPI</label>
                                 <input id="memberKpi" name="kpi" class="crud-input" inputmode="decimal">
                             </div>
                         </div>
-                        <button type="submit" class="crud-btn crud-btn-outline">Thêm / cập nhật</button>
-                        <button type="button" data-populate class="crud-btn crud-btn-outline">Tổng hợp thành viên</button>
+                        <button type="submit" class="crud-btn crud-btn-outline">Thêm hoặc cập nhật thành viên</button>
+                        <button type="button" data-populate class="crud-btn crud-btn-outline">Bổ sung thành viên theo đơn vị</button>
                     </form>
                 <?php endif; ?>
             </div>
@@ -38,7 +38,7 @@ declare(strict_types=1);
                     <button type="button" class="crud-btn crud-btn-outline" data-preview>Xem trước phân bổ</button>
                 <?php endif; ?>
                 <?php if ($canCalculate) : ?>
-                    <button type="button" class="crud-btn crud-btn-primary" data-save disabled>Lưu kết quả</button>
+                    <button type="button" class="crud-btn crud-btn-primary" data-save disabled>Lưu phân bổ</button>
                 <?php endif; ?>
             </div>
         </div>

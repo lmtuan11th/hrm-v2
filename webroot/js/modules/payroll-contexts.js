@@ -69,7 +69,7 @@
             'Ngày nghỉ việc ' + show(v.DateQuit)].join(' · ')).appendTo(person);
         const notices = detail.find('[data-notices]').empty();
         for (const message of [...data.errors, ...data.warnings]) {
-            $('<div class="text-danger">').text(message).appendTo(notices);
+            $('<div class="text-danger">').text(PayrollResultTerms.message(message)).appendTo(notices);
         }
         if (data.missing_variables.length) {
             $('<div class="text-danger">').text('Thiếu đầu vào bắt buộc — ' + data.missing_variables.join(', ')).appendTo(notices);
@@ -95,7 +95,7 @@
             'Chuẩn ' + show(v.StdWorkDay) + ' · Thực tế ' + show(v.RealWorkDay) + ' · Hưởng lương ' + show(v.PaidWorkDay),
             ...(data.attendance?.formula_days ?? []).map(row => row.date + ' · Công theo công thức ' + row.result)
         ]);
-        variables = Object.values(data.variable_sources);
+        variables = Object.values(data.variable_sources).map(PayrollResultTerms.variable);
         for (const group of ['Nghỉ phép', 'Tăng ca']) {
             section(group, variables.filter(item => item.group === group && item.status === 'available')
                 .map(item => item.label + ' · ' + item.value + ' ' + item.unit));

@@ -2,10 +2,10 @@
 declare(strict_types=1);
 
 $fields = [
-    'efficiency_year' => ['Năm', 'integer', null, true],
+    'efficiency_year' => ['Năm áp dụng', 'integer', null, true],
     'seniority_month' => ['Thâm niên (tháng)', 'integer', null, true],
-    'date_from' => ['Từ ngày', 'date', null],
-    'date_to' => ['Đến ngày', 'date', null],
+    'date_from' => ['Hiệu lực từ ngày', 'date', null],
+    'date_to' => ['Hiệu lực đến ngày', 'date', null],
 ];
 ?>
 <div class="row g-3" data-product-record>

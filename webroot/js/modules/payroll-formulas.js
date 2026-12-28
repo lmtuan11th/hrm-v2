@@ -66,7 +66,7 @@
         try {
             const { data } = await axios.get(api.getFormulaMetadata, { params });
             if (version !== metadataVersion) return;
-            variables = data.data.variables;
+            variables = data.data.variables.map(PayrollResultTerms.variable);
             const groups = form.find('[data-variable-group]');
             const selected = groups.val();
             groups.empty().append(new Option('Tất cả nhóm', ''));
@@ -165,7 +165,7 @@
                 if (run) showResults(panel, data.data);
                 else showInputs(panel, data.data);
             } catch (error) {
-                if (version === revision) status.text(error.response?.data?.message || 'Không thể kiểm tra công thức.');
+                if (version === revision) status.text(PayrollResultTerms.message(error.response?.data?.message) || 'Không thể kiểm tra công thức.');
             }
         });
     }

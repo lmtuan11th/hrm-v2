@@ -10,10 +10,11 @@
         let group;
         let token;
         let pending = false;
+        const sources = { Manual: 'Nhập tay', AddNew: 'Thêm thành viên', Machine: 'Tự động' };
         const fields = [
-            ['employee_code', 'Mã NV'], ['employee_name', 'Họ tên'], ['paid_days', 'Công hưởng lương'],
-            ['rate', 'Hệ số'], ['kpi', 'KPI'], ['conversed_work_hours', 'Công quy đổi'],
-            ['amount_salary', 'Quỹ 1'], ['amount_salary2', 'Quỹ 2'], ['status', 'Nguồn']
+            ['employee_code', 'Mã nhân viên'], ['employee_name', 'Họ tên'], ['paid_days', 'Công hưởng lương'],
+            ['rate', 'Hệ số cá nhân'], ['kpi', 'Điểm KPI'], ['conversed_work_hours', 'Công quy đổi'],
+            ['amount_salary', 'Nhận từ quỹ 1'], ['amount_salary2', 'Nhận từ quỹ 2'], ['status', 'Nguồn dữ liệu']
         ];
         if (form.length) {
             EmployeeLookup.init(form.find('[data-employee-lookup]'), () => {
@@ -27,7 +28,8 @@
             group = data.group;
             token = data.token;
             save.prop('disabled', !token);
-            const notes = [group.code, 'Quỹ 1 ' + group.salary_budget, 'Quỹ 2 ' + (group.salary_budget2 ?? '—'),
+            const notes = ['Nhóm ' + group.code, 'Quỹ lương thưởng 1 ' + group.salary_budget,
+                'Quỹ lương thưởng 2 ' + (group.salary_budget2 ?? '—'),
                 data.members.length + ' thành viên'];
             if (data.total) notes.push('Tổng công quy đổi ' + data.total);
             for (const [key, fund] of Object.entries(data.funds || {})) {
@@ -49,7 +51,10 @@
             }
             const columns = fields.map(([datafield, text]) => ({
                 datafield, text, width: 140,
-                cellsrenderer: (row, key, value) => GridCommon.textCell(row, key, value ?? '—')
+                cellsrenderer(row, key, value) {
+                    const label = key === 'status' ? sources[value] ?? value : value;
+                    return GridCommon.textCell(row, key, label ?? '—');
+                }
             }));
             if (permissions.edit) {
                 columns.unshift({
@@ -78,10 +83,10 @@
                     render(result.data.data);
                     $('#formSearchProductGroups').trigger('submit');
                     if (data.data.warnings?.length) showWarning(data.data.warnings.join(' · '));
-                    else showSuccess('Đã cập nhật nhóm.');
+                    else showSuccess(action === 'calculate' ? 'Đã lưu phân bổ lương thưởng nhóm.' : 'Đã cập nhật thành viên.');
                 }
             } catch (error) {
-                showError(error.response?.data?.message || 'Không thể xử lý nhóm.');
+                showError(error.response?.data?.message || 'Không thể xử lý phân bổ lương thưởng nhóm.');
             } finally {
                 pending = false;
             }
@@ -108,7 +113,9 @@
             if (await CrudCommon.confirmDelete()) request('removeMember', { employee_id: this.dataset.id });
         });
         save.on('click', async () => {
-            if (token && await CrudCommon.confirmAction('Lưu phân bổ cho toàn nhóm?')) request('calculate', { token });
+            if (token && await CrudCommon.confirmAction('Lưu phân bổ lương thưởng cho toàn nhóm?')) {
+                request('calculate', { token });
+            }
         });
     });
 })();

@@ -27,7 +27,8 @@ const PayrollCatalogUI = (() => {
     }
 
     function init(module, editor = null) {
-        const { api, permissions, columns, label } = JSON.parse($('#' + module + 'Config').text());
+        const { api, permissions, columns, label, resultScreen } = JSON.parse($('#' + module + 'Config').text());
+        const displayMessage = resultScreen || module === 'PayrollFormulas' ? PayrollResultTerms.message : text => text;
         const page = $('#page' + module);
         const search = $('#formSearch' + module);
         const form = $('#form' + module);
@@ -75,7 +76,8 @@ const PayrollCatalogUI = (() => {
                     const buttons = CrudUI.actionButtons(record?.id, permissions);
                     if (module !== 'ProductGroups' || !Number.isSafeInteger(Number(record?.id))) return buttons;
                     const member = $('<button>', {
-                        class: 'crud-icon-btn', type: 'button', title: 'Thành viên', 'aria-label': 'Thành viên',
+                        class: 'crud-icon-btn', type: 'button', title: 'Thành viên và phân bổ',
+                        'aria-label': 'Thành viên và phân bổ',
                         'data-members': Number(record.id)
                     }).append($('<i>', { class: 'feather icon-users' }));
                     return $(buttons).append(member)[0].outerHTML;
@@ -94,7 +96,7 @@ const PayrollCatalogUI = (() => {
             datafields: [{ name: 'id', type: 'number' }, ...columns.map(([name]) => ({ name, type: 'string' }))],
             options: {
                 pageable: false, sortable: true, rowsheight: 44,
-                localization: { emptydatastring: 'Không có bản ghi phù hợp.' }
+                localization: { emptydatastring: resultScreen ? 'Không có ' + label + ' phù hợp.' : 'Không có bản ghi phù hợp.' }
             },
             layout: { minHeight: 260, bottomSpacing: 84 },
             onSort(field, order) {
@@ -184,7 +186,7 @@ const PayrollCatalogUI = (() => {
                 modal.modal('show');
             } catch (error) {
                 opening = false;
-                showError(error.response?.data?.message || error.message || 'Không thể tải bản ghi.');
+                showError(displayMessage(error.response?.data?.message || error.message) || 'Không thể tải bản ghi.');
             }
         }
 
@@ -216,14 +218,14 @@ const PayrollCatalogUI = (() => {
                     const response = result.data;
                     if (!response?.success) {
                         fields.errors(form, response?.errors);
-                        showError(response?.message || 'Không thể lưu bản ghi.');
+                        showError(displayMessage(response?.message) || 'Không thể lưu bản ghi.');
                         return false;
                     }
-                    showSuccess(response.message || 'Đã lưu bản ghi.');
+                    showSuccess(resultScreen ? 'Đã lưu ' + label + '.' : response.message || 'Đã lưu bản ghi.');
                     return true;
                 } catch (error) {
                     fields.errors(form, error.response?.data?.errors);
-                    showError(error.response?.data?.message || error.message || 'Không thể lưu bản ghi.');
+                    showError(displayMessage(error.response?.data?.message || error.message) || 'Không thể lưu bản ghi.');
                     return false;
                 } finally {
                     form.find('details [data-field-error]:not([hidden])').closest('details').prop('open', true);
@@ -243,10 +245,10 @@ const PayrollCatalogUI = (() => {
                 if (!await CrudCommon.confirmDelete()) return;
                 const { data } = await axios.delete(api.delete + '/' + id);
                 if (!data?.success) throw new Error(data?.message || 'Không thể xóa bản ghi.');
-                showSuccess(data.message || 'Đã xóa bản ghi.');
+                showSuccess(resultScreen ? 'Đã xóa ' + label + '.' : data.message || 'Đã xóa bản ghi.');
                 await load(currentPage);
             } catch (error) {
-                showError(error.response?.data?.message || error.message || 'Không thể xóa bản ghi.');
+                showError(displayMessage(error.response?.data?.message || error.message) || 'Không thể xóa bản ghi.');
             } finally {
                 pendingDeletes.delete(id);
             }

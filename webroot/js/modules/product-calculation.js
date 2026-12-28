@@ -1,17 +1,19 @@
 (() => {
     'use strict';
 
-    const { api, month, analysis } = JSON.parse($('#productConfig').text());
+    const { api, month, analysis, analysisTypes } = JSON.parse($('#productConfig').text());
     const form = $('#productFilters');
     const modal = $('#productDetail');
     const grid = $('#productGrid');
     const save = modal.find('[data-save]');
-    const types = { Employee: 'Cá nhân', EmployeeGroup: 'Tổng theo nhân viên', Department: 'Đơn vị' };
+    const bonusFields = { CurrencyId: 'Tiền tệ', KPIMonthFinalResult: 'Điểm KPI cá nhân' };
+    const resultLabel = analysis ? 'kết quả phân tích' : 'bảng thưởng';
     const money = value => String(value).replace(/^-?\d+/, digits => digits.replace(/\B(?=(\d{3})+(?!\d))/g, ','));
     const columns = analysis ? [
-        ['analysis_type', 'Loại', 170], ['employee_code', 'Mã nhân viên', 130], ['employee_name', 'Họ tên', 175],
-        ['amount2', 'Sản lượng', 130], ['amount1', 'Tiền sản lượng', 155], ['paid_work_hours', 'Giờ hưởng lương', 150],
-        ['efficiency', 'Hiệu suất', 120], ['efficiency_request', 'Mức yêu cầu', 125],
+        ['analysis_type', 'Cấp tổng hợp', 180], ['employee_code', 'Mã nhân viên', 130], ['employee_name', 'Họ tên', 175],
+        ['amount2', 'Khối lượng công việc', 175], ['amount1', 'Tiền theo khối lượng', 175],
+        ['paid_work_hours', 'Giờ hưởng lương', 150], ['efficiency', 'Hiệu suất', 120],
+        ['efficiency_request', 'Định mức hiệu suất', 160],
         ...Array.from({ length: 6 }, (_, i) => ['efficiency_week' + (i + 1), 'Tuần ' + (i + 1), 110])
     ] : [
         ['employee_code', 'Mã nhân viên', 130], ['employee_name', 'Họ tên', 175],
@@ -19,9 +21,10 @@
         ['payroll_month', 'Kỳ nhận', 130], ['amount1', 'Tổng thưởng', 160], ['currency_id', 'Tiền tệ', 110]
     ];
     const items = analysis ? [
-        ['id', 'Giao dịch', 95], ['work_date', 'Ngày', 155], ['product_code', 'Sản phẩm', 140],
-        ['revision_no', 'Phiên bản', 105], ['quantity', 'Sản lượng', 120], ['price', 'Đơn giá', 135],
-        ['amount1', 'Tiền sản lượng', 155], ['formula_amount1', 'Công thức', 230]
+        ['id', 'ID bản ghi', 100], ['work_date', 'Ngày làm việc', 155], ['product_code', 'Mã công việc', 140],
+        ['revision_no', 'Phiên bản đơn giá', 160], ['quantity', 'Khối lượng công việc', 175],
+        ['price', 'Đơn giá / đơn vị', 145], ['amount1', 'Tiền theo khối lượng', 175],
+        ['formula_amount1', 'Công thức tính tiền', 230]
     ] : [
         ['code', 'Mã', 160], ['name', 'Tên phần tử', 180], ['formula', 'Công thức', 340], ['result', 'Kết quả', 170]
     ];
@@ -37,8 +40,9 @@
             datafield, text, width,
             cellsrenderer(row, key, value) {
                 let label = value == null || value === '' ? '—' : value;
-                if (key === 'analysis_type') label = types[value] ?? label;
+                if (key === 'analysis_type') label = analysisTypes[value] ?? label;
                 if (key === 'currency_id') label = currencies[value] ?? label;
+
                 if (key === 'amount1') label = money(label);
                 return GridCommon.textCell(row, key, label);
             }
@@ -70,15 +74,23 @@
             const result = data.data;
             preview = id ? null : { ...filters, token: result.token };
             save.toggle(Boolean(preview));
-            modal.find('[data-message]').text([...(result.warnings || []),
-                ...(analysis && preview ? ['Lưu sẽ cập nhật toàn bộ đơn vị trong tháng.'] : [])].join(' · '));
+            const warnings = (result.warnings || []).map(PayrollResultTerms.message);
+            if (analysis && preview) {
+                warnings.push('Khi lưu, hệ thống cập nhật kết quả của cả đơn vị trong tháng đã chọn.');
+            }
+            modal.find('[data-message]').text(warnings.join(' · '));
+            const details = !analysis && id ? result.items.map(item => ({
+                ...item,
+                name: bonusFields[item.code] ?? item.name,
+                result: item.code === 'CurrencyId' ? currencies[item.result] ?? item.result : item.result
+            })) : result.items;
             modal.one('shown.bs.modal', () => {
                 render('#productSummary', columns, result.summaries);
-                render('#productItems', items, result.items);
+                render('#productItems', items, details);
             });
             modal.modal('show');
         } catch (error) {
-            showError(error.response?.data?.message || 'Không thể tải kết quả.');
+            showError(PayrollResultTerms.message(error.response?.data?.message) || 'Không thể tải ' + resultLabel + '.');
         } finally {
             pending = false;
         }
@@ -126,7 +138,7 @@
         function filters() {
             const values = FormSearch.getData(form);
             if (!values.payroll_month || (analysis && !values.org_structure_id)) {
-                showWarning('Chọn tháng và đơn vị để phân tích.');
+                showWarning(analysis ? 'Chọn tháng lương và đơn vị để phân tích.' : 'Chọn kỳ gốc của bảng thưởng.');
                 return null;
             }
             return values;
@@ -149,24 +161,25 @@
             if (!values) return;
             if (!analysis && (!values.employee_id || !values.mode || !values.currency_id
                 || (values.mode === 'Transfer' && !values.transfer_month))) {
-                showWarning('Chọn nhân viên, hình thức, tiền tệ và kỳ nhận nếu chuyển thưởng.');
+                showWarning('Chọn nhân viên, hình thức thưởng và tiền tệ. Nếu chuyển kỳ, chọn tháng nhận thưởng.');
                 return;
             }
             open(values);
         });
         save.on('click', () => CrudCommon.withButton(save, async () => {
-            if (!preview || !await CrudCommon.confirmAction('Lưu kết quả đã xem trước?')) return;
+            if (!preview || !await CrudCommon.confirmAction('Lưu ' + resultLabel + ' đã xem trước?')) return;
             try {
                 const { data } = await axios.post(api.calculate, preview);
                 modal.modal('hide');
                 submitted = { ...preview };
                 delete submitted.token;
                 preview = null;
-                if (data.data.warnings?.length) showWarning(data.data.warnings.join(' · '));
-                else showSuccess('Đã lưu kết quả.');
+                if (data.data.warnings?.length) showWarning(data.data.warnings.map(PayrollResultTerms.message).join(' · '));
+                else showSuccess('Đã lưu ' + resultLabel + '.');
                 await load(1);
             } catch (error) {
-                showError(error.response?.data?.message || 'Lưu thất bại. Vui lòng xem trước lại.');
+                showError(PayrollResultTerms.message(error.response?.data?.message)
+                    || 'Không thể lưu ' + resultLabel + '. Vui lòng xem trước lại.');
             }
         }));
         try {

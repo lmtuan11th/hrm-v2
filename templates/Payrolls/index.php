@@ -6,7 +6,7 @@ $this->assign('title', $pageTitle);
 $this->Html->css('common/crud-ui', ['block' => true]);
 $this->Html->script([
     'common/crud-ui', 'common/employee-lookup', 'common/tree-dropdown',
-    'modules/attendance-configuration-fields', 'modules/payrolls',
+    'modules/attendance-configuration-fields', 'modules/payroll-result-terms', 'modules/payrolls',
 ], ['block' => true]);
 $api = [];
 foreach (['getList', 'getOptions', 'employeeLookup'] as $action) {

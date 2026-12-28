@@ -1,6 +1,17 @@
 <?php
 declare(strict_types=1);
 
+$resultsMenu = require CONFIG . 'payroll_results_menu.php';
+$resultScreen = $resultsMenu['children'][$module] ?? null;
+if ($resultScreen !== null) {
+    $pageTitle = $resultScreen['title'];
+    $entityLabel = $resultScreen['entityLabel'];
+    $breadcrumbs = [
+        ['title' => 'Tiền lương', 'url' => null],
+        ['title' => $resultsMenu['title'], 'url' => null],
+    ];
+}
+
 $this->assign('useCrudPageHeader', '1');
 $this->assign('title', $pageTitle);
 $this->Html->css('common/crud-ui', ['block' => true]);
@@ -9,6 +20,7 @@ $this->Html->script([
     'common/crud-ui',
     ...($employeeHistory || $module === 'ProductGroups' ? ['common/employee-lookup', 'common/tree-dropdown'] : []),
     'modules/attendance-configuration-fields',
+    ...($resultScreen || $module === 'PayrollFormulas' ? ['modules/payroll-result-terms'] : []),
     'modules/payroll-catalog',
     'modules/' . $scriptName,
 ], ['block' => true]);
@@ -99,7 +111,10 @@ if ($hasReferences) {
 </div>
 <script id="<?= h($module) ?>Config" type="application/json">
 <?= json_encode(
-    ['permissions' => $crudPermissions, 'api' => $api, 'columns' => $columns, 'label' => $entityLabel],
+    [
+        'permissions' => $crudPermissions, 'api' => $api, 'columns' => $columns,
+        'label' => $entityLabel, 'resultScreen' => $resultScreen !== null,
+    ],
     JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR,
 ) ?>
 </script>

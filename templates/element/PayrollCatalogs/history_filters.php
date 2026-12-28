@@ -5,8 +5,8 @@ use App\Model\Table\EmployeeUsualAllowancesTable;
 
 $definitions = [
     'employee_id' => ['Nhân viên', 'employee', null],
-    'date_from' => ['Hiệu lực từ ngày', 'date', null],
-    'date_to' => ['Hiệu lực đến ngày', 'date', null],
+    'date_from' => [($workDateFilter ?? false) ? 'Ngày làm việc từ' : 'Hiệu lực từ ngày', 'date', null],
+    'date_to' => [($workDateFilter ?? false) ? 'Ngày làm việc đến' : 'Hiệu lực đến ngày', 'date', null],
 ];
 if ($gradeFilter) {
     $definitions['sal_grade_type_id'] = ['Phương thức lương', 'reference', 'sal_grade_type_id'];
@@ -21,7 +21,9 @@ $id = $prefix . '-org_structure_id';
 ?>
 <div class="row gx-3">
     <div class="crud-field col-12 col-sm-6 col-lg-4">
-        <label id="<?= h($id) ?>-label" for="<?= h($id) ?>">Bộ phận</label>
+        <label id="<?= h($id) ?>-label" for="<?= h($id) ?>">
+            <?= ($workDateFilter ?? false) ? 'Đơn vị hiện tại' : 'Bộ phận' ?>
+        </label>
         <?= $this->element('Employees/organization_picker', [
             'id' => $id, 'field' => 'org_structure_id', 'multiple' => false,
         ]) ?>

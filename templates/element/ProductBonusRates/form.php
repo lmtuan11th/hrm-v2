@@ -2,13 +2,13 @@
 declare(strict_types=1);
 
 $fields = [
-    'code' => ['Mã', 'text', 32, true],
+    'code' => ['Mã đơn giá', 'text', 32, true],
     'org_structure_id' => ['Đơn vị thực hiện', 'reference', 'org_structure_id', true],
-    'product_id' => ['Sản phẩm', 'reference', 'product_id', true],
-    'revision_no' => ['Phiên bản', 'integer', null, true],
+    'product_id' => ['Công việc', 'reference', 'product_id', true],
+    'revision_no' => ['Phiên bản đơn giá', 'integer', null, true],
     'date_effective' => ['Ngày hiệu lực', 'date', null, true],
-    'quantity' => ['Mốc sản lượng', 'decimal', null],
-    'total_unit_price' => ['Đơn giá', 'decimal', null, true],
+    'quantity' => ['Mốc khối lượng', 'decimal', null],
+    'total_unit_price' => ['Đơn giá / đơn vị', 'decimal', null, true],
     'bonus_plan' => ['Định mức thưởng', 'decimal', null],
     'description' => ['Ghi chú', 'textarea', 100],
 ];
@@ -22,4 +22,5 @@ $fields = [
         ]) ?>
     <?php endforeach; ?>
 </div>
-<p>Đơn giá theo một đơn vị sản lượng. Định mức thưởng là giá trị tham khảo, không tự nhân tỷ lệ.</p>
+<p>Đơn giá áp dụng cho một đơn vị công việc, ví dụ một lượt khám hoặc một dịch vụ hoàn thành.
+    Mốc khối lượng và định mức thưởng là giá trị tham khảo. Hệ số thưởng do công thức lương quy định.</p>

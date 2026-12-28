@@ -1,12 +1,15 @@
 <?php
 declare(strict_types=1);
 
+$resultsMenu = require CONFIG . 'payroll_results_menu.php';
+$screen = $resultsMenu['children'][$module];
+$pageTitle = $screen['title'];
 $this->assign('useCrudPageHeader', '1');
 $this->assign('title', $pageTitle);
 $this->Html->css('common/crud-ui', ['block' => true]);
 $this->Html->script([
     'common/crud-ui', 'common/employee-lookup', 'common/tree-dropdown',
-    'modules/attendance-configuration-fields', 'modules/product-calculation',
+    'modules/attendance-configuration-fields', 'modules/payroll-result-terms', 'modules/product-calculation',
 ], ['block' => true]);
 $api = [];
 foreach (['getList', 'getOptions', 'employeeLookup', 'detail'] as $action) {
@@ -19,11 +22,19 @@ if ($canCalculate) {
     $api['calculate'] = $this->Url->build(['action' => 'calculate']);
 }
 $analysis = $module === 'ProductAnalyses';
+$analysisTypes = [
+    'Employee' => 'Theo lịch sử công tác',
+    'EmployeeGroup' => 'Theo nhân viên',
+    'Department' => 'Theo đơn vị',
+];
 ?>
-<div class="crud-page" id="productCalculation" data-entity-label="bản ghi">
+<div class="crud-page" id="productCalculation" data-entity-label="<?= h($screen['entityLabel']) ?>">
     <?= $this->element('common/page_header', [
         'title' => $pageTitle,
-        'breadcrumbs' => [['title' => 'Lương', 'url' => null], ['title' => 'Tính lương', 'url' => null]],
+        'breadcrumbs' => [
+            ['title' => 'Tiền lương', 'url' => null],
+            ['title' => $resultsMenu['title'], 'url' => null],
+        ],
     ]) ?>
     <div class="crud-card p-3">
         <form id="productFilters" autocomplete="off">
@@ -34,7 +45,7 @@ $analysis = $module === 'ProductAnalyses';
                          aria-labelledby="productMonth-label"></div>
                 </div>
                 <div class="col-12 col-md-3 crud-field">
-                    <label id="productUnit-label">Đơn vị<?= $analysis ? ' *' : '' ?></label>
+                    <label id="productUnit-label"><?= $analysis ? 'Đơn vị thực hiện *' : 'Đơn vị' ?></label>
                     <?= $this->element('Employees/organization_picker', [
                         'id' => 'productUnit', 'field' => 'org_structure_id', 'multiple' => false,
                     ]) ?>
@@ -48,9 +59,7 @@ $analysis = $module === 'ProductAnalyses';
                 <?php if ($analysis) : ?>
                     <?= $this->element('AttendanceConfiguration/field', [
                         'prefix' => 'ProductFilter', 'field' => 'analysis_type', 'filter' => true,
-                        'definition' => ['Loại phân tích', 'enum', [
-                            'Employee' => 'Cá nhân', 'EmployeeGroup' => 'Tổng theo nhân viên', 'Department' => 'Đơn vị',
-                        ]],
+                        'definition' => ['Cấp tổng hợp', 'enum', $analysisTypes],
                     ]) ?>
                 <?php elseif ($canPreview) : ?>
                     <div class="col-12 col-md-3 crud-field">
@@ -71,9 +80,9 @@ $analysis = $module === 'ProductAnalyses';
                              aria-labelledby="productCurrency-label"></div>
                     </div>
                     <div class="col-12 col-md-3 crud-field">
-                        <label for="productKpi">KPI cá nhân</label>
+                        <label for="productKpi">Điểm KPI cá nhân</label>
                         <input class="crud-input" id="productKpi" name="kpi" type="text" inputmode="decimal"
-                               placeholder="Điểm KPI nếu tính theo điểm nhập" maxlength="21">
+                               placeholder="Nhập điểm nếu công thức yêu cầu" maxlength="21">
                     </div>
                 <?php endif; ?>
             </div>
@@ -81,7 +90,9 @@ $analysis = $module === 'ProductAnalyses';
                 <button type="submit" class="crud-btn crud-btn-primary">Tìm kiếm</button>
                 <button type="button" data-action="reset-search" class="crud-btn crud-btn-outline">Làm mới</button>
                 <?php if ($canPreview) : ?>
-                    <button type="button" data-preview class="crud-btn crud-btn-outline">Xem trước</button>
+                    <button type="button" data-preview class="crud-btn crud-btn-outline">
+                        <?= $analysis ? 'Xem trước phân tích' : 'Xem trước thưởng' ?>
+                    </button>
                 <?php endif; ?>
             </div>
         </form>
@@ -106,7 +117,9 @@ $analysis = $module === 'ProductAnalyses';
                 </div>
                 <div class="modal-footer">
                     <?php if ($canCalculate) : ?>
-                        <button type="button" data-save class="crud-btn crud-btn-primary">Lưu kết quả</button>
+                        <button type="button" data-save class="crud-btn crud-btn-primary">
+                            <?= $analysis ? 'Lưu kết quả phân tích' : 'Lưu bảng thưởng' ?>
+                        </button>
                     <?php endif; ?>
                     <button type="button" data-bs-dismiss="modal" class="crud-btn crud-btn-outline">Đóng</button>
                 </div>
@@ -115,5 +128,5 @@ $analysis = $module === 'ProductAnalyses';
     </div>
 </div>
 <script id="productConfig" type="application/json">
-<?= json_encode(compact('month', 'api', 'analysis'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR) ?>
+<?= json_encode(compact('month', 'api', 'analysis', 'analysisTypes'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR) ?>
 </script>
