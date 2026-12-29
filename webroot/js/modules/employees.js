@@ -36,6 +36,7 @@
         }, true);
         $(searchForm).find('[data-control="jqx-dropdown"]').each(function () {
             JqxCommon.initDropdown(this, [], {
+                height: 38,
                 placeHolder: allOptions.name
             });
             $(this).on('select.employees', event => {
@@ -45,7 +46,7 @@
             });
         });
         $(searchForm).find('[data-control="jqx-date"]').each(function () {
-            JqxCommon.initDate(this);
+            JqxCommon.initDate(this, { height: 38 });
             $(this).find('input').attr('aria-labelledby', this.getAttribute('aria-labelledby'));
         });
         TreeDropdownMulti.init(orgPicker, {
@@ -56,6 +57,7 @@
             statusSelector: orgPicker + '-status',
             expandSelector: orgPicker + '-expand',
             collapseSelector: orgPicker + '-collapse',
+            height: 38,
             treeHeight: 212,
             placeholder: allOptions.name
         });
@@ -95,25 +97,49 @@
         }
     }
 
+    function nameCell(row, column, value) {
+        const name = String(value ?? '').trim();
+        const parts = name.split(/\s+/);
+        const initials = [parts[0], parts.length > 1 ? parts.at(-1) : '']
+            .map(part => part.slice(0, 1)).join('').toLocaleUpperCase('vi');
+        const cell = $('<div class="employee-name-cell">').attr('title', name);
+        const avatar = $('<span class="employee-initials" aria-hidden="true">').text(initials);
+        if (!initials) avatar.append('<i class="feather icon-user"></i>');
+        cell.append(avatar, $('<span>').text(name || '—'));
+        return cell[0].outerHTML;
+    }
+
+    function statusCell(row, column, value) {
+        const status = String(value ?? '').trim();
+        const badge = $('<span class="employee-profile-status">').attr('data-status', status).text(status || '—');
+        return $('<div class="employee-status-cell">').append(badge)[0].outerHTML;
+    }
+
     function initGrid() {
         const fields = [
-            ['Mã', 'code', 110], ['Họ và tên', 'employee_name', 190],
-            ['Đơn vị', 'org_structure_name', 165], ['Địa điểm', 'location_name', 130],
-            ['Vị trí', 'position_name', 140], ['Chức danh', 'job_title_name', 160],
-            ['Ngày vào làm', 'date_employment', 125], ['Trạng thái', 'status', 115]
+            ['Mã NV', 'code', 88], ['Họ và tên', 'employee_name', 195, nameCell],
+            ['Đơn vị', 'org_structure_name', 143], ['Địa điểm', 'location_name', 110],
+            ['Vị trí', 'position_name', 106], ['Chức danh', 'job_title_name', 138],
+            ['Ngày vào làm', 'date_employment', 106, CrudUI.dateCell], ['Trạng thái', 'status', 116, statusCell]
         ];
-        const columns = fields.map(([text, datafield, minwidth]) => ({
-            text, datafield, minwidth,
-            cellsrenderer: datafield === 'date_employment' ? CrudUI.dateCell : GridCommon.textCell
+        const columns = fields.map(([text, datafield, minwidth, cellsrenderer = GridCommon.textCell]) => ({
+            text, datafield, minwidth, cellsrenderer,
+            width: ['employee_name', 'org_structure_name', 'job_title_name'].includes(datafield) ? 'auto' : minwidth,
+            align: datafield === 'status' ? 'center' : 'left'
         }));
         columns.unshift({
             text: 'Thao tác',
             datafield: 'actions',
-            width: 132,
+            width: 116,
+            align: 'center',
             pinned: true,
             sortable: false,
             cellsrenderer(row) {
-                return CrudUI.actionButtons($(gridSelector).jqxGrid('getrowdata', row)?.id, permissions);
+                const buttons = CrudUI.actionButtons($(gridSelector).jqxGrid('getrowdata', row)?.id, permissions);
+                if (!buttons) return '';
+                const actions = $(buttons);
+                actions.find('[data-crud-action="view"]').attr({ title: 'Xem hồ sơ', 'aria-label': 'Xem hồ sơ' });
+                return actions[0].outerHTML;
             }
         });
 
@@ -124,11 +150,12 @@
                 { name: 'id', type: 'number' },
                 ...fields.map(([, name]) => ({ name, type: 'string' }))
             ],
-            layout: { minHeight: 300, bottomSpacing: 72 },
+            layout: { minHeight: 300, bottomSpacing: 96 },
             options: {
                 pageable: false,
                 sortable: false,
-                rowsheight: 46,
+                rowsheight: 52,
+                columnsheight: 42,
                 selectionmode: 'singlerow',
                 localization: { emptydatastring: 'Không có nhân viên phù hợp.' }
             },

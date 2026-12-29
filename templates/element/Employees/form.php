@@ -1,6 +1,6 @@
 <?php
 $sections = [
-    'Tổng quan' => [
+    'Thông tin chung' => [
         ['code', 'Mã nhân viên', 'text', null, 32, true],
         ['employee_name', 'Họ và tên nhân viên', 'text', null, 100, true],
         ['nick_name', 'Tên gọi khác', 'text', null, 50, false],
@@ -126,40 +126,100 @@ $sections = [
         ['description', 'Ghi chú nhân viên', 'textarea', null, 100, false],
     ],
 ];
+$tabIcons = [
+    'user',
+    'briefcase',
+    'map-pin',
+    'file-text',
+    'clock',
+    'heart',
+    'flag',
+    'users',
+];
+$groups = [
+    'code' => 'Thông tin cá nhân',
+    'marital_status' => 'Hôn nhân và nơi sinh',
+    'status' => 'Thông tin làm việc',
+    'org_structure_id' => 'Đơn vị và chức vụ',
+    'employee_type_id' => 'Phân loại nhân viên',
+    'direct_supervisor_id' => 'Quản lý',
+    'job_rotation_type' => 'Thông tin lao động',
+    'mobile_phone' => 'Thông tin liên hệ',
+    'permanent_country_id' => 'Địa chỉ thường trú',
+    'temporary_country_id' => 'Địa chỉ tạm trú',
+    'id_number' => 'Giấy tờ định danh',
+    'passport_no' => 'Hộ chiếu',
+    'nationality_id' => 'Quốc tịch và nguyên quán',
+    'graduation_id' => 'Học vấn',
+    'card_code' => 'Chấm công',
+    'payroll_group_id' => 'Thông tin lương và thuế',
+    'social_ins_no' => 'Bảo hiểm và công đoàn',
+    'health_type' => 'Sức khỏe',
+    'shoe_size' => 'Trang phục',
+    'date_end_probation' => 'Thử việc và nghỉ việc',
+    'is_handover' => 'Bàn giao và hạn chế',
+    'emergency_contact_name' => 'Liên hệ khẩn cấp',
+    'household_name' => 'Hộ gia đình',
+    'original_employee_id' => 'Hồ sơ liên quan',
+];
 ?>
 <div>
-    <nav class="nav nav-tabs employee-profile-tabs" role="tablist" aria-label="Thông tin hồ sơ">
-        <?php $tab = 0; ?>
-        <?php foreach ($sections as $label => $fields): ?>
-            <?php $tab++; ?>
-            <button type="button" class="nav-link<?= $tab === 1 ? ' active' : '' ?>" id="employee-section-<?= $tab ?>-tab"
+    <div class="employee-tab-strip">
+        <button type="button" class="employee-tab-scroll" data-scroll-tabs="-1" aria-label="Các tab trước" hidden>
+            <i class="feather icon-chevron-left" aria-hidden="true"></i>
+        </button>
+        <nav class="nav nav-tabs employee-profile-tabs" role="tablist" aria-label="Thông tin hồ sơ">
+            <?php $tab = 0; ?>
+            <?php foreach ($sections as $label => $fields): ?>
+                <?php $tab++; ?>
+                <button type="button" class="nav-link<?= $tab === 1 ? ' active' : '' ?>" id="employee-section-<?= $tab ?>-tab"
                     data-bs-toggle="tab" data-bs-target="#employee-section-<?= $tab ?>" role="tab"
                     aria-controls="employee-section-<?= $tab ?>" aria-selected="<?= $tab === 1 ? 'true' : 'false' ?>">
-                <?= h($label) ?>
-            </button>
-        <?php endforeach; ?>
-        <?php if (!empty($historyPermissions['view'])): ?>
-            <button type="button" class="nav-link" id="employee-histories-tab" data-bs-toggle="tab"
+                    <i class="feather icon-<?= h($tabIcons[$tab - 1]) ?>" aria-hidden="true"></i>
+                    <?= h($label) ?>
+                </button>
+            <?php endforeach; ?>
+            <?php if (!empty($historyPermissions['view'])): ?>
+                <button type="button" class="nav-link" id="employee-histories-tab" data-bs-toggle="tab"
                     data-bs-target="#workHistoryPage" role="tab" aria-controls="workHistoryPage"
-                    aria-selected="false">Lịch sử công tác</button>
-        <?php endif; ?>
-    </nav>
+                    aria-selected="false">
+                    <i class="feather icon-layers" aria-hidden="true"></i> Lịch sử công tác
+                </button>
+            <?php endif; ?>
+        </nav>
+        <button type="button" class="employee-tab-scroll" data-scroll-tabs="1" aria-label="Các tab tiếp theo" hidden>
+            <i class="feather icon-chevron-right" aria-hidden="true"></i>
+        </button>
+    </div>
     <div class="tab-content">
         <?php $tab = 0; ?>
-        <?php foreach ($sections as $label => $fields): ?>
-            <?php $tab++; ?>
+        <?php foreach ($sections as $fields): ?>
+            <?php
+            $tab++;
+            $sectionsByGroup = [];
+            $group = '';
+            foreach ($fields as $definition) {
+                $group = $groups[$definition[0]] ?? $group;
+                $sectionsByGroup[$group][] = $definition;
+            }
+            ?>
             <section class="tab-pane<?= $tab === 1 ? ' show active' : '' ?>" id="employee-section-<?= $tab ?>"
-                     role="tabpanel" aria-labelledby="employee-section-<?= $tab ?>-tab">
-                <div class="row gx-4 gy-2">
-                    <?php foreach ($fields as [$field, $caption, $kind, $source, $length, $required]): ?>
-                        <?= $this->element('Employees/field', compact('field', 'caption', 'kind', 'source', 'length', 'required')) ?>
-                    <?php endforeach; ?>
-                </div>
+                role="tabpanel" aria-labelledby="employee-section-<?= $tab ?>-tab">
+                <?php foreach ($sectionsByGroup as $heading => $definitions): ?>
+                    <section class="employee-field-group">
+                        <h3><?= h($heading) ?></h3>
+                        <div class="employee-fields">
+                            <?php foreach ($definitions as [$field, $caption, $kind, $source, $length, $required]): ?>
+                                <?= $this->element('Employees/field', compact('field', 'caption', 'kind', 'source', 'length', 'required')) ?>
+                            <?php endforeach; ?>
+                        </div>
+                    </section>
+                <?php endforeach; ?>
             </section>
         <?php endforeach; ?>
         <?php if (!empty($historyPermissions['view'])): ?>
             <section class="tab-pane" id="workHistoryPage" role="tabpanel" aria-labelledby="employee-histories-tab"
-                     data-entity-label="lịch sử công tác">
+                data-entity-label="lịch sử công tác">
                 <?= $this->element('WorkHistories/list') ?>
             </section>
         <?php endif; ?>

@@ -3,6 +3,7 @@
         'placeholder' => 'Tìm mã, họ tên hoặc điện thoại...',
         'filterId' => 'employeeAdvancedFilters',
     ]) ?>
+    <?= $this->element('Employees/filters', ['primary' => true]) ?>
     <?= $this->element('common/search_panel', [
         'panelId' => 'employeeAdvancedFilters',
         'filterElement' => 'Employees/filters',

@@ -3,7 +3,7 @@ $id = 'Employee-' . $field;
 $multiline = $kind === 'textarea';
 $placeholder = '-- Chọn ' . mb_strtolower($caption) . ' --';
 ?>
-<div class="<?= $multiline ? 'col-12 col-lg-6' : 'col-12 col-sm-6 col-xl-4' ?> crud-field">
+<div class="crud-field<?= $multiline ? ' employee-field-wide' : '' ?>">
     <label id="<?= h($id) ?>-label" for="<?= h($id) ?>">
         <?= h($caption) ?>
         <?php if ($required): ?><span class="text-danger" aria-hidden="true">*</span><?php endif; ?>

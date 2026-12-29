@@ -43,6 +43,8 @@
             $(form).prop('hidden', false);
             $('#employeeProfileStatus').prop('hidden', true);
             updateSummary();
+            if (config.mode === 'view') showReadOnlyValues();
+            initTabStrip();
             enableActions();
             if (config.mode !== 'view') {
                 initial = readForm();
@@ -62,11 +64,14 @@
     function initControls() {
         $(form).find('[data-control="jqx-dropdown"]').each(function () {
             JqxCommon.initDropdown(this, [], {
+                height: 38,
                 placeHolder: this.dataset.placeholder
             });
         });
         $(form).find('[data-control="jqx-date"]').each(function () {
-            JqxCommon.initDate(this, { showDeleteButton: config.mode !== 'view', disabled: config.mode === 'view' });
+            JqxCommon.initDate(this, {
+                height: 38, showDeleteButton: config.mode !== 'view', disabled: config.mode === 'view'
+            });
             const input = $(this).find('input');
             const inputId = this.id + '-input';
             input.attr({ id: inputId, 'aria-labelledby': this.id + '-label', 'aria-describedby': this.id + '-error' });
@@ -80,6 +85,7 @@
             statusSelector: tree + '-status',
             expandSelector: tree + '-expand',
             collapseSelector: tree + '-collapse',
+            height: 38,
             treeHeight: 215,
             placeholder: '-- Chọn đơn vị --'
         });
@@ -348,19 +354,71 @@
         }
     }
 
+    function displayValue(field) {
+        const control = $(selector(field));
+        if (control.is('[data-control="jqx-date"]')) return JqxCommon.getDate(control, 'DD/MM/YYYY');
+        if (control.is('[data-control="jqx-dropdown"]')) {
+            const item = control.jqxDropDownList('getSelectedItem');
+            return item?.value === noOption.id ? '' : item?.label;
+        }
+        if (control.is('[data-control="tree-dropdown"]')) {
+            return TreeDropdownSingle.getValue(tree) ? control.find('.tree-dropdown-selected').text() : '';
+        }
+        if (control.is('select')) return control.val() ? control.find('option:selected').text() : '';
+        return control.val();
+    }
+
+    function showReadOnlyValues() {
+        $(form).find('[data-employee-error]').each(function () {
+            const field = this.dataset.employeeError;
+            const value = displayValue(field);
+            const text = $('<div class="employee-value">').text(value || '—');
+            if (!value) text.addClass('employee-value-empty');
+            $(selector(field)).prop('hidden', true).after(text);
+        });
+    }
+
+    function initTabStrip() {
+        const tabs = $(form).find('.employee-profile-tabs')[0];
+        const buttons = $(form).find('[data-scroll-tabs]');
+        const refresh = () => {
+            const overflow = tabs.scrollWidth > tabs.clientWidth + 1;
+            buttons.prop('hidden', !overflow);
+            buttons.first().prop('disabled', tabs.scrollLeft <= 1);
+            buttons.last().prop('disabled', tabs.scrollLeft + tabs.clientWidth >= tabs.scrollWidth - 1);
+        };
+        buttons.on('click', function () {
+            tabs.scrollBy({ left: Number(this.dataset.scrollTabs) * tabs.clientWidth * 0.75, behavior: 'smooth' });
+        });
+        $(tabs).on('scroll', refresh).on('shown.bs.tab', event => {
+            const tab = event.target;
+            const left = tab.offsetLeft - tabs.scrollLeft;
+            if (left < 0) tabs.scrollLeft += left;
+            if (left + tab.offsetWidth > tabs.clientWidth) {
+                tabs.scrollLeft += left + tab.offsetWidth - tabs.clientWidth;
+            }
+        });
+        new ResizeObserver(refresh).observe(tabs);
+        refresh();
+    }
+
     function summaryValue(id, value) {
         $('#' + id).text(value || '').prop('hidden', !value);
     }
 
     function updateSummary() {
         const employee = key => $(selector(key)).val();
-        const orgId = Number(TreeDropdownSingle.getValue(tree));
-        const titleId = selectedId('job_title_id');
         summaryValue('employeeSummaryName', employee('employee_name') || 'Nhân viên mới');
         summaryValue('employeeSummaryCode', employee('code'));
-        summaryValue('employeeSummaryOrg', catalogs.org_structures.find(row => row.id === orgId)?.name);
-        summaryValue('employeeSummaryJob', catalogs.job_titles.find(row => row.id === titleId)?.name);
+        summaryValue('employeeSummaryOrg', displayValue('org_structure_id'));
+        summaryValue('employeeSummaryJob', displayValue('job_title_id'));
+        summaryValue('employeeSummaryPosition', displayValue('position_id'));
         summaryValue('employeeSummaryStatus', employee('status'));
+        $('#employeeSummaryStatus').attr('data-status', employee('status'));
+        $('#employeeSummaryDate').text(displayValue('date_employment') || '—');
+        $('#employeeSummaryType').text(displayValue('employee_type_id') || '—');
+        $('#employeeSummaryLocation').text(displayValue('location_id') || '—');
+        $('#employeeSummaryManager').text(displayValue('direct_supervisor_id') || '—');
 
         const picture = String(employee('picture') ?? '').replace(/^\//, '');
         const image = $('#employeeAvatar');
@@ -392,6 +450,7 @@
         $(form).on('input change', 'input[name], select[name], [data-option-type]', updateSummary);
         $(tree + '-tree').on('select.employee', updateSummary);
         $(tree + '-clear').on('click.employee', updateSummary);
+        $(selector('date_employment')).on('valueChanged.employee', updateSummary);
         for (const [parent, child, type] of localLinks) {
             $(selector(parent)).on('change.employee', () => {
                 const id = selectedId(parent);
