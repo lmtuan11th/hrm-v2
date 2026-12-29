@@ -36,7 +36,7 @@
         }, true);
         $(searchForm).find('[data-control="jqx-dropdown"]').each(function () {
             JqxCommon.initDropdown(this, [], {
-                height: 38,
+                height: 34,
                 placeHolder: allOptions.name
             });
             $(this).on('select.employees', event => {
@@ -46,7 +46,7 @@
             });
         });
         $(searchForm).find('[data-control="jqx-date"]').each(function () {
-            JqxCommon.initDate(this, { height: 38 });
+            JqxCommon.initDate(this, { height: 34 });
             $(this).find('input').attr('aria-labelledby', this.getAttribute('aria-labelledby'));
         });
         TreeDropdownMulti.init(orgPicker, {
@@ -57,7 +57,7 @@
             statusSelector: orgPicker + '-status',
             expandSelector: orgPicker + '-expand',
             collapseSelector: orgPicker + '-collapse',
-            height: 38,
+            height: 34,
             treeHeight: 212,
             placeholder: allOptions.name
         });
@@ -124,8 +124,7 @@
         ];
         const columns = fields.map(([text, datafield, minwidth, cellsrenderer = GridCommon.textCell]) => ({
             text, datafield, minwidth, cellsrenderer,
-            width: ['employee_name', 'org_structure_name', 'job_title_name'].includes(datafield) ? 'auto' : minwidth,
-            align: datafield === 'status' ? 'center' : 'left'
+            width: ['employee_name', 'org_structure_name', 'job_title_name'].includes(datafield) ? 'auto' : minwidth
         }));
         columns.unshift({
             text: 'Thao tác',
@@ -154,8 +153,8 @@
             options: {
                 pageable: false,
                 sortable: false,
-                rowsheight: 52,
-                columnsheight: 42,
+                rowsheight: 40,
+                columnsheight: 36,
                 selectionmode: 'singlerow',
                 localization: { emptydatastring: 'Không có nhân viên phù hợp.' }
             },

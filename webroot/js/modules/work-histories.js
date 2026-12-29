@@ -136,7 +136,7 @@
             datafields: [{ name: 'id', type: 'number' }, ...fields.map(([name]) => ({ name, type: 'string' }))],
             layout: employeeId ? null : { minHeight: 300, bottomSpacing: 80 },
             options: {
-                pageable: false, rowsheight: 46,
+                pageable: false, rowsheight: employeeId ? 40 : 46,
                 localization: { emptydatastring: 'Chưa có lịch sử công tác phù hợp.' }
             },
             onSort(column, direction) {

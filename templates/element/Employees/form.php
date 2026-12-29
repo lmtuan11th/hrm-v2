@@ -127,14 +127,75 @@ $sections = [
     ],
 ];
 $tabIcons = [
-    'user',
-    'briefcase',
-    'map-pin',
-    'file-text',
-    'clock',
-    'heart',
-    'flag',
-    'users',
+    ['user', 'teal'],
+    ['briefcase', 'green'],
+    ['map-pin', 'blue'],
+    ['file-text', 'violet'],
+    ['clock', 'amber'],
+    ['heart', 'pink'],
+    ['flag', 'indigo'],
+    ['users', 'orange'],
+];
+$fieldIcons = [
+    'code' => ['hash', 'teal'],
+    'employee_name' => ['user', 'teal'],
+    'nick_name' => ['tag', 'blue'],
+    'gender' => ['users', 'indigo'],
+    'dob' => ['calendar', 'pink'],
+    'yob' => ['clock', 'amber'],
+    'marital_status' => ['heart', 'pink'],
+    'place_of_birth_id' => ['map-pin', 'green'],
+    'place_of_birth' => ['map', 'blue'],
+    'status' => ['activity', 'green'],
+    'date_employment' => ['calendar', 'indigo'],
+    'org_structure_id' => ['layers', 'blue'],
+    'location_id' => ['map-pin', 'green'],
+    'position_id' => ['briefcase', 'orange'],
+    'job_title_id' => ['award', 'blue'],
+    'employee_type_id' => ['user-check', 'teal'],
+    'employee_group_id' => ['users', 'red'],
+    'employee_level_id' => ['star', 'amber'],
+    'direct_supervisor_id' => ['user', 'indigo'],
+    'senior_manager_id' => ['user-check', 'indigo'],
+    'job_rotation_type' => ['repeat', 'violet'],
+    'date_effective' => ['calendar', 'pink'],
+    'labor_form_id' => ['clipboard', 'cyan'],
+    'labor_type_id' => ['file-text', 'cyan'],
+    'cost_center_id' => ['pie-chart', 'amber'],
+    'mobile_phone' => ['smartphone', 'teal'],
+    'business_email' => ['mail', 'blue'],
+    'private_email' => ['mail', 'violet'],
+    'home_phone' => ['phone', 'green'],
+    'business_phone' => ['phone-call', 'blue'],
+    'nationality_id' => ['globe', 'blue'],
+    'ethnic_id' => ['users', 'indigo'],
+    'religion_id' => ['book', 'violet'],
+    'graduation_id' => ['award', 'violet'],
+    'education_id' => ['book', 'blue'],
+    'card_code' => ['credit-card', 'amber'],
+    'att_grade_type_id' => ['clock', 'blue'],
+    'annual_leave_days' => ['sun', 'green'],
+    'payroll_group_id' => ['users', 'teal'],
+    'payroll_table_id' => ['list', 'amber'],
+    'pit_code' => ['hash', 'indigo'],
+    'social_ins_no' => ['shield', 'pink'],
+    'socical_ins_no_join' => ['shield', 'pink'],
+    'health_type' => ['activity', 'pink'],
+    'blood_group' => ['droplet', 'red'],
+    'description_health' => ['heart', 'pink'],
+    'height' => ['arrow-up', 'violet'],
+    'weight' => ['activity', 'green'],
+    'is_handover' => ['check-circle', 'green'],
+    'is_black_list' => ['alert-circle', 'red'],
+    'emergency_contact_name' => ['user', 'orange'],
+    'emergency_relation_type' => ['users', 'orange'],
+    'emergency_contact_phone' => ['phone-call', 'red'],
+    'household_name' => ['home', 'orange'],
+    'household_phone' => ['phone', 'green'],
+    'picture' => ['camera', 'blue'],
+    'file_attached' => ['paperclip', 'violet'],
+    'file_attached1' => ['paperclip', 'violet'],
+    'description' => ['edit-2', 'teal'],
 ];
 $groups = [
     'code' => 'Thông tin cá nhân',
@@ -175,7 +236,7 @@ $groups = [
                 <button type="button" class="nav-link<?= $tab === 1 ? ' active' : '' ?>" id="employee-section-<?= $tab ?>-tab"
                     data-bs-toggle="tab" data-bs-target="#employee-section-<?= $tab ?>" role="tab"
                     aria-controls="employee-section-<?= $tab ?>" aria-selected="<?= $tab === 1 ? 'true' : 'false' ?>">
-                    <i class="feather icon-<?= h($tabIcons[$tab - 1]) ?>" aria-hidden="true"></i>
+                    <i class="feather icon-<?= h($tabIcons[$tab - 1][0]) ?> employee-tone-<?= h($tabIcons[$tab - 1][1]) ?>" aria-hidden="true"></i>
                     <?= h($label) ?>
                 </button>
             <?php endforeach; ?>
@@ -183,7 +244,7 @@ $groups = [
                 <button type="button" class="nav-link" id="employee-histories-tab" data-bs-toggle="tab"
                     data-bs-target="#workHistoryPage" role="tab" aria-controls="workHistoryPage"
                     aria-selected="false">
-                    <i class="feather icon-layers" aria-hidden="true"></i> Lịch sử công tác
+                    <i class="feather icon-layers employee-tone-indigo" aria-hidden="true"></i> Lịch sử công tác
                 </button>
             <?php endif; ?>
         </nav>
@@ -210,7 +271,15 @@ $groups = [
                         <h3><?= h($heading) ?></h3>
                         <div class="employee-fields">
                             <?php foreach ($definitions as [$field, $caption, $kind, $source, $length, $required]): ?>
-                                <?= $this->element('Employees/field', compact('field', 'caption', 'kind', 'source', 'length', 'required')) ?>
+                                <?php
+                                [$icon, $tone] = $fieldIcons[$field] ?? $tabIcons[$tab - 1];
+                                if ($kind === 'date') {
+                                    $icon = 'calendar';
+                                }
+                                ?>
+                                <?= $this->element('Employees/field', compact(
+                                    'field', 'caption', 'kind', 'source', 'length', 'required', 'icon', 'tone',
+                                )) ?>
                             <?php endforeach; ?>
                         </div>
                     </section>

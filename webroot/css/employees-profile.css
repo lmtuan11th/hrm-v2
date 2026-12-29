@@ -1,12 +1,12 @@
 /* Shared presentation for the employee list and full-page profile. */
 .employee-ui {
     --crud-heading: #0f172a;
-    --crud-control-height: 38px;
-    --crud-radius: 7px;
+    --crud-control-height: 34px;
+    --crud-radius: 4px;
     --employee-ink: #475569;
     --employee-accent: var(--crud-button-primary);
     container: employees / inline-size;
-    font-size: 14px;
+    font-size: 13px;
     min-width: 0;
 }
 
@@ -15,8 +15,8 @@
     justify-content: space-between;
     align-items: flex-end;
     flex-wrap: wrap;
-    gap: 14px;
-    margin-bottom: 20px;
+    gap: 12px;
+    margin-bottom: 16px;
 }
 
 .employee-ui .crud-page-header {
@@ -24,23 +24,30 @@
 }
 
 .employee-ui .crud-heading p:empty,
-.employee-profile .crud-count {
+.employee-ui.employee-profile .crud-count {
     display: none;
 }
 
 .employee-ui .crud-breadcrumb {
-    margin-bottom: 8px;
-    font-size: 13px;
+    margin-bottom: 6px;
+    font-size: 12px;
 }
 
 .employee-ui h1 {
+    font-size: 22px;
+    font-weight: 600;
     margin: 0;
     letter-spacing: -.4px;
 }
 
 .employee-ui .crud-card {
-    border-radius: 12px;
+    border-radius: 6px;
     box-shadow: 0 3px 10px rgb(15 23 42 / 4%);
+}
+
+.employee-ui .crud-btn {
+    font-size: 13px;
+    padding: 5px 12px;
 }
 
 .employee-ui .crud-btn i {
@@ -54,15 +61,21 @@
 
 .employee-ui .crud-field label {
     color: #334155;
-    font-size: 13px;
+    font-size: 12px;
     line-height: 1.4;
-    margin-bottom: 7px;
+    margin-bottom: 5px;
 }
 
-.employee-ui .crud-field .jqx-widget {
+.employee-ui .crud-field .jqx-widget,
+.employee-ui .crud-field .jqx-input,
+.employee-ui .crud-field .jqx-dropdownlist-content {
     font-family: inherit;
-    font-size: 14px;
+    font-size: 13px;
     color: var(--crud-heading);
+}
+
+.employee-ui .crud-input {
+    padding-block: 5px;
 }
 
 .employee-ui .crud-field > [data-control] {
@@ -84,17 +97,18 @@
 }
 
 .employee-ui .crud-field [data-employee-error] {
+    font-size: 12px;
     display: block;
     margin-top: 5px;
     overflow-wrap: anywhere;
 }
 
 .employee-ui .tree-dropdown-selected {
-    font-size: 14px;
+    font-size: 13px;
 }
 
 .employee-ui .crud-toolbar {
-    padding: 18px 20px 14px;
+    padding: 16px 16px 12px;
 }
 
 .employee-ui .crud-quick-search {
@@ -105,11 +119,12 @@
     display: grid;
     grid-template-columns: 1.25fr repeat(4, 1fr);
     gap: 14px;
-    padding: 0 20px 18px;
+    padding: 0 16px 16px;
 }
 
 .employee-ui .crud-advanced {
-    margin: 0 20px 18px;
+    margin: 0 16px 16px;
+    border-radius: 6px;
     padding: 16px;
 }
 
@@ -118,12 +133,18 @@
 }
 
 .employee-ui .crud-results-bar {
-    padding: 11px 20px;
+    padding: 9px 16px;
     color: var(--employee-ink);
 }
 
 .employee-ui .crud-results-bar strong {
-    font-size: 14px;
+    font-size: 13px;
+}
+
+.employee-ui .crud-count,
+.employee-ui .crud-filter-count {
+    font-size: 11px;
+    border-radius: var(--crud-radius);
 }
 
 .employee-ui .crud-grid.jqx-widget {
@@ -131,16 +152,18 @@
 }
 
 .employee-ui .crud-grid .jqx-grid-column-header {
+    font-size: 12px;
     color: #334155 !important;
     background: #f1f5f9 !important;
-    font-size: 13px;
     border-right-color: transparent !important;
 }
 
 .employee-ui .crud-grid .jqx-grid-cell {
+    font-size: 12px;
     border-bottom-color: #e9eef4 !important;
 }
 
+.employee-ui .crud-grid .jqx-grid-cell-pinned,
 .employee-ui .crud-grid .jqx-grid-cell-alt {
     background: #fafbfd;
 }
@@ -154,7 +177,7 @@
 }
 
 .employee-ui .crud-grid .jqx-grid-cell > div {
-    line-height: 35px;
+    line-height: 23px;
 }
 
 .employee-ui .crud-grid .crud-actions {
@@ -162,6 +185,9 @@
 }
 
 .employee-ui .crud-icon-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--crud-radius);
     background: transparent;
     color: var(--employee-ink);
     font-size: 16px;
@@ -183,8 +209,8 @@
     background: #feecec;
 }
 
-.employee-name-cell,
-.employee-status-cell {
+.employee-ui .employee-name-cell,
+.employee-ui .employee-status-cell {
     height: 100%;
     display: flex;
     align-items: center;
@@ -193,26 +219,27 @@
     font-weight: 600;
 }
 
-.employee-name-cell > span:last-child,
-.employee-profile-status {
+.employee-ui .employee-name-cell > span:last-child,
+.employee-ui .employee-profile-status {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
 }
 
-.employee-initials {
+.employee-ui .employee-initials {
     display: grid;
     place-items: center;
-    flex: 0 0 32px;
-    height: 32px;
+    flex: 0 0 28px;
+    height: 28px;
     border-radius: 50%;
     background: #e4f4f3;
     color: #08686b;
     font-size: 12px;
 }
 
-.employee-status-cell {
-    justify-content: center;
+.employee-ui .employee-status-cell {
+    justify-content: flex-start;
+    padding-inline: 5px;
 }
 
 .employee-ui .employee-profile-status {
@@ -222,9 +249,9 @@
     gap: 6px;
     color: var(--employee-ink);
     background-color: #f1f5f9;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 600;
-    padding: 4px 10px;
+    padding: 3px 8px;
     border-radius: 20px;
     line-height: 1.5;
 }
@@ -253,77 +280,78 @@
 }
 
 .employee-ui .employee-pager {
-    padding: 12px 18px;
+    padding: 10px 16px;
     color: var(--employee-ink);
 }
 
 .employee-ui .employee-pager .crud-btn,
 .employee-ui .employee-pager select {
     min-height: 34px;
-    font-size: 13px;
+    font-size: 12px;
+    border-radius: var(--crud-radius);
 }
 
 /* Employee summary, navigation and fields. */
-.employee-profile .employee-heading {
+.employee-ui.employee-profile .employee-heading {
     position: sticky;
     top: 56px;
     z-index: 5;
-    padding-block: 8px 12px;
+    padding-block: 6px 10px;
     margin-bottom: 6px;
     background: var(--crud-bg);
 }
 
-.employee-actions,
-.employee-name-line,
-.employee-role {
+.employee-ui .employee-actions,
+.employee-ui .employee-name-line,
+.employee-ui .employee-role {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 10px;
 }
 
-.employee-profile .employee-profile-summary {
+.employee-ui.employee-profile .employee-profile-summary {
     display: grid;
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     align-items: center;
-    gap: 24px;
-    padding: 22px 24px;
-    margin-bottom: 18px;
+    gap: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
 }
 
-.employee-profile-identity {
+.employee-ui .employee-profile-identity {
     display: flex;
     align-items: center;
-    gap: 18px;
+    gap: 14px;
     min-width: 0;
 }
 
-.employee-identity-body {
+.employee-ui .employee-identity-body {
     min-width: 0;
     overflow-wrap: anywhere;
 }
 
-.employee-profile-avatar {
+.employee-ui .employee-profile-avatar {
     display: grid;
     place-items: center;
-    flex: 0 0 80px;
-    height: 80px;
+    flex: 0 0 64px;
+    height: 64px;
     overflow: hidden;
     border-radius: 50%;
     background: #e5f4f4;
     color: var(--employee-accent);
-    font-size: 34px;
+    font-size: 28px;
 }
 
-.employee-profile-avatar img {
+.employee-ui .employee-profile-avatar img {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-.employee-name-line h2 {
-    font-size: 21px;
-    font-weight: 700;
+.employee-ui .employee-name-line h2 {
+    font-size: 18px;
+    font-weight: 600;
     letter-spacing: -.25px;
     margin: 0;
 }
@@ -335,49 +363,49 @@
     margin-top: 4px;
 }
 
-.employee-role {
+.employee-ui .employee-role {
     color: var(--employee-ink);
-    font-size: 13px;
-    margin-top: 5px;
+    font-size: 12px;
+    margin-top: 4px;
     gap: 3px 8px;
 }
 
-.employee-role span:not([hidden]) ~ span:not([hidden])::before {
+.employee-ui .employee-role span:not([hidden]) ~ span:not([hidden])::before {
     content: "·";
     margin-right: 8px;
 }
 
-.employee-summary-details {
+.employee-ui .employee-summary-details {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 14px 20px;
+    gap: 10px 16px;
     margin: 0;
-    padding-left: 24px;
+    padding-left: 16px;
     border-left: 1px solid var(--crud-border);
 }
 
-.employee-summary-details dt {
+.employee-ui .employee-summary-details dt {
     color: var(--crud-muted);
     font-size: 12px;
     font-weight: 500;
     margin-bottom: 3px;
 }
 
-.employee-summary-details dd {
-    font-size: 14px;
+.employee-ui .employee-summary-details dd {
+    font-size: 13px;
     font-weight: 600;
     overflow-wrap: anywhere;
     margin: 0;
 }
 
-.employee-tab-strip {
+.employee-ui .employee-tab-strip {
     display: flex;
     align-items: center;
     border-bottom: 1px solid var(--crud-border);
-    padding-inline: 10px;
+    padding-inline: 10px 40px;
 }
 
-.employee-profile .employee-profile-tabs {
+.employee-ui.employee-profile .employee-profile-tabs {
     display: flex;
     flex: 1;
     position: relative;
@@ -389,41 +417,53 @@
     border: 0;
 }
 
-.employee-profile-tabs::-webkit-scrollbar {
+.employee-ui .employee-profile-tabs::-webkit-scrollbar {
     display: none;
 }
 
-.employee-profile .employee-profile-tabs .nav-link {
+.employee-ui.employee-profile .employee-profile-tabs .nav-link {
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
     gap: 7px;
-    padding: 16px 13px 14px;
+    padding: 12px 10px 10px;
     margin: 0;
     border: 0;
     border-bottom: 3px solid transparent;
     border-radius: 0;
     color: var(--employee-ink);
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
 }
 
-.employee-profile-tabs .nav-link i {
+.employee-ui .employee-tone-teal { --employee-icon: #08777b; }
+.employee-ui .employee-tone-blue { --employee-icon: #2563bf; }
+.employee-ui .employee-tone-green { --employee-icon: #16804a; }
+.employee-ui .employee-tone-orange { --employee-icon: #c25116; }
+.employee-ui .employee-tone-red { --employee-icon: #c74545; }
+.employee-ui .employee-tone-amber { --employee-icon: #a66508; }
+.employee-ui .employee-tone-indigo { --employee-icon: #4f56be; }
+.employee-ui .employee-tone-violet { --employee-icon: #8241c5; }
+.employee-ui .employee-tone-pink { --employee-icon: #c03878; }
+.employee-ui .employee-tone-cyan { --employee-icon: #087e97; }
+
+.employee-ui .employee-profile-tabs .nav-link i {
+    color: var(--employee-icon);
     font-size: 16px;
 }
 
-.employee-profile .employee-profile-tabs .nav-link:hover,
-.employee-profile .employee-profile-tabs .nav-link.active {
+.employee-ui.employee-profile .employee-profile-tabs .nav-link:hover,
+.employee-ui.employee-profile .employee-profile-tabs .nav-link.active {
     color: var(--employee-accent);
     background: #f0fafa;
 }
 
-.employee-profile .employee-profile-tabs .nav-link.active {
+.employee-ui.employee-profile .employee-profile-tabs .nav-link.active {
     border-bottom-color: var(--crud-primary);
 }
 
-.employee-tab-scroll {
+.employee-ui .employee-tab-scroll {
     background: transparent;
     border: 0;
     padding: 0 6px;
@@ -432,7 +472,7 @@
     font-size: 18px;
 }
 
-.employee-tab-scroll:disabled {
+.employee-ui .employee-tab-scroll:disabled {
     color: #b7c2ce;
 }
 
@@ -441,26 +481,26 @@
     outline-offset: -3px;
 }
 
-.employee-profile .tab-content {
-    padding: 22px 24px 26px;
+.employee-ui.employee-profile .tab-content {
+    padding: 16px;
 }
 
-.employee-field-group + .employee-field-group {
-    margin-top: 22px;
-    padding-top: 20px;
+.employee-ui .employee-field-group + .employee-field-group {
+    margin-top: 16px;
+    padding-top: 16px;
     border-top: 1px solid var(--crud-border);
 }
 
-.employee-field-group h3 {
+.employee-ui .employee-field-group h3 {
     display: flex;
     align-items: center;
     gap: 9px;
-    font-size: 16px;
-    font-weight: 700;
-    margin: 0 0 16px;
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0 0 12px;
 }
 
-.employee-field-group h3::before {
+.employee-ui .employee-field-group h3::before {
     content: "";
     width: 3px;
     height: 17px;
@@ -468,47 +508,99 @@
     background: var(--crud-primary);
 }
 
-.employee-fields {
+.employee-ui .employee-fields {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px 24px;
+    gap: 14px 16px;
 }
 
-.employee-fields .employee-field-wide {
+.employee-ui .employee-fields .crud-field {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    align-content: start;
+    column-gap: 10px;
+}
+
+.employee-ui .employee-fields .crud-field > :not(.employee-field-icon) {
+    grid-column: 2;
+}
+
+.employee-ui .employee-field-icon {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    align-self: center;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    color: var(--employee-icon);
+    background: color-mix(in srgb, var(--employee-icon) 11%, white);
+    border-radius: 5px;
+    font-size: 17px;
+}
+
+.employee-ui .employee-fields .employee-field-wide {
     grid-column: 1 / -1;
 }
 
-.employee-fields textarea {
+.employee-ui .employee-fields textarea {
     resize: vertical;
-    min-height: 74px;
+    min-height: 62px;
 }
 
-.employee-profile-view .employee-fields label {
+.employee-ui.employee-profile-view .employee-fields label {
     color: var(--crud-muted);
     font-weight: 500;
     margin-bottom: 4px;
 }
 
-.employee-profile-view .employee-fields .text-danger[aria-hidden] {
+.employee-ui.employee-profile-view .employee-fields .text-danger[aria-hidden] {
     display: none;
 }
 
-.employee-profile-view .employee-value {
+.employee-ui.employee-profile-view .employee-value {
     color: var(--crud-heading);
     font-weight: 600;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
 
-.employee-profile-view .employee-value-empty {
+.employee-ui.employee-profile-view .employee-value-empty {
     color: #8796a9;
     font-weight: 400;
 }
 
-.employee-profile #workHistoryPage .crud-results {
+.employee-ui .crud-modal .modal-content,
+.employee-ui .crud-modal .modal-body {
+    border-radius: 6px;
+}
+
+.employee-ui .crud-modal .modal-header,
+.employee-ui .crud-modal .modal-body,
+.employee-ui .crud-modal .modal-footer {
+    padding: 16px;
+}
+
+.employee-ui .crud-modal .modal-title,
+.employee-ui .crud-modal legend {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.employee-ui .crud-modal .crud-field {
+    margin-bottom: 12px;
+}
+
+.employee-ui .crud-modal .btn,
+.employee-ui .tree-dropdown-panel .btn {
+    border-radius: var(--crud-radius);
+    font-size: 12px;
+}
+
+.employee-ui.employee-profile #workHistoryPage .crud-results {
     overflow: hidden;
     border: 1px solid var(--crud-border);
-    border-radius: 8px;
+    border-radius: 6px;
 }
 
 @container employees (max-width: 950px) {
@@ -516,60 +608,47 @@
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
-    .employee-profile .employee-profile-summary {
+    .employee-ui.employee-profile .employee-profile-summary {
         grid-template-columns: minmax(0, 1fr);
-        gap: 18px;
+        gap: 16px;
     }
 
-    .employee-summary-details {
+    .employee-ui .employee-summary-details {
         grid-template-columns: repeat(4, minmax(0, 1fr));
         padding: 16px 0 0;
         border-left: 0;
         border-top: 1px solid var(--crud-border);
     }
 
-    .employee-fields {
+    .employee-ui .employee-fields {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
 @container employees (max-width: 680px) {
     .employee-ui .employee-filters,
-    .employee-summary-details {
+    .employee-ui .employee-summary-details {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .employee-ui .crud-toolbar,
-    .employee-ui .employee-filters,
-    .employee-ui .crud-results-bar,
-    .employee-ui .employee-pager,
-    .employee-profile .employee-profile-summary,
-    .employee-profile .tab-content {
-        padding-inline: 16px;
-    }
-
-    .employee-ui .crud-advanced {
-        margin-inline: 16px;
-    }
-
-    .employee-profile .employee-heading {
+    .employee-ui.employee-profile .employee-heading {
         gap: 10px;
     }
 
-    .employee-profile-avatar {
+    .employee-ui .employee-profile-avatar {
         flex-basis: 60px;
         height: 60px;
         font-size: 27px;
     }
 
-    .employee-name-line h2 {
-        font-size: 19px;
+    .employee-ui .employee-name-line h2 {
+        font-size: 17px;
     }
 }
 
 @container employees (max-width: 490px) {
     .employee-ui .employee-filters,
-    .employee-fields {
+    .employee-ui .employee-fields {
         grid-template-columns: minmax(0, 1fr);
         gap: 13px;
     }
@@ -580,28 +659,24 @@
     }
 
     .employee-ui h1 {
-        font-size: 21px;
+        font-size: 20px;
     }
 
-    .employee-actions {
+    .employee-ui .employee-actions {
         gap: 6px;
     }
 
-    .employee-actions .crud-btn {
+    .employee-ui .employee-actions .crud-btn {
         font-size: 13px;
         padding-inline: 8px;
         flex-grow: 1;
     }
 
-    .employee-actions .crud-btn i {
+    .employee-ui .employee-actions .crud-btn i {
         display: none;
     }
 
-    .employee-profile .employee-profile-summary {
-        padding-block: 16px;
-    }
-
-    .employee-profile-identity {
+    .employee-ui .employee-profile-identity {
         align-items: flex-start;
         gap: 12px;
     }

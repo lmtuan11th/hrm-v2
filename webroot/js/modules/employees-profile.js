@@ -64,13 +64,13 @@
     function initControls() {
         $(form).find('[data-control="jqx-dropdown"]').each(function () {
             JqxCommon.initDropdown(this, [], {
-                height: 38,
+                height: 34,
                 placeHolder: this.dataset.placeholder
             });
         });
         $(form).find('[data-control="jqx-date"]').each(function () {
             JqxCommon.initDate(this, {
-                height: 38, showDeleteButton: config.mode !== 'view', disabled: config.mode === 'view'
+                height: 34, showDeleteButton: config.mode !== 'view', disabled: config.mode === 'view'
             });
             const input = $(this).find('input');
             const inputId = this.id + '-input';
@@ -85,7 +85,7 @@
             statusSelector: tree + '-status',
             expandSelector: tree + '-expand',
             collapseSelector: tree + '-collapse',
-            height: 38,
+            height: 34,
             treeHeight: 215,
             placeholder: '-- Chọn đơn vị --'
         });

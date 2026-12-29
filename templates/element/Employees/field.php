@@ -4,6 +4,9 @@ $multiline = $kind === 'textarea';
 $placeholder = '-- Chọn ' . mb_strtolower($caption) . ' --';
 ?>
 <div class="crud-field<?= $multiline ? ' employee-field-wide' : '' ?>">
+    <span class="employee-field-icon employee-tone-<?= h($tone) ?>" aria-hidden="true">
+        <i class="feather icon-<?= h($icon) ?>"></i>
+    </span>
     <label id="<?= h($id) ?>-label" for="<?= h($id) ?>">
         <?= h($caption) ?>
         <?php if ($required): ?><span class="text-danger" aria-hidden="true">*</span><?php endif; ?>
