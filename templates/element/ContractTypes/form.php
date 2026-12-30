@@ -69,6 +69,23 @@
             <small id="ContractType-export_id-error" class="text-danger" data-field-error="export_id" hidden></small>
         </div>
         <div class="col-12 crud-field">
+            <label id="ContractType-print_template_key-label">Mẫu in hợp đồng</label>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <div class="flex-grow-1">
+                    <div id="ContractType-print_template_key" data-control="jqx-dropdown"
+                         <?= $printConfigured ? 'data-field="print_template_key"' : '' ?>
+                         aria-labelledby="ContractType-print_template_key-label" aria-describedby="ContractType-print_template_key-error"></div>
+                </div>
+                <button type="button" id="previewContractTemplate" class="crud-btn crud-btn-outline" disabled>
+                    <i class="feather icon-eye" aria-hidden="true"></i> Xem mẫu
+                </button>
+            </div>
+            <?php if (!$printConfigured): ?>
+                <small class="text-muted">Cần bổ sung cột print_template_key để lưu cấu hình. Bạn vẫn có thể xem mẫu.</small>
+            <?php endif; ?>
+            <small id="ContractType-print_template_key-error" class="text-danger" data-field-error="print_template_key" hidden></small>
+        </div>
+        <div class="col-12 crud-field">
             <label for="ContractType-description">Ghi chú</label>
             <textarea id="ContractType-description" name="description" class="crud-input h-auto" rows="3" maxlength="100"
                       aria-describedby="ContractType-description-error"></textarea>

@@ -24,6 +24,12 @@ $appendixUrl = $hasAppendices
             <a class="crud-btn crud-btn-outline" href="<?= h($this->Url->build(['action' => 'index'])) ?>">
                 <i class="feather icon-arrow-left" aria-hidden="true"></i> Quay lại danh sách
             </a>
+            <?php if ($canPrint): ?>
+                <a class="crud-btn crud-btn-outline" href="<?= h($this->Url->build(['action' => 'printContract', 'id' => $contractId])) ?>"
+                   target="_blank" rel="noopener">
+                    <i class="feather icon-printer" aria-hidden="true"></i> In hợp đồng
+                </a>
+            <?php endif; ?>
             <?php if (!$readOnly): ?>
                 <button id="saveContract" type="submit" form="formContract" class="crud-btn crud-btn-primary" disabled>
                     <i class="feather icon-save" aria-hidden="true"></i> Lưu hợp đồng

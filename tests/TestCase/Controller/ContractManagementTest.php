@@ -186,7 +186,8 @@ final class ContractManagementTest extends TestCase
         $tables = (new TableLocator())->allowFallbackClass(false);
         foreach ([
             'Contracts', 'AppendixContracts', 'Employees', 'Signers', 'ContractTypes', 'AppContractTypes', 'WorkHistories',
-            'SalaryRanks', 'SalaryRankDetails', 'Currencies', 'Users', 'UserRoles', 'UserPermissions',
+            'NextContractTypes',
+            'SalaryRanks', 'SalaryRankDetails', 'Currencies', 'Users', 'UserRoles', 'UserPermissions', 'OrgStructures',
         ] as $alias) {
             $tables->setConfig($alias, ['connection' => $this->db]);
         }
@@ -552,6 +553,205 @@ final class ContractManagementTest extends TestCase
         $this->assertResponseOk();
         $this->assertResponseContains('id="contractAppendicesTab"');
         $this->assertResponseNotContains('id="addAppendixContract"');
+    }
+
+    public function testTemplateConfigurationBeforeSchemaUpdate(): void
+    {
+        $this->grant('contract_types', 'view', 'edit');
+        $this->get('/contract-types');
+        $this->assertResponseOk();
+        $this->assertResponseContains('Bạn vẫn có thể xem mẫu');
+        $this->assertResponseNotContains('data-field="print_template_key"');
+        $this->put('/contract-types/edit/10', ['print_template_key' => 'probation_v1']);
+        $this->assertResponseCode(422);
+        $this->get('/contract-types/preview/probation_v1');
+        $this->assertResponseOk();
+        $this->assertResponseContains('Dữ liệu giả lập');
+    }
+
+    public function testPrintUsesConfiguredTemplateAndStoredTermsForFiveTypes(): void
+    {
+        $this->preparePrint();
+        $types = [
+            'HDTV2M' => ['probation_v1', '2026-05-29', '29/05/2026'],
+            'HDXD1Y' => ['employment_fixed_v1', '2027-03-31', '31/03/2027'],
+            'HDXD2Y' => ['employment_fixed_v1', '2028-03-31', '31/03/2028'],
+            'HDXD3Y' => ['employment_fixed_v1', '2029-03-31', '31/03/2029'],
+            'HDKXD' => ['employment_indefinite_v1', null, 'không ấn định ngày kết thúc'],
+        ];
+        $id = 0;
+        foreach ($types as $code => [$key, $end, $expected]) {
+            $id++;
+            $this->db->insert('contract_types', [
+                'id' => 10 + $id, 'code' => $code, 'contract_type_name' => $code, 'print_template_key' => $key,
+            ]);
+            $this->db->insert('contracts', array_replace($this->contract(), [
+                'id' => $id, 'contract_no' => $code, 'contract_type_id' => 10 + $id,
+                'date_signed' => '2026-03-25', 'date_end' => $end, 'basic_salary' => '12345678.1250',
+                'salary_currency_id' => 9, 'allowance_value9' => '0', 'allowance_currency_id9' => 9,
+            ]));
+            $this->get('/contracts/print/' . $id);
+            $this->assertResponseOk();
+            $this->assertHeaderContains('Cache-Control', 'no-store');
+            foreach ([
+                $expected, '01/04/2026', '25/03/2026', 'Trần Thị An', '000000000001', 'Việt Nam',
+                'Công ty Minh họa', 'Số 1, Hà Nội', 'Giám đốc', 'Hỗ trợ khách hàng', 'Cơ sở A',
+                '12345678.1250 VND', 'Khoản 9 · 0 VND', 'Mẫu tham khảo - Chưa phê duyệt',
+            ] as $value) {
+                $this->assertResponseContains($value);
+            }
+            $this->assertResponseNotContains('Địa chỉ khác');
+            $this->assertResponseNotContains('Dữ liệu giả lập');
+            $this->assertResponseContains(match ($key) {
+                'probation_v1' => 'Đánh giá và kết thúc thử việc',
+                'employment_fixed_v1' => 'Khi hết hạn',
+                default => 'hợp đồng không xác định thời hạn',
+            });
+        }
+        $this->get('/contracts/edit/1');
+        $this->assertResponseContains('/contracts/print/1');
+        $this->get('/contracts/details/1');
+        $this->assertResponseContains('/contracts/print/1');
+        $this->get('/contracts/get-list');
+        self::assertTrue($this->json()['data'][0]['can_print']);
+    }
+
+    public function testPrintFailsClosedAndWarnsAboutMissingData(): void
+    {
+        $this->preparePrint();
+        $this->db->insert('contracts', $this->contract() + ['id' => 1]);
+        $this->get('/contracts/print/1');
+        $this->assertResponseCode(422);
+        $this->assertResponseContains('chưa được cấu hình mẫu in');
+        $this->db->update('contract_types', ['print_template_key' => '../bad'], ['id' => 10]);
+        $this->get('/contracts/print/1');
+        $this->assertResponseCode(422);
+        $this->assertResponseContains('không hợp lệ');
+        $this->db->update('contract_types', ['print_template_key' => 'employment_fixed_v1'], ['id' => 10]);
+        $this->db->update('employees', ['employee_name' => '<script>alert(1)</script>'], ['id' => 1]);
+        $this->get('/contracts/print/1');
+        $this->assertResponseOk();
+        $this->assertResponseContains('Thiếu mức lương');
+        $this->assertResponseContains('Thiếu ngày kết thúc');
+        $this->assertResponseContains('&lt;script&gt;alert(1)&lt;/script&gt;');
+        $this->assertResponseNotContains('<script>alert(1)</script>');
+        $this->db->update('contract_types', ['print_template_key' => 'employment_indefinite_v1'], ['id' => 10]);
+        $this->db->update('contracts', ['date_end' => '2026-05-19'], ['id' => 1]);
+        $this->db->update('work_histories', ['employee_id' => 2], ['id' => 50]);
+        $this->get('/contracts/print/1');
+        $this->assertResponseContains('Hợp đồng có ngày kết thúc đã lưu');
+        $this->assertResponseNotContains('19/05/2026');
+        $this->assertResponseNotContains('Hỗ trợ khách hàng');
+        $this->assertResponseContains('Chưa xác định chức danh');
+        $this->db->update('employees', ['org_structure_id' => 20], ['id' => 1]);
+        $this->get('/contracts/print/1');
+        $this->assertResponseCode(403);
+        $this->get('/contracts/details/1');
+        $this->assertResponseNotContains('/contracts/print/1');
+        $this->get('/contracts/get-list');
+        self::assertFalse($this->json()['data'][0]['can_print']);
+        $this->db->update('employees', ['org_structure_id' => 11], ['id' => 1]);
+        $this->db->update('user_permissions', ['is_allowed' => 0], ['permission_id' => 2]);
+        $this->get('/contracts/print/1');
+        $this->assertResponseCode(403);
+    }
+
+    public function testTemplateConfigurationAndSyntheticPreview(): void
+    {
+        $this->preparePrint();
+        $this->get('/contract-types/preview/probation_v1');
+        $this->assertResponseCode(403);
+        $this->grant('contract_types', 'view', 'edit');
+        $this->get('/contract-types/get-options');
+        $this->assertResponseOk();
+        $this->get('/contract-types');
+        $this->assertResponseContains('Mẫu in hợp đồng');
+        $this->assertResponseContains('Xem mẫu');
+        foreach (['probation_v1', 'employment_fixed_v1', 'employment_indefinite_v1'] as $key) {
+            $this->get('/contract-types/preview/' . $key);
+            $this->assertResponseOk();
+            $this->assertResponseContains('Dữ liệu giả lập');
+            $this->assertResponseContains('Công ty TNHH Minh họa');
+            $this->put('/contract-types/edit/10', ['print_template_key' => $key]);
+            $this->assertResponseOk();
+            $this->get('/contract-types/view/10');
+            self::assertSame($key, $this->json()['data']['print_template_key']);
+        }
+        $this->get('/contract-types/preview/invalid');
+        $this->assertResponseCode(404);
+        foreach (['../bad.php', 'invalid', ['probation_v1']] as $key) {
+            $this->put('/contract-types/edit/10', ['print_template_key' => $key]);
+            $this->assertResponseCode(422);
+        }
+        $this->put('/contract-types/edit/10', ['print_template_key' => null]);
+        $this->assertResponseOk();
+        self::assertNull($this->row('contract_types', 10)['print_template_key']);
+    }
+
+    private function preparePrint(): void
+    {
+        $this->installCurrencyFixture();
+        $this->db->insert('currencies', ['id' => 9, 'code' => 'VND', 'currency_name' => 'Đồng']);
+        foreach ([
+            'print_template_key VARCHAR(64) NULL', 'description TEXT', 'contract_type TEXT', 'is_social_ins BOOLEAN',
+            'is_health_ins BOOLEAN', 'is_un_employ_ins BOOLEAN', 'next_contract_id INTEGER', 'day_expire_warning INTEGER',
+            'export_id INTEGER', 'created_by TEXT', 'modified_by TEXT', 'created DATETIME', 'modified DATETIME',
+        ] as $field) {
+            $this->db->execute("ALTER TABLE contract_types ADD COLUMN $field");
+        }
+        foreach ([
+            'org_structure_id INTEGER', 'dob DATETIME', 'gender TEXT', 'id_number TEXT', 'passport_no TEXT',
+            'permanent_address TEXT', 'temporary_address TEXT', 'nationality_id INTEGER',
+            'permanent_country_id INTEGER', 'permanent_province_id INTEGER', 'permanent_district_id INTEGER',
+            'permanent_ward_id INTEGER', 'temporary_country_id INTEGER', 'temporary_province_id INTEGER',
+            'temporary_district_id INTEGER', 'temporary_ward_id INTEGER',
+        ] as $field) {
+            $this->db->execute("ALTER TABLE employees ADD COLUMN $field");
+        }
+        foreach ([
+            'org_structure_id INTEGER', 'position_id INTEGER', 'job_title_id INTEGER', 'location_id INTEGER',
+            'date_effective DATETIME', 'date_expiry DATETIME',
+        ] as $field) {
+            $this->db->execute("ALTER TABLE work_histories ADD COLUMN $field");
+        }
+        foreach ([
+            'org_structures' => 'id INTEGER PRIMARY KEY, parent_id INTEGER, org_structure_name TEXT, company_id INTEGER, is_deleted BOOLEAN',
+            'companies' => 'id INTEGER PRIMARY KEY, company_name TEXT, address TEXT',
+            'positions' => 'id INTEGER PRIMARY KEY, position_name TEXT',
+            'locations' => 'id INTEGER PRIMARY KEY, location_name TEXT, address TEXT',
+            'job_titles' => 'id INTEGER PRIMARY KEY, job_title_name TEXT',
+            'nationalities' => 'id INTEGER PRIMARY KEY, code TEXT, nationality_name TEXT, is_deleted BOOLEAN',
+        ] as $table => $fields) {
+            $this->db->execute("CREATE TABLE $table ($fields)");
+        }
+        $this->db->insert('companies', ['id' => 1, 'company_name' => 'Công ty Minh họa', 'address' => 'Số 1, Hà Nội']);
+        $this->db->insert('org_structures', ['id' => 10, 'org_structure_name' => 'Khối', 'is_deleted' => 0]);
+        $this->db->insert('org_structures', [
+            'id' => 11, 'parent_id' => 10, 'org_structure_name' => 'Phòng dịch vụ', 'company_id' => 1, 'is_deleted' => 0,
+        ]);
+        $this->db->insert('org_structures', ['id' => 20, 'org_structure_name' => 'Ngoài phạm vi', 'is_deleted' => 0]);
+        $this->db->insert('positions', ['id' => 1, 'position_name' => 'Chuyên viên']);
+        $this->db->insert('locations', ['id' => 1, 'location_name' => 'Cơ sở A', 'address' => 'Số 2, Hà Nội']);
+        $this->db->insert('job_titles', ['id' => 1, 'job_title_name' => 'Hỗ trợ khách hàng']);
+        $this->db->insert('job_titles', ['id' => 2, 'job_title_name' => 'Giám đốc']);
+        $this->db->insert('nationalities', ['id' => 1, 'nationality_name' => 'Việt Nam', 'is_deleted' => 0]);
+        $this->db->insert('employees', [
+            'id' => 4, 'code' => 'QL', 'employee_name' => 'Quản lý', 'org_structure_id' => 10, 'is_deleted' => 0,
+        ]);
+        $this->db->update('users', ['employee_id' => 4], ['id' => 19]);
+        $this->db->update('employees', [
+            'org_structure_id' => 11, 'employee_name' => 'Trần Thị An', 'dob' => '1995-01-01 00:00:00',
+            'gender' => 'Female', 'nationality_id' => 1, 'id_number' => '000000000001',
+            'temporary_address' => 'Số 3, Hà Nội', 'permanent_address' => 'Địa chỉ khác',
+        ], ['id' => 1]);
+        $this->db->update('work_histories', [
+            'org_structure_id' => 11, 'location_id' => 1, 'job_title_id' => 1, 'position_id' => 1,
+            'date_effective' => '2025-01-01 00:00:00',
+        ], ['id' => 50]);
+        $this->db->update('work_histories', [
+            'job_title_id' => 2, 'date_effective' => '2025-01-01 00:00:00',
+        ], ['id' => 51]);
+        $this->grant('contracts', 'view', 'print', 'edit');
     }
 
     private function installCurrencyFixture(): void

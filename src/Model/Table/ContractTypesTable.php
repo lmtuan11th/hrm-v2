@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
+use App\Service\ContractPrintService;
 use App\Service\OptionService;
 use ArrayObject;
 use Cake\Datasource\EntityInterface;
@@ -113,6 +114,13 @@ class ContractTypesTable extends Table
                         'options' => ['min_range' => -2147483648, 'max_range' => 2147483647],
                     ]) !== false,
                 'message' => 'Nhập số nguyên trong phạm vi hợp lệ.',
+            ]);
+
+        $validator->allowEmptyString('print_template_key')
+            ->add('print_template_key', 'template', [
+                'rule' => static fn(mixed $value): bool => is_string($value)
+                    && isset(ContractPrintService::TEMPLATES[$value]),
+                'message' => 'Mẫu in hợp đồng không hợp lệ.',
             ]);
 
         foreach (array_keys(self::OPTION_FIELDS) as $field) {

@@ -118,12 +118,19 @@
             url: apiUrl,
             datafields: [
                 { name: 'id', type: 'number' },
+                ...(permissions.print ? [{ name: 'can_print', type: 'bool' }] : []),
                 ...fields.map(([name]) => ({ name, type: 'string' }))
             ],
             columns: [{
-                text: 'Thao tác', datafield: 'actions', width: 132, pinned: true, sortable: false,
+                text: 'Thao tác', datafield: 'actions', width: permissions.print ? 170 : 132, pinned: true, sortable: false,
                 cellsrenderer(row) {
-                    return CrudUI.actionButtons($(selector).jqxGrid('getrowdata', row)?.id, permissions);
+                    const record = $(selector).jqxGrid('getrowdata', row);
+                    const buttons = CrudUI.actionButtons(record?.id, permissions);
+                    if (!permissions.print || !record?.can_print || !buttons) return buttons;
+                    const print = '<button type="button" class="crud-icon-btn" data-crud-action="print" data-id="'
+                        + Number(record.id) + '" title="In hợp đồng" aria-label="In hợp đồng">'
+                        + '<i class="feather icon-printer" aria-hidden="true"></i></button>';
+                    return buttons.replace('</div>', print + '</div>');
                 }
             }, ...fields.map(([datafield, text, minwidth, cellsrenderer = GridCommon.textCell]) => ({
                 datafield, text, minwidth, cellsrenderer
@@ -234,6 +241,9 @@
         $('#ContractsPageSize').on('change', () => load(1));
         onGridAction(selector, (action, id) => {
             if (action === 'delete' && permissions.delete) remove(api.delete + '/' + id, 'hợp đồng', () => load(pageNumber));
+            if (action === 'print' && permissions.print) {
+                window.open(api.print.replace(/\/0$/, '/' + id), '_blank', 'noopener');
+            }
             if (action === 'view' && permissions.view) window.location.assign(api.details + '/' + id);
             if (action === 'edit' && permissions.edit) window.location.assign(api.edit + '/' + id);
         });

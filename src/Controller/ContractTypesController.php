@@ -6,6 +6,8 @@ namespace App\Controller;
 use App\Exception\ApiProblemException;
 use App\Model\Entity\ContractType;
 use App\Model\Table\ContractTypesTable;
+use App\Service\ContractPrintService;
+use Cake\Database\Driver\Mysql;
 
 class ContractTypesController extends AppController
 {
@@ -38,6 +40,8 @@ class ContractTypesController extends AppController
                 ['title' => 'Loại hợp đồng', 'url' => null],
             ],
             'crudPermissions' => $this->getCrudPermissions($table),
+            'printConfigured' => $table->getSchema()->hasColumn('print_template_key'),
+            'printTemplates' => ContractPrintService::TEMPLATES,
         ]);
     }
 
@@ -54,7 +58,7 @@ class ContractTypesController extends AppController
         }
 
         $data = $table->find('search', keyword: $filters['keyword'])
-            ->select(self::READ_FIELDS)
+            ->select($this->readFields($table))
             ->enableHydration(false)
             ->toArray();
 
@@ -79,7 +83,17 @@ class ContractTypesController extends AppController
         $this->Authorization->authorize($table, 'view');
         $item = $this->getVisibleContractType($table, $this->requireContractTypeId($id));
 
-        $this->setJsonResponse(['success' => true, 'data' => $item->extract(self::READ_FIELDS)]);
+        $this->setJsonResponse(['success' => true, 'data' => $item->extract($this->readFields($table))]);
+    }
+
+    public function previewTemplate(?string $key = null): void
+    {
+        $this->request->allowMethod(['get']);
+        $this->Authorization->authorize($this->fetchTable('ContractTypes'), 'view');
+        $document = ContractPrintService::sample($key ?? '');
+        $this->setResponse($this->getResponse()->withHeader('Cache-Control', 'private, no-store'));
+        $this->viewBuilder()->setLayout('contract_print')->setTemplatePath('Contracts')->setTemplate('print');
+        $this->set(compact('document'));
     }
 
     public function add(): void
@@ -133,6 +147,13 @@ class ContractTypesController extends AppController
         }
     }
 
+    private function readFields(ContractTypesTable $table): array
+    {
+        return $table->getSchema()->hasColumn('print_template_key')
+            ? [...self::READ_FIELDS, 'print_template_key']
+            : self::READ_FIELDS;
+    }
+
     private function requireContractTypeId(?string $id): int
     {
         if (!$this->isValidIntegerId($id, max: ContractTypesTable::MAX_ID)) {
@@ -146,7 +167,10 @@ class ContractTypesController extends AppController
     {
         $query = $table->find('visible')->where(['ContractTypes.id' => $id]);
         if ($lock) {
-            $query->useWriteRole()->epilog('FOR UPDATE');
+            $query->useWriteRole();
+            if ($table->getConnection()->getDriver() instanceof Mysql) {
+                $query->epilog('FOR UPDATE');
+            }
         }
 
         $item = $query->first();
@@ -166,6 +190,12 @@ class ContractTypesController extends AppController
         }
 
         $fields = array_intersect_key($input, array_flip(self::WRITE_FIELDS));
+        if (array_key_exists('print_template_key', $input)) {
+            if (!$this->fetchTable('ContractTypes')->getSchema()->hasColumn('print_template_key')) {
+                throw new ApiProblemException('Chưa bổ sung cột cấu hình mẫu in hợp đồng.', 422);
+            }
+            $fields['print_template_key'] = $input['print_template_key'];
+        }
         if ($update && $fields === []) {
             throw new ApiProblemException('Không có dữ liệu cần cập nhật.', 400);
         }

@@ -7,6 +7,8 @@
     const modal = '#modalContractType';
     const gridSelector = '#gridContractTypes';
     const saveButton = modal + ' .btn-crud-save';
+    const printPicker = '#ContractType-print_template_key';
+    const previewButton = '#previewContractTemplate';
     const pendingDeletes = new Set();
     const optionFields = [
         'next_contract_id',
@@ -36,6 +38,19 @@
         permissions = config.permissions;
 
         initOptions();
+        const templates = Object.entries(config.printTemplates).map(([id, name]) => ({ id, name }));
+        JqxCommon.initDropdown(printPicker, [{ id: '', name: 'Chưa cấu hình' }, ...templates], {
+            autoDropDownHeight: true
+        });
+        $(printPicker).on('change', () => {
+            $(previewButton).prop('disabled', !JqxCommon.getDropdown(printPicker));
+        });
+        $(previewButton).on('click', () => {
+            const key = JqxCommon.getDropdown(printPicker);
+            if (Object.hasOwn(config.printTemplates, key)) {
+                window.open(api.preview.replace(/\/sample$/, '/' + key), '_blank', 'noopener');
+            }
+        });
         initGrid();
         bindEvents();
         ui = CrudUI.bind(page, searchForm, () => grid.refreshLayout());
@@ -100,6 +115,8 @@
         }
         FormCommon.clear(form);
         FormCommon.setData(form, data);
+        JqxCommon.setDropdown(printPicker, data.print_template_key ?? '');
+        $(previewButton).prop('disabled', !data.print_template_key);
     }
 
     function initGrid() {
@@ -202,6 +219,7 @@
         for (const field of optionFields) {
             formOption(field).jqxDropDownList({ disabled: readOnly });
         }
+        $(printPicker).jqxDropDownList({ disabled: readOnly && $(printPicker).is('[data-field]') });
         $(saveButton).toggle(!readOnly);
         $(modal).find('.modal-title').text(titles[mode]);
         setFieldErrors();

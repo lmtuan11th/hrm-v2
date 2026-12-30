@@ -41,6 +41,7 @@ $this->Html->script(['common/crud-ui', 'common/employee-lookup', 'modules/contra
         'add' => $this->Url->build(['action' => 'add', '_method' => 'GET']),
         'edit' => $this->Url->build(['action' => 'edit', '_method' => 'GET']),
         'details' => $this->Url->build(['action' => 'details']),
+        'print' => $this->Url->build(['action' => 'printContract', 'id' => 0]),
         'delete' => $this->Url->build(['action' => 'delete']),
         'employeeLookup' => $this->Url->build(['controller' => 'Employees', 'action' => 'lookup']),
     ],

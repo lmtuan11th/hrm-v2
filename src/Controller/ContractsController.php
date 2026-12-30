@@ -7,6 +7,7 @@ use App\Exception\ApiProblemException;
 use App\Model\Entity\Contract;
 use App\Model\Table\ContractsTable;
 use App\Service\ContractInputService;
+use App\Service\ContractPrintService;
 use App\Service\OptionService;
 use Cake\Database\Connection;
 use Cake\Database\Driver\Mysql;
@@ -40,7 +41,9 @@ class ContractsController extends AppController
         $table = $this->fetchTable('Contracts');
         $this->Authorization->authorize($table, 'index');
         $this->setPage('Hợp đồng lao động');
-        $this->set('contractPermissions', $this->getCrudPermissions($table));
+        $this->set('contractPermissions', $this->getCrudPermissions($table) + [
+            'print' => $this->printUnits($table) !== [],
+        ]);
     }
 
     public function getList(): void
@@ -96,12 +99,24 @@ class ContractsController extends AppController
         $column = self::SORT_FIELDS[$filters['sort_by']] ?? 'Contracts.date_start';
         $direction = $filters['sort_direction'] === 'asc' ? 'ASC' : 'DESC';
         $order = [$column => $direction, 'Contracts.id' => 'DESC'];
+        $units = $this->printUnits($table);
+        if ($units !== []) {
+            $query->select(['print_unit' => 'Employees.org_structure_id', 'print_deleted' => 'Employees.is_deleted']);
+        }
         $rows = $query->select(self::LIST_FIELDS)->select([
             'employee_name' => 'Employees.employee_name',
             'contract_type_name' => 'ContractTypes.contract_type_name',
             'salary_rank_name' => 'SalaryRanks.salary_rank_name',
         ])->orderBy($order)->limit($size)->page($page)->enableHydration(false)->toArray();
 
+        if ($units !== []) {
+            foreach ($rows as &$row) {
+                $row['can_print'] = $row['print_deleted'] !== null && (int)$row['print_deleted'] === 0
+                    && ($units === null || in_array((int)$row['print_unit'], $units, true));
+                unset($row['print_unit'], $row['print_deleted']);
+            }
+            unset($row);
+        }
         $this->setJsonResponse([
             'success' => true,
             'data' => array_map($this->formatDates(...), $rows),
@@ -125,7 +140,7 @@ class ContractsController extends AppController
         $this->Authorization->authorize($table, 'edit');
         $this->Authorization->authorize($table, 'view');
         $record = $this->getActive($table, $this->requireId($id));
-        $this->showForm('Chỉnh sửa hợp đồng lao động', 'edit', $record->id);
+        $this->showForm('Chỉnh sửa hợp đồng lao động', 'edit', $record);
     }
 
     public function details(?string $id = null): void
@@ -134,7 +149,20 @@ class ContractsController extends AppController
         $table = $this->fetchTable('Contracts');
         $this->Authorization->authorize($table, 'view');
         $record = $this->getActive($table, $this->requireId($id));
-        $this->showForm('Chi tiết hợp đồng lao động', 'view', $record->id);
+        $this->showForm('Chi tiết hợp đồng lao động', 'view', $record);
+    }
+
+    public function printContract(?string $id = null): void
+    {
+        $this->request->allowMethod(['get']);
+        $table = $this->fetchTable('Contracts');
+        $this->Authorization->authorize($table, 'print');
+        $service = new ContractPrintService($this->getTableLocator());
+        $document = $service->forContract($this->requireId($id), $this->printUnits($table));
+        $this->setResponse($this->getResponse()->withHeader('Cache-Control', 'private, no-store')
+            ->withStatus(isset($document['error']) ? 422 : 200));
+        $this->viewBuilder()->setLayout('contract_print')->setTemplate('print');
+        $this->set(compact('document'));
     }
 
     public function view(?string $id = null): void
@@ -367,12 +395,32 @@ class ContractsController extends AppController
         ]);
     }
 
-    private function showForm(string $title, string $mode, ?int $id = null): void
+    /** The print scope follows the employee export boundary, independently of the list filters. */
+    private function printUnits(ContractsTable $table): ?array
+    {
+        return $this->Authorization->can($table, 'print')
+            ? $this->fetchTable('Employees')->exportUnits($this->currentUserId())
+            : [];
+    }
+
+    private function showForm(string $title, string $mode, ?Contract $record = null): void
     {
         $this->setPage($title);
+        $canPrint = false;
+        if ($record !== null) {
+            $units = $this->printUnits($this->fetchTable('Contracts'));
+            if ($units !== []) {
+                $where = ['Employees.id' => $record->employee_id];
+                if ($units !== null) {
+                    $where['Employees.org_structure_id IN'] = $units;
+                }
+                $canPrint = $this->fetchTable('Employees')->find('visible')->where($where)->count() > 0;
+            }
+        }
         $this->set([
             'formMode' => $mode,
-            'contractId' => $id,
+            'contractId' => $record?->id,
+            'canPrint' => $canPrint,
             'appendixPermissions' => $this->getCrudPermissions($this->fetchTable('AppendixContracts')),
         ]);
         $this->render('profile');

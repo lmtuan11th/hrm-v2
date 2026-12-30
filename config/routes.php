@@ -200,6 +200,10 @@ return function (RouteBuilder $routes): void {
         $builder->connect('/employees/edit/{id}', ['controller' => 'Employees', 'action' => 'saveExisting'])
             ->setPass(['id'])
             ->setMethods(['PUT']);
+        $builder->connect('/contracts/print/{id}', ['controller' => 'Contracts', 'action' => 'printContract'])
+            ->setPass(['id'])->setPatterns(['id' => '[0-9]+'])->setMethods(['GET']);
+        $builder->connect('/contract-types/preview/{key}', ['controller' => 'ContractTypes', 'action' => 'previewTemplate'])
+            ->setPass(['key'])->setPatterns(['key' => '[a-z0-9_]+'])->setMethods(['GET']);
         $builder->connect('/contracts/add', ['controller' => 'Contracts', 'action' => 'saveNew'])
             ->setMethods(['POST']);
         $builder->connect('/contracts/edit/{id}', ['controller' => 'Contracts', 'action' => 'saveExisting'])
