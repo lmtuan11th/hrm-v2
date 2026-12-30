@@ -2,8 +2,7 @@
     'use strict';
 
     const clearOption = '__contract_clear_selection_for_nullable_fields__';
-    // jqx renders two pixels shorter than its configured height on these profile controls.
-    const profileControlSize = { height: 38 };
+    const profileControlSize = { height: 34 };
     const pendingDeletes = new Set();
     const historicalLabels = {
         contract_type_id: 'contract_type_name',
@@ -399,16 +398,68 @@
         });
     }
 
+    function displayValue(control) {
+        const $control = $(control);
+        if (control.dataset.control === 'jqx-dropdown') {
+            const item = $control.jqxDropDownList('getSelectedItem');
+            return item && item.value !== clearOption && item.value !== '__clear_employee__' ? item.label : '';
+        }
+        if (control.dataset.control === 'jqx-date') {
+            return JqxCommon.getDate(control, 'DD/MM/YYYY') || '';
+        }
+        return control.value;
+    }
+
+    function renderDetails(form) {
+        $(form).find('[name], [data-field]').each(function () {
+            const value = displayValue(this);
+            const $source = $(this).closest('[data-employee-lookup]');
+            const $control = $source.length ? $source : $(this);
+            $('<span class="contract-value">').text(value || '—')
+                .toggleClass('contract-value-empty', !value)
+                .insertAfter($control);
+            $control.prop('hidden', true);
+        });
+    }
+
+    function showSummary(record, readOnly) {
+        const update = () => {
+            const number = $('#Contract-contract_no').val() || $('#Contract-code').val();
+            const status = $('#Contract-status').val();
+            $('#contractSummaryNumber').text(number);
+            $('#contractSummaryStatus').text(status).prop('hidden', !status);
+            $('.contract-meta').prop('hidden', !number && !status);
+
+            const employee = $('#Contract-employee_id').jqxDropDownList('getSelectedItem');
+            const current = employee && String(employee.value) === String(record.employee_id);
+            const name = current ? record.employee_name : displayValue($('#Contract-employee_id')[0]);
+            $('#contractSummaryName').text(name || 'Nhân viên');
+            $('#contractSummaryCode').text(current ? record.employee_code || '' : '');
+            $('#contractSummaryType').text(displayValue($('#Contract-contract_type_id')[0]) || '—');
+            $('#contractSummaryHistory').text(displayValue($('#Contract-work_history_id')[0]) || '—');
+            $('#contractSummaryStart').text(displayValue($('#Contract-date_start')[0]) || '—');
+            $('#contractSummaryEnd').text(displayValue($('#Contract-date_end')[0]) || '—');
+        };
+        update();
+        if (!readOnly) {
+            $('#Contract-contract_no, #Contract-code, #Contract-status').on('input', update);
+            $('#Contract-employee_id, #Contract-contract_type_id, #Contract-work_history_id').on('change', update);
+            $('#Contract-date_start, #Contract-date_end').on('valueChanged', update);
+        }
+        $('#pageContractProfile .employee-profile-summary').prop('hidden', false);
+    }
+
     async function initProfile({ api, mode, id, appendixPermissions }) {
         const form = '#formContract';
         const button = '#saveContract';
         const $status = $('#contractProfileStatus');
-        $('#pageContractProfile > .crud-page-header [data-crud-count]').attr('hidden', true);
         const contractForm = createForm(form, api, 'contracts');
         const adding = mode === 'add';
         try {
             const [record, options] = await Promise.all([adding ? {} : getData(api.view), getData(api.options)]);
             await contractForm.bind(record, options, mode === 'view');
+            if (!adding) showSummary(record, mode === 'view');
+            if (mode === 'view') renderDetails(form);
             $(form).prop('hidden', false);
             $status.prop('hidden', true);
             if (api.appendices) {
@@ -452,7 +503,7 @@
             ['description', 'Ghi chú', 140]
         ], {
             options: {
-                pageable: true, pagesize: 10, autoheight: true, rowsheight: 44,
+                pageable: true, pagesize: 10, autoheight: true, rowsheight: 38,
                 localization: { emptydatastring: 'Chưa có phụ lục hợp đồng.' }
             },
             onLoaded({ data: rows }) {

@@ -193,6 +193,8 @@ return function (RouteBuilder $routes): void {
             ->setMethods(['GET']);
         $builder->connect('/work-histories', ['controller' => 'WorkHistories', 'action' => 'index'])
             ->setMethods(['GET']);
+        $builder->connect('/employees/export-excel', ['controller' => 'Employees', 'action' => 'exportExcel'])
+            ->setMethods(['GET']);
         $builder->connect('/employees/add', ['controller' => 'Employees', 'action' => 'saveNew'])
             ->setMethods(['POST']);
         $builder->connect('/employees/edit/{id}', ['controller' => 'Employees', 'action' => 'saveExisting'])

@@ -23,7 +23,7 @@ return [
     'ContractTypes' => ['getContractTypes', 'view', 'add', 'edit', 'delete', 'getOptions'],
     'AppContractTypes' => ['getAppContractTypes', 'view', 'add', 'edit', 'delete'],
     'OrgStructures' => ['getTree', 'getOptions', 'view', 'add', 'edit', 'delete'],
-    'Employees' => ['getList', 'getOptions', 'lookup', 'view', 'saveNew', 'saveExisting', 'delete'],
+    'Employees' => ['getList', 'getOptions', 'lookup', 'view', 'saveNew', 'saveExisting', 'delete', 'exportExcel'],
     'WorkHistories' => [
         'getWorkHistories', 'getOptions', 'employeeCode', 'view', 'add', 'edit', 'createNext', 'delete',
     ],

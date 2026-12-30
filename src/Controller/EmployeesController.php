@@ -9,9 +9,13 @@ use App\Model\Table\EmployeesTable;
 use App\Model\Table\OrgStructuresTable;
 use App\Service\EmployeeAddressValidator;
 use App\Service\EmployeeInputService;
+use App\Service\Excel\ExcelResponseService;
 use App\Service\OptionService;
 use App\Service\OrgStructureHierarchyService;
+use App\Service\Report\EmployeeExcelExporter;
 use Cake\Database\Driver\Mysql;
+use Cake\Http\Response;
+use Cake\ORM\Query\SelectQuery;
 use DateTimeImmutable;
 use DateTimeInterface;
 
@@ -32,6 +36,8 @@ class EmployeesController extends AppController
         $this->Authorization->authorize($table, 'index');
         $this->setPage('Danh sách nhân viên');
         $this->set('crudPermissions', $this->getCrudPermissions($table));
+        $this->set('canExport', $this->Authorization->can($table, 'export')
+            && $table->exportUnits($this->currentUserId()) !== []);
     }
 
     public function getList(): void
@@ -39,52 +45,7 @@ class EmployeesController extends AppController
         $this->request->allowMethod(['get']);
         $table = $this->fetchTable('Employees');
         $this->Authorization->authorize($table, 'view');
-        $query = $table->find('visible');
-        $keyword = $this->queryText('keyword', 100);
-        if ($keyword !== '') {
-            $pattern = '%' . addcslashes($keyword, '%_\\') . '%';
-            $query->where(['OR' => [
-                'Employees.code LIKE' => $pattern,
-                'Employees.employee_name LIKE' => $pattern,
-                'Employees.mobile_phone LIKE' => $pattern,
-            ]]);
-        }
-        foreach (['code', 'employee_name', 'mobile_phone', 'status'] as $field) {
-            $value = $this->queryText($field, $field === 'employee_name' ? 100 : 32);
-            if ($value !== '') {
-                $query->where($field === 'status'
-                    ? ['Employees.status' => $value]
-                    : ['Employees.' . $field . ' LIKE' => '%' . addcslashes($value, '%_\\') . '%']);
-            }
-        }
-        foreach (['employee_id', 'location_id', 'position_id', 'job_title_id', 'employee_type_id'] as $field) {
-            $value = $this->queryText($field, 10);
-            if ($value !== '') {
-                $column = $field === 'employee_id' ? 'id' : $field;
-                $query->where(['Employees.' . $column => $this->requireId($value)]);
-            }
-        }
-        $orgIds = $this->getOrganizationFilter();
-        if ($orgIds !== []) {
-            $organizations = $table->getAssociation('OrgStructures')->getTarget();
-            $descendants = (new OrgStructureHierarchyService($organizations))->getSelfAndDescendantIdsForMany($orgIds);
-            $query->where($descendants === [] ? ['1 = 0'] : ['Employees.org_structure_id IN' => $descendants]);
-        }
-
-        foreach (['date_employment' => 'date', 'date_effective' => 'date_effective'] as $column => $prefix) {
-            $from = $this->queryText($prefix . '_from', 10);
-            $to = $this->queryText($prefix . '_to', 10);
-            if ($from !== '') {
-                $query->where(['Employees.' . $column . ' >=' => $this->parseDate($from)]);
-            }
-            if ($to !== '') {
-                $until = (new DateTimeImmutable($this->parseDate($to)))->modify('+1 day');
-                $query->where(['Employees.' . $column . ' <' => $until->format('Y-m-d 00:00:00')]);
-            }
-            if ($from !== '' && $to !== '' && $from > $to) {
-                throw new ApiProblemException('Ngày từ không được sau ngày đến.', 400);
-            }
-        }
+        $query = $this->filteredEmployees($table);
 
         $pageSize = $this->queryText('page_size', 3);
         if ($pageSize !== '' && !in_array($pageSize, ['20', '50', '100'], true)) {
@@ -96,12 +57,7 @@ class EmployeesController extends AppController
         $total = $query->count();
         $page = min($requested, max(1, (int)ceil($total / $pageSize)));
 
-        $rows = $query->select(self::LIST_FIELDS)
-            ->leftJoin(['Organization' => 'org_structures'], 'Organization.id = Employees.org_structure_id')
-            ->leftJoin(['Location' => 'locations'], 'Location.id = Employees.location_id')
-            ->leftJoin(['Position' => 'positions'], 'Position.id = Employees.position_id')
-            ->leftJoin(['JobTitle' => 'job_titles'], 'JobTitle.id = Employees.job_title_id')
-            ->orderBy(['Employees.date_employment' => 'DESC', 'Employees.id' => 'DESC'])
+        $rows = $this->selectListFields($query)
             ->limit($pageSize)
             ->offset(($page - 1) * $pageSize)
             ->enableHydration(false)
@@ -118,6 +74,31 @@ class EmployeesController extends AppController
             'data' => $rows,
             'meta' => ['total' => $total, 'page' => $page, 'page_size' => $pageSize],
         ]);
+    }
+
+    public function exportExcel(): Response
+    {
+        $this->request->allowMethod(['get']);
+        $table = $this->fetchTable('Employees');
+        $this->Authorization->authorize($table, 'export');
+        $units = $table->exportUnits($this->currentUserId());
+        if ($units === []) {
+            throw new ApiProblemException('Tài khoản chưa có phạm vi xuất danh sách nhân viên.', 403);
+        }
+
+        $query = $this->filteredEmployees($table);
+        if ($units !== null) {
+            $query->where(['Employees.org_structure_id IN' => $units]);
+        }
+        $this->selectListFields($query);
+        $table->selectExportFields($query, EmployeeExcelExporter::fields(), $units);
+        $book = (new EmployeeExcelExporter())->create($query->enableHydration(false)->disableBufferedResults());
+
+        return (new ExcelResponseService())->download(
+            $this->getResponse(),
+            $book,
+            'DanhSachNhanVien_' . date('Ymd') . '.xlsx',
+        );
     }
 
     public function add(): void
@@ -334,6 +315,68 @@ class EmployeesController extends AppController
         }
 
         return (int)$value;
+    }
+
+    private function filteredEmployees(EmployeesTable $table): SelectQuery
+    {
+        $query = $table->find('visible');
+        $keyword = $this->queryText('keyword', 100);
+        if ($keyword !== '') {
+            $pattern = '%' . addcslashes($keyword, '%_\\') . '%';
+            $query->where(['OR' => [
+                'Employees.code LIKE' => $pattern,
+                'Employees.employee_name LIKE' => $pattern,
+                'Employees.mobile_phone LIKE' => $pattern,
+            ]]);
+        }
+        foreach (['code', 'employee_name', 'mobile_phone', 'status'] as $field) {
+            $value = $this->queryText($field, $field === 'employee_name' ? 100 : 32);
+            if ($value !== '') {
+                $query->where($field === 'status'
+                    ? ['Employees.status' => $value]
+                    : ['Employees.' . $field . ' LIKE' => '%' . addcslashes($value, '%_\\') . '%']);
+            }
+        }
+        foreach (['employee_id', 'location_id', 'position_id', 'job_title_id', 'employee_type_id'] as $field) {
+            $value = $this->queryText($field, 10);
+            if ($value !== '') {
+                $column = $field === 'employee_id' ? 'id' : $field;
+                $query->where(['Employees.' . $column => $this->requireId($value)]);
+            }
+        }
+        $orgIds = $this->getOrganizationFilter();
+        if ($orgIds !== []) {
+            $organizations = $table->getAssociation('OrgStructures')->getTarget();
+            $descendants = (new OrgStructureHierarchyService($organizations))->getSelfAndDescendantIdsForMany($orgIds);
+            $query->where($descendants === [] ? ['1 = 0'] : ['Employees.org_structure_id IN' => $descendants]);
+        }
+
+        foreach (['date_employment' => 'date', 'date_effective' => 'date_effective'] as $column => $prefix) {
+            $from = $this->queryText($prefix . '_from', 10);
+            $to = $this->queryText($prefix . '_to', 10);
+            if ($from !== '') {
+                $query->where(['Employees.' . $column . ' >=' => $this->parseDate($from)]);
+            }
+            if ($to !== '') {
+                $until = (new DateTimeImmutable($this->parseDate($to)))->modify('+1 day');
+                $query->where(['Employees.' . $column . ' <' => $until->format('Y-m-d 00:00:00')]);
+            }
+            if ($from !== '' && $to !== '' && $from > $to) {
+                throw new ApiProblemException('Ngày từ không được sau ngày đến.', 400);
+            }
+        }
+
+        return $query;
+    }
+
+    private function selectListFields(SelectQuery $query): SelectQuery
+    {
+        return $query->select(self::LIST_FIELDS)
+            ->leftJoin(['Organization' => 'org_structures'], 'Organization.id = Employees.org_structure_id')
+            ->leftJoin(['Location' => 'locations'], 'Location.id = Employees.location_id')
+            ->leftJoin(['Position' => 'positions'], 'Position.id = Employees.position_id')
+            ->leftJoin(['JobTitle' => 'job_titles'], 'JobTitle.id = Employees.job_title_id')
+            ->orderBy(['Employees.date_employment' => 'DESC', 'Employees.id' => 'DESC']);
     }
 
     private function queryText(string $field, int $max): string

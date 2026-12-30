@@ -1,20 +1,123 @@
-.contract-profile .contract-tabs .nav-link {
-    white-space: normal;
-    text-align: left;
+.contract-profile .contract-title {
+    min-width: 0;
 }
 
-.contract-profile .crud-field {
+.contract-profile .contract-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    align-items: center;
+    margin-top: 6px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.contract-profile #contractSummaryNumber,
+.contract-profile #contractSummaryCode {
+    color: var(--employee-accent);
+}
+
+.contract-profile #contractSummaryCode {
+    display: block;
+    margin-top: 4px;
+    font-weight: 600;
+}
+
+.contract-profile .employee-tone-slate {
+    --employee-icon: #526b83;
+}
+
+.contract-profile .contract-tabs {
+    flex-wrap: wrap;
+}
+
+.contract-profile .employee-tab-strip {
+    padding-inline: 8px;
+}
+
+.contract-profile .contract-pair,
+.contract-profile .crud-modal .employee-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.contract-profile .employee-lookup,
+.contract-profile .contract-money-pair {
     min-width: 0;
+}
+
+.contract-profile .crud-field [data-control] {
+    min-width: 0;
+    max-width: 100%;
+    border-radius: var(--crud-radius);
 }
 
 .contract-profile .contract-money-pair {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(104px, .58fr);
-    gap: .5rem;
+    gap: 8px;
     align-items: start;
+}
+
+.contract-profile [data-currency-unavailable] {
+    margin-block: 16px;
+    font-size: 12px;
 }
 
 .contract-profile [data-currency-warning],
 .contract-profile [data-field-error] {
+    margin-top: 4px;
+    font-size: 12px;
     overflow-wrap: anywhere;
+}
+
+.contract-profile .contract-readonly label {
+    color: var(--crud-muted);
+    font-weight: 500;
+}
+
+.contract-profile .contract-readonly label .text-danger {
+    display: none;
+}
+
+.contract-profile .contract-value {
+    color: var(--crud-heading);
+    font-weight: 600;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.contract-profile .contract-value-empty {
+    color: var(--crud-muted);
+    font-weight: 400;
+}
+
+.contract-profile .contract-readonly .contract-money-pair {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+}
+
+.contract-profile .crud-results {
+    border: 1px solid var(--crud-border);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.contract-profile .crud-modal .modal-title {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+@container employees (max-width: 540px) {
+    .contract-profile .employee-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .contract-profile .employee-heading {
+        position: static;
+    }
+
+    .contract-profile .contract-tabs .nav-link {
+        padding-inline: 6px;
+    }
 }

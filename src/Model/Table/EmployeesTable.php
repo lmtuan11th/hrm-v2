@@ -7,6 +7,7 @@ use App\Enum\MaritalStatus;
 use App\Service\EmployeeAddressValidator;
 use App\Service\OptionService;
 use App\Service\OrgStructureHierarchyService;
+use App\Service\PermissionService;
 use Cake\Database\Driver\Mysql;
 use Cake\Datasource\EntityInterface;
 use Cake\ORM\Query\SelectQuery;
@@ -157,6 +158,62 @@ class EmployeesTable extends Table
         return $query->where(['Employees.is_deleted' => 0]);
     }
 
+    /** @return list<int>|null Null denotes company-wide access, an empty list denies export. */
+    public function exportUnits(int $userId): ?array
+    {
+        if ((new PermissionService())->isAdministrator($userId)) {
+            return null;
+        }
+        $actor = $this->find('visible')
+            ->innerJoin(['Actor' => 'users'], 'Actor.employee_id = Employees.id')
+            ->where(['Actor.id' => $userId, 'Actor.is_active' => 1])
+            ->select(['Employees.org_structure_id'])
+            ->enableHydration(false)
+            ->useWriteRole()
+            ->first();
+        $unit = (int)($actor['org_structure_id'] ?? 0);
+        if ($unit <= 0) {
+            return [];
+        }
+
+        $organizations = $this->getAssociation('OrgStructures')->getTarget();
+
+        return (new OrgStructureHierarchyService($organizations))->getSelfAndDescendantIds($unit);
+    }
+
+    /** Resolve additional profile fields in the same query as the list, using only single-row references. */
+    public function selectExportFields(SelectQuery $query, array $fields, ?array $units): void
+    {
+        $selected = $query->clause('select');
+        foreach ($fields as $field) {
+            if (isset($selected[$field]) || isset($selected['Employees__' . $field])) {
+                continue;
+            }
+            $reference = self::REFERENCES[$field] ?? null;
+            if (preg_match('/^(?:permanent|temporary)_(country|province|district|ward)_id$/', $field, $match)) {
+                $reference = [($match[1] === 'country' ? 'countries' : $match[1] . 's'), 'name'];
+            }
+            if ($reference === null) {
+                $query->select(['Employees.' . $field]);
+                continue;
+            }
+
+            [$table, $label] = $reference;
+            $alias = 'Ref_' . $field;
+            $conditions = ["$alias.id = Employees.$field"];
+            if ($table === 'employees') {
+                $conditions["$alias.is_deleted"] = 0;
+                if ($units !== null) {
+                    $conditions["$alias.org_structure_id IN"] = $units;
+                }
+            }
+            $query->leftJoin([$alias => $table], $conditions)
+                ->select([$field => "$alias.$label"]);
+            // The result key is the profile field, but its value is the joined label.
+            $query->getSelectTypeMap()->addDefaults([$field => 'string']);
+        }
+    }
+
     public function validationDefault(Validator $validator): Validator
     {
         foreach (self::TEXT_LENGTHS as $field => $length) {
@@ -293,12 +350,7 @@ class EmployeesTable extends Table
                 }
                 $options[$status] = [
                     'id' => $status,
-                    'name' => match (strtolower($status)) {
-                        '-1' => 'Trạng thái cũ (mã âm)',
-                        'null' => 'Trạng thái cũ (mã rỗng)',
-                        'undefined' => 'Trạng thái cũ (mã chưa xác định)',
-                        default => $status,
-                    },
+                    'name' => self::statusLabel($status),
                 ];
             }
 
@@ -321,6 +373,16 @@ class EmployeesTable extends Table
         }
 
         return [];
+    }
+
+    public static function statusLabel(string $status): string
+    {
+        return match (strtolower($status)) {
+            '-1' => 'Trạng thái cũ (mã âm)',
+            'null' => 'Trạng thái cũ (mã rỗng)',
+            'undefined' => 'Trạng thái cũ (mã chưa xác định)',
+            default => $status,
+        };
     }
 
     private function hasReference(string $source, array $where): bool

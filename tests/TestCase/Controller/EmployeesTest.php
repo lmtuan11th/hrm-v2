@@ -13,6 +13,8 @@ use Cake\Http\Middleware\CsrfProtectionMiddleware;
 use Cake\ORM\Locator\TableLocator;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 final class EmployeesTest extends TestCase
 {
@@ -486,6 +488,172 @@ final class EmployeesTest extends TestCase
         $this->assertResponseNotContains('id="Employee-org_structure_id-check-all"');
         $this->get('/employees/edit/2147483648');
         $this->assertResponseCode(400);
+    }
+
+    public function testExportRequiresBothPermissionsAndAnAuthorizedUnit(): void
+    {
+        $this->seedEmployee();
+        $this->grant('export');
+        $this->get('/employees/export-excel');
+        $this->assertResponseCode(403);
+        $this->grant('view');
+        $this->get('/employees/export-excel');
+        $this->assertResponseCode(403);
+        $this->get('/employees');
+        $this->assertResponseNotContains('data-crud-action="export"');
+
+        $this->db->insert('org_structures', ['id' => 10, 'org_structure_name' => 'Khối', 'is_deleted' => 0]);
+        $this->db->update('employees', ['org_structure_id' => 10], ['id' => 1]);
+        $this->get('/employees');
+        $this->assertResponseContains('data-crud-action="export"');
+        $this->assertResponseContains('\/employees\/export-excel');
+        $this->assertResponseNotContains('data-crud-action="add"');
+        $this->db->update('user_permissions', ['is_allowed' => 0], ['permission_id' => 1]);
+        $this->get('/employees');
+        $this->assertResponseNotContains('data-crud-action="export"');
+        $this->get('/employees/export-excel');
+        $this->assertResponseCode(403);
+    }
+
+    public function testExportIgnoresPagingAndIntersectsFiltersWithAuthorizedUnits(): void
+    {
+        $this->prepareExport();
+        foreach (range(4, 25) as $id) {
+            $this->db->insert('employees', [
+                'id' => $id, 'code' => 'NV' . $id, 'employee_name' => 'Nguyễn Ánh', 'org_structure_id' => 11,
+                'status' => $id === 4 ? 'Nghỉ việc' : '0', 'is_deleted' => 0,
+            ]);
+        }
+        $sheet = $this->exportSheet('?page=2&page_size=20');
+        self::assertSame(24, $sheet->getHighestRow());
+        self::assertSame(23, $sheet->getCell('A24')->getValue());
+        $codes = array_column($sheet->toArray(), 1);
+        self::assertCount(24, array_unique($codes));
+        self::assertNotContains('002', $codes);
+        self::assertNotContains('003', $codes);
+        self::assertSame(22, $this->exportSheet('?org_structure_ids=11,20&status=0')->getHighestRow());
+        self::assertSame(2, $this->exportSheet('?status=' . urlencode('Nghỉ việc'))->getHighestRow());
+        self::assertSame(2, $this->exportSheet('?keyword=0123456789')->getHighestRow());
+        $empty = $this->exportSheet('?org_structure_ids=20');
+        self::assertSame(1, $empty->getHighestRow());
+        self::assertSame('A1:CB1', $empty->getAutoFilter()->getRange());
+
+        $this->db->insert('roles', ['id' => 1, 'code' => 'ADMIN', 'is_active' => 1]);
+        $this->db->insert('user_roles', ['role_id' => 1, 'user_id' => 19]);
+        self::assertSame(25, $this->exportSheet()->getHighestRow());
+    }
+
+    public function testExportUsesCurrentProfileAndTypedCellsWithoutPrivateFields(): void
+    {
+        $this->prepareExport();
+        $this->db->insert('locations', ['id' => 7, 'location_name' => 'Cơ sở A']);
+        $this->db->insert('positions', ['id' => 8, 'position_name' => 'Bác sĩ']);
+        $this->db->insert('job_titles', ['id' => 9, 'position_id' => 8, 'job_title_name' => 'Trưởng khoa']);
+        $this->db->insert('employee_types', ['id' => 1, 'employee_type_name' => 'Chính thức']);
+        $this->db->insert('countries', ['id' => 1, 'name' => 'Việt Nam', 'is_deleted' => 0]);
+        $this->db->update('employees', [
+            'employee_name' => 'Trần Thị Ánh', 'gender' => 'Female', 'marital_status' => 0,
+            'date_employment' => '2026-12-05 14:00:00', 'date_effective' => '2026-12-10 00:00:00',
+            'org_structure_id' => 11, 'location_id' => 7, 'position_id' => 8, 'job_title_id' => 9,
+            'employee_type_id' => 1, 'direct_supervisor_id' => 2, 'permanent_country_id' => 1,
+            'id_number' => '001234567890', 'pit_code' => '0000123456', 'nick_name' => '=1+1',
+            'temporary_address' => '@SUM(1,2)', 'is_handover' => 0, 'socical_ins_no_join' => 1,
+            'description_health' => 'private-health', 'payroll_table_id' => 99,
+        ], ['id' => 1]);
+        foreach ([1, 2] as $id) {
+            $this->db->insert('work_histories', [
+                'id' => $id, 'employee_id' => 1, 'org_structure_id' => 20, 'is_deleted' => 0,
+            ]);
+        }
+        $sheet = $this->exportSheet('?org_structure_ids=10&location_id=7&position_id=8&job_title_id=9'
+            . '&employee_type_id=1&date_to=2026-12-05&date_effective_from=2026-12-10');
+        self::assertSame('Danh sách nhân viên', $sheet->getTitle());
+        self::assertSame('A2', $sheet->getFreezePane());
+        self::assertSame('A1:CB2', $sheet->getAutoFilter()->getRange());
+        self::assertTrue($sheet->getStyle('A1')->getFont()->getBold());
+        self::assertSame('05/12/2026', $sheet->getCell('I2')->getFormattedValue());
+        [$headers, $values] = $sheet->toArray();
+        $row = array_combine($headers, $values);
+        self::assertSame('Trần Thị Ánh', $row['Họ và tên nhân viên']);
+        self::assertSame('Khoa Nội', $row['Đơn vị tổ chức']);
+        self::assertSame('Trưởng khoa', $row['Chức danh công việc']);
+        self::assertSame('Bác sĩ', $row['Vị trí công việc']);
+        self::assertSame('Việt Nam', $row['Quốc gia thường trú']);
+        self::assertNull($row['Người quản lý trực tiếp']);
+        self::assertSame('Nữ', $row['Giới tính']);
+        self::assertSame('Khác', $row['Tình trạng hôn nhân']);
+        self::assertSame('Không', $row['Đã bàn giao']);
+        self::assertSame('Có', $row['Không tham gia BHXH']);
+        foreach ([
+            'Mã nhân viên' => '0001', 'Điện thoại di động' => '0123456789',
+            'Số CCCD hoặc giấy tờ định danh' => '001234567890', 'Mã số thuế cá nhân' => '0000123456',
+            'Tên gọi khác' => '=1+1', 'Địa chỉ tạm trú chi tiết' => '@SUM(1,2)',
+        ] as $header => $expected) {
+            $cell = $sheet->getCell([array_search($header, $headers, true) + 1, 2]);
+            self::assertSame('s', $cell->getDataType());
+            self::assertSame($expected, $cell->getValue());
+        }
+        self::assertNotContains('fixture-employee', $values);
+        self::assertNotContains('private-health', $values);
+        self::assertNotContains('Bảng lương', $headers);
+        self::assertSame(1, $this->exportSheet('?date_effective_to=2026-12-09')->getHighestRow());
+    }
+
+    private function prepareExport(): void
+    {
+        foreach ([
+            'employee_types' => 'employee_type_name',
+            'employee_groups' => 'employee_group_name',
+            'employee_levels' => 'employee_level_name',
+            'labor_forms' => 'labor_form_name',
+            'labor_types' => 'labor_type_name',
+            'cost_centers' => 'cost_center_name',
+            'nationalities' => 'nationality_name',
+            'ethnics' => 'name',
+            'religions' => 'religion_name',
+            'graduations' => 'graduation_name',
+            'educations' => 'education_name',
+            'att_grade_types' => 'att_grade_name',
+            'reason_resigns' => 'reason_resign_name',
+        ] as $table => $label) {
+            $this->db->execute("CREATE TABLE $table (id INTEGER PRIMARY KEY, $label TEXT)");
+        }
+        $this->seedEmployee();
+        $this->db->insert('org_structures', ['id' => 10, 'org_structure_name' => 'Khối', 'is_deleted' => 0]);
+        $this->db->insert('org_structures', [
+            'id' => 11, 'parent_id' => 10, 'org_structure_name' => 'Khoa Nội', 'is_deleted' => 0,
+        ]);
+        $this->db->insert('org_structures', ['id' => 20, 'org_structure_name' => 'Khối khác', 'is_deleted' => 0]);
+        $this->db->update('employees', ['org_structure_id' => 10], ['id' => 1]);
+        $this->db->insert('employees', [
+            'id' => 2, 'code' => '002', 'employee_name' => 'Ngoài phạm vi', 'org_structure_id' => 20, 'is_deleted' => 0,
+        ]);
+        $this->db->insert('employees', [
+            'id' => 3, 'code' => '003', 'employee_name' => 'Đã xóa', 'org_structure_id' => 11, 'is_deleted' => 1,
+        ]);
+        $this->grant('view', 'export');
+    }
+
+    private function exportSheet(string $filters = ''): Worksheet
+    {
+        $this->get('/employees/export-excel' . $filters);
+        $this->assertResponseOk();
+        $this->assertHeaderContains('Content-Disposition', 'DanhSachNhanVien_' . date('Ymd') . '.xlsx');
+        $this->assertHeaderContains('Cache-Control', 'no-store');
+        ob_start();
+        try {
+            $this->_response->getBody()->getContents();
+        } finally {
+            $bytes = ob_get_clean();
+        }
+        $file = tempnam(sys_get_temp_dir(), 'employee-test-');
+        try {
+            file_put_contents($file, $bytes);
+
+            return IOFactory::load($file)->getActiveSheet();
+        } finally {
+            unlink($file);
+        }
     }
 
     private function seedEmployee(): void

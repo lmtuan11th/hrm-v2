@@ -1,6 +1,6 @@
 <?php
 $this->assign('useCrudPageHeader', '1');
-$this->Html->css(['common/crud-ui', 'contracts-profile'], ['block' => true]);
+$this->Html->css(['common/crud-ui', 'employees-profile', 'contracts-profile'], ['block' => true]);
 $this->Html->script(['common/crud-ui', 'common/employee-lookup', 'modules/contracts'], ['block' => true]);
 $readOnly = $formMode === 'view';
 $hasAppendices = $contractId !== null && $appendixPermissions['view'];
@@ -11,11 +11,17 @@ $appendixUrl = $hasAppendices
     ? $this->Url->build(['_name' => 'contract-appendices', 'contractId' => $contractId, '_method' => 'GET'])
     : null;
 ?>
-<div id="pageContractProfile" class="crud-page contract-profile">
-    <?= $this->element('common/page_header', ['title' => $pageTitle, 'breadcrumbs' => $breadcrumbs]) ?>
-    <div class="crud-card">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 px-3 px-md-4 pt-3 pb-2">
-            <a class="crud-btn" href="<?= h($this->Url->build(['action' => 'index'])) ?>">
+<div id="pageContractProfile" class="crud-page contract-profile employee-ui employee-profile">
+    <div class="employee-heading">
+        <div class="contract-title">
+            <?= $this->element('common/page_header', ['title' => $pageTitle, 'breadcrumbs' => $breadcrumbs]) ?>
+            <div class="contract-meta" hidden>
+                <span id="contractSummaryNumber"></span>
+                <span id="contractSummaryStatus" class="employee-profile-status" hidden></span>
+            </div>
+        </div>
+        <div class="employee-actions">
+            <a class="crud-btn crud-btn-outline" href="<?= h($this->Url->build(['action' => 'index'])) ?>">
                 <i class="feather icon-arrow-left" aria-hidden="true"></i> Quay lại danh sách
             </a>
             <?php if (!$readOnly): ?>
@@ -24,11 +30,28 @@ $appendixUrl = $hasAppendices
                 </button>
             <?php endif; ?>
         </div>
-        <p id="contractProfileStatus" class="px-3 px-md-4 mb-3" role="status" aria-live="polite">Đang tải thông tin hợp đồng…</p>
-        <form id="formContract" autocomplete="off" novalidate hidden>
-            <?= $this->element('Contracts/form', ['detailPermissions' => $detailPermissions]) ?>
-        </form>
     </div>
+    <p id="contractProfileStatus" role="status" aria-live="polite">Đang tải thông tin hợp đồng…</p>
+    <section class="crud-card employee-profile-summary" aria-label="Tóm tắt hợp đồng" hidden>
+        <div class="employee-profile-identity">
+            <div class="employee-profile-avatar" aria-hidden="true">
+                <i class="feather icon-user"></i>
+            </div>
+            <div class="employee-identity-body">
+                <div class="employee-name-line"><h2 id="contractSummaryName"></h2></div>
+                <span id="contractSummaryCode"></span>
+            </div>
+        </div>
+        <dl class="employee-summary-details">
+            <div><dt>Loại hợp đồng</dt><dd id="contractSummaryType"></dd></div>
+            <div><dt>Quá trình công tác</dt><dd id="contractSummaryHistory"></dd></div>
+            <div><dt>Ngày hiệu lực</dt><dd id="contractSummaryStart"></dd></div>
+            <div><dt>Ngày kết thúc</dt><dd id="contractSummaryEnd"></dd></div>
+        </dl>
+    </section>
+    <form id="formContract" class="crud-card<?= $readOnly ? ' contract-readonly' : '' ?>" autocomplete="off" novalidate hidden>
+        <?= $this->element('Contracts/form', ['detailPermissions' => $detailPermissions]) ?>
+    </form>
     <?php if ($hasAppendices): ?>
         <?= $this->element('common/modal_form', [
             'modalId' => 'modalAppendixContract',

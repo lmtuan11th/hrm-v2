@@ -7,6 +7,7 @@
 | HTTP và URL | Mã quyền |
 | --- | --- |
 | GET `/employees`, `/employees/get-list`, `/employees/profile/{id}`, `/employees/view/{id}`, `/employees/get-options` | `employees.view` |
+| GET `/employees/export-excel` | `employees.view` và `employees.export` |
 | GET `/employees/add` | `employees.create` và `employees.view` |
 | POST `/employees/add` | `employees.create` |
 | GET `/employees/edit/{id}` | `employees.edit` và `employees.view` |
@@ -18,6 +19,14 @@ List trả `data` và `meta.total/page/page_size`, sắp ngày vào làm và ID 
 Phase 6.10 ghim cột Thao tác ở đầu và bố trí 13 bộ lọc trong Bootstrap row theo Ethnics. `getOptions?types=employee_statuses` trả nhãn và giá trị chuỗi có trong hồ sơ hiệu lực, gồm mã `0` nếu có. Chọn toàn bộ trạng thái hoặc reset bỏ tham số `status`. `org_structure_ids` nhận ID đầu nhánh do người dùng chọn, bỏ parent chỉ đổi trạng thái hiển thị theo các node con. Bốn bộ lọc ngày gửi `YYYY-MM-DD`, ngày đến bao hết ngày đã chọn. [Tiêu chuẩn cây](../development/organization-tree-standard.md) · [Báo cáo Phase 6.10](../migration/phase-06-10-employee-refinement-review.md)
 
 PUT partial giữ field vắng, kiểm quan hệ và bảo toàn audit tạo. Mã trùng dòng hiệu lực trả 409. V1 dùng `is_deleted = 0` cho danh sách, chi tiết, ghi và rule mã. Soft delete chỉ đổi row Employees. Trạng thái giữ mã chuỗi. Quan hệ Users giữ `users.employee_id` hiện có. [Backend](../../src/Controller/EmployeesController.php) · [Chuẩn profile](../development/employee-profile-standard.md) · [Báo cáo và nghiệm thu](../migration/phase-06-employee-review.md)
+
+## Xuất Excel danh sách nhân viên
+
+Nút **Xuất Excel** đọc bộ lọc trên biểu mẫu, dùng chung truy vấn với danh sách và xuất toàn bộ kết quả trong phạm vi được phép. Mỗi hồ sơ có một dòng theo thông tin công việc hiện hành trên `employees`. Tệp `DanhSachNhanVien_YYYYMMDD.xlsx` có 80 cột gồm STT. [Danh sách cột](../../src/Service/Report/EmployeeExcelExporter.php)
+
+Tài khoản thường chỉ xuất nhân viên thuộc đơn vị của hồ sơ liên kết và các đơn vị con. Tên quản lý ngoài phạm vi để trống. Tài khoản ADMIN đang hoạt động có phạm vi toàn công ty. Thiếu quyền hoặc thiếu phạm vi trả HTTP 403. [SQL bổ sung mã quyền](../../data/employees_export_permissions.sql) chỉ đăng ký mã. Quản trị viên cấp quyền xuất riêng cho người được phép nhận dữ liệu định danh, liên hệ, thuế và bảo hiểm.
+
+Kiểm thử ngày 29/12/2026 trên nền `0f09127` với SQLite trong bộ nhớ. Chrome tải đủ 42 hồ sơ từ trang 2 và đúng một hồ sơ khi kết hợp bộ lọc. Sau khi làm nóng cache, các lần xuất 1, 25, 250 và 1.000 hồ sơ đều dùng 13 câu SELECT. PHPUnit Employees và WorkHistories đạt 57 test với 1.005 assertion. Chờ nghiệm thu trên MySQL với quyền thực tế.
 
 ## Phạm vi
 

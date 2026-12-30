@@ -170,13 +170,45 @@
         });
     }
 
-    function search() {
+    function readFilters() {
         const input = FormSearch.getData(searchForm);
-        filters = Object.fromEntries(Object.entries(input).filter(([field, value]) =>
+        const values = Object.fromEntries(Object.entries(input).filter(([field, value]) =>
             field !== 'org_structure_ids' && value !== '' && value !== allOptions.id
         ));
-        if (input.org_structure_ids?.length) filters.org_structure_ids = input.org_structure_ids.join(',');
+        if (input.org_structure_ids?.length) values.org_structure_ids = input.org_structure_ids.join(',');
+        return values;
+    }
+
+    function search() {
+        filters = readFilters();
         return loadPage(1);
+    }
+
+    async function exportExcel() {
+        try {
+            const { data, headers } = await axios.get(api.export, {
+                params: readFilters(), responseType: 'blob', timeout: 90000
+            });
+            if (!headers['content-type']?.includes('spreadsheetml')) {
+                throw new Error('Không nhận được tệp Excel.');
+            }
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(data);
+            link.download = headers['content-disposition']?.match(/filename="?([\w-]+\.xlsx)/)?.[1]
+                || 'DanhSachNhanVien.xlsx';
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        } catch (error) {
+            let data = error.response?.data;
+            if (data instanceof Blob) {
+                try {
+                    data = JSON.parse(await data.text());
+                } catch {
+                    data = null;
+                }
+            }
+            showError(data?.message || error.message || 'Không thể xuất Excel.');
+        }
     }
 
     async function loadPage(targetPage) {
@@ -210,6 +242,9 @@
         $(page).on('click.employees', '[data-employee-page]', function () {
             const next = pageNumber + (this.dataset.employeePage === 'next' ? 1 : -1);
             if (next >= 1 && next <= lastPage) loadPage(next);
+        });
+        $(page).on('click.employees', '[data-crud-action="export"]', function () {
+            if (api.export) CrudCommon.withButton(this, exportExcel);
         });
         $(page).on('click.employees', '[data-crud-action="add"]', () => {
             if (permissions.create) window.location.assign(api.add);

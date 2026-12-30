@@ -1,4 +1,4 @@
-<div class="row">
+<div class="employee-fields contract-pair mb-3">
     <?php foreach ([
         ['code', 'Mã phụ lục', 'text', false, 32],
         ['appendix_contract_type_id', 'Loại phụ lục', 'app_contract_types', true],

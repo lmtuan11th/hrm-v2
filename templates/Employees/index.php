@@ -8,10 +8,19 @@ $this->Html->script(['common/tree-dropdown', 'common/crud-ui', 'modules/employee
         <?= $this->element('common/page_header', [
             'title' => $pageTitle, 'breadcrumbs' => $breadcrumbs, 'canCreate' => false,
         ]) ?>
-        <?php if ($crudPermissions['create']): ?>
-            <button type="button" class="crud-btn crud-btn-primary" data-crud-action="add">
-                <i class="feather icon-user-plus" aria-hidden="true"></i> Thêm nhân viên
-            </button>
+        <?php if ($crudPermissions['create'] || $canExport): ?>
+            <div class="employee-actions">
+                <?php if ($canExport): ?>
+                    <button type="button" class="crud-btn crud-btn-outline" data-crud-action="export">
+                        <i class="feather icon-download" aria-hidden="true"></i> Xuất Excel
+                    </button>
+                <?php endif; ?>
+                <?php if ($crudPermissions['create']): ?>
+                    <button type="button" class="crud-btn crud-btn-primary" data-crud-action="add">
+                        <i class="feather icon-user-plus" aria-hidden="true"></i> Thêm nhân viên
+                    </button>
+                <?php endif; ?>
+            </div>
         <?php endif; ?>
     </div>
     <div class="crud-card">
@@ -37,6 +46,7 @@ $this->Html->script(['common/tree-dropdown', 'common/crud-ui', 'modules/employee
     'permissions' => $crudPermissions,
     'api' => [
         'list' => $this->Url->build(['controller' => 'Employees', 'action' => 'getList']),
+        'export' => $canExport ? $this->Url->build(['controller' => 'Employees', 'action' => 'exportExcel']) : null,
         'options' => $this->Url->build(['controller' => 'Employees', 'action' => 'getOptions']),
         'add' => $this->Url->build(['controller' => 'Employees', 'action' => 'add']),
         'edit' => $this->Url->build(['controller' => 'Employees', 'action' => 'edit']),

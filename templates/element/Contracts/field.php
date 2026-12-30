@@ -4,14 +4,35 @@ $required = $definition[3] ?? false;
 $length = $definition[4] ?? null;
 $id = $prefix . '-' . $field;
 $filter = $prefix === 'ContractFilter';
-$width = !$filter && ($control === 'employee' || $control === 'textarea') ? 6 : 3;
-$column = $prefix === 'Appendix'
-    ? 'col-12 col-md-6' . (isset($moneyPair) ? '' : ' col-xl-4')
-    : ($moneyPair ?? 'col-12 col-sm-6 col-lg-' . $width);
+$icon = $filter ? null : match ($field) {
+    'employee_id' => ['user', 'teal'],
+    'work_history_id' => ['briefcase', 'blue'],
+    'code' => ['hash', 'indigo'],
+    'contract_no' => ['file-text', 'blue'],
+    'contract_type_id', 'appendix_contract_type_id' => ['layers', 'violet'],
+    'status' => ['activity', 'teal'],
+    'date_signed' => ['edit-2', 'cyan'],
+    'date_start', 'date_effect' => ['calendar', 'green'],
+    'date_end' => ['clock', 'orange'],
+    'employee_signed_id' => ['user-check', 'indigo'],
+    'description' => ['align-left', 'teal'],
+    'file_attached' => ['paperclip', 'slate'],
+    'salary_rank_id' => ['award', 'blue'],
+    'salary_rank_detail_id' => ['bar-chart-2', 'green'],
+    'personal_rate' => ['percent', 'violet'],
+    'basic_salary' => ['credit-card', 'amber'],
+    'insurance_salary' => ['shield', 'pink'],
+    default => ['plus-circle', 'amber'],
+};
 $isWidget = !in_array($control, ['text', 'textarea', 'money', 'decimal'], true);
 $description = $filter ? '' : ' aria-describedby="' . h($id) . '-error"';
 ?>
-<div class="<?= h($column) ?> crud-field">
+<div class="<?= $filter ? 'col-12 col-sm-6 col-lg-3 ' : '' ?>crud-field">
+    <?php if ($icon): ?>
+        <span class="employee-field-icon employee-tone-<?= h($icon[1]) ?>" aria-hidden="true">
+            <i class="feather icon-<?= h($icon[0]) ?>"></i>
+        </span>
+    <?php endif; ?>
     <label id="<?= h($id) ?>-label"<?= $isWidget ? '' : ' for="' . h($id) . '"' ?>>
         <?= h($label) ?><?php if ($required): ?> <span class="text-danger" aria-hidden="true">*</span><?php endif; ?>
     </label>
@@ -21,7 +42,7 @@ $description = $filter ? '' : ' aria-describedby="' . h($id) . '-error"';
         <div id="<?= h($id) ?>" data-field="<?= h($field) ?>" data-control="jqx-date" aria-labelledby="<?= h($id) ?>-label"
              <?= $description ?><?= $required ? ' aria-required="true"' : '' ?>></div>
     <?php elseif ($control === 'textarea'): ?>
-        <textarea id="<?= h($id) ?>" name="<?= h($field) ?>" class="crud-input" rows="2"
+        <textarea id="<?= h($id) ?>" name="<?= h($field) ?>" class="crud-input h-auto" rows="2"
                   maxlength="<?= h($length) ?>"<?= $description ?>></textarea>
     <?php elseif ($isWidget): ?>
         <div id="<?= h($id) ?>" data-field="<?= h($field) ?>" data-control="jqx-dropdown" data-catalog="<?= h($control) ?>"
