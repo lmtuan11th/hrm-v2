@@ -22,6 +22,7 @@ $currentController = strtolower(
     (string)$this->getRequest()->getParam('controller')
 );
 
+$currentReport = $this->getRequest()->getParam('report');
 $currentAction = strtolower(
     (string)$this->getRequest()->getParam('action')
 );
@@ -81,7 +82,8 @@ $canAccess = static function (?string $permission) use (
  */
 $isActive = static function (array $item) use (
     $currentController,
-    $currentAction
+    $currentAction,
+    $currentReport
 ): bool {
     if (!isset($item['url']) || !is_array($item['url'])) {
         return false;
@@ -96,7 +98,8 @@ $isActive = static function (array $item) use (
     );
 
     return $controller === $currentController
-        && $action === $currentAction;
+        && $action === $currentAction
+        && (!isset($item['url']['report']) || $item['url']['report'] === $currentReport);
 };
 
 /**

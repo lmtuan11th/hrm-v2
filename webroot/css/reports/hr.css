@@ -1,0 +1,101 @@
+#hrReport {
+    font-size: 13px;
+}
+#hrReport .crud-card {
+    padding: 16px;
+    border-radius: 6px;
+}
+#hrReport .crud-field {
+    flex: 0 0 auto;
+    width: 25%;
+}
+#hrReport .crud-field label,
+#hrReport .jqx-grid-column-header {
+    font-size: 12px;
+}
+#hrReport .crud-btn,
+#hrReport .crud-input,
+#hrReport .jqx-widget {
+    border-radius: 4px;
+    font-size: 13px;
+}
+#hrReport .crud-input,
+#hrReport .crud-btn {
+    min-height: 34px;
+}
+#hrReport .hr-kpi,
+#hrReport .hr-summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #dce7e7;
+    padding: 8px 12px;
+    border-radius: 6px;
+    flex-wrap: wrap;
+}
+#hrReport .hr-kpi i {
+    color: #007e78;
+    background: #e0f5f3;
+    padding: 7px;
+    font-size: 16px;
+    border-radius: 4px;
+}
+#hrReport .hr-kpi strong {
+    color: #006961;
+    font-size: 16px;
+}
+#hrReport .hr-summary {
+    margin-top: 6px;
+}
+#hrReport .hr-summary span {
+    background: #edf5f5;
+    border-radius: 4px;
+    padding: 4px 8px;
+}
+#hrReport .hr-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    font-size: 12px;
+    border-radius: 4px;
+    color: #006961;
+    background: #dff4ee;
+}
+#hrReport .hr-badge.today {
+    color: #1755a6;
+    background: #e4efff;
+}
+#hrReport .hr-badge.soon {
+    color: #8a4b00;
+    background: #fff2cf;
+}
+#hrReport .hr-badge.past {
+    color: #983142;
+    background: #fce9ec;
+}
+#hrReport #hrChart {
+    height: 210px;
+    width: 100%;
+    margin-bottom: 12px;
+}
+#hrReport .hr-total {
+    background: #e9f8f7;
+    color: #006961;
+}
+#hrReport .hr-total button {
+    padding: 4px 6px;
+}
+#hrReport .modal-content {
+    border-radius: 6px;
+}
+#hrReport .modal-title {
+    font-size: 16px;
+}
+#hrReport #hrDetailGrid .jqx-grid {
+    max-height: 50vh;
+}
+@media (max-width: 991px) {
+    #hrReport .crud-field { width: 50%; }
+}
+@media (max-width: 575px) {
+    #hrReport .crud-field { width: 100%; }
+}

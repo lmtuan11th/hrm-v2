@@ -74,5 +74,6 @@ Rà soát 2026-12-06 tại `2ffa674`. Các mốc hoàn tất được hiểu the
 | 17.09 | Báo cáo và phiếu lương | 09A tổng hợp và chi tiết, 09B bảo hiểm, thuế và kết quả, 09C XLSX và phiếu, 09D regression | IMPLEMENTED / UAT_PENDING | SQLite, Chrome giả lập 6/6, 643 test / 7.835 assertion | [Phase 09](../payroll/phase-09.md) | Quyền, UAT, metadata lịch sử, quy ước mẫu |
 | 17.10 | Final Review và UAT | Kiểm tra kiến trúc, SQL, nghiệp vụ, quyền, hiệu năng và vận hành | REVIEWED / NOT READY | 4 ca UAT cô lập, 257 lượt từ chối, 34 màn hình, 643 test | [Phase 10](../payroll/phase-10.md) | Duyệt danh sách vấn đề, đối soát schema, quyền và HR |
 | 17 | Payroll Management | Phase 00–09 đã triển khai, Phase 10 đã review | NOT READY | Chờ xử lý P0/P1 và nghiệm thu | [Vận hành](../payroll/operations.md) | Kỳ lương, nguồn chốt kỳ và thanh toán |
+| HR-R01–04 | Báo cáo nhân sự | 9 màn hình, Excel, phạm vi đơn vị | HR-R04 | 9 màn hình · 668 test đạt · Chờ UAT | [Báo cáo nhân sự](../reports/hr-reports.md) | Nghiệm thu trên dữ liệu được cấp phép |
 | 18 | Production Release | Release khi có approval | PLANNED | NOT_EXECUTED | [Hồ sơ](../migration/release-readiness-matrix.md) | Topology, artifact, UAT, rollback và sign-off |
 | Sau 18 | Phạm vi tương lai | Tra yêu cầu mới | FUTURE_SCOPE_UNDEFINED | — | [Hồ sơ](../migration/migration-plan.md) | Chờ owner xác định |

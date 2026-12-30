@@ -131,6 +131,14 @@ return function (RouteBuilder $routes): void {
             'action' => 'syncAttendanceLog',
         ])->setMethods(['POST']);
         $builder->connect('/workdays/analyse', ['controller' => 'Workdays', 'action' => 'analyse'])->setMethods(['POST']);
+        $hrReports = 'probation|birthdays|seniority|resignations|probation-contract-expiry|contract-expiry|employee-movements|workforce-structure|work-histories';
+        $builder->connect('/reports/{report}', ['controller' => 'HrReports', 'action' => 'index'])
+            ->setPatterns(['report' => $hrReports])->setPass(['report'])->setMethods(['GET']);
+        foreach (['data', 'options', 'employees', 'export', 'detail'] as $endpoint) {
+            $builder->connect('/reports/{report}/' . $endpoint, [
+                'controller' => 'HrReports', 'action' => $endpoint,
+            ])->setPatterns(['report' => $hrReports])->setPass(['report'])->setMethods(['GET']);
+        }
         foreach (['summary', 'detail', 'insurance', 'tax', 'performance', 'payslips'] as $report) {
             $builder->connect('/reports/payroll-' . $report, [
                 'controller' => 'PayrollReports', 'action' => $report,

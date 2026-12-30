@@ -554,6 +554,7 @@ return [
     [
         'label' => 'BÁO CÁO',
         'items' => [
+            require __DIR__ . '/hr_reports_menu.php',
             [
                 'title' => 'Báo cáo chấm công',
                 'icon' => 'feather icon-bar-chart-2',
