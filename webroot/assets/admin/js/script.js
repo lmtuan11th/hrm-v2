@@ -49,12 +49,22 @@ $(document).ready(function () {
      * ============================================================
      */
     if (typeof $.fn.mCustomScrollbar === 'function') {
-        $.mCustomScrollbar.defaults.axis = 'yx';
-
-        $('.main-menu').mCustomScrollbar({
+        const sidebar = $('.pcoded-inner-navbar.main-menu');
+        sidebar.mCustomScrollbar({
+            axis: 'y',
+            scrollInertia: 375,
+            mouseWheel: { preventDefault: true },
             setTop: '10px',
             setHeight: 'calc(100% - 80px)'
         });
+
+        // jquery.mousewheel falls back to the horizontal delta when deltaY is zero.
+        sidebar[0]?.addEventListener('wheel', function (event) {
+            if (event.deltaY === 0 && event.deltaX !== 0 && !event.ctrlKey) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+        }, { capture: true, passive: false });
     }
 
     /**

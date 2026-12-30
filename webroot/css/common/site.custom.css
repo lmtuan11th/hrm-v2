@@ -2,6 +2,23 @@
     padding: 10px !important;
 }
 
+/* The vertical scrollbar replaces Adminty's two-axis wrapper. Keep the full menu width. */
+#pcoded .pcoded-inner-navbar.main-menu > .mCSB_inside > .mCSB_container {
+    margin-right: 0;
+}
+
+/* Keep the measured scroll height stable, while allowing collapsed flyouts to extend outside. */
+#pcoded[vertical-nav-type="expanded"] .pcoded-inner-navbar.main-menu > .mCustomScrollBox {
+    overflow: hidden !important;
+}
+
+/* On mobile Pcoded positions the menu absolutely against the full page height. */
+#pcoded[pcoded-device-type="phone"] .pcoded-inner-navbar.main-menu,
+#pcoded[pcoded-device-type="tablet"] .pcoded-inner-navbar.main-menu {
+    max-height: calc(100vh - 56px);
+    max-height: calc(100dvh - 56px);
+}
+
 .app-brand {
     display: inline-flex;
     align-items: center;
