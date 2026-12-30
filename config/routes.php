@@ -204,6 +204,11 @@ return function (RouteBuilder $routes): void {
             ->setPass(['id'])->setPatterns(['id' => '[0-9]+'])->setMethods(['GET']);
         $builder->connect('/contract-types/preview/{contractType}', ['controller' => 'ContractTypes', 'action' => 'previewTemplate'])
             ->setPass(['contractType'])->setPatterns(['contractType' => '[A-Za-z0-9_]+'])->setMethods(['GET']);
+        $builder->connect('/app-contracts/print/{id}', ['controller' => 'AppendixContracts', 'action' => 'printAppendix'])
+            ->setPass(['id'])->setPatterns(['id' => '[0-9]+'])->setMethods(['GET']);
+        $builder->connect('/app-contract-types/preview/{appContractType}', [
+            'controller' => 'AppContractTypes', 'action' => 'previewTemplate',
+        ])->setPass(['appContractType'])->setPatterns(['appContractType' => '[A-Za-z0-9_]+'])->setMethods(['GET']);
         $builder->connect('/contracts/add', ['controller' => 'Contracts', 'action' => 'saveNew'])
             ->setMethods(['POST']);
         $builder->connect('/contracts/edit/{id}', ['controller' => 'Contracts', 'action' => 'saveExisting'])

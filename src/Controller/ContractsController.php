@@ -421,7 +421,9 @@ class ContractsController extends AppController
             'formMode' => $mode,
             'contractId' => $record?->id,
             'canPrint' => $canPrint,
-            'appendixPermissions' => $this->getCrudPermissions($this->fetchTable('AppendixContracts')),
+            'appendixPermissions' => $this->getCrudPermissions($this->fetchTable('AppendixContracts')) + [
+                'print' => $record !== null && $this->Authorization->can($this->fetchTable('AppendixContracts'), 'print'),
+            ],
         ]);
         $this->render('profile');
     }

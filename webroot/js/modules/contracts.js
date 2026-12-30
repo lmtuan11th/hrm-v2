@@ -113,7 +113,7 @@
             ? 'Mã trạng thái lịch sử' : value);
     }
 
-    function makeGrid(selector, apiUrl, permissions, fields, config) {
+    function makeGrid(selector, apiUrl, permissions, fields, config, printLabel = 'In hợp đồng') {
         return GridCommon.create(selector, {
             url: apiUrl,
             datafields: [
@@ -128,7 +128,7 @@
                     const buttons = CrudUI.actionButtons(record?.id, permissions);
                     if (!permissions.print || !record?.can_print || !buttons) return buttons;
                     const print = '<button type="button" class="crud-icon-btn" data-crud-action="print" data-id="'
-                        + Number(record.id) + '" title="In hợp đồng" aria-label="In hợp đồng">'
+                        + Number(record.id) + '" title="' + printLabel + '" aria-label="' + printLabel + '">'
                         + '<i class="feather icon-printer" aria-hidden="true"></i></button>';
                     return buttons.replace('</div>', print + '</div>');
                 }
@@ -497,6 +497,13 @@
         const selector = '#gridAppendices';
         const $modal = $('#modalAppendixContract');
         const $button = $modal.find('.btn-crud-save');
+        const $print = $('<button type="button" class="crud-btn crud-btn-outline">')
+            .append('<i class="feather icon-printer" aria-hidden="true"></i> In phụ lục');
+        const print = id => window.open(api.appendixPrint.replace(/\/0$/, '/' + id), '_blank', 'noopener');
+        if (permissions.print) {
+            $modal.find('.modal-footer').prepend($print);
+            $print.on('click', () => print(editingId));
+        }
         const params = { context: 'appendix', contract_id: contractId };
         const appendixForm = createForm(form, api, 'appendix-contracts', params);
         const $summary = $('#contractAppendices [data-crud-summary]');
@@ -519,7 +526,7 @@
             onLoaded({ data: rows }) {
                 $summary.text(rows.length + ' phụ lục');
             }
-        });
+        }, 'In phụ lục');
 
         async function load() {
             $summary.text('Đang tải phụ lục…');
@@ -538,6 +545,7 @@
                 editingId = id;
                 mode = nextMode;
                 $button.toggle(mode !== 'view').prop('disabled', true);
+                $print.toggle(id !== null && !!$(selector).jqxGrid('getrowdatabyid', id)?.can_print);
                 $modal.find('.modal-title').text(({ add: 'Thêm phụ lục', edit: 'Sửa phụ lục', view: 'Chi tiết phụ lục' })[mode]);
                 $modal.modal('show');
             } catch (error) {
@@ -556,6 +564,7 @@
         $modal.on('hidden.bs.modal', () => appendixForm.reset());
         $('#addAppendixContract').on('click', () => open('add'));
         onGridAction(selector, (action, id) => {
+            if (action === 'print' && permissions.print) print(id);
             if (action === 'delete' && permissions.delete) remove(api.appendices + '/' + id, 'phụ lục', load);
             if (action === 'view' || action === 'edit') open(action, id);
         });

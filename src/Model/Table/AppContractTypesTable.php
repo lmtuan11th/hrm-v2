@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
+use App\Enum\AppContractType;
 use ArrayObject;
 use Cake\Event\EventInterface;
 use Cake\ORM\Query\SelectQuery;
@@ -12,8 +13,6 @@ use Cake\Validation\Validator;
 class AppContractTypesTable extends Table
 {
     public const MAX_ID = 4294967295;
-
-
     public function initialize(array $config): void
     {
         parent::initialize($config);
@@ -56,11 +55,21 @@ class AppContractTypesTable extends Table
             ->maxLength('app_contract_type_name', 100, 'Tối đa 100 ký tự.');
 
         $validator
+            ->allowEmptyString('app_contract_type')
+            ->add('app_contract_type', 'string', ['rule' => $isText, 'message' => 'Vui lòng nhập văn bản hợp lệ.'])
+            ->inList('app_contract_type', AppContractType::values(), 'Phân loại phụ lục hợp đồng không hợp lệ.');
+
+        $validator
             ->allowEmptyString('description')
             ->add('description', 'string', ['rule' => $isText, 'message' => 'Vui lòng nhập văn bản hợp lệ.'])
             ->maxLength('description', 100, 'Tối đa 100 ký tự.');
 
         return $validator;
+    }
+
+    public function hasClassification(): bool
+    {
+        return $this->getSchema()->hasColumn('app_contract_type');
     }
 
     public function findVisible(SelectQuery $query): SelectQuery

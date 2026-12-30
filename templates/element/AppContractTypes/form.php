@@ -12,6 +12,28 @@
                    aria-describedby="AppContractType-app_contract_type_name-error" maxlength="100" required>
             <small id="AppContractType-app_contract_type_name-error" class="text-danger" data-field-error="app_contract_type_name" hidden></small>
         </div>
+        <div class="col-12 crud-field">
+            <label for="AppContractType-app_contract_type">Phân loại phụ lục hợp đồng</label>
+            <div class="d-flex align-items-center gap-2">
+                <select id="AppContractType-app_contract_type" class="crud-input"
+                        <?= $hasClassification ? 'name="app_contract_type"' : '' ?>
+                        aria-describedby="AppContractType-app_contract_type-error">
+                    <option value="">Chưa phân loại</option>
+                    <?php foreach ($appContractTypes as $id => $label): ?>
+                        <option value="<?= h($id) ?>" data-preview="<?= h($this->Url->build([
+                            'action' => 'previewTemplate', 'appContractType' => $id,
+                        ])) ?>"><?= h($label) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <button type="button" id="previewAppContractTemplate" class="crud-btn crud-btn-outline">
+                    <i class="feather icon-eye" aria-hidden="true"></i> Xem mẫu
+                </button>
+            </div>
+            <?php if (!$hasClassification): ?>
+                <small class="text-muted">Cần bổ sung cột app_contract_type để lưu phân loại. Bạn vẫn có thể xem mẫu.</small>
+            <?php endif; ?>
+            <small id="AppContractType-app_contract_type-error" class="text-danger" data-field-error="app_contract_type" hidden></small>
+        </div>
         <div class="col-md-6 crud-field">
             <label for="AppContractType-export_id">ID cấu hình biểu mẫu</label>
             <input id="AppContractType-export_id" name="export_id" class="crud-input" type="text" data-read-only disabled

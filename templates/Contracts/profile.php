@@ -5,7 +5,9 @@ $this->Html->script(['common/crud-ui', 'common/employee-lookup', 'modules/contra
 $readOnly = $formMode === 'view';
 $hasAppendices = $contractId !== null && $appendixPermissions['view'];
 $detailPermissions = $hasAppendices
-    ? ($readOnly ? ['view' => true, 'create' => false, 'edit' => false, 'delete' => false] : $appendixPermissions)
+    ? ($readOnly ? [
+        'view' => true, 'create' => false, 'edit' => false, 'delete' => false, 'print' => $appendixPermissions['print'],
+    ] : $appendixPermissions)
     : [];
 $appendixUrl = $hasAppendices
     ? $this->Url->build(['_name' => 'contract-appendices', 'contractId' => $contractId, '_method' => 'GET'])
@@ -76,6 +78,9 @@ $appendixUrl = $hasAppendices
         'options' => $this->Url->build(['action' => 'getOptions']),
         'view' => $contractId === null ? null : $this->Url->build(['action' => 'view', $contractId]),
         'appendices' => $appendixUrl,
+        'appendixPrint' => $hasAppendices && $appendixPermissions['print']
+            ? $this->Url->build(['controller' => 'AppendixContracts', 'action' => 'printAppendix', 'id' => 0])
+            : null,
         'save' => $readOnly ? null : $this->Url->build($contractId === null
             ? ['action' => 'saveNew', '_method' => 'POST']
             : ['action' => 'saveExisting', 'id' => $contractId, '_method' => 'PUT']),

@@ -13,7 +13,8 @@ declare(strict_types=1);
 <body>
     <header class="toolbar">
         <?php if (!isset($document['error'])): ?>
-            <button type="button" onclick="window.print()">In hợp đồng</button>
+            <button type="button" onclick="window.print()"><?= $document['type'] instanceof \App\Enum\AppContractType
+                ? 'In phụ lục' : 'In hợp đồng' ?></button>
         <?php endif; ?>
         <button type="button" onclick="window.close()">Đóng</button>
         <?php if (!isset($document['error'])): ?>

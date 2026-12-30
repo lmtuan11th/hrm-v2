@@ -82,27 +82,7 @@ final class ContractPrintService
 
         $history = $this->work($contract);
         $signer = $this->signer($contract);
-        $currencies = OptionService::getStoredCurrencies($this->tables->get('Currencies'), $contract);
-        $labels = [];
-        foreach ($currencies as $currency) {
-            $labels[$currency['id']] = $currency['code'] ?: $currency['currency_name'];
-        }
-        $money = static function (string $field, string $currency) use ($contract, $labels): string {
-            $value = (string)$contract[$field];
-            if ($value === '') {
-                return '';
-            }
-            $unit = $labels[$contract[$currency]] ?? '';
-
-            return $value . ' ' . ($unit ?: '[Chưa xác định tiền tệ]');
-        };
-        $allowances = [];
-        for ($i = 1; $i <= 9; $i++) {
-            $amount = $money('allowance_value' . $i, 'allowance_currency_id' . $i);
-            if ($amount !== '') {
-                $allowances[] = 'Khoản ' . $i . ' · ' . $amount;
-            }
-        }
+        $pay = $this->pay($contract);
         $fields = [
             'number' => $contract['contract_no'],
             'type' => $type['contract_type_name'],
@@ -127,15 +107,45 @@ final class ContractPrintService
             'position' => $history['position'] ?? '',
             'title' => $history['title'] ?? '',
             'location' => $history['location'] ?? '',
-            'salary' => $money('basic_salary', 'salary_currency_id'),
-            'insurance' => $money('insurance_salary', 'ins_sal_currency_id'),
-            'allowances' => implode(' · ', $allowances),
+            ...$pay,
         ];
 
         return self::document($contractType, $fields, false);
     }
 
-    private function work(array $contract): array
+    /** Use stored amounts and currency labels for either a contract or an appendix. */
+    public function pay(array $contract): array
+    {
+        $currencies = OptionService::getStoredCurrencies($this->tables->get('Currencies'), $contract);
+        $labels = [];
+        foreach ($currencies as $currency) {
+            $labels[$currency['id']] = $currency['code'] ?: $currency['currency_name'];
+        }
+        $money = static function (string $field, string $currency) use ($contract, $labels): string {
+            $value = (string)$contract[$field];
+            if ($value === '') {
+                return '';
+            }
+            $unit = $labels[$contract[$currency]] ?? '';
+
+            return $value . ' ' . ($unit ?: '[Chưa xác định tiền tệ]');
+        };
+        $allowances = [];
+        for ($i = 1; $i <= 9; $i++) {
+            $amount = $money('allowance_value' . $i, 'allowance_currency_id' . $i);
+            if ($amount !== '') {
+                $allowances[] = 'Khoản ' . $i . ' · ' . $amount;
+            }
+        }
+
+        return [
+            'salary' => $money('basic_salary', 'salary_currency_id'),
+            'insurance' => $money('insurance_salary', 'ins_sal_currency_id'),
+            'allowances' => implode(' · ', $allowances),
+        ];
+    }
+
+    public function work(array $contract): array
     {
         if (!$contract['work_history_id'] || !$contract['date_start']) {
             return [];
@@ -163,7 +173,7 @@ final class ContractPrintService
         return $history;
     }
 
-    private function signer(array $contract): array
+    public function signer(array $contract): array
     {
         if (!$contract['employee_signed_id']) {
             return [];
@@ -186,7 +196,7 @@ final class ContractPrintService
         return $signer;
     }
 
-    private static function date(?DateTimeInterface $date): string
+    public static function date(?DateTimeInterface $date): string
     {
         return $date?->format('d/m/Y') ?? '';
     }

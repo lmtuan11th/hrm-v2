@@ -8,6 +8,10 @@ Phụ lục lưu độc lập trong transaction, giữ điều khoản hợp đ�
 
 [API và nghiệm thu](../migration/phase-08-contract-management-review.md) · [Field mapping](../migration/contract-field-mapping.md) · [Hiệu lực](../business/contract-effective-dates.md)
 
+## In phụ lục
+
+Nút **In phụ lục** trên grid và modal xem/sửa gọi `GET /app-contracts/print/{id}` theo dữ liệu đã lưu. Yêu cầu `appendix_contracts.print`, `appendix_contracts.view`, `contracts.view` và phạm vi đơn vị. Mẫu tăng lương cần thêm `basic_salaries.view`. [Cấu hình và dữ liệu in](../development/appendix-printing.md)
+
 ## Phạm vi V1
 
 **VERIFIED_FROM_SOURCE**. Chi tiết trong form Contracts. Giữ contract_id/employee theo cha, lịch sử mặc định từ hợp đồng khi tạo nếu có. Kiểm ngày hiệu lực và bậc đúng ngạch. Có association WorkHistories, cần xác nhận ràng buộc lịch sử thuộc cùng nhân viên khi cho phép ghi đè. Cha được kiểm lại trong transaction; cần thử tạo Detail đồng thời xóa Master.

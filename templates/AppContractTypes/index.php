@@ -27,6 +27,7 @@ $this->Html->script('modules/app-contract-types', ['block' => true]);
 <script type="application/json" id="app-contract-typesConfig">
     <?= json_encode([
         'permissions' => $crudPermissions,
+        'appContractTypes' => $appContractTypes,
         'api' => [
             'list' => $this->Url->build(['controller' => 'AppContractTypes', 'action' => 'getAppContractTypes']),
             'view' => $this->Url->build(['controller' => 'AppContractTypes', 'action' => 'view']),

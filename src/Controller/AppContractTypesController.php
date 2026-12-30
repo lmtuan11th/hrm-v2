@@ -3,9 +3,12 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Enum\AppContractType as AppContractTypeEnum;
 use App\Exception\ApiProblemException;
 use App\Model\Entity\AppContractType;
 use App\Model\Table\AppContractTypesTable;
+use App\Service\AppendixPrintService;
+use Cake\Database\Driver\Mysql;
 
 class AppContractTypesController extends AppController
 {
@@ -31,6 +34,8 @@ class AppContractTypesController extends AppController
                 ['title' => 'Loại phụ lục hợp đồng', 'url' => null],
             ],
             'crudPermissions' => $this->getCrudPermissions($table),
+            'hasClassification' => $table->hasClassification(),
+            'appContractTypes' => array_column(AppContractTypeEnum::options(), 'name', 'id'),
         ]);
     }
 
@@ -47,7 +52,7 @@ class AppContractTypesController extends AppController
         }
 
         $data = $table->find('search', keyword: $filters['keyword'])
-            ->select(self::READ_FIELDS)
+            ->select($this->readFields($table))
             ->enableHydration(false)
             ->toArray();
 
@@ -62,7 +67,18 @@ class AppContractTypesController extends AppController
         $this->Authorization->authorize($table, 'view');
         $item = $this->getVisibleAppContractType($table, $this->requireAppContractTypeId($id));
 
-        $this->setJsonResponse(['success' => true, 'data' => $item->extract(self::READ_FIELDS)]);
+        $this->setJsonResponse(['success' => true, 'data' => $item->extract($this->readFields($table))]);
+    }
+
+    public function previewTemplate(?string $appContractType = null): void
+    {
+        $this->request->allowMethod(['get']);
+        $this->Authorization->authorize($this->fetchTable('AppContractTypes'), 'view');
+        $document = AppendixPrintService::sample($appContractType ?? '');
+        $this->setResponse($this->getResponse()->withHeader('Cache-Control', 'private, no-store')
+            ->withStatus(isset($document['error']) ? 404 : 200));
+        $this->viewBuilder()->setLayout('contract_print')->setTemplatePath('AppendixContracts')->setTemplate('print');
+        $this->set(compact('document'));
     }
 
     public function add(): void
@@ -116,6 +132,11 @@ class AppContractTypesController extends AppController
         }
     }
 
+    private function readFields(AppContractTypesTable $table): array
+    {
+        return $table->hasClassification() ? [...self::READ_FIELDS, 'app_contract_type'] : self::READ_FIELDS;
+    }
+
     private function requireAppContractTypeId(?string $id): int
     {
         if (!$this->isValidIntegerId($id, max: AppContractTypesTable::MAX_ID)) {
@@ -129,7 +150,10 @@ class AppContractTypesController extends AppController
     {
         $query = $table->find('visible')->where(['AppContractTypes.id' => $id]);
         if ($lock) {
-            $query->useWriteRole()->epilog('FOR UPDATE');
+            $query->useWriteRole();
+            if ($table->getConnection()->getDriver() instanceof Mysql) {
+                $query->epilog('FOR UPDATE');
+            }
         }
 
         $item = $query->first();
@@ -149,6 +173,12 @@ class AppContractTypesController extends AppController
         }
 
         $fields = array_intersect_key($input, array_flip(self::WRITE_FIELDS));
+        if (array_key_exists('app_contract_type', $input)) {
+            if (!$this->fetchTable('AppContractTypes')->hasClassification()) {
+                throw new ApiProblemException('Chưa bổ sung cột phân loại phụ lục hợp đồng.', 422);
+            }
+            $fields['app_contract_type'] = $input['app_contract_type'];
+        }
         if ($update && $fields === []) {
             throw new ApiProblemException('Không có dữ liệu cần cập nhật.', 400);
         }

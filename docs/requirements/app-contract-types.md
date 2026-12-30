@@ -14,6 +14,7 @@ Bảng `app_contract_types`, `id INT UNSIGNED AUTO_INCREMENT` là PK. Các field
 | --- | --- | --- |
 | `code` | VARCHAR(32) | Cắt khoảng trắng đầu/cuối, giữ số 0 đầu |
 | `app_contract_type_name` | VARCHAR(100) | Tên hiển thị |
+| `app_contract_type` | VARCHAR(32) | NULL hoặc mã enum `Extend`, `SalPromotion`, `Transfer` sau khi bổ sung cột |
 | `description` | VARCHAR(100) | Ghi chú, rỗng lưu NULL |
 | `export_id` | INT UNSIGNED | Đọc giá trị hiện có |
 
@@ -26,6 +27,7 @@ Xóa mềm giữ ID/mã, cập nhật audit và trả 422 nếu còn bản ghi h
 | Method và route | Quyền |
 | --- | --- |
 | GET `/app-contract-types`, `/app-contract-types/get-app-contract-types`, `/app-contract-types/view/{id}` | `app_contract_types.view` |
+| GET `/app-contract-types/preview/{appContractType}` | `app_contract_types.view` |
 | POST `/app-contract-types/add` | `app_contract_types.create` |
 | PUT `/app-contract-types/edit/{id}` | `app_contract_types.edit` |
 | DELETE `/app-contract-types/delete/{id}` | `app_contract_types.delete` |

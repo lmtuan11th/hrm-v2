@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Test\TestCase\Controller;
 
 use App\Application;
+use App\Enum\AppContractType;
 use App\Enum\ContractType;
 use App\Service\ContractPrintService;
 use Cake\Core\Configure;
@@ -736,6 +737,207 @@ final class ContractManagementTest extends TestCase
         $this->delete('/contract-types/delete/' . $id);
         $this->assertResponseOk();
         self::assertSame(1, (int)$this->row('contract_types', $id)['is_deleted']);
+    }
+
+    public function testAppContractTypeClassificationAndPreview(): void
+    {
+        $this->grant('app_contract_types', 'view', 'create', 'edit', 'delete');
+        foreach ([
+            'app_contract_type VARCHAR(32)', 'description TEXT', 'export_id INTEGER',
+            'created_by TEXT', 'modified_by TEXT', 'created DATETIME', 'modified DATETIME',
+        ] as $field) {
+            $this->db->execute("ALTER TABLE app_contract_types ADD COLUMN $field");
+        }
+        $this->get('/app-contract-types');
+        $this->assertResponseOk();
+        $this->assertResponseContains('Phân loại phụ lục hợp đồng');
+        $this->assertResponseContains('name="app_contract_type"');
+        $this->post('/app-contract-types/add', [
+            'code' => 'PL', 'app_contract_type_name' => 'Loại phụ lục', 'app_contract_type' => 'Extend',
+        ]);
+        $this->assertResponseOk();
+        $id = $this->json()['data']['id'];
+        foreach (AppContractType::cases() as $case) {
+            $this->put('/app-contract-types/edit/' . $id, ['app_contract_type' => $case->value]);
+            $this->assertResponseOk();
+            $this->get('/app-contract-types/view/' . $id);
+            self::assertSame($case->value, $this->json()['data']['app_contract_type']);
+            $this->get('/app-contract-types/preview/' . $case->value);
+            $this->assertResponseOk();
+            $this->assertResponseContains($case->label());
+            $this->assertResponseContains('XEM-TRUOC-PL');
+            $this->assertResponseContains('In phụ lục');
+            $this->assertResponseContains('class="signatures"');
+        }
+        $this->get('/app-contract-types/get-app-contract-types');
+        $this->assertResponseOk();
+        self::assertSame(['Transfer', null], array_column($this->json()['data'], 'app_contract_type'));
+        foreach (['transfer', '../Extend', ['Extend']] as $invalid) {
+            $this->put('/app-contract-types/edit/' . $id, ['app_contract_type' => $invalid]);
+            $this->assertResponseCode(422);
+            self::assertArrayHasKey('app_contract_type', $this->json()['errors']);
+        }
+        $this->get('/app-contract-types/preview/invalid');
+        $this->assertResponseCode(404);
+        $this->delete('/app-contract-types/delete/' . $id);
+        $this->assertResponseOk();
+    }
+
+    public function testAppendixPrintUsesStoredTermsWithoutWriting(): void
+    {
+        $this->prepareAppendixPrint();
+        $this->grant('basic_salaries', 'view');
+        $contract = $this->row('contracts', 1);
+        $appendix = $this->row('appendix_contracts', 1);
+        $employee = $this->row('employees', 1);
+        $history = $this->row('work_histories', 50);
+        foreach (AppContractType::cases() as $case) {
+            $this->db->update('app_contract_types', ['app_contract_type' => $case->value], ['id' => 11]);
+            $this->get('/app-contracts/print/1');
+            $this->assertResponseOk();
+            $this->assertHeaderContains('Cache-Control', 'no-store');
+            foreach ([
+                $case->label(), 'PL-01', 'SO-001', '25/03/2026', '01/07/2026', '31/12/2026',
+                'Trần Thị An', 'Công ty Minh họa', 'Giám đốc', 'class="signatures"', 'In phụ lục',
+            ] as $expected) {
+                $this->assertResponseContains($expected);
+            }
+            $this->assertResponseNotContains('XEM-TRUOC-PL');
+            $this->assertResponseNotContains('<script>alert(1)</script>');
+            $this->assertResponseContains('&lt;script&gt;alert(1)&lt;/script&gt;');
+            if ($case === AppContractType::SalPromotion) {
+                foreach (['12000000.50 VND', '15000000 VND', 'Khoản 1 · 500000 VND', 'Khoản 1 · 0 VND'] as $expected) {
+                    $this->assertResponseContains($expected);
+                }
+            } else {
+                $this->assertResponseNotContains('15000000');
+                $this->assertResponseNotContains('12000000');
+            }
+            if ($case === AppContractType::Transfer) {
+                foreach (['Phòng dịch vụ', 'Khoa Nội', 'Hỗ trợ khách hàng', 'Điều dưỡng', 'Chuyên viên',
+                    'Trưởng nhóm', 'Cơ sở A', 'Cơ sở B'] as $expected) {
+                    $this->assertResponseContains($expected);
+                }
+            }
+            if ($case === AppContractType::Extend) {
+                $this->assertResponseContains('Thời hạn của hợp đồng lao động giữ nguyên');
+            }
+            self::assertSame($contract, $this->row('contracts', 1));
+            self::assertSame($appendix, $this->row('appendix_contracts', 1));
+            self::assertSame($employee, $this->row('employees', 1));
+            self::assertSame($history, $this->row('work_histories', 50));
+        }
+        $this->get('/contracts/1/appendices');
+        self::assertTrue($this->json()['data'][0]['can_print']);
+        foreach (['edit', 'details'] as $action) {
+            $this->get('/contracts/' . $action . '/1');
+            $this->assertResponseContains('app-contracts');
+            $this->assertResponseContains('appendixPrint');
+        }
+    }
+
+    public function testAppendixPrintRejectsMissingAndUnauthorizedRecords(): void
+    {
+        $this->prepareAppendixPrint();
+        $this->get('/app-contracts/print/99');
+        $this->assertResponseCode(404);
+        $this->get('/app-contracts/print/1');
+        $this->assertResponseCode(422);
+        $this->assertResponseContains('Loại phụ lục hợp đồng chưa được cấu hình phân loại.');
+        $this->db->update('app_contract_types', ['app_contract_type' => 'SalPromotion'], ['id' => 11]);
+        $this->get('/app-contracts/print/1');
+        $this->assertResponseCode(403);
+        $this->assertResponseNotContains('15000000');
+        $this->get('/contracts/1/appendices');
+        self::assertFalse($this->json()['data'][0]['can_print']);
+        $this->db->update('app_contract_types', ['app_contract_type' => 'Transfer'], ['id' => 11]);
+        $this->db->update('appendix_contracts', ['work_history_id' => 50], ['id' => 1]);
+        $this->get('/app-contracts/print/1');
+        $this->assertResponseCode(422);
+        $this->assertResponseContains('lịch sử công tác');
+        $this->db->update('employees', ['org_structure_id' => 20], ['id' => 1]);
+        $this->get('/app-contracts/print/1');
+        $this->assertResponseCode(403);
+        $this->db->update('employees', ['org_structure_id' => 11], ['id' => 1]);
+        $this->db->update('contracts', ['is_deleted' => 1], ['id' => 1]);
+        $this->get('/app-contracts/print/1');
+        $this->assertResponseCode(404);
+        $this->db->update('contracts', ['is_deleted' => 0], ['id' => 1]);
+        $this->db->update('user_permissions', ['is_allowed' => 0], ['permission_id' => 5]);
+        $this->get('/app-contracts/print/1');
+        $this->assertResponseCode(403);
+        $this->get('/app-contract-types/preview/Extend');
+        $this->assertResponseCode(403);
+    }
+
+    public function testAppendixPrintRejectsInvalidClassificationAndIncompleteTerms(): void
+    {
+        $this->prepareAppendixPrint();
+        $this->db->update('app_contract_types', ['app_contract_type' => '../Extend'], ['id' => 11]);
+        $this->get('/app-contracts/print/1');
+        $this->assertResponseCode(422);
+        $this->assertResponseContains('không được hỗ trợ');
+        $this->db->update('app_contract_types', ['app_contract_type' => 'Extend'], ['id' => 11]);
+        $this->db->update('appendix_contracts', ['description' => null, 'date_end' => null], ['id' => 1]);
+        $this->get('/app-contracts/print/1');
+        $this->assertResponseCode(422);
+        $this->assertResponseContains('nội dung gia hạn');
+        $this->assertResponseContains('ngày kết thúc áp dụng');
+        $this->assertResponseNotContains('window.print()');
+        $this->grant('basic_salaries', 'view');
+        $this->db->update('app_contract_types', ['app_contract_type' => 'SalPromotion'], ['id' => 11]);
+        $this->db->update('appendix_contracts', ['basic_salary' => null], ['id' => 1]);
+        $this->get('/app-contracts/print/1');
+        $this->assertResponseCode(422);
+        $this->assertResponseContains('lương trong phụ lục');
+        $this->db->update('appendix_contracts', ['employee_id' => 2], ['id' => 1]);
+        $this->get('/app-contracts/print/1');
+        $this->assertResponseCode(409);
+        $this->db->update('user_permissions', ['is_allowed' => 0], ['permission_id' => 1]);
+        $this->get('/app-contracts/print/1');
+        $this->assertResponseCode(403);
+    }
+
+    public function testAppContractTypesBeforeClassificationColumn(): void
+    {
+        $this->grant('app_contract_types', 'view', 'edit');
+        $this->get('/app-contract-types');
+        $this->assertResponseOk();
+        $this->assertResponseNotContains('name="app_contract_type"');
+        $this->get('/app-contract-types/view/11');
+        $this->assertResponseOk();
+        self::assertArrayNotHasKey('app_contract_type', $this->json()['data']);
+        $this->put('/app-contract-types/edit/11', ['app_contract_type' => 'Extend']);
+        $this->assertResponseCode(422);
+        $this->get('/app-contract-types/preview/Extend');
+        $this->assertResponseOk();
+    }
+
+    private function prepareAppendixPrint(): void
+    {
+        $this->preparePrint();
+        $this->grant('appendix_contracts', 'view', 'print', 'edit');
+        $this->db->execute('ALTER TABLE app_contract_types ADD COLUMN app_contract_type VARCHAR(32)');
+        $this->db->insert('contracts', $this->contract() + [
+            'id' => 1, 'date_signed' => '2026-03-25', 'basic_salary' => '12000000.50',
+            'salary_currency_id' => 9, 'allowance_value1' => '500000', 'allowance_currency_id1' => 9,
+        ]);
+        $this->db->insert('org_structures', [
+            'id' => 12, 'parent_id' => 10, 'org_structure_name' => 'Khoa Nội', 'company_id' => 1, 'is_deleted' => 0,
+        ]);
+        $this->db->insert('positions', ['id' => 2, 'position_name' => 'Trưởng nhóm']);
+        $this->db->insert('job_titles', ['id' => 3, 'job_title_name' => 'Điều dưỡng']);
+        $this->db->insert('locations', ['id' => 2, 'location_name' => 'Cơ sở B', 'address' => 'Số 3, Hà Nội']);
+        $this->db->insert('work_histories', [
+            'id' => 53, 'employee_id' => 1, 'org_structure_id' => 12, 'position_id' => 2,
+            'job_title_id' => 3, 'location_id' => 2, 'date_effective' => '2026-07-01 00:00:00', 'is_deleted' => 0,
+        ]);
+        $this->db->insert('appendix_contracts', [
+            'id' => 1, 'code' => 'PL-01', 'contract_id' => 1, 'employee_id' => 1, 'work_history_id' => 53,
+            'appendix_contract_type_id' => 11, 'date_signed' => '2026-06-25', 'date_effect' => '2026-07-01',
+            'date_end' => '2026-12-31', 'employee_signed_id' => 2, 'description' => '<script>alert(1)</script>',
+            'basic_salary' => '15000000', 'salary_currency_id' => 9, 'allowance_value1' => '0', 'allowance_currency_id1' => 9,
+        ]);
     }
 
     private function preparePrint(): void

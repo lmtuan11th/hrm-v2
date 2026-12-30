@@ -15,6 +15,7 @@
     };
 
     let api;
+    let appContractTypes;
     let permissions;
     let grid;
     let ui;
@@ -28,6 +29,7 @@
     $(function () {
         const config = JSON.parse($('#app-contract-typesConfig').text());
         api = config.api;
+        appContractTypes = config.appContractTypes;
         permissions = config.permissions;
 
         initGrid();
@@ -41,6 +43,9 @@
             GridCommon.numberColumn(54),
             { text: 'Mã', datafield: 'code', width: 120, cellsrenderer: GridCommon.textCell },
             { text: 'Tên loại phụ lục hợp đồng', datafield: 'app_contract_type_name', minwidth: 190, cellsrenderer: GridCommon.textCell },
+            { text: 'Phân loại phụ lục hợp đồng', datafield: 'app_contract_type', minwidth: 220,
+                cellsrenderer: (row, field, value) => GridCommon.textCell(row, field,
+                    Object.hasOwn(appContractTypes, value) ? appContractTypes[value] : value || 'Chưa phân loại') },
             { text: 'Ghi chú', datafield: 'description', minwidth: 180, cellsrenderer: GridCommon.textCell },
             {
                 text: 'Thao tác',
@@ -58,6 +63,7 @@
             { name: 'id', type: 'number' },
             { name: 'code', type: 'string' },
             { name: 'app_contract_type_name', type: 'string' },
+            { name: 'app_contract_type', type: 'string' },
             { name: 'description', type: 'string' }
         ];
         grid = GridCommon.create(gridSelector, {
@@ -116,14 +122,15 @@
             const entry = errors?.[this.dataset.fieldError];
             const message = typeof entry === 'string' ? entry : Object.values(entry ?? {}).join(' ');
             $(this).text(message).prop('hidden', !message);
-            $(this).siblings('input, textarea, select, [data-control]').attr('aria-invalid', message ? 'true' : null);
+            $('#AppContractType-' + this.dataset.fieldError).attr('aria-invalid', message ? 'true' : null);
         });
     }
 
     function setMode(nextMode) {
         mode = nextMode;
         const readOnly = mode === 'view';
-        $(form).find('input, textarea, select').not('[data-read-only]').prop('disabled', readOnly);
+        $(form).find('input, textarea, select[name]').not('[data-read-only]').prop('disabled', readOnly);
+        $('#AppContractType-app_contract_type').val('');
         $(saveButton).toggle(!readOnly);
         $(modal).find('.modal-title').text(titles[mode]);
         setFieldErrors();
@@ -239,6 +246,14 @@
     function bindEvents() {
         FormSearch.bind(searchForm, search);
         $(page).on('click.appContractTypes', '[data-crud-action="add"]', openAdd);
+        $('#previewAppContractTemplate').on('click.appContractTypes', () => {
+            const url = $('#AppContractType-app_contract_type option:selected').attr('data-preview');
+            if (!url) {
+                showWarning('Vui lòng chọn phân loại phụ lục hợp đồng để xem mẫu.');
+                return;
+            }
+            window.open(url, '_blank', 'noopener');
+        });
         $(form).on('submit.appContractTypes', event => {
             event.preventDefault();
             save();

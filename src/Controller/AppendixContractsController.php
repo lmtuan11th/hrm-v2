@@ -3,10 +3,12 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Enum\AppContractType;
 use App\Exception\ApiProblemException;
 use App\Model\Entity\AppendixContract;
 use App\Model\Entity\Contract;
 use App\Model\Table\AppendixContractsTable;
+use App\Service\AppendixPrintService;
 use App\Service\ContractInputService;
 use App\Service\OptionService;
 use DateTimeInterface;
@@ -19,8 +21,8 @@ class AppendixContractsController extends AppController
         $table = $this->fetchTable('AppendixContracts');
         $this->Authorization->authorize($table, 'view');
         $parent = $this->requireId($contractId);
-        $this->getParent($table, $parent);
-        $rows = $table->find('visible')
+        $contract = $this->getParent($table, $parent);
+        $query = $table->find('visible')
             ->leftJoin(['AppContractTypes' => 'app_contract_types'], 'AppContractTypes.id = AppendixContracts.appendix_contract_type_id')
             ->select([
                 'AppendixContracts.id', 'AppendixContracts.code', 'AppendixContracts.date_effect',
@@ -28,9 +30,46 @@ class AppendixContractsController extends AppController
                 'app_contract_type_name' => 'AppContractTypes.app_contract_type_name',
             ])
             ->where(['AppendixContracts.contract_id' => $parent])
-            ->orderBy(['AppendixContracts.date_effect' => 'DESC', 'AppendixContracts.id' => 'DESC'])
-            ->enableHydration(false)->toArray();
+            ->orderBy(['AppendixContracts.date_effect' => 'DESC', 'AppendixContracts.id' => 'DESC']);
+        $canPrint = $this->Authorization->can($table, 'print');
+        $hasClassification = $canPrint && $this->fetchTable('AppContractTypes')->hasClassification();
+        if ($hasClassification) {
+            $query->select(['classification' => 'AppContractTypes.app_contract_type']);
+        }
+        $rows = $query->enableHydration(false)->toArray();
+        if ($canPrint) {
+            $units = $this->fetchTable('Employees')->exportUnits($this->currentUserId());
+            $worker = $this->fetchTable('Employees')->find('visible')->where(['Employees.id' => $contract->employee_id]);
+            if ($units !== null && $units !== []) {
+                $worker->where(['Employees.org_structure_id IN' => $units]);
+            }
+            $inScope = $units !== [] && $worker->count() > 0;
+            $canPrintSalary = $this->Authorization->can($table, 'printSalary');
+            foreach ($rows as &$row) {
+                $row['can_print'] = $inScope
+                    && ($canPrintSalary || ($row['classification'] ?? null) !== AppContractType::SalPromotion->value);
+                unset($row['classification']);
+            }
+            unset($row);
+        }
         $this->setJsonResponse(['success' => true, 'data' => array_map($this->formatDates(...), $rows)]);
+    }
+
+    public function printAppendix(?string $id = null): void
+    {
+        $this->request->allowMethod(['get']);
+        $table = $this->fetchTable('AppendixContracts');
+        $this->Authorization->authorize($table, 'print');
+        $service = new AppendixPrintService($this->getTableLocator());
+        $document = $service->forAppendix(
+            $this->requireId($id),
+            $this->fetchTable('Employees')->exportUnits($this->currentUserId()),
+            $this->Authorization->can($table, 'printSalary'),
+        );
+        $this->setResponse($this->getResponse()->withHeader('Cache-Control', 'private, no-store')
+            ->withStatus(isset($document['error']) ? 422 : 200));
+        $this->viewBuilder()->setLayout('contract_print')->setTemplate('print');
+        $this->set(compact('document'));
     }
 
     public function view(?string $contractId = null, ?string $id = null): void
