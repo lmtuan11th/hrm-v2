@@ -57,6 +57,7 @@ $logo = (string)Configure::read('App.logo', 'hrm-logo.svg');
 
     <?= $this->Html->css('common/site.custom') ?>
     <?= $this->Html->css('common/site.controls') ?>
+    <?= $this->Html->css('common/http-progress') ?>
 
     <!-- CSS riêng của từng trang -->
     <?= $this->fetch('meta') ?>
@@ -65,6 +66,7 @@ $logo = (string)Configure::read('App.logo', 'hrm-logo.svg');
 </head>
 
 <body>
+    <div id="http-progress" aria-hidden="true"></div>
     <!-- Pre-loader start -->
     <div class="theme-loader">
         <div class="ball-scale">
@@ -295,6 +297,7 @@ $logo = (string)Configure::read('App.logo', 'hrm-logo.svg');
     <!-- =====================================================
      COMMON JAVASCRIPT
     ====================================================== -->
+    <?= $this->Html->script('/js/common/http-progress.js') ?>
     <?= $this->Html->script('/js/common/axios-config.js') ?>
     <?= $this->Html->script('/js/common/jqx-common.js') ?>
     <?= $this->Html->script('/js/common/form.js') ?>

@@ -1,0 +1,43 @@
+#http-progress {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 3px;
+    z-index: 1100;
+    pointer-events: none;
+    opacity: 0;
+    background-color: var(--crud-primary, #01a9ac);
+    transition: opacity 120ms ease, background-color 200ms ease;
+}
+
+#http-progress[data-state] {
+    opacity: 1;
+}
+
+#http-progress[data-state="loading"] {
+    background-image: linear-gradient(90deg, transparent, #8ff3ec, transparent);
+    background-size: 35% 100%;
+    background-repeat: no-repeat;
+    animation: http-progress-sweep 1.1s linear infinite;
+}
+
+#http-progress[data-state="complete"] {
+    background-color: var(--crud-primary-hover, #087f83);
+}
+
+#http-progress[data-state="error"] {
+    background-color: #dc3545;
+}
+
+@keyframes http-progress-sweep {
+    from { background-position: -55% 0; }
+    to { background-position: 155% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #http-progress,
+    #http-progress[data-state="loading"] {
+        animation: none;
+        transition: none;
+        background-image: none;
+    }
+}

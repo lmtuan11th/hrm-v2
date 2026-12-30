@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrfToken" content="fixture-token">
+<title>Kiểm tra thanh tiến trình Axios</title>
+<link rel="stylesheet" href="../../webroot/assets/admin/css/bootstrap.min.css">
+<link rel="stylesheet" href="../../webroot/css/common/http-progress.css">
+<body>
+<div id="http-progress" aria-hidden="true"></div>
+<div class="modal" id="fixture-modal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">Kiểm tra yêu cầu trong modal</div></div>
+</div>
+<output id="result">Đang chạy</output>
+<script src="../../webroot/assets/admin/js/bootstrap.min.js"></script>
+<script src="../../webroot/assets/axios/axios.min.js"></script>
+<script src="../../webroot/js/common/http-progress.js"></script>
+<script src="../../webroot/js/common/axios-config.js"></script>
+<script>
+    (async () => {
+        'use strict';
+
+        const output = document.getElementById('result');
+        const bar = document.getElementById('http-progress');
+        const state = () => bar.dataset.state;
+        const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+        let count = 0;
+        const check = (ok, message) => {
+            if (!ok) throw new Error(message + ' (' + state() + ')');
+            count++;
+        };
+        const send = (delay, options = {}, client = axios) => client.get('/fixture', {
+            ...options,
+            adapter: async config => {
+                await wait(delay);
+                const response = { config, data: { success: false }, status: options.status || 200 };
+                if (options.code || response.status >= 400) {
+                    const error = new axios.AxiosError('fixture', options.code, config, null, response);
+                    options.onError?.(error);
+                    throw error;
+                }
+                options.onResponse?.(response);
+                return response;
+            }
+        });
+        const reject = async (options, expected) => {
+            let original;
+            const result = await send(150, { ...options, onError: value => { original = value; } })
+                .catch(error => error);
+            check(result === original && result instanceof axios.AxiosError, 'Giữ nguyên lỗi');
+            check(state() === expected, 'Màu trạng thái ' + (options.code || options.status));
+            await wait(expected === 'error' ? 1250 : 260);
+            check(!state(), 'Tự ẩn sau lỗi');
+        };
+        try {
+            const modal = new bootstrap.Modal(document.getElementById('fixture-modal'));
+            for (let i = 0; i < 3; i++) {
+                modal.show();
+                HttpProgress.install(axios);
+                modal.hide();
+            }
+            check(document.querySelectorAll('#http-progress').length === 1, 'Một thanh duy nhất');
+            check(axios.interceptors.request.handlers.length === 1 && axios.interceptors.response.handlers.length === 1,
+                'Một cặp interceptor');
+            let original;
+            const response = await send(10, { onResponse: value => { original = value; } });
+            check(response === original && response.data.success === false, 'Giữ nguyên phản hồi nghiệp vụ');
+            check(response.config.headers['X-CSRF-Token'] === 'fixture-token' && response.config.timeout === 30000,
+                'Giữ cấu hình Axios');
+            await wait(140);
+            check(!state(), 'API nhanh');
+            const slow = send(520);
+            const first = send(160);
+            const second = send(290, { status: 500 }).catch(error => error);
+            await wait(140);
+            check(state() === 'loading', 'Hiển thị sau 120 ms');
+            const style = getComputedStyle(bar);
+            check(style.height === '3px' && style.position === 'fixed' && style.pointerEvents === 'none'
+                && bar.offsetWidth === innerWidth, 'Kích thước và thao tác');
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                check(style.animationName === 'none' && style.transitionDuration === '0s', 'Giảm chuyển động');
+            }
+            await first;
+            await second;
+            check(state() === 'loading', 'Chờ request cuối dù có lỗi');
+            await slow;
+            check(state() === 'error', 'Ghi nhận lỗi trong nhóm');
+            await wait(1250);
+            check(!state(), 'Ẩn sau lỗi');
+            await send(140);
+            check(state() === 'complete', 'Hoàn thành');
+            await wait(80);
+            const another = send(320);
+            await wait(190);
+            check(state() === 'loading', 'Request mới hủy lịch ẩn cũ');
+            await another;
+            await wait(230);
+            check(!state(), 'Ẩn sau hoàn thành');
+            const ignored = send(420, { showProgress: false, status: 500 }).catch(error => error);
+            await wait(150);
+            check(!state(), 'Bỏ qua tác vụ nền');
+            await send(150);
+            await wait(230);
+            await ignored;
+            check(!state(), 'Tác vụ nền không giữ thanh hoặc báo lỗi');
+            for (const code of ['ERR_NETWORK', 'ECONNABORTED', 'ETIMEDOUT']) {
+                await reject({ code }, 'error');
+            }
+            for (const status of [401, 403, 422]) await reject({ status }, 'complete');
+            const controller = new AbortController();
+            const canceled = send(200, { signal: controller.signal }).catch(error => error);
+            await wait(150);
+            controller.abort();
+            check(axios.isCancel(await canceled) && state() === 'complete', 'Hủy request');
+            await wait(250);
+            const client = axios.create();
+            HttpProgress.install(client);
+            const interceptor = client.interceptors.request.use(() => { throw new Error('fixture'); });
+            const failure = await send(10, {}, client).catch(error => error);
+            client.interceptors.request.eject(interceptor);
+            await wait(150);
+            check(failure.message === 'fixture' && !state(), 'Lỗi interceptor trước khi gửi');
+            const token = HttpProgress.start();
+            const other = HttpProgress.start();
+            await wait(150);
+            HttpProgress.finish(token);
+            HttpProgress.error(token);
+            check(state() === 'loading', 'Mỗi request chỉ kết thúc một lần');
+            HttpProgress.reset();
+            HttpProgress.finish(other);
+            check(!state(), 'Bỏ qua phản hồi cũ sau reset');
+            await send(160, {}, client);
+            check(state() === 'complete', 'Axios instance riêng');
+            await wait(270);
+            check(!state(), 'Không treo');
+            output.textContent = 'PASS ' + count;
+        } catch (error) {
+            output.textContent = 'FAIL ' + error.message;
+        }
+    })();
+</script>
+</body>
+</html>
