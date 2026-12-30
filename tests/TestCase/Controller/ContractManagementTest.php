@@ -4,6 +4,8 @@ declare(strict_types=1);
 namespace App\Test\TestCase\Controller;
 
 use App\Application;
+use App\Enum\ContractType;
+use App\Service\ContractPrintService;
 use Cake\Core\Configure;
 use Cake\Database\Connection;
 use Cake\Database\Driver\Sqlite;
@@ -11,6 +13,7 @@ use Cake\Datasource\FactoryLocator;
 use Cake\ORM\Locator\TableLocator;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
+use Cake\View\View;
 
 final class ContractManagementTest extends TestCase
 {
@@ -555,35 +558,53 @@ final class ContractManagementTest extends TestCase
         $this->assertResponseNotContains('id="addAppendixContract"');
     }
 
-    public function testTemplateConfigurationBeforeSchemaUpdate(): void
+    public function testMissingPrintElementDisplaysAnErrorWithoutPrintButton(): void
     {
-        $this->grant('contract_types', 'view', 'edit');
-        $this->get('/contract-types');
-        $this->assertResponseOk();
-        $this->assertResponseContains('Bạn vẫn có thể xem mẫu');
-        $this->assertResponseNotContains('data-field="print_template_key"');
-        $this->put('/contract-types/edit/10', ['print_template_key' => 'probation_v1']);
-        $this->assertResponseCode(422);
-        $this->get('/contract-types/preview/probation_v1');
-        $this->assertResponseOk();
-        $this->assertResponseContains('Dữ liệu giả lập');
+        $view = $this->getMockBuilder(View::class)->onlyMethods(['elementExists'])->getMock();
+        $view->expects(self::once())->method('elementExists')->with('Contracts/Print/Probation')->willReturn(false);
+        $view->setTemplatePath('Contracts');
+        $view->set('document', ContractPrintService::sample('Probation'));
+        $html = $view->render('print', 'contract_print');
+        self::assertStringContainsString('Không tìm thấy mẫu in', $html);
+        self::assertStringNotContainsString('window.print()', $html);
     }
 
-    public function testPrintUsesConfiguredTemplateAndStoredTermsForFiveTypes(): void
+    public function testPrintIgnoresLegacyTemplateColumn(): void
+    {
+        $this->preparePrint();
+        $this->db->execute('ALTER TABLE contract_types ADD COLUMN print_template_key VARCHAR(64) NULL');
+        $this->db->update('contract_types', [
+            'contract_type' => 'Probation', 'print_template_key' => 'obsolete', 'export_id' => 7,
+        ], ['id' => 10]);
+        $this->db->insert('contracts', $this->contract() + ['id' => 1]);
+        $this->get('/contracts/print/1');
+        $this->assertResponseOk();
+        $this->assertResponseContains('Đánh giá và kết thúc thử việc');
+        $this->grant('contract_types', 'view', 'edit');
+        $this->get('/contract-types/view/10');
+        $data = $this->json()['data'];
+        self::assertArrayNotHasKey('print_template_key', $data);
+        self::assertSame(7, $data['export_id']);
+        $this->put('/contract-types/edit/10', ['print_template_key' => 'untrusted']);
+        $this->assertResponseCode(400);
+        self::assertSame('obsolete', $this->row('contract_types', 10)['print_template_key']);
+    }
+
+    public function testPrintUsesClassificationAndStoredTermsForFiveTypes(): void
     {
         $this->preparePrint();
         $types = [
-            'HDTV2M' => ['probation_v1', '2026-05-29', '29/05/2026'],
-            'HDXD1Y' => ['employment_fixed_v1', '2027-03-31', '31/03/2027'],
-            'HDXD2Y' => ['employment_fixed_v1', '2028-03-31', '31/03/2028'],
-            'HDXD3Y' => ['employment_fixed_v1', '2029-03-31', '31/03/2029'],
-            'HDKXD' => ['employment_indefinite_v1', null, 'không ấn định ngày kết thúc'],
+            'HDTV2M' => ['Probation', '2026-05-29', '29/05/2026'],
+            'HDXD1Y' => ['FixedTerm', '2027-03-31', '31/03/2027'],
+            'HDXD2Y' => ['FixedTerm', '2028-03-31', '31/03/2028'],
+            'HDXD3Y' => ['FixedTerm', '2029-03-31', '31/03/2029'],
+            'HDKXD' => ['Indefinite', null, 'không ấn định ngày kết thúc'],
         ];
         $id = 0;
-        foreach ($types as $code => [$key, $end, $expected]) {
+        foreach ($types as $code => [$classification, $end, $expected]) {
             $id++;
             $this->db->insert('contract_types', [
-                'id' => 10 + $id, 'code' => $code, 'contract_type_name' => $code, 'print_template_key' => $key,
+                'id' => 10 + $id, 'code' => $code, 'contract_type_name' => $code, 'contract_type' => $classification,
             ]);
             $this->db->insert('contracts', array_replace($this->contract(), [
                 'id' => $id, 'contract_no' => $code, 'contract_type_id' => 10 + $id,
@@ -596,16 +617,19 @@ final class ContractManagementTest extends TestCase
             foreach ([
                 $expected, '01/04/2026', '25/03/2026', 'Trần Thị An', '000000000001', 'Việt Nam',
                 'Công ty Minh họa', 'Số 1, Hà Nội', 'Giám đốc', 'Hỗ trợ khách hàng', 'Cơ sở A',
-                '12345678.1250 VND', 'Khoản 9 · 0 VND', 'Mẫu tham khảo - Chưa phê duyệt',
+                '12345678.1250 VND', 'Khoản 9 · 0 VND', ContractType::from($classification)->label(),
             ] as $value) {
                 $this->assertResponseContains($value);
             }
             $this->assertResponseNotContains('Địa chỉ khác');
-            $this->assertResponseNotContains('Dữ liệu giả lập');
-            $this->assertResponseContains(match ($key) {
-                'probation_v1' => 'Đánh giá và kết thúc thử việc',
-                'employment_fixed_v1' => 'Khi hết hạn',
-                default => 'hợp đồng không xác định thời hạn',
+            $this->assertResponseNotContains('XEM-TRUOC-01');
+            $this->assertResponseNotContains('Mẫu tham khảo');
+            $this->assertResponseNotContains('Chưa phê duyệt');
+            $this->assertResponseNotContains('— V1');
+            $this->assertResponseContains(match ($classification) {
+                'Probation' => 'Đánh giá và kết thúc thử việc',
+                'FixedTerm' => 'Khi hết hạn',
+                'Indefinite' => 'hợp đồng không xác định thời hạn',
             });
         }
         $this->get('/contracts/edit/1');
@@ -619,15 +643,20 @@ final class ContractManagementTest extends TestCase
     public function testPrintFailsClosedAndWarnsAboutMissingData(): void
     {
         $this->preparePrint();
+        $this->get('/contracts/print/999');
+        $this->assertResponseCode(404);
         $this->db->insert('contracts', $this->contract() + ['id' => 1]);
         $this->get('/contracts/print/1');
         $this->assertResponseCode(422);
-        $this->assertResponseContains('chưa được cấu hình mẫu in');
-        $this->db->update('contract_types', ['print_template_key' => '../bad'], ['id' => 10]);
-        $this->get('/contracts/print/1');
-        $this->assertResponseCode(422);
-        $this->assertResponseContains('không hợp lệ');
-        $this->db->update('contract_types', ['print_template_key' => 'employment_fixed_v1'], ['id' => 10]);
+        $this->assertResponseContains('Chưa có mã phân loại hợp đồng');
+        foreach (['../bad', 'unknown', 'fixedterm'] as $invalid) {
+            $this->db->update('contract_types', ['contract_type' => $invalid], ['id' => 10]);
+            $this->get('/contracts/print/1');
+            $this->assertResponseCode(422);
+            $this->assertResponseContains('không được hỗ trợ');
+            $this->assertResponseNotContains('window.print()');
+        }
+        $this->db->update('contract_types', ['contract_type' => 'FixedTerm'], ['id' => 10]);
         $this->db->update('employees', ['employee_name' => '<script>alert(1)</script>'], ['id' => 1]);
         $this->get('/contracts/print/1');
         $this->assertResponseOk();
@@ -635,7 +664,7 @@ final class ContractManagementTest extends TestCase
         $this->assertResponseContains('Thiếu ngày kết thúc');
         $this->assertResponseContains('&lt;script&gt;alert(1)&lt;/script&gt;');
         $this->assertResponseNotContains('<script>alert(1)</script>');
-        $this->db->update('contract_types', ['print_template_key' => 'employment_indefinite_v1'], ['id' => 10]);
+        $this->db->update('contract_types', ['contract_type' => 'Indefinite'], ['id' => 10]);
         $this->db->update('contracts', ['date_end' => '2026-05-19'], ['id' => 1]);
         $this->db->update('work_histories', ['employee_id' => 2], ['id' => 50]);
         $this->get('/contracts/print/1');
@@ -656,36 +685,57 @@ final class ContractManagementTest extends TestCase
         $this->assertResponseCode(403);
     }
 
-    public function testTemplateConfigurationAndSyntheticPreview(): void
+    public function testClassificationCrudAndSyntheticPreview(): void
     {
         $this->preparePrint();
-        $this->get('/contract-types/preview/probation_v1');
+        $this->get('/contract-types/preview/Probation');
         $this->assertResponseCode(403);
-        $this->grant('contract_types', 'view', 'edit');
+        $this->grant('contract_types', 'view', 'create', 'edit', 'delete');
         $this->get('/contract-types/get-options');
         $this->assertResponseOk();
         $this->get('/contract-types');
-        $this->assertResponseContains('Mẫu in hợp đồng');
+        $this->assertResponseNotContains('print_template_key');
+        $this->assertResponseNotContains('Mẫu in hợp đồng');
         $this->assertResponseContains('Xem mẫu');
-        foreach (['probation_v1', 'employment_fixed_v1', 'employment_indefinite_v1'] as $key) {
-            $this->get('/contract-types/preview/' . $key);
+        $body = (string)$this->_response->getBody();
+        self::assertSame(1, preg_match('/id="contract-typesConfig">(.+?)<\/script>/s', $body, $matches));
+        $config = json_decode($matches[1], true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame(array_column(ContractType::options(), 'name', 'id'), $config['contractTypes']);
+        foreach (ContractType::cases() as $type) {
+            $this->assertResponseContains('data-preview="/contract-types/preview/' . $type->value . '"');
+            $this->assertResponseContains($type->label());
+        }
+        $this->post('/contract-types/add', [
+            'code' => 'OTHER', 'contract_type_name' => 'Loại mẫu', 'contract_type' => 'FixedTerm',
+        ]);
+        $this->assertResponseOk();
+        $id = $this->json()['data']['id'];
+        foreach (ContractType::values() as $classification) {
+            $this->get('/contract-types/preview/' . $classification);
             $this->assertResponseOk();
-            $this->assertResponseContains('Dữ liệu giả lập');
-            $this->assertResponseContains('Công ty TNHH Minh họa');
-            $this->put('/contract-types/edit/10', ['print_template_key' => $key]);
+            $this->assertResponseContains('XEM-TRUOC-01');
+            $this->assertResponseContains('Xem trước');
+            $this->assertResponseContains(ContractType::from($classification)->label());
+            $this->assertResponseNotContains('Dữ liệu giả lập');
+            $this->assertResponseNotContains('Mẫu tham khảo');
+            $this->put('/contract-types/edit/' . $id, ['contract_type' => $classification]);
             $this->assertResponseOk();
-            $this->get('/contract-types/view/10');
-            self::assertSame($key, $this->json()['data']['print_template_key']);
+            $this->get('/contract-types/view/' . $id);
+            self::assertSame($classification, $this->json()['data']['contract_type']);
         }
         $this->get('/contract-types/preview/invalid');
         $this->assertResponseCode(404);
-        foreach (['../bad.php', 'invalid', ['probation_v1']] as $key) {
-            $this->put('/contract-types/edit/10', ['print_template_key' => $key]);
-            $this->assertResponseCode(422);
-        }
-        $this->put('/contract-types/edit/10', ['print_template_key' => null]);
+        $this->assertResponseContains('không được hỗ trợ');
+        $this->put('/contract-types/edit/' . $id, ['contract_type' => 'UNKNOWN']);
+        $this->assertResponseCode(422);
+        self::assertSame('Indefinite', $this->row('contract_types', $id)['contract_type']);
+        $this->db->update('contract_types', ['contract_type' => 'LEGACY_CLASS'], ['id' => $id]);
+        $this->put('/contract-types/edit/' . $id, ['description' => 'Cập nhật ghi chú']);
         $this->assertResponseOk();
-        self::assertNull($this->row('contract_types', 10)['print_template_key']);
+        self::assertSame('LEGACY_CLASS', $this->row('contract_types', $id)['contract_type']);
+        $this->delete('/contract-types/delete/' . $id);
+        $this->assertResponseOk();
+        self::assertSame(1, (int)$this->row('contract_types', $id)['is_deleted']);
     }
 
     private function preparePrint(): void
@@ -693,7 +743,7 @@ final class ContractManagementTest extends TestCase
         $this->installCurrencyFixture();
         $this->db->insert('currencies', ['id' => 9, 'code' => 'VND', 'currency_name' => 'Đồng']);
         foreach ([
-            'print_template_key VARCHAR(64) NULL', 'description TEXT', 'contract_type TEXT', 'is_social_ins BOOLEAN',
+            'description TEXT', 'contract_type TEXT', 'is_social_ins BOOLEAN',
             'is_health_ins BOOLEAN', 'is_un_employ_ins BOOLEAN', 'next_contract_id INTEGER', 'day_expire_warning INTEGER',
             'export_id INTEGER', 'created_by TEXT', 'modified_by TEXT', 'created DATETIME', 'modified DATETIME',
         ] as $field) {

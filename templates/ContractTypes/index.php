@@ -27,12 +27,12 @@ $this->Html->script('modules/contract-types', ['block' => true]);
 <script type="application/json" id="contract-typesConfig">
     <?= json_encode([
         'permissions' => $crudPermissions,
-        'printTemplates' => $printTemplates,
+        'contractTypes' => $contractTypes,
         'api' => [
             'list' => $this->Url->build(['controller' => 'ContractTypes', 'action' => 'getContractTypes']),
             'options' => $this->Url->build(['controller' => 'ContractTypes', 'action' => 'getOptions']),
             'view' => $this->Url->build(['controller' => 'ContractTypes', 'action' => 'view']),
-            'preview' => $this->Url->build(['action' => 'previewTemplate', 'key' => 'sample']),
+
             'add' => $this->Url->build(['controller' => 'ContractTypes', 'action' => 'add']),
             'edit' => $this->Url->build(['controller' => 'ContractTypes', 'action' => 'edit']),
             'delete' => $this->Url->build(['controller' => 'ContractTypes', 'action' => 'delete']),

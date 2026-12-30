@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Enum\ContractType;
 use App\Exception\ApiProblemException;
 use Cake\Core\Configure;
 use Cake\ORM\Locator\LocatorInterface;
@@ -10,12 +11,6 @@ use DateTimeInterface;
 
 final class ContractPrintService
 {
-    public const TEMPLATES = [
-        'probation_v1' => 'Hợp đồng thử việc — V1',
-        'employment_fixed_v1' => 'Hợp đồng lao động xác định thời hạn — V1',
-        'employment_indefinite_v1' => 'Hợp đồng lao động không xác định thời hạn — V1',
-    ];
-
     public function __construct(private readonly LocatorInterface $tables)
     {
     }
@@ -42,13 +37,15 @@ final class ContractPrintService
         }
 
         $type = $this->tables->get('ContractTypes')->find('visible')
+            ->select(['contract_type', 'contract_type_name'])
             ->where(['ContractTypes.id' => $contract['contract_type_id']])->enableHydration(false)->first();
-        $key = $type['print_template_key'] ?? null;
-        if ($key === null || $key === '') {
-            return ['error' => 'Loại hợp đồng chưa được cấu hình mẫu in. Vui lòng kiểm tra danh mục loại hợp đồng.'];
+        $classification = $type['contract_type'] ?? null;
+        if ($classification === null || $classification === '') {
+            return ['error' => 'Chưa có mã phân loại hợp đồng. Vui lòng kiểm tra danh mục loại hợp đồng.'];
         }
-        if (!isset(self::TEMPLATES[$key])) {
-            return ['error' => 'Mã mẫu in hợp đồng không hợp lệ. Vui lòng chọn lại mẫu trong danh mục loại hợp đồng.'];
+        $contractType = ContractType::tryFrom($classification);
+        if ($contractType === null) {
+            return ['error' => 'Mã phân loại hợp đồng không được hỗ trợ. Vui lòng kiểm tra danh mục loại hợp đồng.'];
         }
 
         $employees = $this->tables->get('Employees');
@@ -135,7 +132,7 @@ final class ContractPrintService
             'allowances' => implode(' · ', $allowances),
         ];
 
-        return self::document($key, $fields, false);
+        return self::document($contractType, $fields, false);
     }
 
     private function work(array $contract): array
@@ -194,32 +191,33 @@ final class ContractPrintService
         return $date?->format('d/m/Y') ?? '';
     }
 
-    public static function sample(string $key): array
+    public static function sample(string $classification): array
     {
-        if (!isset(self::TEMPLATES[$key])) {
-            throw new ApiProblemException('Mã mẫu in không hợp lệ.', 404);
+        $type = ContractType::tryFrom($classification);
+        if ($type === null) {
+            return ['error' => 'Mã phân loại hợp đồng không được hỗ trợ.'];
         }
         $fields = [
-            'number' => 'MẪU-01', 'type' => self::TEMPLATES[$key], 'signed' => '28/12/2026',
-            'start' => '01/01/2027', 'end' => match ($key) {
-                'probation_v1' => '28/02/2027',
-                'employment_fixed_v1' => '31/12/2027',
-                default => '',
+            'number' => 'XEM-TRUOC-01', 'type' => $type->label(), 'signed' => '28/12/2026',
+            'start' => '01/01/2027', 'end' => match ($type) {
+                ContractType::Probation => '28/02/2027',
+                ContractType::FixedTerm => '31/12/2027',
+                ContractType::Indefinite => '',
             },
-            'company' => 'Công ty TNHH Minh họa', 'companyAddress' => 'Số 01 đường Ví dụ, Hà Nội',
-            'signer' => 'Nguyễn Văn Minh', 'signerTitle' => 'Giám đốc',
-            'name' => 'Trần Thị An', 'code' => 'NV-MẪU', 'birth' => '01/01/1995', 'gender' => 'Nữ',
+            'company' => 'Doanh nghiệp A', 'companyAddress' => 'Địa chỉ A',
+            'signer' => 'Đại diện A', 'signerTitle' => 'Giám đốc',
+            'name' => 'Người lao động B', 'code' => 'NV-B', 'birth' => '01/01/1995', 'gender' => 'Nữ',
             'nationality' => 'Việt Nam', 'identity' => 'CCCD/CMND 000000000000',
-            'address' => 'Số 02 đường Ví dụ, Hà Nội', 'org' => 'Phòng dịch vụ',
+            'address' => 'Địa chỉ B', 'org' => 'Phòng dịch vụ',
             'position' => 'Chuyên viên', 'title' => 'Chuyên viên hỗ trợ khách hàng',
-            'location' => 'Cơ sở minh họa, Hà Nội', 'salary' => '12000000 VND',
+            'location' => 'Cơ sở A', 'salary' => '12000000 VND',
             'insurance' => '', 'allowances' => '',
         ];
 
-        return self::document($key, $fields, true);
+        return self::document($type, $fields, true);
     }
 
-    private static function document(string $key, array $fields, bool $sample): array
+    private static function document(ContractType $type, array $fields, bool $sample): array
     {
         $required = [
             'number' => 'Số hợp đồng', 'type' => 'Loại hợp đồng', 'signed' => 'Ngày ký',
@@ -229,7 +227,7 @@ final class ContractPrintService
             'address' => 'Nơi cư trú', 'location' => 'Địa điểm làm việc', 'salary' => 'Mức lương',
         ];
         $warnings = [];
-        if ($key !== 'employment_indefinite_v1') {
+        if ($type !== ContractType::Indefinite) {
             $required['end'] = 'Ngày kết thúc';
         } elseif ($fields['end'] !== '') {
             $warnings[] = 'Hợp đồng có ngày kết thúc đã lưu. Kiểm tra lại việc chọn mẫu không xác định thời hạn.';
@@ -249,7 +247,7 @@ final class ContractPrintService
             }
         }
         $warnings[] = 'Cần đối chiếu mô tả công việc, hình thức và kỳ trả lương, thời giờ làm việc, nghỉ ngơi và bảo hộ.';
-        $warnings[] = $key === 'probation_v1'
+        $warnings[] = $type === ContractType::Probation
             ? 'Xác nhận thời hạn, mức lương thử việc và tiêu chí đánh giá theo công việc.'
             : 'Xác nhận phụ cấp, khoản bổ sung, nâng lương, bảo hiểm, phúc lợi và đào tạo.';
         if (!$sample) {
@@ -257,7 +255,7 @@ final class ContractPrintService
         }
 
         return [
-            'key' => $key, 'title' => self::TEMPLATES[$key], 'fields' => $fields,
+            'type' => $type, 'title' => $type->label(), 'fields' => $fields,
             'sample' => $sample, 'warnings' => $warnings,
         ];
     }

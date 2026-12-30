@@ -18,6 +18,5 @@ class ContractType extends Entity
         'next_contract_id' => true,
         'day_expire_warning' => true,
         'description' => true,
-        'print_template_key' => true,
     ];
 }

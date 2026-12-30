@@ -156,7 +156,7 @@ final class PhaseFourCatalogTest extends TestCase
         self::assertTrue($table->rulesChecker()->check($row, 'update'));
     }
 
-    public function testContractFieldsArePreservedWithoutAnInventedCodeOrEnumRule(): void
+    public function testContractFieldsAndClassificationValidation(): void
     {
         $connection = $this->isolatedConnection();
         $table = new ContractTypesTable(['connection' => $connection]);
@@ -166,12 +166,14 @@ final class PhaseFourCatalogTest extends TestCase
             'is_social_ins' => 'boolean', 'is_health_ins' => 'boolean', 'export_id' => 'integer',
         ]);
         $row = $table->newEntity([
-            'code' => '01', 'contract_type_name' => 'Mẫu', 'contract_type' => 'LEGACY_CLASS',
+            'code' => '01', 'contract_type_name' => 'Mẫu', 'contract_type' => 'FixedTerm',
             'duration_month' => '99999999.99', 'day_expire_warning' => '0',
             'is_social_ins' => '0', 'is_health_ins' => null, 'export_id' => '13',
         ]);
         self::assertFalse($row->hasErrors());
-        self::assertSame('LEGACY_CLASS', $row->get('contract_type'));
+        self::assertSame('FixedTerm', $row->get('contract_type'));
+        self::assertArrayHasKey('contract_type', $table->getValidator()->validate(['contract_type' => 'LEGACY_CLASS']));
+        self::assertSame([], $table->getValidator()->validate(['contract_type' => null], false));
         self::assertSame('99999999.99', $row->get('duration_month'));
         self::assertSame(0, $row->get('day_expire_warning'));
         self::assertFalse($row->get('is_social_ins'));

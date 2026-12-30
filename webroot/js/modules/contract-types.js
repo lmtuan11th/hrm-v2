@@ -7,8 +7,6 @@
     const modal = '#modalContractType';
     const gridSelector = '#gridContractTypes';
     const saveButton = modal + ' .btn-crud-save';
-    const printPicker = '#ContractType-print_template_key';
-    const previewButton = '#previewContractTemplate';
     const pendingDeletes = new Set();
     const optionFields = [
         'next_contract_id',
@@ -22,6 +20,7 @@
     };
 
     let api;
+    let contractTypes;
     let permissions;
     let grid;
     let ui;
@@ -35,22 +34,10 @@
     $(function () {
         const config = JSON.parse($('#contract-typesConfig').text());
         api = config.api;
+        contractTypes = config.contractTypes;
         permissions = config.permissions;
 
         initOptions();
-        const templates = Object.entries(config.printTemplates).map(([id, name]) => ({ id, name }));
-        JqxCommon.initDropdown(printPicker, [{ id: '', name: 'Chưa cấu hình' }, ...templates], {
-            autoDropDownHeight: true
-        });
-        $(printPicker).on('change', () => {
-            $(previewButton).prop('disabled', !JqxCommon.getDropdown(printPicker));
-        });
-        $(previewButton).on('click', () => {
-            const key = JqxCommon.getDropdown(printPicker);
-            if (Object.hasOwn(config.printTemplates, key)) {
-                window.open(api.preview.replace(/\/sample$/, '/' + key), '_blank', 'noopener');
-            }
-        });
         initGrid();
         bindEvents();
         ui = CrudUI.bind(page, searchForm, () => grid.refreshLayout());
@@ -113,10 +100,13 @@
         for (const field of optionFields) {
             updateOptions(field, optionLists.get(field), data[field]);
         }
+        const $classification = $('#ContractType-contract_type');
+        $classification.find('[data-legacy]').remove();
+        if (data.contract_type && !Object.hasOwn(contractTypes, data.contract_type)) {
+            $('<option data-legacy>').val(data.contract_type).text('Mã cũ · ' + data.contract_type).appendTo($classification);
+        }
         FormCommon.clear(form);
         FormCommon.setData(form, data);
-        JqxCommon.setDropdown(printPicker, data.print_template_key ?? '');
-        $(previewButton).prop('disabled', !data.print_template_key);
     }
 
     function initGrid() {
@@ -124,8 +114,9 @@
             GridCommon.numberColumn(54),
             { text: 'Mã', datafield: 'code', width: 120, cellsrenderer: GridCommon.textCell },
             { text: 'Tên loại hợp đồng', datafield: 'contract_type_name', minwidth: 190, cellsrenderer: GridCommon.textCell },
-            { text: 'Mã phân loại hợp đồng', datafield: 'contract_type', width: 175,
-                cellsrenderer: GridCommon.textCell },
+            { text: 'Phân loại hợp đồng', datafield: 'contract_type', minwidth: 250,
+                cellsrenderer: (row, field, value) => GridCommon.textCell(row, field,
+                    Object.hasOwn(contractTypes, value) ? contractTypes[value] : value) },
             { text: 'Thời hạn (tháng)', datafield: 'duration_month', width: 175,
                 sortable: false, cellsrenderer: GridCommon.textCell },
             { text: 'Loại hợp đồng kế tiếp', datafield: 'next_contract_id', width: 175,
@@ -208,7 +199,7 @@
             const entry = errors?.[this.dataset.fieldError];
             const message = typeof entry === 'string' ? entry : Object.values(entry ?? {}).join(' ');
             $(this).text(message).prop('hidden', !message);
-            $(this).siblings('input, textarea, select, [data-control]').attr('aria-invalid', message ? 'true' : null);
+            $('#ContractType-' + this.dataset.fieldError).attr('aria-invalid', message ? 'true' : null);
         });
     }
 
@@ -219,7 +210,6 @@
         for (const field of optionFields) {
             formOption(field).jqxDropDownList({ disabled: readOnly });
         }
-        $(printPicker).jqxDropDownList({ disabled: readOnly && $(printPicker).is('[data-field]') });
         $(saveButton).toggle(!readOnly);
         $(modal).find('.modal-title').text(titles[mode]);
         setFieldErrors();
@@ -345,6 +335,14 @@
     function bindEvents() {
         FormSearch.bind(searchForm, search);
         $(page).on('click.contractTypes', '[data-crud-action="add"]', openAdd);
+        $('#previewContractTemplate').on('click.contractTypes', () => {
+            const url = $('#ContractType-contract_type option:selected').attr('data-preview');
+            if (!url) {
+                showWarning('Vui lòng chọn phân loại hợp đồng được hỗ trợ để xem mẫu.');
+                return;
+            }
+            window.open(url, '_blank', 'noopener');
+        });
         $(form).on('submit.contractTypes', event => {
             event.preventDefault();
             save();

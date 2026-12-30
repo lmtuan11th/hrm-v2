@@ -13,9 +13,21 @@
             <small id="ContractType-contract_type_name-error" class="text-danger" data-field-error="contract_type_name" hidden></small>
         </div>
         <div class="col-md-6 crud-field">
-            <label for="ContractType-contract_type">Mã phân loại hợp đồng</label>
-            <input id="ContractType-contract_type" name="contract_type" class="crud-input" type="text"
-                   aria-describedby="ContractType-contract_type-error" maxlength="32">
+            <label for="ContractType-contract_type">Phân loại hợp đồng</label>
+            <div class="d-flex align-items-center gap-2">
+                <select id="ContractType-contract_type" name="contract_type" class="crud-input"
+                        aria-describedby="ContractType-contract_type-error">
+                    <option value="">Chưa phân loại</option>
+                    <?php foreach ($contractTypes as $id => $label): ?>
+                        <option value="<?= h($id) ?>" data-preview="<?= h($this->Url->build([
+                            'action' => 'previewTemplate', 'contractType' => $id,
+                        ])) ?>"><?= h($label) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <button type="button" id="previewContractTemplate" class="crud-btn crud-btn-outline">
+                    <i class="feather icon-eye" aria-hidden="true"></i> Xem mẫu
+                </button>
+            </div>
             <small id="ContractType-contract_type-error" class="text-danger" data-field-error="contract_type" hidden></small>
         </div>
         <div class="col-md-6 crud-field">
@@ -67,23 +79,6 @@
             <input id="ContractType-export_id" name="export_id" class="crud-input" type="text" data-read-only disabled
                    aria-describedby="ContractType-export_id-error">
             <small id="ContractType-export_id-error" class="text-danger" data-field-error="export_id" hidden></small>
-        </div>
-        <div class="col-12 crud-field">
-            <label id="ContractType-print_template_key-label">Mẫu in hợp đồng</label>
-            <div class="d-flex align-items-center gap-2 flex-wrap">
-                <div class="flex-grow-1">
-                    <div id="ContractType-print_template_key" data-control="jqx-dropdown"
-                         <?= $printConfigured ? 'data-field="print_template_key"' : '' ?>
-                         aria-labelledby="ContractType-print_template_key-label" aria-describedby="ContractType-print_template_key-error"></div>
-                </div>
-                <button type="button" id="previewContractTemplate" class="crud-btn crud-btn-outline" disabled>
-                    <i class="feather icon-eye" aria-hidden="true"></i> Xem mẫu
-                </button>
-            </div>
-            <?php if (!$printConfigured): ?>
-                <small class="text-muted">Cần bổ sung cột print_template_key để lưu cấu hình. Bạn vẫn có thể xem mẫu.</small>
-            <?php endif; ?>
-            <small id="ContractType-print_template_key-error" class="text-danger" data-field-error="print_template_key" hidden></small>
         </div>
         <div class="col-12 crud-field">
             <label for="ContractType-description">Ghi chú</label>

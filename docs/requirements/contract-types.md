@@ -4,7 +4,7 @@
 
 Trang riêng `/contract-types` trong **Danh mục nhân sự**, tìm mã/tên, làm mới, jqxGrid phân trang và cùng một popup cho thêm/sửa/xem. Dữ liệu danh mục dùng chung theo quyền module. Các nút và menu theo Policy. Danh sách mặc định ID giảm dần. Khi lưu lỗi, popup giữ dữ liệu và đánh dấu field. Khi lưu thành công, đóng popup và tải lại bộ lọc/trang đang dùng. [Mẫu CRUD](../development/hrm-crud-reference.md)
 
-Contracts dùng `contract_type_id` để chọn loại. ContractInputService và form hợp đồng lưu ngày, lương, ngạch/bậc và trạng thái theo hồ sơ hợp đồng. `contract_type` là chuỗi phân loại hiện hữu, snapshot không có enum. Thời hạn lưu chuỗi DECIMAL, ba cờ bảo hiểm giữ NULL/0/1, số ngày cảnh báo là số nguyên có dấu. Loại kế tiếp tham chiếu `contract_types.id`, danh mục khác còn hiệu lực tham chiếu loại này sẽ chặn xóa. `export_id` chỉ đọc vì chưa xác minh được bảng cấu hình biểu mẫu.
+Contracts dùng `contract_type_id` để chọn loại. ContractInputService và form hợp đồng lưu ngày, lương, ngạch/bậc và trạng thái theo hồ sơ hợp đồng. `contract_type` lưu mã chuỗi theo [Enum ContractType](../../src/Enum/ContractType.php). Dropdown hiển thị nhãn tiếng Việt. Mã lịch sử chưa hỗ trợ vẫn hiển thị và được giữ khi sửa trường khác. Thời hạn lưu chuỗi DECIMAL, ba cờ bảo hiểm giữ NULL/0/1, số ngày cảnh báo là số nguyên có dấu. Loại kế tiếp tham chiếu `contract_types.id`, danh mục khác còn hiệu lực tham chiếu loại này sẽ chặn xóa. `export_id` chỉ đọc vì chưa xác minh được bảng cấu hình biểu mẫu.
 
 ## Schema và vòng đời
 
@@ -15,7 +15,7 @@ Bảng `contract_types`, `id INT UNSIGNED AUTO_INCREMENT` là PK. Các field bê
 | `code` | VARCHAR(32) | Cắt khoảng trắng đầu/cuối, giữ số 0 đầu |
 | `contract_type_name` | VARCHAR(100) | Tên hiển thị |
 | `description` | VARCHAR(100) | Ghi chú, rỗng lưu NULL |
-| `contract_type` | VARCHAR(32) | Giữ dải hoặc giới hạn cột |
+| `contract_type` | VARCHAR(32) | NULL hoặc `Probation`, `FixedTerm`, `Indefinite` |
 | `duration_month` | DECIMAL(10,2) | Nhập và xuất dạng chuỗi |
 | `is_social_ins` | TINYINT(1) | Ba trạng thái NULL/0/1 |
 | `is_health_ins` | TINYINT(1) | Ba trạng thái NULL/0/1 |
@@ -34,6 +34,7 @@ Xóa mềm giữ ID/mã, cập nhật audit và trả 422 nếu còn bản ghi h
 | --- | --- |
 | GET `/contract-types`, `/contract-types/get-contract-types`, `/contract-types/view/{id}` | `contract_types.view` |
 | GET `/contract-types/get-options` | `contract_types.view` |
+| GET `/contract-types/preview/{contractType}` | `contract_types.view` |
 | POST `/contract-types/add` | `contract_types.create` |
 | PUT `/contract-types/edit/{id}` | `contract_types.edit` |
 | DELETE `/contract-types/delete/{id}` | `contract_types.delete` |

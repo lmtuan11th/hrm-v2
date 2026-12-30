@@ -1,27 +1,30 @@
 <?php
 declare(strict_types=1);
 
-use App\Service\ContractPrintService;
+use App\Enum\ContractType;
+
+$contractType = $document['type'] ?? null;
+if (!isset($document['error'])) {
+    $element = $contractType instanceof ContractType ? 'Contracts/Print/' . $contractType->value : null;
+    if ($element === null || !$this->elementExists($element)) {
+        $document = ['error' => 'Không tìm thấy mẫu in cho loại hợp đồng này.'];
+        $this->set(compact('document'));
+    }
+}
 
 if (isset($document['error'])): ?>
     <p class="notice" role="alert"><?= h($document['error']) ?></p>
     <?php return; ?>
 <?php endif;
-$key = $document['key'];
-if (!isset(ContractPrintService::TEMPLATES[$key])) {
-    throw new LogicException('Mẫu in không hợp lệ.');
-}
 $fields = $document['fields'];
 $value = static fn(string $field): string => h(trim((string)$fields[$field]) === '' ? '[Cần bổ sung]' : $fields[$field]);
-$reference = 'Mẫu tham khảo - Chưa phê duyệt' . ($document['sample'] ? ' · Dữ liệu giả lập' : '');
 ?>
 <main>
     <article class="sheet">
         <header class="document-heading">
             <strong>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</strong>
             <div>Độc lập – Tự do – Hạnh phúc</div>
-            <p class="reference"><?= h($reference) ?></p>
-            <h1><?= h(mb_strtoupper(explode(' — ', $document['title'])[0])) ?></h1>
+            <h1><?= h(mb_strtoupper($document['title'])) ?></h1>
             <p>Số <?= $value('number') ?> · Ngày ký <?= $value('signed') ?></p>
         </header>
         <h2>Bên sử dụng lao động (Bên A)</h2>
@@ -38,6 +41,6 @@ $reference = 'Mẫu tham khảo - Chưa phê duyệt' . ($document['sample'] ? '
         <p>Chức danh <?= $value('title') ?> · Vị trí <?= $value('position') ?> · Đơn vị <?= $value('org') ?></p>
         <p>Địa điểm làm việc <?= $value('location') ?></p>
         <p>Nhiệm vụ và phạm vi trách nhiệm [Cần bổ sung mô tả công việc đã thỏa thuận].</p>
-        <?= $this->element('Contracts/Print/' . $key, compact('fields', 'value', 'reference')) ?>
+        <?= $this->element($element, compact('fields', 'value', 'contractType')) ?>
     </article>
 </main>

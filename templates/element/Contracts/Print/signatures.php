@@ -10,4 +10,4 @@
         <strong><?= $value('name') ?></strong>
     </div>
 </section>
-<footer><?= h($reference) ?> · Số <?= $value('number') ?></footer>
+<footer>Số <?= $value('number') ?></footer>

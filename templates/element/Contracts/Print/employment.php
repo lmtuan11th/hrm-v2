@@ -1,7 +1,6 @@
 <?= $this->element('Contracts/Print/terms', ['fields' => $fields, 'value' => $value, 'probation' => false]) ?>
 <p>Các khoản bổ sung, điều kiện hưởng phụ cấp và chế độ nâng bậc, nâng lương [Cần bổ sung thỏa thuận].</p>
 <section class="continuation">
-    <p class="reference"><?= h($reference) ?></p>
     <h2>Điều 5. Bảo hiểm, phúc lợi và đào tạo</h2>
     <?php if ($fields['insurance'] !== ''): ?>
         <p>Mức lương đóng bảo hiểm đã ghi trên hợp đồng <?= $value('insurance') ?></p>
@@ -21,5 +20,5 @@
     <p>Mỗi bên thực hiện quyền chấm dứt theo căn cứ, thủ tục và thời hạn báo trước áp dụng cho trường hợp cụ thể, kể cả các ngoại lệ theo luật. Khi chấm dứt, hai bên đối chiếu quyền lợi, thanh toán và bàn giao theo quy định.</p>
     <h2>Điều 8. Thi hành</h2>
     <p>Hai bên rà soát và hoàn thiện các nội dung còn thiếu trước khi ký. Mỗi bên giữ một bản và thực hiện các điều khoản đã thống nhất. Bất đồng được giải quyết theo quy định về tranh chấp lao động.</p>
-    <?= $this->element('Contracts/Print/signatures', compact('value', 'reference')) ?>
+    <?= $this->element('Contracts/Print/signatures', compact('value')) ?>
 </section>
