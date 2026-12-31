@@ -17,7 +17,7 @@ $(document).ready(function () {
         ItemBorderStyle: 'none',
         SubItemBorder: true,
         DropDownIconStyle: 'style1', // Value should be style1,style2,style3
-        menutype: 'st6', // Value should be st1, st2, st3, st4, st5 menu icon style
+        menutype: 'st5', // st5: color icons, st6: simple icons
         freamtype: "theme1",
         layouttype:'light', // Value should be light / dark
         FixedNavbarPosition: true,  // Value should be true / false  header postion
@@ -42,6 +42,8 @@ $(document).ready(function () {
         },
 
     });
+    $('#menu-effect input[type="radio"]').val([$('#pcoded').attr('nav-type')]);
+
     function freamtype() {
         $('.theme-color > a.fream-type').on("click", function () {
             var value = $(this).attr("fream-type");
@@ -307,7 +309,5 @@ $(document).ready(function () {
     /*  collapseable Left Header Change Function Close here*/
 });
 function handlemenutype(get_value) {
-    $('.pcoded').attr('nav-type', get_value);
+    $('#pcoded').attr('nav-type', get_value);
 };
-
-handlemenutype("st2");
