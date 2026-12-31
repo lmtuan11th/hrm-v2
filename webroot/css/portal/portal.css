@@ -372,6 +372,128 @@
     }
 }
 
+.portal .time-page {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.portal .time-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+.portal .time-filter label {
+    display: grid;
+    gap: 4px;
+    font-size: 12px;
+    color: #52687b;
+}
+
+.portal .time-filter :is(input, select, button, a) {
+    display: inline-flex;
+    align-items: center;
+    height: 34px;
+    padding: 0 10px;
+    font-size: 13px;
+    color: #24384c;
+    background: #fff;
+    border: 1px solid #cbd9de;
+    border-radius: 4px;
+    text-decoration: none;
+}
+
+.portal .time-filter button {
+    color: #fff;
+    background: var(--portal-teal);
+    border-color: var(--portal-teal);
+}
+
+.portal .time-filter a:hover {
+    color: var(--portal-teal);
+    background: #e2f4f2;
+}
+
+.portal .time-values,
+.portal .time-calendar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+    gap: 14px;
+}
+
+.portal .time-values {
+    margin: 14px 0 0;
+}
+
+.portal .time-page .personal-badge {
+    white-space: normal;
+}
+
+.portal .time-page .personal-card > .time-values:first-of-type dd {
+    font-size: 15px;
+}
+
+.portal .time-values dt {
+    font-size: 12px;
+    color: #52687b;
+    font-weight: 400;
+}
+
+.portal .time-values dd {
+    margin: 3px 0 0;
+    font-weight: 600;
+}
+
+.portal .time-page summary {
+    cursor: pointer;
+    color: #24384c;
+}
+
+.portal .time-page summary strong {
+    color: var(--portal-teal);
+}
+
+.portal .time-page summary span {
+    margin: 2px 5px;
+}
+
+.portal .time-calendar summary span {
+    display: block;
+    margin: 6px 0 0;
+}
+
+.portal .time-record {
+    padding-top: 12px;
+    border-top: 1px solid #e1eaec;
+    margin-top: 12px;
+}
+
+.portal .time-record .personal-badge {
+    margin: 3px 0 3px 6px;
+}
+
+.portal .time-table {
+    overflow-x: auto;
+    margin-top: 12px;
+}
+
+.portal .time-table table {
+    width: 100%;
+    white-space: nowrap;
+}
+
+.portal .time-table th,
+.portal .time-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid #e1eaec;
+}
+
+.portal .time-table th {
+    font-weight: 600;
+    background: #edf6f5;
+}
+
 @media (min-width: 992px) {
     .portal .portal-sidebar {
         position: static;

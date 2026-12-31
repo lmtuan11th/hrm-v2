@@ -3,10 +3,10 @@ declare(strict_types=1);
 
 namespace App\Test\TestCase\Controller\Portal;
 
-use App\Application;
+
 use Cake\Database\Connection;
 use Cake\Database\Driver\Sqlite;
-use Cake\Datasource\FactoryLocator;
+
 use Cake\ORM\Locator\TableLocator;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
@@ -69,20 +69,5 @@ abstract class PortalTestCase extends TestCase
     protected function grant(int $permission, bool $allowed = true): void
     {
         $this->db->insert('user_permissions', ['user_id' => 9, 'permission_id' => $permission, 'is_allowed' => $allowed]);
-    }
-}
-
-final class PortalFixtureApplication extends Application
-{
-    public function __construct(string $configDir, private readonly TableLocator $tables)
-    {
-        parent::__construct($configDir);
-    }
-
-    public function bootstrap(): void
-    {
-        $this->addPlugin('Authentication');
-        $this->addPlugin('Authorization');
-        FactoryLocator::add('Table', $this->tables);
     }
 }

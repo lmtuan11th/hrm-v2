@@ -76,12 +76,17 @@ $title = $this->fetch('title');
             <nav aria-label="Điều hướng cá nhân">
                 <?php $controller = $this->request->getParam('controller'); ?>
                 <?php foreach ($menu as $item) : ?>
-                    <?php if (isset($item['action']) && !isset($headingShown)) : ?>
-                        <span class="portal-menu-title">Hồ sơ cá nhân</span>
-                        <?php $headingShown = true; ?>
+                    <?php
+                    $group = $item['group'] ?? (isset($item['action']) ? 'Hồ sơ cá nhân' : null);
+                    $current = $controller === $item['controller']
+                        && (!isset($item['page']) || $item['page'] === $this->request->getParam('action'));
+                    ?>
+                    <?php if ($group && $group !== ($headingShown ?? null)) : ?>
+                        <span class="portal-menu-title"><?= h($group) ?></span>
+                        <?php $headingShown = $group; ?>
                     <?php endif; ?>
                     <a href="<?= h($this->Url->build($item['url'])) ?>"
-                       <?= $controller === $item['controller'] ? 'aria-current="page"' : '' ?>>
+                       <?= $current ? 'aria-current="page"' : '' ?>>
                         <i class="<?= h($item['icon']) ?>" aria-hidden="true"></i> <?= h($item['title']) ?>
                     </a>
                 <?php endforeach; ?>

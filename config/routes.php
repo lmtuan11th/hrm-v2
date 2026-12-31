@@ -73,6 +73,21 @@ return function (RouteBuilder $routes): void {
             'pass' => ['id'],
             'id' => '[0-9]+',
         ])->setMethods(['GET']);
+        $builder->connect('/work-schedules', ['controller' => 'MyAttendance', 'action' => 'schedules'], [
+            '_name' => 'portal_work_schedule',
+        ])->setMethods(['GET']);
+        $builder->connect('/attendance-logs', ['controller' => 'MyAttendance', 'action' => 'logs'], [
+            '_name' => 'portal_attendance_logs',
+        ])->setMethods(['GET']);
+        $builder->connect('/attendance', ['controller' => 'MyAttendance', 'action' => 'index'], [
+            '_name' => 'portal_attendance',
+        ])->setMethods(['GET']);
+        $builder->connect('/duties', ['controller' => 'MyDuties', 'action' => 'index'], [
+            '_name' => 'portal_duties',
+        ])->setMethods(['GET']);
+        $builder->connect('/overtimes', ['controller' => 'MyAttendance', 'action' => 'overtimes'], [
+            '_name' => 'portal_overtime',
+        ])->setMethods(['GET']);
     });
 
     $routes->scope('/', function (RouteBuilder $builder): void {
