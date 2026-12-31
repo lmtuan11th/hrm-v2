@@ -56,6 +56,23 @@ return function (RouteBuilder $routes): void {
             ->setMethods(['GET']);
         $builder->connect('/summary', ['controller' => 'Home', 'action' => 'summary'], ['_name' => 'portal_summary'])
             ->setMethods(['GET']);
+        $builder->connect('/profile', ['controller' => 'MyProfile', 'action' => 'index'], ['_name' => 'portal_profile'])
+            ->setMethods(['GET']);
+        $builder->connect('/profile/summary', ['controller' => 'MyProfile', 'action' => 'summary'])
+            ->setMethods(['GET']);
+        $builder->connect('/contracts', ['controller' => 'MyContracts', 'action' => 'index'], ['_name' => 'portal_contracts'])
+            ->setMethods(['GET']);
+        $builder->connect('/contracts/list', ['controller' => 'MyContracts', 'action' => 'getList'])
+            ->setMethods(['GET']);
+        $builder->connect('/contracts/details/{id}', ['controller' => 'MyContracts', 'action' => 'details'], [
+            '_name' => 'portal_contract_details',
+            'pass' => ['id'],
+            'id' => '[0-9]+',
+        ])->setMethods(['GET']);
+        $builder->connect('/contracts/details/{id}/data', ['controller' => 'MyContracts', 'action' => 'view'], [
+            'pass' => ['id'],
+            'id' => '[0-9]+',
+        ])->setMethods(['GET']);
     });
 
     $routes->scope('/', function (RouteBuilder $builder): void {

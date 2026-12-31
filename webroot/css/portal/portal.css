@@ -97,6 +97,12 @@
     padding: 10px 14px;
     border-radius: 5px;
     text-decoration: none;
+    color: #425971;
+    font-weight: 600;
+}
+
+.portal .portal-sidebar a:hover,
+.portal .portal-sidebar a[aria-current="page"] {
     background: #e2f4f2;
     color: var(--portal-teal);
     font-weight: 600;
@@ -156,6 +162,214 @@
 .portal .portal-details dd {
     font-weight: 600;
     margin: 5px 0 0 24px;
+}
+
+.portal .portal-menu-title {
+    display: block;
+    margin: 20px 14px 6px;
+    color: #52687b;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.portal .personal-page {
+    display: grid;
+    gap: 16px;
+    max-width: 1280px;
+    margin: auto;
+    font-size: 13px;
+}
+
+.portal .personal-grid,
+.portal .personal-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.portal .personal-card {
+    padding: 16px;
+    background: #fff;
+    border: 1px solid #dce5e7;
+    border-radius: 6px;
+}
+
+.portal .personal-header,
+.portal .personal-page h2,
+.portal .personal-document,
+.portal .personal-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.portal .personal-header .portal-avatar {
+    flex-basis: 48px;
+    height: 48px;
+    text-align: center;
+    line-height: 48px;
+    font-size: 19px;
+}
+
+.portal .personal-page h1,
+.portal .personal-page h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.portal .personal-page h2 {
+    font-size: 15px;
+}
+
+.portal .personal-page h2 i {
+    padding: 7px;
+    border-radius: 5px;
+    font-size: 16px;
+}
+
+.portal .personal-page .teal,
+.portal .personal-badge.is-active,
+.portal .personal-badge.is-submitted {
+    color: #076d69;
+    background: #e2f4f2;
+}
+
+.portal .personal-page .blue {
+    color: #2668ba;
+    background: #eaf3ff;
+}
+
+.portal .personal-page .green {
+    color: #237a45;
+    background: #e5f6ec;
+}
+
+.portal .personal-page .purple {
+    color: #6d4bb4;
+    background: #f1edff;
+}
+
+.portal .personal-page .pink,
+.portal .personal-badge.is-expired,
+.portal .personal-badge.is-missing,
+.portal .personal-badge.is-today {
+    color: #af3156;
+    background: #ffebf1;
+}
+
+.portal .personal-page .orange,
+.portal .personal-badge.is-soon,
+.portal .personal-warning {
+    color: #98500c;
+    background: #fff1dd;
+}
+
+.portal .personal-warning {
+    border-radius: 4px;
+    padding: 8px;
+}
+
+.portal .personal-fields {
+    margin: 14px 0 0;
+    gap: 12px 16px;
+}
+
+.portal .personal-fields dt,
+.portal .personal-header div span,
+.portal .personal-page p {
+    color: #52687b;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.portal .personal-page p {
+    margin: 12px 0 0;
+}
+
+.portal .personal-fields dd {
+    margin: 3px 0 0;
+    font-weight: 600;
+}
+
+.portal .personal-document,
+.portal .personal-record {
+    border-top: 1px solid #e1eaec;
+    margin-top: 12px;
+    padding-top: 12px;
+}
+
+.portal .personal-document {
+    justify-content: space-between;
+}
+
+.portal .personal-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 12px;
+    background: #edf2f7;
+    white-space: nowrap;
+}
+
+.portal .personal-card h2 + .personal-badge,
+.portal .personal-card .personal-link {
+    margin-top: 12px;
+}
+
+.portal .personal-link {
+    color: var(--portal-teal);
+    font-weight: 600;
+    width: fit-content;
+    min-height: 32px;
+}
+
+.portal .personal-timeline {
+    list-style: none;
+    padding: 0 0 0 6px;
+    margin: 16px 0 0;
+}
+
+.portal .personal-timeline li {
+    position: relative;
+    padding: 0 0 18px 20px;
+    border-left: 2px solid #dce5e7;
+}
+
+.portal .personal-timeline li:last-child {
+    padding-bottom: 0;
+}
+
+.portal .personal-timeline li::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: -6px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #98adbc;
+}
+
+.portal .personal-timeline li.is-active::before {
+    background: var(--portal-teal);
+}
+
+@media (max-width: 900px) {
+    .portal .personal-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 575px) {
+    .portal .personal-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .portal .personal-page h1 {
+        font-size: 18px;
+    }
 }
 
 @media (min-width: 992px) {

@@ -2,7 +2,7 @@
 
 31/12/2026 · Nền `b8f710f` · [Review ESS 00](phase-00.md) · [SQL dự thảo](schema-proposal.sql)
 
-ESS 00 đã review. ESS 01 đã triển khai và kiểm thử cô lập, chờ nghiệm thu. ESS 02–09 là đề xuất chờ phê duyệt. Chỉ mở từng nhóm sau khi đạt tiêu chí và được duyệt. Kiểm thử ghi trên fixture cô lập hoặc bản sao được phép. Mỗi phase ghi lại revision, môi trường, kết quả, điểm chưa kiểm chứng và quyết định trước khi tiếp tục.
+ESS 00 đã review. ESS 01 đã hoàn thành tại `692337b`. ESS 02 đã triển khai và kiểm thử cô lập, chờ nghiệm thu. ESS 03–09 là đề xuất chờ phê duyệt. Chỉ mở từng nhóm sau khi đạt tiêu chí và được duyệt. Kiểm thử ghi trên fixture cô lập hoặc bản sao được phép. Mỗi phase ghi lại revision, môi trường, kết quả, điểm chưa kiểm chứng và quyết định trước khi tiếp tục.
 
 Tên file dưới đây là dự kiến. Với mỗi màn hình, bổ sung template dưới `templates/Portal/<Controller>/`, JS theo module trong `webroot/js/modules/portal/`, CSS khi cần và test tích hợp dưới `tests/TestCase/Controller/Portal/`. Logic dùng lại được kiểm thử ở `tests/TestCase/Service/Portal/`. Tất cả phase dùng cùng ứng dụng và database HRM V2. Đăng ký quyền và gán vai trò cần phê duyệt riêng.
 
@@ -14,7 +14,7 @@ Tên file dưới đây là dự kiến. Với mỗi màn hình, bổ sung templ
 - **Hoàn thành** có phương án, ma trận, test và các quyết định chờ duyệt. Dừng trước ESS 01.
 - **Kiểm tra** đối chiếu quan hệ user, trạng thái đơn, nguồn công, phép, phiếu, quyền và liên kết tài liệu. Không thực thi SQL hay test ghi.
 
-## ESS 01 · Portal Foundation · Chờ review
+## ESS 01 · Portal Foundation · Hoàn thành
 
 31/12/2026 · Nền `b8f710f` · PHPUnit đạt 677 test trên môi trường kiểm thử. Đã kiểm tra giao diện desktop và mobile bằng Chrome với fixture SQLite. Còn xác minh tài khoản pilot và quyền trên môi trường được duyệt. [Bàn giao ESS 01](phase-01.md)
 
@@ -25,11 +25,13 @@ Tên file dưới đây là dự kiến. Với mỗi màn hình, bổ sung templ
 - **Hoàn thành** một session, kiểm quyền từng action, menu khớp API, từ chối thiếu liên kết và giữ hành vi quản trị. Mục chưa triển khai ẩn.
 - **Test** user chỉ ESS, chỉ quản trị, kiêm nhiệm, ADMIN thiếu liên kết, nhiều user NULL, hồ sơ xóa, ngày nghỉ, khóa giữa phiên, CSRF, đích redirect ngoài hệ thống, API 401/403 và URL quản trị trực tiếp.
 
-## ESS 02 · Personal Profile
+## ESS 02 · Personal Profile · Chờ review
+
+31/12/2026 · Nền `692337b` · [Bàn giao ESS 02](phase-02.md) · [SQL đăng ký quyền](../../data/ess_phase02_permissions.sql). Ba màn hình chỉ đọc, hai quyền chức năng và ba API GET. Kiểm thử SQLite và Chrome. Chờ xác nhận metadata và tài khoản pilot.
 
 - **Mục tiêu và phạm vi** đọc hồ sơ, lịch sử, hợp đồng, phụ lục, giấy tờ và bảo hiểm đã duyệt. Chỉ mở chỉnh liên hệ khi có đặc tả riêng.
-- **Dependency** ESS 01, duyệt allowlist, quy tắc che dữ liệu và quy trình thay đổi liên hệ.
-- **Tệp** `MyProfileController.php`, `MyContractsController.php`, `PortalProfilePolicy.php`, `PortalProfileService.php`, `MyProfileTest.php`, `MyContractsTest.php`.
+- **Dependency** ESS 01, quyền `portal.access` và quyền riêng theo chức năng.
+- **Tệp** `MyProfileController.php`, `MyContractsController.php`, `PortalProfilePolicy.php`, `PortalProfileService.php`, `PortalProfileTest.php`.
 - **Database** dùng bảng hiện có. Nếu yêu cầu duyệt sửa liên hệ thì xem xét mở rộng loại đơn ở ESS 05 sau phê duyệt.
 - **Hoàn thành** projection theo từng nhóm, kiểm tra cha–con và chủ sở hữu, không có file hoặc trường tài chính ngoài danh sách.
 - **Test** A/B đổi ID, phụ lục sai hợp đồng, hồ sơ xóa, lịch sử chồng lấn, địa chỉ sai cấp, gửi trường lương hoặc audit, kiểm tra không lộ dữ liệu gốc qua JSON hoặc HTML.
@@ -97,4 +99,4 @@ Tên file dưới đây là dự kiến. Với mỗi màn hình, bổ sung templ
 - **Hoàn thành** đối soát số liệu, đạt ma trận quyền, regression quản trị và test đồng thời. Ghi điều kiện dừng, cách tắt từng nhóm, kế hoạch thu hồi quyền, người chịu trách nhiệm và phê duyệt go-live.
 - **Test** toàn bộ ma trận ESS 00, các trường hợp URL/API/file, đổi phiên, cache, quyền, lỗi giữa giao dịch, tải lớn, log không chứa dữ liệu nhạy cảm, mobile, desktop, trình duyệt và các luồng quản trị hiện tại. Chạy PHPUnit, lint, git diff --check và kiểm tra MySQL/MariaDB cô lập.
 
-**Điểm dừng** sau ESS 01. Chờ nghiệm thu và phê duyệt riêng trước ESS 02. Việc duyệt tài liệu không tự cấp quyền chạy DDL, seed permission, mở ghi hoặc phát hành.
+**Điểm dừng** sau ESS 02. Chờ nghiệm thu và phê duyệt riêng trước ESS 03. Việc duyệt tài liệu không tự cấp quyền chạy DDL, seed permission, mở ghi hoặc phát hành.

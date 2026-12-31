@@ -57,12 +57,17 @@ class PermissionService
     /** Portal access must be granted explicitly, including for administrators. */
     public function hasPortalAccess(int $userId): bool
     {
-        if (!$this->isActiveUser($userId)) {
+        return $this->hasPortalPermission($userId, 'portal.access');
+    }
+
+    public function hasPortalPermission(int $userId, string $code): bool
+    {
+        if (!str_starts_with($code, 'portal.') || !$this->isActiveUser($userId)) {
             return false;
         }
 
-        return $this->getUserPermission($userId, 'portal.access')
-            ?? $this->hasRolePermission($userId, 'portal.access', excludeAdmin: true);
+        return $this->getUserPermission($userId, $code)
+            ?? $this->hasRolePermission($userId, $code, excludeAdmin: true);
     }
 
     /** A workspace switch requires an effective non-portal grant. */
