@@ -25,13 +25,17 @@ class ApiErrorMiddleware implements MiddlewareInterface
     {
         $params = $request->getAttribute('params', []);
 
-        if (!empty($params['plugin']) || !empty($params['prefix'])) {
+        if (!empty($params['plugin']) || !in_array($params['prefix'] ?? '', ['', 'Portal'], true)) {
             return false;
         }
 
+        $controller = ($params['controller'] ?? '');
+        if (!empty($params['prefix'])) {
+            $controller = $params['prefix'] . '/' . $controller;
+        }
         $actions = Configure::read('Api.errorActions', []);
 
-        return in_array($params['action'] ?? '', $actions[$params['controller'] ?? ''] ?? [], true);
+        return in_array($params['action'] ?? '', $actions[$controller] ?? [], true);
     }
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface

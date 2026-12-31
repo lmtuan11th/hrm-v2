@@ -1,0 +1,194 @@
+.portal {
+    --portal-teal: #08777b;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    font: 14px/1.5 "Open Sans", sans-serif;
+    background: #f4f7f8;
+    color: #24384c;
+    overflow-wrap: anywhere;
+}
+
+.portal .portal-header,
+.portal .portal-brand,
+.portal .portal-account,
+.portal .portal-sidebar a,
+.portal .portal-heading,
+.portal .portal-details dt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.portal .portal-header {
+    min-height: 60px;
+    gap: 16px;
+    padding: 8px 24px;
+    background: #fff;
+    border-bottom: 1px solid #dce5e7;
+}
+
+.portal .portal-brand {
+    color: var(--portal-teal);
+    font-weight: 600;
+    font-size: 16px;
+    text-decoration: none;
+}
+
+.portal .portal-title {
+    border-left: 1px solid #dce5e7;
+    padding-left: 18px;
+}
+
+.portal .portal-account,
+.portal .portal-toggle {
+    font-size: 14px;
+    padding: 4px;
+    color: inherit;
+}
+
+.portal .portal-account {
+    max-width: 260px;
+}
+
+.portal .portal-avatar {
+    flex: 0 0 34px;
+    height: 34px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--portal-teal);
+    color: #fff;
+    line-height: 34px;
+    font-weight: 600;
+}
+
+.portal .portal-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.portal .dropdown-menu {
+    font-size: 14px;
+    width: min(260px, 90vw);
+    border-radius: 6px;
+}
+
+.portal .dropdown-item {
+    padding: 10px 16px;
+}
+
+.portal .portal-shell {
+    display: flex;
+    flex: 1;
+}
+
+.portal .portal-sidebar {
+    width: min(224px, 85vw);
+    background: #fff;
+    border-right: 1px solid #dce5e7;
+}
+
+.portal .portal-sidebar nav {
+    padding: 16px 12px;
+}
+
+.portal .portal-sidebar a {
+    padding: 10px 14px;
+    border-radius: 5px;
+    text-decoration: none;
+    background: #e2f4f2;
+    color: var(--portal-teal);
+    font-weight: 600;
+}
+
+.portal .portal-main {
+    flex: 1;
+    min-width: 0;
+    padding: 24px;
+}
+
+.portal .portal-summary {
+    max-width: 960px;
+    padding: 24px;
+    border: 1px solid #dce5e7;
+    border-radius: 6px;
+    background: #fff;
+}
+
+.portal .portal-heading {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #e1eaec;
+}
+
+.portal .portal-heading h1 {
+    font-size: 21px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.portal .portal-heading time,
+.portal .portal-heading span {
+    color: #52687b;
+    font-size: 13px;
+}
+
+.portal .portal-heading i,
+.portal .portal-details i {
+    color: var(--portal-teal);
+}
+
+.portal .portal-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 20px 0 0;
+    gap: 20px;
+}
+
+.portal .portal-details dt {
+    color: #52687b;
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.portal .portal-details dd {
+    font-weight: 600;
+    margin: 5px 0 0 24px;
+}
+
+@media (min-width: 992px) {
+    .portal .portal-sidebar {
+        position: static;
+        transform: none;
+        visibility: visible !important;
+        flex-shrink: 0;
+    }
+}
+
+@media (max-width: 575px) {
+    .portal .portal-header {
+        padding: 8px 12px;
+        gap: 8px;
+    }
+
+    .portal .portal-brand {
+        font-size: 14px;
+        gap: 6px;
+    }
+
+    .portal .portal-main,
+    .portal .portal-summary {
+        padding: 16px;
+    }
+
+    .portal .portal-details {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .portal .portal-heading h1 {
+        font-size: 18px;
+    }
+}

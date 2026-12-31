@@ -36,6 +36,13 @@ $firstLetter = mb_strtoupper(mb_substr($displayName, 0, 1, 'UTF-8'), 'UTF-8');
                         <small class="d-block text-muted"><?= h($email) ?></small>
                     <?php endif; ?>
                 </li>
+                <?php if ($account['can_portal']): ?>
+                    <li>
+                        <a href="<?= h($this->Url->build(['_name' => 'portal_home'])) ?>">
+                            <i class="feather icon-home" aria-hidden="true"></i> Cổng nhân viên
+                        </a>
+                    </li>
+                <?php endif; ?>
                 <li>
                     <?= $this->Form->postLink(
                         '<i class="feather icon-log-out" aria-hidden="true"></i> Đăng xuất',

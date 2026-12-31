@@ -54,6 +54,46 @@ class PermissionService
         );
     }
 
+    /** Portal access must be granted explicitly, including for administrators. */
+    public function hasPortalAccess(int $userId): bool
+    {
+        if (!$this->isActiveUser($userId)) {
+            return false;
+        }
+
+        return $this->getUserPermission($userId, 'portal.access')
+            ?? $this->hasRolePermission($userId, 'portal.access', excludeAdmin: true);
+    }
+
+    /** A workspace switch requires an effective non-portal grant. */
+    public function hasAdministrationAccess(int $userId): bool
+    {
+        if (!$this->isActiveUser($userId)) {
+            return false;
+        }
+        if ($this->hasAdministratorRole($userId)) {
+            return true;
+        }
+        $overrides = $this->fetchTable('UserPermissions')->find()
+            ->innerJoin(['P' => 'permissions'], 'P.id = UserPermissions.permission_id')
+            ->where(['UserPermissions.user_id' => $userId, 'P.code NOT LIKE' => 'portal.%'])
+            ->select(['permission_id', 'is_allowed'])->disableHydration()->all()
+            ->combine('permission_id', 'is_allowed')->toArray();
+        if (array_filter($overrides)) {
+            return true;
+        }
+        $query = $this->fetchTable('UserRoles')->find()
+            ->innerJoin(['R' => 'roles'], 'R.id = UserRoles.role_id')
+            ->innerJoin(['RP' => 'role_permissions'], 'RP.role_id = R.id')
+            ->innerJoin(['P' => 'permissions'], 'P.id = RP.permission_id')
+            ->where(['UserRoles.user_id' => $userId, 'R.is_active' => 1, 'P.code NOT LIKE' => 'portal.%']);
+        if ($overrides) {
+            $query->where(['P.id NOT IN' => array_keys($overrides)]);
+        }
+
+        return $query->first() !== null;
+    }
+
     /**
      * Kiểm tra tài khoản đang hoạt động.
      */
@@ -230,7 +270,8 @@ class PermissionService
      */
     private function hasRolePermission(
         int $userId,
-        string $permissionCode
+        string $permissionCode,
+        bool $excludeAdmin = false,
     ): bool {
         $userRolesTable = $this->fetchTable('UserRoles');
 
@@ -250,7 +291,8 @@ class PermissionService
             ->where([
                 'UserRoles.user_id' => $userId,
                 'Roles.is_active' => 1,
-                'Permissions.code' => $permissionCode
+                'Permissions.code' => $permissionCode,
+                ...($excludeAdmin ? ['Roles.code !=' => self::ADMIN_ROLE] : []),
             ])
             ->first() !== null;
     }

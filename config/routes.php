@@ -51,6 +51,13 @@ return function (RouteBuilder $routes): void {
      */
     $routes->setRouteClass(DashedRoute::class);
 
+    $routes->prefix('Portal', function (RouteBuilder $builder): void {
+        $builder->connect('/', ['controller' => 'Home', 'action' => 'index'], ['_name' => 'portal_home'])
+            ->setMethods(['GET']);
+        $builder->connect('/summary', ['controller' => 'Home', 'action' => 'summary'], ['_name' => 'portal_summary'])
+            ->setMethods(['GET']);
+    });
+
     $routes->scope('/', function (RouteBuilder $builder): void {
         /*
          * Here, we are connecting '/' (base path) to a controller called 'Pages',

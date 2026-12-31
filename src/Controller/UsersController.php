@@ -6,6 +6,8 @@ namespace App\Controller;
 
 use App\Model\Entity\User;
 use App\Service\PermissionService;
+use App\Service\Portal\PortalIdentity;
+use Cake\Routing\Router;
 use Cake\Event\EventInterface;
 use Cake\Http\Exception\BadRequestException;
 use Cake\Http\Exception\ForbiddenException;
@@ -44,15 +46,45 @@ class UsersController extends AppController
         $result = $this->Authentication->getResult();
 
         if ($result?->isValid()) {
-            $target = $this->Authentication->getLoginRedirect()
-                ?? ['_name' => 'dashboard'];
-
-            return $this->redirect($target);
+            return $this->redirect($this->loginDestination());
         }
 
         if ($this->request->is('post')) {
             $this->Flash->error('Tên đăng nhập hoặc mật khẩu không chính xác.');
         }
+    }
+
+    private function loginDestination(): string|array
+    {
+        $portal = new PortalIdentity();
+        $userId = $this->currentUserId();
+        if ($portal->portalOnly($userId)) {
+            $this->Authorization->authorize($portal->resolve($userId), 'access');
+
+            return ['_name' => 'portal_home'];
+        }
+        $fallback = ['_name' => 'dashboard'];
+        if (!is_string($this->request->getQuery('redirect', ''))) {
+            return $fallback;
+        }
+        $target = $this->Authentication->getLoginRedirect();
+        if (!$target) {
+            return $fallback;
+        }
+        $path = rawurldecode(explode('?', $target, 2)[0]);
+        $base = (string)$this->request->getAttribute('base');
+        if (!str_starts_with($path, $base . '/') || str_contains($path, '//')
+            || preg_match('~[\x00-\x1f\x7f\\\\%]|(?:^|/)\.{1,2}(?:/|$)~', $path)
+            || preg_match('~^/users/(?:login|logout)(?:/|$)~i', substr($path, strlen($base)))
+        ) {
+            return $fallback;
+        }
+        if (rtrim($path, '/') === Router::url(['_name' => 'portal_home'])) {
+            return $this->Authorization->can($portal->resolve($userId), 'access')
+                ? ['_name' => 'portal_home'] : $fallback;
+        }
+
+        return $target;
     }
 
     public function logout()

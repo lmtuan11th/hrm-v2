@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\View\Cell;
 
+use App\Service\Portal\PortalIdentity;
+use Authorization\IdentityInterface;
 use Cake\Log\Log;
 use Cake\View\Cell;
 use Throwable;
@@ -47,6 +49,7 @@ final class HeaderAccountCell extends Cell
             ]),
             'email' => $this->identityField($identity, 'email'),
             'avatar_path' => null,
+            'can_portal' => false,
         ];
 
         // Luon kiem tra bang Users theo ID thuc su dang dang nhap.
@@ -57,6 +60,7 @@ final class HeaderAccountCell extends Cell
             $wanted = [
                 'id',
                 'username',
+                'employee_id',
                 'full_name',
                 'display_name',
                 'name',
@@ -79,6 +83,9 @@ final class HeaderAccountCell extends Cell
                     ->first();
 
                 if (is_array($user)) {
+                    if (!empty($user['employee_id']) && $identity instanceof IdentityInterface) {
+                        $account['can_portal'] = $identity->can('access', (new PortalIdentity())->resolve($userId));
+                    }
                     $account['username'] = $this->firstNonEmpty([
                         $user['username'] ?? null,
                         $account['username'],
